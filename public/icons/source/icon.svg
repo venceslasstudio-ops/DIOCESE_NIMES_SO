@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Background circle (iOS safe zone) -->
+  <rect width="512" height="512" rx="112" fill="#181C19"/>
+
+  <!-- Cross / croix stylisée (placeholder logo diocèse Nîmes) -->
+  <g fill="none" stroke="#7A9E7E" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Croix centrale -->
+    <line x1="256" y1="100" x2="256" y2="412" stroke-width="28"/>
+    <line x1="120" y1="210" x2="392" y2="210" stroke-width="28"/>
+
+    <!-- Arc stylisé (référence au Pont du Gard / diocèse) -->
+    <path d="M 140 290 Q 256 380 372 290" stroke-width="20" fill="none"/>
+  </g>
+
+  <!-- Lettres NSO (monogramme) -->
+  <text
+    x="256"
+    y="370"
+    font-family="Georgia, serif"
+    font-size="52"
+    font-weight="700"
+    text-anchor="middle"
+    fill="#E1E5DF"
+    letter-spacing="4"
+    opacity="0"
+  >NSO</text>
+
+  <!-- Couronne d'olivier (détail) -->
+  <circle cx="256" cy="256" r="168" fill="none" stroke="#4A634D" stroke-width="4" stroke-dasharray="12 8" opacity="0.6"/>
+</svg>

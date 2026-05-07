@@ -6,12 +6,12 @@
 
 ### ADR-1 — Choix de la stack `clayharmon/webgl-liquid-glass` plutôt que `react-three-fiber`
 
-| Critère | clay harmon (MIT) | r3f / three.js |
-|---|---|---|
-| Bundle gzip | ~5 KB shaders + glue | 150+ KB |
-| Dépendances | 0 | three + r3f + reconciler |
-| Customisation | uniforms directs | scene-graph, plus de couches |
-| SSR-safe | trivial (skip ssr) | demande dynamic loader + suspense |
+| Critère       | clay harmon (MIT)    | r3f / three.js                    |
+| ------------- | -------------------- | --------------------------------- |
+| Bundle gzip   | ~5 KB shaders + glue | 150+ KB                           |
+| Dépendances   | 0                    | three + r3f + reconciler          |
+| Customisation | uniforms directs     | scene-graph, plus de couches      |
+| SSR-safe      | trivial (skip ssr)   | demande dynamic loader + suspense |
 
 → **Choisi : clay harmon**, réécrit en TS strict pour éliminer le runtime cost et coller à notre design system. Cf. `NOTICE.md` racine pour l'attribution MIT.
 
@@ -30,15 +30,15 @@ Le test E2E zero-rerender (story 1.18) doit donc cibler la navigation intra-`(fr
 
 Trois niveaux :
 
-1. **`webgl`** : full WebGL, intensité 1.0, animations à 60fps cible.
-2. **`webgl-low`** : même WebGL, intensité 0.45 (drift et halo réduits) — pour `swiftshader`/`llvmpipe`/`software`.
-3. **`css-fallback`** : `backdrop-filter: blur(20px) saturate(180%)` + gradient subtil — feuille React légère rendue par le shell client, sans logique runtime dédiée.
+1. **`webgl`** : full WebGL avec shader exact Clay Harmon (SDF specular, chromatic aberration, motion shimmer, pill tracking).
+2. **`webgl-low`** : même WebGL, spring physics et effets réduits — pour `swiftshader`/`llvmpipe`/`software`.
+3. **`css-fallback`** : la nav utilise son propre `backdrop-filter: blur(40px) saturate(170%)` + `background: rgba(255,255,255,0.45)` — le canvas WebGL est simplement omis, la pill CSS reste animée par spring physics.
 
-Si la frame time dépasse 30ms 5× consécutivement (heuristique Adreno 308), `LiquidGlassCanvas` appelle `onDegrade()` et le `NavbarShell` bascule sur le fallback CSS sans rebuild.
+Si WebGL échoue au mount ou `webglcontextlost` se produit, `NavbarShell` bascule sur le fallback CSS sans rebuild.
 
 ### ADR-4 — `prefers-reduced-motion`
 
-Si l'utilisateur a activé cette préférence : `intensity = 0` (canvas reste, mais aucune animation). Le `motion-safe:` Tailwind couvre aussi le pulse CSS du fallback.
+Si l'utilisateur a activé cette préférence : springs settle instantanément, le rAF rend une seule frame statique, et le motion shimmer est désactivé. Le canvas reste monté mais n'anime plus.
 
 ## Flow détection → render
 
@@ -58,29 +58,29 @@ detectWebgl()  ── SSR ──►  'css-fallback'
     │
     ▼
 useWebgl ?
-    ├─ oui ─► <LiquidGlassCanvas lowPower={lowPower} onDegrade={()=>setCapability('css-fallback')} />
+    ├─ oui ─► <canvas> overlay + spring pill + motion tracker
     │              │
-    │              └─ si frame time > 30ms × 5 ──► onDegrade() ──► bascule CSS
+    │              └─ webglcontextlost / init error ──► setCapability('css-fallback')
     │
-    └─ non ─► <CssGlassFallback />   (markup CSS léger, sans effet runtime)
+    └─ non ─► nav CSS fallback (backdrop-filter + background inline) sans canvas
 ```
 
 ## Performance budget
 
-| Métrique | Cible | Mesure |
-|---|---|---|
-| Bundle initial JS navbar (split chunk) | < 30 KB gzip | `pnpm build:analyze` (story 1.10 task 7) |
-| Frame time WebGL (Adreno 308) | < 16 ms (60 fps) | Playwright perf (story 1.11 task 7) |
-| Init time post-hydration | < 200 ms | RUM Plausible (story 1.14) |
-| Re-render entre routes intra-groupe | **0** | Playwright zero-rerender (story 1.18) |
+| Métrique                               | Cible            | Mesure                                   |
+| -------------------------------------- | ---------------- | ---------------------------------------- |
+| Bundle initial JS navbar (split chunk) | < 30 KB gzip     | `pnpm build:analyze` (story 1.10 task 7) |
+| Frame time WebGL (Adreno 308)          | < 16 ms (60 fps) | Playwright perf (story 1.11 task 7)      |
+| Init time post-hydration               | < 200 ms         | RUM Plausible (story 1.14)               |
+| Re-render entre routes intra-groupe    | **0**            | Playwright zero-rerender (story 1.18)    |
 
 ## Pièges à éviter
 
 - ❌ Ne **pas** re-monter `<NavbarShell />` plus haut dans l'arbre que `(frontend)/layout.tsx` — le déclenchement causerait un re-render à chaque traversée de boundary Suspense.
-- ❌ Ne **pas** importer `liquid-glass-canvas.tsx` en SSR. Il est chargé via `dynamic({ ssr: false })`.
-- ❌ Ne **pas** laisser `requestAnimationFrame` tourner background tab — le `visibilitychange` listener pause/relance proprement.
-- ❌ Ne **pas** hardcoder les couleurs glass dans le shader — `readCssColor('--color-primary', …)` lit la CSS variable au mount, ce qui supporte automatiquement le `Branding.colorPrimaryOverride` (story 1.5) et le mode light/dark (story 1.2).
-- ❌ Ne **pas** oublier le cleanup WebGL : `gl.deleteProgram`, `gl.deleteBuffer`, `WEBGL_lose_context.loseContext()` au démontage (mémoire GPU).
+- ❌ Ne **pas** laisser `requestAnimationFrame` tourner en background tab — le `visibilitychange` listener pause/relance proprement.
+- ❌ Ne **pas** hardcoder les couleurs glass dans le shader — `parseColor(activeColor)` lit la couleur CSS au mount.
+- ❌ Ne **pas** oublier le cleanup WebGL : `gl.deleteProgram`, `WEBGL_lose_context.loseContext()`, remove listeners au démontage (mémoire GPU).
+- ❌ Ne **pas** oublier `pointer-events: none` sur le canvas — sinon le drag/pill est bloqué.
 
 ## API publique
 
@@ -90,17 +90,17 @@ import { NavbarShell } from '@/components/navbar/navbar-shell'
 // Déjà mounté dans app/(frontend)/layout.tsx — n'instanciez pas ailleurs.
 ```
 
-| Composant interne | Type | Rôle |
-|---|---|---|
-| `NavbarShell` | Client | Décide capability, monte canvas ou fallback, rend les onglets |
-| `LiquidGlassCanvas` | Client (lazy, ssr:false) | Rendu WebGL |
-| `CssGlassFallback` | Client leaf | Backdrop-filter + gradient |
-| `TabLink` | Client | `<Link>` avec aria-current, focus ring |
-| `TabIcon` (`HomeIcon`, …) | Client leaf | SVG inline |
-| `NotificationBadge` | Client | Stub — sera câblé en story 5.3 |
+| Composant interne         | Type                     | Rôle                                                                          |
+| ------------------------- | ------------------------ | ----------------------------------------------------------------------------- |
+| `NavbarShell`             | Client                   | Nav flottante, spring physics, WebGL overlay, pill CSS, drag & light tracking |
+| `LiquidGlassRenderer`     | Client (inline in shell) | Rendu WebGL SDF specular + chromatic aberration                               |
+| `CssGlassFallback`        | Client leaf              | Non utilisé actuellement — le fallback est le style inline de la nav          |
+| `TabIcon` (`HomeIcon`, …) | Client leaf              | SVG inline (Solar set)                                                        |
+| `NotificationBadge`       | Client                   | Stub — sera câblé en story 5.3                                                |
+| `spring.ts`               | Utilitaire               | Spring physics (stiffness 340, damping 26)                                    |
+| `motion.ts`               | Utilitaire               | Pointer + device orientation light tracker                                    |
 
 ## Évolutions à venir
 
-- **Story 1.11** : prefetch on mount, `useOptimistic` active tab, View Transitions API.
 - **Story 5.3** : câbler `NotificationBadge` au store de notifications.
 - **Story 9.3** : audit AAA contraste focus-ring + tests VoiceOver/TalkBack.
