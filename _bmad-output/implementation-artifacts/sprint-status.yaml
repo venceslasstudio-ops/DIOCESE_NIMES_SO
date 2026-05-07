@@ -24,7 +24,7 @@
 #   - done: Retrospective has been completed
 
 generated: 2026-05-07
-last_updated: 2026-05-07  # Story 1-1 in-progress
+last_updated: 2026-05-07  # Story 1-3 in-progress
 project: DIOCESE_NIMES_SO_PLATEFORME
 project_key: NOKEY
 tracking_system: file-system
@@ -35,9 +35,9 @@ development_status:
   # EPIC 1 : Foundation & Infrastructure
   # ─────────────────────────────────────────────────────────────
   epic-1: in-progress
-  1-1-bootstrap-nextjs-typescript-tooling: in-progress
-  1-2-design-tokens-fonts-shadcn: ready-for-dev
-  1-3-bootstrap-payload-cms-postgres-supabase: ready-for-dev
+  1-1-bootstrap-nextjs-typescript-tooling: done
+  1-2-design-tokens-fonts-shadcn: done
+  1-3-bootstrap-payload-cms-postgres-supabase: in-progress
   1-4-supabase-auth-bridge-payload: ready-for-dev
   1-5-payload-globals-settings-branding-legal: ready-for-dev
   1-6-paroisses-collection-seed-5-paroisses: ready-for-dev
