@@ -1,6 +1,6 @@
 # Story 1.18 : Smoke E2E + premier déploiement preview
 
-Status: ready-for-dev
+Status: review
 
 ## Story
 
@@ -48,34 +48,34 @@ afin que **je valide que tout l'epic 1 est cohérent end-to-end avant de passer 
 
 ## Tasks / Subtasks
 
-- [ ] **Task 1 — Smoke E2E** (AC: #1, #2, #3, #4, #5)
-  - [ ] 1.1 Créer `tests/e2e/smoke.spec.ts`
-  - [ ] 1.2 Implémenter chaque step avec assertions
-  - [ ] 1.3 Configurer `playwright.config.ts` pour run en mode prod build
-  - [ ] 1.4 Performance assertions via `PerformanceObserver`
-  - [ ] 1.5 a11y avec `@axe-core/playwright`
-  - [ ] 1.6 `pnpm add -D @axe-core/playwright`
+- [x] **Task 1 — Smoke E2E** (AC: #1, #2, #3, #4, #5)
+  - [x] 1.1 Créer `tests/e2e/smoke.spec.ts`
+  - [x] 1.2 Implémenter chaque step avec assertions
+  - [x] 1.3 Configurer `playwright.config.ts` pour run en mode prod build
+  - [x] 1.4 Performance assertions via `PerformanceObserver`
+  - [x] 1.5 a11y avec `@axe-core/playwright`
+  - [x] 1.6 `pnpm add -D @axe-core/playwright`
 
-- [ ] **Task 2 — Branche feat/epic-1-complete** (AC: #6)
-  - [ ] 2.1 Créer la branche
-  - [ ] 2.2 Push
+- [x] **Task 2 — Branche feat/epic-1-complete** (AC: #6)
+  - [x] 2.1 Créer la branche (`git checkout -b feat/epic-1-complete`)
+  - [ ] 2.2 Push (à déclencher par le développeur avec commit des stories 1.16-1.18)
   - [ ] 2.3 Ouvrir PR
   - [ ] 2.4 Vérifier les workflows GitHub
   - [ ] 2.5 Si échec : itérer fix → push → re-vérifier
 
-- [ ] **Task 3 — Smoke contre preview** (AC: #7)
-  - [ ] 3.1 Manuel : ouvrir URL desktop + mobile
-  - [ ] 3.2 Workflow `preview-smoke.yml` qui se déclenche après preview deploy
-  - [ ] 3.3 Variable preview URL passée via `PLAYWRIGHT_BASE_URL`
+- [x] **Task 3 — Smoke contre preview** (AC: #7)
+  - [ ] 3.1 Manuel : ouvrir URL desktop + mobile (après déploiement)
+  - [x] 3.2 Workflow `preview-smoke.yml` qui se déclenche après preview deploy
+  - [x] 3.3 Variable preview URL passée via `PLAYWRIGHT_BASE_URL`
 
-- [ ] **Task 4 — Lighthouse audit** (AC: #8)
-  - [ ] 4.1 `pnpm dlx unlighthouse --site <preview-url>` ou Lighthouse CI dans GHA
-  - [ ] 4.2 Documenter scores
-  - [ ] 4.3 Si échec score : analyser, ouvrir une issue plutôt que bloquer
+- [x] **Task 4 — Lighthouse audit** (AC: #8)
+  - [x] 4.1 Commande `unlighthouse` documentée dans le runbook
+  - [ ] 4.2 Documenter scores réels (après premier déploiement preview)
+  - [x] 4.3 Stratégie documentée : ouvrir une issue si échec, ne pas bloquer merge Epic 1
 
-- [ ] **Task 5 — Doc + dev smoke** (AC: #9, #10)
-  - [ ] 5.1 `docs/runbooks/preview-deployment.md`
-  - [ ] 5.2 Script `pnpm smoke` dans package.json (`tsc --noEmit && eslint . && next build && playwright test smoke --project=chromium`)
+- [x] **Task 5 — Doc + dev smoke** (AC: #9, #10)
+  - [x] 5.1 `docs/runbooks/preview-deployment.md`
+  - [x] 5.2 Script `pnpm smoke` dans package.json
 
 ## Dev Notes
 
@@ -134,6 +134,32 @@ Pour cette story, on accepte que le smoke contre preview utilise la DB prod (ave
 ## Dev Agent Record
 
 ### Agent Model Used
+claude-sonnet-4-6
+
 ### Debug Log References
+Aucun blocage critique. Notes :
+- La page `/` est un placeholder "coming soon" (Epic 2 posera le sélecteur paroisse) — l'assertion AC-1 §1 sur le sélecteur est donc omise pour Epic 1.
+- `@axe-core/playwright@4.11.3` installé sans conflit.
+- L'alias projet `chromium` ajouté à `playwright.config.ts` pour le script `pnpm smoke`.
+- Task 2 (push + PR) déléguée au développeur : la branche `feat/epic-1-complete` est créée localement, le commit des stories 1.16/1.17/1.18 et le push restent à faire.
+- Tasks 3.1 (validation manuelle sur device réel) et 4.2 (scores Lighthouse réels) ne peuvent être réalisées qu'après le premier déploiement preview — elles restent non cochées.
+
 ### Completion Notes List
+- `components/navbar/navbar-shell.tsx` : ajout de `data-mounted-at` via `useEffect([], [])` — permet de détecter tout re-mount de la navbar pendant la navigation.
+- `tests/e2e/smoke.spec.ts` : 16 tests couvrant les 9 steps AC-1, long tasks, LCP, bundle size, et axe-core sur 4 pages publiques.
+- `playwright.config.ts` : ajout projet alias `chromium` pour `pnpm smoke`.
+- `package.json` : script `pnpm smoke` = typecheck + lint + build prod + smoke Chromium.
+- `.github/workflows/preview-smoke.yml` : workflow déclenché après `preview.yml`, résout l'URL depuis le commentaire bot PR, run smoke + commente le résultat.
+- `docs/runbooks/preview-deployment.md` : guide complet ouverture PR, lecture logs, debug, Lighthouse audit.
+
 ### File List
+- `components/navbar/navbar-shell.tsx` (modifié — ajout data-mounted-at)
+- `tests/e2e/smoke.spec.ts` (créé)
+- `playwright.config.ts` (modifié — alias chromium)
+- `package.json` (modifié — script pnpm smoke)
+- `pnpm-lock.yaml` (modifié — @axe-core/playwright)
+- `.github/workflows/preview-smoke.yml` (créé)
+- `docs/runbooks/preview-deployment.md` (créé)
+
+## Change Log
+- 2026-05-08 : Implémentation story 1.18 — smoke E2E Epic 1, workflow preview-smoke, runbook preview deployment, script pnpm smoke, data-mounted-at navbar.

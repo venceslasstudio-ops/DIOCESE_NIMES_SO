@@ -4,7 +4,49 @@ import { updateSession } from '@/lib/supabase/middleware'
 
 const ADMIN_ROLES = new Set(['super-admin', 'pretre', 'contributeur', 'moderateur'])
 
+// Routes qui nécessitent une session utilisateur active (app frontend).
+const PROTECTED_PREFIXES = [
+  '/parametres',
+  '/notifications',
+  '/communaute/messagerie',
+  '/onboarding',
+]
+
 const REQUEST_ID_HEADER = 'x-request-id'
+
+// Chemins exclus du mode maintenance (admin + health + api interne)
+// /api/globals/ doit être exclue car checkMaintenanceEnabled la fetch — évite la boucle infinie
+const MAINTENANCE_BYPASS = [
+  '/admin',
+  '/api/health',
+  '/api/maintenance-status',
+  '/api/globals/',
+  '/maintenance',
+]
+
+// Cache maintenance per-isolate (best-effort — réinitialisé lors d'un cold start)
+let maintenanceCache: { enabled: boolean; at: number } | null = null
+const MAINTENANCE_CACHE_TTL = 60_000
+
+async function checkMaintenanceEnabled(baseUrl: string): Promise<boolean> {
+  if (maintenanceCache && Date.now() - maintenanceCache.at < MAINTENANCE_CACHE_TTL) {
+    return maintenanceCache.enabled
+  }
+  try {
+    const res = await fetch(`${baseUrl}/api/globals/settings`, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(3000),
+    })
+    if (!res.ok) return false
+    const data = (await res.json()) as { enableMaintenance?: boolean }
+    const enabled = data.enableMaintenance ?? false
+    maintenanceCache = { enabled, at: Date.now() }
+    return enabled
+  } catch {
+    // Fail-open : en cas d'erreur, pas de maintenance forcée
+    return false
+  }
+}
 
 /**
  * Middleware Next.js — refresh la session Supabase à chaque requête, et
@@ -25,8 +67,34 @@ export async function middleware(request: NextRequest) {
   // Génère un requestId unique par requête — jamais depuis le client (log injection)
   const requestId = crypto.randomUUID()
 
+  // Mode maintenance — vérification avant toute autre logique (sauf bypass)
+  // startsWith(p + '/') évite que '/maintenance-foo' bypasse à cause de '/maintenance'
+  const bypassMaintenance = MAINTENANCE_BYPASS.some(
+    (p) => pathname === p || pathname.startsWith(p + '/'),
+  )
+  if (!bypassMaintenance) {
+    const baseUrl = request.nextUrl.origin
+    const inMaintenance = await checkMaintenanceEnabled(baseUrl)
+    if (inMaintenance) {
+      const maintenanceUrl = request.nextUrl.clone()
+      maintenanceUrl.pathname = '/maintenance'
+      maintenanceUrl.search = ''
+      return NextResponse.redirect(maintenanceUrl, { status: 302 })
+    }
+  }
+
   // Refresh session pour toutes les routes (sauf assets) → cookie à jour
   const { response, user } = await updateSession(request)
+
+  // Garde routes frontend protégées → redirect /connexion?next=<pathname>
+  const isProtectedFrontend = PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))
+  if (isProtectedFrontend && !user) {
+    const loginUrl = request.nextUrl.clone()
+    loginUrl.pathname = '/connexion'
+    loginUrl.search = ''
+    loginUrl.searchParams.set('next', pathname)
+    return NextResponse.redirect(loginUrl)
+  }
 
   // Garde admin
   if (pathname.startsWith('/admin') && !pathname.startsWith('/admin-login')) {
@@ -48,6 +116,8 @@ export async function middleware(request: NextRequest) {
   }
 
   response.headers.set(REQUEST_ID_HEADER, requestId)
+  // Propagation vers les Server Components via headers() (mécanisme Next.js x-middleware-request-*)
+  response.headers.set(`x-middleware-request-${REQUEST_ID_HEADER}`, requestId)
   return response
 }
 

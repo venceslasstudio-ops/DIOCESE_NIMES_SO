@@ -1,12 +1,15 @@
 import type { Metadata, Viewport } from 'next'
 import { Geist, Playfair_Display } from 'next/font/google'
+import { headers } from 'next/headers'
 import Script from 'next/script'
 import type { ReactNode } from 'react'
 
+import { GlobalErrorListener } from '../../components/global-error-listener'
 import { NavbarShell } from '../../components/navbar/navbar-shell'
 import { OfflineBanner } from '../../components/pwa/offline-banner'
 import { ServiceWorkerRegister } from '../../components/pwa/sw-register'
 import { UpdateBanner } from '../../components/pwa/update-banner'
+import { Toaster } from '../../components/ui/sonner'
 import { getEnv } from '../../lib/env'
 import { getBranding } from '../../lib/payload/getBranding'
 import { appleSplashScreens } from '../../lib/pwa/apple-splash-screens'
@@ -66,6 +69,9 @@ export default async function FrontendLayout({ children }: { children: ReactNode
   const plausibleDomain = env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN
   const plausibleHost = env.NEXT_PUBLIC_PLAUSIBLE_API_HOST
 
+  const headersList = await headers()
+  const pageRequestId = headersList.get('x-request-id') ?? crypto.randomUUID()
+
   const branding = await getBranding().catch(() => null)
   const primaryOverride =
     branding?.colorPrimaryOverride && HEX_RE.test(branding.colorPrimaryOverride)
@@ -86,6 +92,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
   return (
     <html lang="fr" suppressHydrationWarning className={`${playfair.variable} ${geist.variable}`}>
       <head>
+        <meta name="x-request-id" content={pageRequestId} />
         <script
           suppressHydrationWarning
           dangerouslySetInnerHTML={{
@@ -116,6 +123,8 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         </main>
         <NavbarShell />
         <ServiceWorkerRegister />
+        <GlobalErrorListener />
+        <Toaster />
         {plausibleDomain ? (
           <Script
             defer

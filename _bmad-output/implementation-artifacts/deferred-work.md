@@ -103,6 +103,18 @@ Autres reports :
 ## Deferred from: code review of story-1.11 fresh review (2026-05-07)
 - Le script `test:e2e` est encore un stub jusqu'à la story 1.15 ; l'AC-10 ne peut pas être exécuté maintenant.
 
+## Deferred from: code review of 1-16-error-boundaries-logging-404-500 (2026-05-07)
+
+- **W1 — `maintenanceCache` stale entre cold starts Cloudflare** : limitation inhérente aux isolates edge, le cache 60s peut retarder la désactivation de la maintenance après un cold start. Non contournable sans KV/Durable Object.
+- **W2 — Rate limiter LRU réinitialisé à chaque cold start** : en serverless, l'état in-memory est perdu. Le rate-limit est best-effort et acceptable pour ce cas d'usage.
+- **W3 — Liens paroisses sur page offline non pré-cachés dans le SW** : les routes `/paroisses/[slug]` ajoutées dans `offline/page.tsx` ne sont pas dans la stratégie de cache SW. Liens inutilisables hors ligne. À traiter lors du renforcement du SW (story 2.x ou 9.x).
+- **W4 — Sentry log absent sur la page 404** : explicitement délégué à story 9.1 (Sentry integration).
+- **W5 — `extra` avec références circulaires — JSON.stringify silencieux** : si `ctx.extra` contient des références circulaires, le fetch est silencieusement droppé. Cas extrême, logging failure already silenced by design.
+- **W6 — Erreurs throttlées après MAX_ERRORS silencieusement perdues** : comportement throttle by design. Opérateurs peuvent rater des error storms. Envisager un counter Logtail dédié dans une future story hardening.
+- **W7 — Race condition TTL LRUCache entre `.get()` et `.set()`** : théorique sur requêtes concurrentes identiques. Non bloquant pour les volumes attendus.
+- **W8 — Pas de test E2E pour le pipeline complet client-throw → POST `/api/logs/client-error`** : le test intégration unitaire couvre le handler en isolation. Full E2E (throw en browser → intercept network) complexe à mettre en place ; à ajouter en story 9.10 (acceptance tests finaux).
+- **W9 — Pas de header `Retry-After` sur la redirection 302 maintenance** : nice-to-have pour les crawlers et monitoring. À ajouter si UptimeRobot signale des faux positifs.
+
 ## Deferred from: code review of 1-9-payload-types-lib-helpers (2026-05-07)
 
 - `_serialize` laisse passer les instances de classes custom (prototype ≠ Object.prototype) sans sérialisation — by design pour v1, documenter dans le JSDoc quand la feature nécessitera des types custom.

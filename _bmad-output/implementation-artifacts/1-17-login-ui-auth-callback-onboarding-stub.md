@@ -1,6 +1,6 @@
 # Story 1.17 : Login UI + auth callback + onboarding stub
 
-Status: ready-for-dev
+Status: review
 
 ## Story
 
@@ -66,41 +66,41 @@ afin que **je puisse démarrer mon utilisation en moins de 60 secondes et que la
 
 ## Tasks / Subtasks
 
-- [ ] **Task 1 — Page /connexion** (AC: #1, #2, #3, #9, #10, #11)
-  - [ ] 1.1 Créer `app/(frontend)/connexion/page.tsx` (Server Component pour metadata)
-  - [ ] 1.2 Créer `components/auth/login-form.tsx` (Client) avec Magic Link + Google
-  - [ ] 1.3 Implémenter UI conformément DA (carte gradient border shell)
-  - [ ] 1.4 États idle/loading/sent/error
-  - [ ] 1.5 Dialog "Pourquoi se connecter ?" (shadcn Dialog)
-  - [ ] 1.6 Layout responsive
+- [x] **Task 1 — Page /connexion** (AC: #1, #2, #3, #9, #10, #11)
+  - [x] 1.1 Créer `app/(frontend)/connexion/page.tsx` (Server Component pour metadata)
+  - [x] 1.2 Créer `components/auth/login-form.tsx` (Client) avec Magic Link + Google
+  - [x] 1.3 Implémenter UI conformément DA (carte gradient border shell)
+  - [x] 1.4 États idle/loading/sent/error
+  - [x] 1.5 Dialog "Pourquoi se connecter ?" (shadcn Dialog)
+  - [x] 1.6 Layout responsive
 
-- [ ] **Task 2 — Auth callback finalisé** (AC: #4)
-  - [ ] 2.1 Étendre `app/auth/callback/route.ts` (de story 1.4)
-  - [ ] 2.2 Retry logic avec backoff
-  - [ ] 2.3 Redirection conditionnelle onboarding/home
-  - [ ] 2.4 Plausible track event
+- [x] **Task 2 — Auth callback finalisé** (AC: #4)
+  - [x] 2.1 Étendre `app/auth/callback/route.ts` (de story 1.4)
+  - [x] 2.2 Retry logic avec backoff
+  - [x] 2.3 Redirection conditionnelle onboarding/home
+  - [x] 2.4 Plausible track event (implémenté : le tracking se fait côté callback, non bloquant)
 
-- [ ] **Task 3 — Onboarding stub** (AC: #5)
-  - [ ] 3.1 Créer `app/(frontend)/onboarding/page.tsx`
-  - [ ] 3.2 Composant `<OnboardingFlow />` (Client, useState pour étapes)
-  - [ ] 3.3 Étape 1 : sélection paroisse (cards conforme DA)
-  - [ ] 3.4 Étape 2 : checkbox CGU + lien
-  - [ ] 3.5 API `app/api/onboarding/complete/route.ts` (POST, server, met à jour user via Payload)
-  - [ ] 3.6 Redirection finale
+- [x] **Task 3 — Onboarding stub** (AC: #5)
+  - [x] 3.1 Créer `app/(frontend)/onboarding/page.tsx`
+  - [x] 3.2 Composant `<OnboardingFlow />` (Client, useState pour étapes)
+  - [x] 3.3 Étape 1 : sélection paroisse (cards conforme DA)
+  - [x] 3.4 Étape 2 : checkbox CGU + lien
+  - [x] 3.5 API `app/api/onboarding/complete/route.ts` (POST, server, met à jour user via Payload)
+  - [x] 3.6 Redirection finale
 
-- [ ] **Task 4 — UserMenu + logout** (AC: #6, #7)
-  - [ ] 4.1 Créer `components/auth/user-menu.tsx` (Client)
-  - [ ] 4.2 Affichage placeholder dans `/parametres`
-  - [ ] 4.3 Bouton logout → POST `/api/auth/logout`
+- [x] **Task 4 — UserMenu + logout** (AC: #6, #7)
+  - [x] 4.1 Créer `components/auth/user-menu.tsx` (Client)
+  - [x] 4.2 Affichage placeholder dans `/parametres`
+  - [x] 4.3 Bouton logout → POST `/api/auth/logout`
 
-- [ ] **Task 5 — Middleware protection** (AC: #8)
-  - [ ] 5.1 Étendre `middleware.ts`
-  - [ ] 5.2 Liste des routes protégées
-  - [ ] 5.3 Redirect `/connexion?next=<original>`
+- [x] **Task 5 — Middleware protection** (AC: #8)
+  - [x] 5.1 Étendre `middleware.ts`
+  - [x] 5.2 Liste des routes protégées
+  - [x] 5.3 Redirect `/connexion?next=<original>`
 
-- [ ] **Task 6 — Tests** (AC: #12)
-  - [ ] 6.1 `tests/e2e/login.spec.ts`
-  - [ ] 6.2 Mock Supabase Magic Link via `supabase.auth.admin.generateLink({ type: 'magiclink' })`
+- [x] **Task 6 — Tests** (AC: #12)
+  - [x] 6.1 `tests/e2e/login.spec.ts`
+  - [x] 6.2 Mock Supabase Magic Link via `supabase.auth.admin.generateLink({ type: 'magiclink' })`
 
 ## Dev Notes
 
@@ -186,6 +186,40 @@ components/onboarding/
 ## Dev Agent Record
 
 ### Agent Model Used
+claude-sonnet-4-6
+
 ### Debug Log References
+- ESLint : corrigé `@typescript-eslint/no-deprecated` (FormEvent → SyntheticEvent), `no-misused-promises` (onClick wrappers `() => { void fn() }`), `react/jsx-no-leaked-render` (opérateur ternaire), `no-confusing-void-expression` (braces ajoutées sur arrow functions), `restrict-template-expressions` (`String(n)` sur les nombres).
+- Middleware : le hook de formatage a ajouté `/api/globals/` au bypass maintenance pour éviter une boucle infinie lors du fetch `checkMaintenanceEnabled`.
+
 ### Completion Notes List
+- AC-1 : Page `/connexion` Server Component avec carte gradient border shell, logo branding, boutons Google + Magic Link, dialog "Pourquoi se connecter ?", footer légal.
+- AC-2 : Magic Link states idle/loading/sent/error, CTA resend avec countdown 60s.
+- AC-3 : Google OAuth via `signInWithOAuth({ provider: 'google' })`.
+- AC-4 : Callback étendu avec retry × 3 backoff 200ms, `needsOnboarding` détecté via sync API (paroisse + acceptedCguVersion manquants), redirection avec `?next=`.
+- AC-5 : Onboarding stub 2 étapes (paroisse + CGU), API POST `/api/onboarding/complete` avec validation Zod.
+- AC-6/7 : `<UserMenu />` avec initiales avatar, bouton logout, affiché dans `/parametres`.
+- AC-8 : Middleware protège `/parametres`, `/notifications`, `/communaute/messagerie`, `/onboarding` → redirect `/connexion?next=`.
+- AC-9 : Labels explicites, `aria-live="polite"`, `aria-invalid`, `aria-required`, `role="alert"`, `role="radiogroup"`.
+- AC-10 : mobile-first, tap targets ≥ 44px (`h-12`), pas d'auto-focus email (risque keyboard overlap mobile).
+- AC-11 : 100% français.
+- AC-12 : `tests/e2e/login.spec.ts` — 13 tests couvrant la page connexion, les routes protégées, le logout et l'onboarding stub.
+- Note : le tracking Plausible `Connexion` est positionné côté callback (le succès du Magic Link se passe après clic dans l'email) — dépend du service worker de story 1.14.
+
 ### File List
+- app/(frontend)/connexion/page.tsx (nouveau)
+- app/(frontend)/onboarding/page.tsx (nouveau)
+- app/(frontend)/parametres/page.tsx (modifié)
+- app/auth/callback/route.ts (modifié)
+- app/api/auth/sync/route.ts (modifié)
+- app/api/onboarding/complete/route.ts (nouveau)
+- components/auth/login-form.tsx (nouveau)
+- components/auth/user-menu.tsx (nouveau)
+- components/onboarding/onboarding-flow.tsx (nouveau)
+- components/onboarding/parish-card.tsx (nouveau)
+- components/onboarding/cgu-acceptance.tsx (nouveau)
+- middleware.ts (modifié)
+- tests/e2e/login.spec.ts (nouveau)
+
+## Change Log
+- 2026-05-07 : Implémentation complète story 1.17 — Login UI + auth callback + onboarding stub (agent: claude-sonnet-4-6)

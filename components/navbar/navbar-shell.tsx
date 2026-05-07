@@ -182,6 +182,12 @@ export function NavbarShell() {
   itemsRef.current = TABS
   tintColorRef.current = parseColor(ACTIVE_COLOR)
 
+  /* ── Mount timestamp (test: navbar must never re-mount during navigation) */
+  useEffect(() => {
+    const nav = containerRef.current
+    if (nav) nav.setAttribute('data-mounted-at', String(Date.now()))
+  }, [])
+
   /* ── prefers-reduced-motion observer ─────────────────────────────────── */
   useEffect(() => {
     if (typeof window === 'undefined') return

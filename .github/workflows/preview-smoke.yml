@@ -1,0 +1,176 @@
+name: Smoke E2E sur preview
+
+# Déclenché par le workflow preview.yml après un déploiement réussi.
+# Reçoit l'URL preview via workflow_run outputs ou comme input explicite.
+
+on:
+  workflow_run:
+    workflows: ['Preview Deploy']
+    types: [completed]
+
+  # Déclenchement manuel pour tester une URL preview spécifique
+  workflow_dispatch:
+    inputs:
+      preview_url:
+        description: 'URL preview Cloudflare Pages (ex: https://abc123.paroisse-nimes-sud-ouest.pages.dev)'
+        required: true
+        type: string
+
+concurrency:
+  group: preview-smoke-${{ github.run_id }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '20'
+  PNPM_VERSION: '11.0.7'
+
+jobs:
+  smoke-preview:
+    name: Smoke E2E contre URL preview
+    if: >
+      (github.event_name == 'workflow_dispatch') ||
+      (github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-smoke-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Install Playwright browsers (Chromium)
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+
+      # Résolution de l'URL preview :
+      # 1. Si déclenché manuellement → utiliser l'input
+      # 2. Si déclenché par workflow_run → récupérer l'URL depuis les artifacts du déploiement
+      - name: Resolve preview URL
+        id: resolve-url
+        uses: actions/github-script@v7
+        with:
+          script: |
+            if (context.eventName === 'workflow_dispatch') {
+              const url = core.getInput('preview_url');
+              core.setOutput('url', url);
+              core.info(`URL (manual input): ${url}`);
+              return;
+            }
+            // Via workflow_run : chercher l'URL dans les commentaires de la PR associée
+            const sha = context.payload.workflow_run.head_sha;
+            const { data: prs } = await github.rest.repos.listPullRequestsAssociatedWithCommit({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              commit_sha: sha,
+            });
+            if (prs.length === 0) {
+              core.setFailed('Aucune PR associée à ce commit — impossible de résoudre l\'URL preview.');
+              return;
+            }
+            const prNumber = prs[0].number;
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: prNumber,
+            });
+            const previewComment = comments.find(
+              (c) => c.user?.type === 'Bot' && c.body?.includes('Preview disponible'),
+            );
+            if (!previewComment) {
+              core.setFailed('Commentaire preview non trouvé sur la PR — le déploiement a-t-il réussi ?');
+              return;
+            }
+            // Extraire l'URL de la forme "→ https://..."
+            const match = previewComment.body?.match(/→\s*(https?:\/\/[^\s]+)/);
+            if (!match) {
+              core.setFailed('URL preview introuvable dans le commentaire bot.');
+              return;
+            }
+            core.setOutput('url', match[1]);
+            core.info(`URL résolue depuis PR #${prNumber}: ${match[1]}`);
+
+      - name: Run smoke E2E contre preview
+        env:
+          BASE_URL: ${{ steps.resolve-url.outputs.url }}
+          PLAYWRIGHT_BASE_URL: ${{ steps.resolve-url.outputs.url }}
+        run: |
+          echo "🧪 Smoke test contre : $BASE_URL"
+          pnpm exec playwright test tests/e2e/smoke.spec.ts --project=chromium
+        timeout-minutes: 10
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-preview-report-${{ github.run_id }}
+          path: playwright-report/
+          retention-days: 7
+
+      - name: Commenter résultat smoke sur la PR
+        if: always() && github.event_name == 'workflow_run'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const success = '${{ job.status }}' === 'success';
+            const url = '${{ steps.resolve-url.outputs.url }}';
+            const icon = success ? '✅' : '❌';
+            const label = success ? 'Smoke E2E passé' : 'Smoke E2E échoué';
+            const sha = context.payload.workflow_run.head_sha;
+
+            const { data: prs } = await github.rest.repos.listPullRequestsAssociatedWithCommit({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              commit_sha: sha,
+            });
+            if (prs.length === 0) return;
+
+            const body = [
+              `${icon} **${label}** sur la preview :`,
+              '',
+              `→ ${url}`,
+              '',
+              `_Commit \`${sha.slice(0, 7)}\` — [voir le rapport](https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${{ github.run_id }})_`,
+            ].join('\n');
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: prs[0].number,
+            });
+            const existing = comments.find(
+              (c) => c.user?.type === 'Bot' && c.body?.includes('Smoke E2E'),
+            );
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: prs[0].number,
+                body,
+              });
+            }
