@@ -24,7 +24,7 @@
 #   - done: Retrospective has been completed
 
 generated: 2026-05-07
-last_updated: 2026-05-07  # Stories 1-10 et 1-11 done après code review
+last_updated: 2026-05-07  # 1-15 done après code review
 project: DIOCESE_NIMES_SO_PLATEFORME
 project_key: NOKEY
 tracking_system: file-system
@@ -46,10 +46,10 @@ development_status:
   1-9-payload-types-lib-helpers: done
   1-10-liquid-glass-navbar-fallback-css: done
   1-11-zero-freeze-tab-navigation-prefetch: done
-  1-12-pwa-shell-manifest-sw-icons: in-progress
-  1-13-cicd-cloudflare-pages-github-actions: ready-for-dev
-  1-14-provisioning-resend-plausible-vapid-logtail: ready-for-dev
-  1-15-test-infrastructure-vitest-playwright-coverage: ready-for-dev
+  1-12-pwa-shell-manifest-sw-icons: done
+  1-13-cicd-cloudflare-pages-github-actions: done
+  1-14-provisioning-resend-plausible-vapid-logtail: done
+  1-15-test-infrastructure-vitest-playwright-coverage: done
   1-16-error-boundaries-logging-404-500: ready-for-dev
   1-17-login-ui-auth-callback-onboarding-stub: ready-for-dev
   1-18-smoke-e2e-first-preview-deploy: ready-for-dev

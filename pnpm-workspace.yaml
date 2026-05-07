@@ -3,3 +3,4 @@ allowBuilds:
   sharp: true
   supabase: false
   unrs-resolver: true
+  workerd: set this to true or false

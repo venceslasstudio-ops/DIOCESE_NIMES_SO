@@ -1,0 +1,126 @@
+name: Production Deploy
+
+on:
+  push:
+    tags: ['v*']
+
+# Permissions minimales : lecture du repo + déploiement.
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '20'
+  PNPM_VERSION: '11.0.7'
+
+jobs:
+  ci-gate:
+    name: CI must pass on tagged commit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Le tag v* est censé être posé sur un commit déjà mergé sur main donc déjà passé par ci.yml.
+      # Ce job sert de gate explicite : la branch protection main + status checks
+      # garantissent qu'on ne tag jamais un commit cassé.
+      - name: Confirm tag points to main
+        run: |
+          git fetch origin main --depth=50
+          if ! git merge-base --is-ancestor "${GITHUB_SHA}" origin/main; then
+            echo "::error::Le tag ${GITHUB_REF_NAME} ne pointe pas vers un commit présent sur main."
+            exit 1
+          fi
+          echo "Tag ${GITHUB_REF_NAME} -> commit ${GITHUB_SHA} ✅"
+
+  migrate:
+    name: Run Payload migrations on prod DB
+    needs: ci-gate
+    runs-on: ubuntu-latest
+    # Concurrency au niveau migrate aussi : jamais 2 migrations en parallèle.
+    concurrency:
+      group: production-migrate
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Apply migrations
+        run: pnpm payload:migrate
+        env:
+          # Migrations utilisent le pooler session (port 5432) — supporte les transactions DDL.
+          DATABASE_URL: ${{ secrets.DATABASE_URL_MIGRATE }}
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+          NEXT_PUBLIC_SITE_URL: https://nimes-sud.catholique.fr
+
+  deploy:
+    name: Deploy to Cloudflare Pages (production)
+    needs: migrate
+    runs-on: ubuntu-latest
+    # Environment "production" requiert approval manuel (configuré côté repo).
+    environment:
+      name: production
+      url: https://nimes-sud.catholique.fr
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Cache Next.js build
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('**.[jt]s', '**.[jt]sx') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+
+      - name: Build for Cloudflare Pages
+        run: pnpm build:cf
+        env:
+          NODE_ENV: production
+          NEXT_PUBLIC_SITE_URL: https://nimes-sud.catholique.fr
+          # Le DATABASE_URL injecté ici (build) reste anodin : Payload n'ouvre pas de
+          # connexion au build. Les valeurs réelles sont injectées par Cloudflare au runtime.
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+
+      - name: Deploy to Cloudflare Pages (production)
+        id: deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy .vercel/output/static --project-name=paroisse-nimes-sud-ouest --branch=main --commit-hash=${{ github.sha }}
+
+      - name: Smoke test /api/health
+        run: |
+          set -e
+          for i in 1 2 3 4 5; do
+            if curl -fsS --max-time 10 "https://nimes-sud.catholique.fr/api/health" -o /dev/null; then
+              echo "✅ Smoke test ok"
+              exit 0
+            fi
+            echo "Tentative $i échouée, retry dans 10s..."
+            sleep 10
+          done
+          echo "::error::Smoke test failed après 5 tentatives — envisager un rollback (cf. docs/runbooks/rollback.md)."
+          exit 1

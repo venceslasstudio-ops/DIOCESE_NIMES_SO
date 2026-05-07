@@ -1,5 +1,8 @@
 # Paroisse Nîmes Sud-Ouest
 
+![CI](https://github.com/venceslas-studio/DIOCESE_NIMES_SO_PLATEFORME/actions/workflows/ci.yml/badge.svg)
+![Coverage](https://img.shields.io/badge/coverage-97%25-brightgreen)
+
 Webapp PWA communautaire pour les 5 paroisses de l'ensemble Nîmes Sud-Ouest
 (Bethléem, Notre-Dame des Enfants, Caissargues, Saint-Pierre, Saint-Césaire).
 Sous-projet du diocèse de Nîmes (nimes-catholique.fr).

@@ -265,9 +265,10 @@ export function NavbarShell() {
         pillRef.current.style.width = `${sw.current}px`
       }
 
+      const effW = sw.current * morphScaleX
+      const effH = PILL_HEIGHT * morphScaleY
+
       if (activeClipRef.current) {
-        const effW = sw.current * morphScaleX
-        const effH = PILL_HEIGHT * morphScaleY
         const cw = navWidthRef.current
         const effLeft = sx.current - effW / 2
         const effTop = (NAV_HEIGHT - effH) / 2
@@ -276,6 +277,30 @@ export function NavbarShell() {
         const effRadius = Math.min(effW, effH) / 2
         // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
         activeClipRef.current.style.clipPath = `inset(${effTop}px ${effRight}px ${effBottom}px ${effLeft}px round ${effRadius}px)`
+      }
+
+      // Fade inactive items' content where the pill covers them. Without
+      // this, the gray (regular weight) labels show through the dark
+      // (semibold) active labels because identical start positions still
+      // produce different glyph x-positions across font weights — leaving a
+      // visible "ghost" of the inactive label peeking out from under the
+      // pill. We fade the inner icon + label, not the <a> itself, so the
+      // focus-visible ring stays intact for keyboard users.
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      const cRect = container!.getBoundingClientRect()
+      const pillLeft = sx.current - effW / 2
+      const pillRight = sx.current + effW / 2
+      for (const btn of itemRefs.current) {
+        if (!btn) continue
+        const bRect = btn.getBoundingClientRect()
+        const tabLeft = bRect.left - cRect.left
+        const tabRight = tabLeft + bRect.width
+        const overlap = Math.max(0, Math.min(pillRight, tabRight) - Math.max(pillLeft, tabLeft))
+        const ratio = bRect.width > 0 ? overlap / bRect.width : 0
+        const opacity = String(1 - ratio)
+        for (const child of Array.from(btn.children)) {
+          ;(child as HTMLElement).style.opacity = opacity
+        }
       }
     }
 
@@ -407,6 +432,14 @@ export function NavbarShell() {
       ro.disconnect()
       motion.destroy()
       renderer.destroy()
+      // Reset any opacity we set on inactive items so a fallback to CSS-only
+      // rendering doesn't leave the active tab invisible.
+      for (const btn of itemRefs.current) {
+        if (!btn) continue
+        for (const child of Array.from(btn.children)) {
+          ;(child as HTMLElement).style.opacity = ''
+        }
+      }
     }
   }, [useWebgl])
 

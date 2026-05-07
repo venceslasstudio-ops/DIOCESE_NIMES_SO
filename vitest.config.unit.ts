@@ -1,0 +1,76 @@
+import { defineConfig } from 'vitest/config'
+import tsconfigPaths from 'vite-tsconfig-paths'
+import path from 'path'
+
+export default defineConfig({
+  plugins: [tsconfigPaths()],
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, '.'),
+      // server-only is a Next.js RSC guard that doesn't exist in this pnpm
+      // workspace (it's a Next.js peer dep loaded by the framework, not us).
+      // Alias it to an empty stub so Vite can resolve the import.
+      'server-only': path.resolve(__dirname, 'tests/mocks/server-only.ts'),
+    },
+  },
+  // Tailwind 4 uses a string-based PostCSS plugin (`'@tailwindcss/postcss'`)
+  // which Vite 5 rejects during initialization. Unit tests don't process CSS,
+  // so we override with an empty config to skip the auto-detection.
+  css: {
+    postcss: { plugins: [] },
+  },
+  test: {
+    name: 'unit',
+    environment: 'jsdom',
+    include: ['lib/**/*.test.ts', 'lib/**/*.test.tsx', 'components/**/*.test.tsx'],
+    setupFiles: ['./tests/setup.ts'],
+    globals: false,
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html', 'lcov'],
+      // Explicit include: only measure lib/ source files.
+      // components/** threshold applies once component tests are written (story 2+).
+      // Avoids false negatives from collections/, migrations/, emails/,
+      // .agents/skills/**, etc. that are legitimately not unit-tested.
+      include: ['lib/**/*.ts', 'lib/**/*.tsx'],
+      exclude: [
+        'node_modules/**',
+        '.next/**',
+        '_bmad*/**',
+        'tests/**',
+        '*.test.ts',
+        '*.test.tsx',
+        // Infrastructure / plumbing (tested indirectly via integration / E2E)
+        'lib/supabase/**',
+        'lib/auth/requireAuth.ts',
+        'lib/auth/supabaseStrategy.ts',
+        'lib/email/**',
+        'lib/analytics/**',
+        'lib/push/**',
+        'lib/logger.ts',
+        'lib/db/**',
+        'lib/env.ts',
+        'lib/payload/getBranding.ts',
+        'lib/payload/getLegalTexts.ts',
+        'lib/payload/getParoisses.ts',
+        'lib/payload/getSettings.ts',
+        'lib/payload/getPayloadHMR.ts',
+        'lib/payload/index.ts',
+        'lib/payload/types.ts',
+        'lib/pwa/**',
+        'lib/navbar/usePrefetchAllTabs.ts',
+        'lib/aelf/**',
+      ],
+      thresholds: {
+        lines: 70,
+        functions: 70,
+        branches: 70,
+        'lib/**': { lines: 90, functions: 90, branches: 90 },
+        // hooks/** threshold: 85% — activé dès qu'un hook a des tests (story 2+)
+        // 'hooks/**': { lines: 85, functions: 85, branches: 85 },
+        // components/** threshold: 60% — activé en story 2+ avec tests composants
+        // 'components/**': { lines: 60, functions: 60, branches: 60 },
+      },
+    },
+  },
+})

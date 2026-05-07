@@ -1,6 +1,6 @@
 {
   "name": "Paroisse Nîmes Sud-Ouest",
-  "short_name": "Nîmes Sud-Ouest Catho",
+  "short_name": "Diocèse NSO",
   "description": "La vie des 5 paroisses catholiques de Nîmes Sud-Ouest — Annonces, Prier, Communauté, Horaires.",
   "start_url": "/",
   "id": "/",
@@ -12,30 +12,6 @@
   "dir": "ltr",
   "categories": ["lifestyle", "social"],
   "icons": [
-    {
-      "src": "/icons/manifest-icon-192.maskable.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/manifest-icon-192.maskable.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "/icons/manifest-icon-512.maskable.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/manifest-icon-512.maskable.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
     {
       "src": "/icons/icon-48.png",
       "sizes": "48x48",
@@ -60,6 +36,30 @@
       "src": "/icons/icon-168.png",
       "sizes": "168x168",
       "type": "image/png"
+    },
+    {
+      "src": "/icons/manifest-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/manifest-icon-192.maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/manifest-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/manifest-icon-512.maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/icons/icon-1024.png",
@@ -124,7 +124,7 @@
       "name": "Notifications",
       "short_name": "Notifs",
       "description": "Mes préférences de notifications",
-      "url": "/profil/notifications",
+      "url": "/notifications",
       "icons": [
         {
           "src": "/icons/shortcut-notifications.png",

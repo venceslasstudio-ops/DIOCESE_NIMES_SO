@@ -1,5 +1,16 @@
 # Deferred Work
 
+## Deferred from: code review of 1-15-test-infrastructure-vitest-playwright-coverage (2026-05-07)
+
+- **W01 — detectWebgl SSR branch non testable en jsdom** : `typeof window === 'undefined'` ne peut pas être forcé dans jsdom ; branch SSR exclue de la mesure. Tester via E2E Node context si nécessaire.
+- **W02 — detectWebgl : `WEBGL_debug_renderer_info` extension unavailable path non couvert** : GPU supportant WebGL mais pas l'extension debug → classifié `'webgl'` par défaut. Ajouter un test mock en story 1.17+.
+- **W03 — paginate : contenu cursor non vérifié + ascending sort non testé** : le cursor encode `createdAt__id` mais les tests vérifient seulement la forme `__`. Path tri ascendant (`greater_than`) entièrement non testé.
+- **W04 — sanitize-svg : vecteurs `<use href>` / `<foreignObject>` non testés** : AC-7 ne les mentionne pas ; à ajouter dans le durcissement sécurité story 9.4.
+- **W05 — getCurrentUser : `payload.find` rejection + état Supabase ambigu non couverts** : error+user simultanément ou secondary failure Payload → behavior non spécifié.
+- **W06 — resetDbForE2E sans locking → race condition DB live** : `fullyParallel: true` avec 5 projects peut déclencher plusieurs resets concurrents sur l'instance Supabase partagée. À traiter si des tests E2E deviennent flaky.
+- **W07 — `passWithNoTests: true` dans `vitest.config.integration.ts`** : peut masquer des erreurs de collecte de fichiers. Surveiller lors de l'écriture des premiers tests d'intégration.
+- **W08 — accessControlMultiParoisse : shape du where-filter vérifiée sans les valeurs** : `expect(result).toHaveProperty('paroisse.slug')` ne valide pas que les slugs sont corrects. Renforcer les assertions en story 2.x avec les données fixtures complètes.
+
 ## Deferred from: code review of story-1.3 (2026-05-07)
 
 - Sharp incompatible Cloudflare Workers — sera traité par story 1.13 (loader Cloudflare Image Resizing + Supabase Storage transformations).
