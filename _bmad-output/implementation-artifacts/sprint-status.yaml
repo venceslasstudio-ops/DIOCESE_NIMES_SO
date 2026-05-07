@@ -1,0 +1,189 @@
+# generated: 2026-05-07
+# last_updated: 2026-05-07
+# project: DIOCESE_NIMES_SO_PLATEFORME
+# project_key: NOKEY
+# tracking_system: file-system
+# story_location: _bmad-output/implementation-artifacts
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created in stories folder
+#   - in-progress: Developer actively working on implementation
+#   - review: Ready for code review
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+
+generated: 2026-05-07
+last_updated: 2026-05-07  # Story 1-1 in-progress
+project: DIOCESE_NIMES_SO_PLATEFORME
+project_key: NOKEY
+tracking_system: file-system
+story_location: _bmad-output/implementation-artifacts
+
+development_status:
+  # ─────────────────────────────────────────────────────────────
+  # EPIC 1 : Foundation & Infrastructure
+  # ─────────────────────────────────────────────────────────────
+  epic-1: in-progress
+  1-1-bootstrap-nextjs-typescript-tooling: in-progress
+  1-2-design-tokens-fonts-shadcn: ready-for-dev
+  1-3-bootstrap-payload-cms-postgres-supabase: ready-for-dev
+  1-4-supabase-auth-bridge-payload: ready-for-dev
+  1-5-payload-globals-settings-branding-legal: ready-for-dev
+  1-6-paroisses-collection-seed-5-paroisses: ready-for-dev
+  1-7-utilisateurs-collection-rbac-access-control: ready-for-dev
+  1-8-medias-collection-supabase-storage: ready-for-dev
+  1-9-payload-types-lib-helpers: ready-for-dev
+  1-10-liquid-glass-navbar-fallback-css: ready-for-dev
+  1-11-zero-freeze-tab-navigation-prefetch: ready-for-dev
+  1-12-pwa-shell-manifest-sw-icons: ready-for-dev
+  1-13-cicd-cloudflare-pages-github-actions: ready-for-dev
+  1-14-provisioning-resend-plausible-vapid-logtail: ready-for-dev
+  1-15-test-infrastructure-vitest-playwright-coverage: ready-for-dev
+  1-16-error-boundaries-logging-404-500: ready-for-dev
+  1-17-login-ui-auth-callback-onboarding-stub: ready-for-dev
+  1-18-smoke-e2e-first-preview-deploy: ready-for-dev
+  1-19-documentation-readme-env-onboarding: ready-for-dev
+  epic-1-retrospective: optional
+
+  # ─────────────────────────────────────────────────────────────
+  # EPIC 2 : Paroisses & Annonces & Vie Paroissiale
+  # ─────────────────────────────────────────────────────────────
+  epic-2: backlog
+  2-1-parish-selector-pill-persistent: backlog
+  2-2-annonces-collection-lexical-extraits: backlog
+  2-3-editorial-workflow-draft-review-publish: backlog
+  2-4-feed-annonces-server-component-pagination: backlog
+  2-5-detail-annonce-share-og-metadata: backlog
+  2-6-reactions-emoji-supabase-realtime: backlog
+  2-7-comments-one-level-edit-delete: backlog
+  2-8-report-comment-annonce-moderation-ticket: backlog
+  2-9-badwords-fr-filter-flag-moderation: backlog
+  2-10-vie-paroisse-collection-photo-consent: backlog
+  2-11-vie-paroisse-display-home-rgpd: backlog
+  2-12-notifications-hooks-stub-epic5: backlog
+  epic-2-retrospective: optional
+
+  # ─────────────────────────────────────────────────────────────
+  # EPIC 3 : Prier (AELF + Homélies + Intentions)
+  # ─────────────────────────────────────────────────────────────
+  epic-3: backlog
+  3-1-aelf-client-cache-postgres-fallback: backlog
+  3-2-prier-page-lectures-saint-couleur: backlog
+  3-3-liturgical-calendar-annual-palette: backlog
+  3-4-homelies-collection-audio-transcript: backlog
+  3-5-homelies-list-pagination-filters: backlog
+  3-6-homelie-detail-audio-player-a11y: backlog
+  3-7-intentions-priere-collection-moderation: backlog
+  3-8-intentions-page-form-validated-feed: backlog
+  3-9-intention-of-the-day-home-rotation: backlog
+  3-10-push-notification-new-homelie: backlog
+  epic-3-retrospective: optional
+
+  # ─────────────────────────────────────────────────────────────
+  # EPIC 4 : Communauté
+  # ─────────────────────────────────────────────────────────────
+  epic-4: backlog
+  4-1-evenements-collection-rrule-special-categories: backlog
+  4-2-calendar-custom-mobile-first-rrule: backlog
+  4-3-ics-endpoints-paroisse-liturgique: backlog
+  4-4-event-registration-non-nominative-cancel: backlog
+  4-5-email-confirmation-registration-resend: backlog
+  4-6-groupes-collection-annuaire-mini-page: backlog
+  4-7-missions-benevolat-collection-board: backlog
+  4-8-notification-mission-paroisse-match: backlog
+  4-9-petites-annonces-paroissiens-moderation-renforcee: backlog
+  4-10-messagerie-privee-async-realtime: backlog
+  4-11-moderation-messagerie-block-report: backlog
+  epic-4-retrospective: optional
+
+  # ─────────────────────────────────────────────────────────────
+  # EPIC 5 : Notifications
+  # ─────────────────────────────────────────────────────────────
+  epic-5: backlog
+  5-1-web-push-subscribe-storage: backlog
+  5-2-web-push-send-retry-cleanup: backlog
+  5-3-notification-center-grouped-badge: backlog
+  5-4-notification-preferences-granular: backlog
+  5-5-email-digest-weekly-resend-validation: backlog
+  5-6-ios-not-installed-prompt-email-fallback: backlog
+  5-7-public-newsletter-opt-in-page: backlog
+  5-8-payload-after-change-notification-queue: backlog
+  5-9-cron-wednesday-1800-compose-pilot: backlog
+  5-10-cron-wednesday-2100-final-send: backlog
+  epic-5-retrospective: optional
+
+  # ─────────────────────────────────────────────────────────────
+  # EPIC 6 : Profil, Paramètres & Modération
+  # ─────────────────────────────────────────────────────────────
+  epic-6: backlog
+  6-1-profile-page-edit-name-parish-photo-bio: backlog
+  6-2-saint-avatar-gallery-public-domain: backlog
+  6-3-settings-notifications-granularity: backlog
+  6-4-settings-appearance-theme-text-size: backlog
+  6-5-settings-calendars-sync-ics: backlog
+  6-6-settings-privacy-profile-messaging: backlog
+  6-7-account-deletion-rgpd-export: backlog
+  6-8-moderation-dashboard-reports-comments: backlog
+  6-9-account-verification-workflow: backlog
+  6-10-qr-inauguration-auto-verification: backlog
+  epic-6-retrospective: optional
+
+  # ─────────────────────────────────────────────────────────────
+  # EPIC 7 : Accueil, Onboarding, SEO & Démarches
+  # ─────────────────────────────────────────────────────────────
+  epic-7: backlog
+  7-1-home-orchestrated-selector-feed-mixed: backlog
+  7-2-next-mass-countdown-special-detection: backlog
+  7-3-onboarding-pwa-4-screens-skippable: backlog
+  7-4-sitemap-xml-robots-txt: backlog
+  7-5-schema-org-og-twitter-cards: backlog
+  7-6-seo-pages-per-paroisse: backlog
+  7-7-demarches-catholiques-hub: backlog
+  7-8-demarches-detail-pages-cta: backlog
+  7-9-pretres-eap-public-profiles-bio: backlog
+  7-10-equipe-trombinoscope-page: backlog
+  epic-7-retrospective: optional
+
+  # ─────────────────────────────────────────────────────────────
+  # EPIC 8 : Feuille paroissiale, Sync WP, Donations & Search
+  # ─────────────────────────────────────────────────────────────
+  epic-8: backlog
+  8-1-feuille-paroissiale-pdf-generator-da: backlog
+  8-2-feuille-hook-after-change-regeneration: backlog
+  8-3-feuille-endpoint-etag-cdn-cache: backlog
+  8-4-sync-wordpress-stub-flag-interface: backlog
+  8-5-dons-page-missions-redirect: backlog
+  8-6-dons-pull-campagnes-dynamic: backlog
+  8-7-meilisearch-self-hosted-abstraction: backlog
+  8-8-search-indexation-collections-hooks: backlog
+  8-9-search-bar-shortcut-fuzzy-filters: backlog
+  8-10-search-voice-web-speech: backlog
+  epic-8-retrospective: optional
+
+  # ─────────────────────────────────────────────────────────────
+  # EPIC 9 : Hardening & Launch
+  # ─────────────────────────────────────────────────────────────
+  epic-9: backlog
+  9-1-sentry-frontend-backend-integration: backlog
+  9-2-lighthouse-audit-mobile-90plus: backlog
+  9-3-a11y-audit-aaa-contrast-keyboard: backlog
+  9-4-security-audit-csp-headers-rgpd: backlog
+  9-5-backup-restore-strategy-runbook: backlog
+  9-6-domain-nimes-sud-ssl-redirects: backlog
+  9-7-legal-templates-mentions-cgu-confidentialite: backlog
+  9-8-seed-data-import-nde-placeholders: backlog
+  9-9-veille-obseques-page-footer-integration: backlog
+  9-10-acceptance-test-suite-final-playwright: backlog
+  9-11-deploy-production-smoke-monitoring: backlog
+  epic-9-retrospective: optional
