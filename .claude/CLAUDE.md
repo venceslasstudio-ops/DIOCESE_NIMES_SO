@@ -8,8 +8,8 @@ Webapp communautaire PWA pour les 5 paroisses catholiques de l'ensemble Nîmes S
 
 - **Framework** : Next.js 15 (App Router) — TypeScript strict
 - **CMS** : Payload CMS v3 (embarqué dans Next.js, route `/admin`)
-- **Base de données** : Supabase (PostgreSQL) — utilisé par Payload via l'adapter postgres
-- **Auth** : Supabase Auth (email + Google, Apple plus tard)
+- **Base de données** : Supabase **online** (PostgreSQL 17, projet `pwkguejpxaiilzdajlkk`, région `eu-west-3`) — utilisé par Payload via l'adapter postgres. Pas de Postgres local : tout passe par la DB Supabase distante.
+- **Auth** : Supabase Auth (email + Google, Apple plus tard) — clés au nouveau format `sb_publishable_*` / `sb_secret_*`
 - **Hébergement** : Cloudflare Pages (adapter `@cloudflare/next-on-pages`)
 - **Styling** : Tailwind CSS 4 + shadcn/ui
 - **Analytics** : Plausible (cookie-less)
@@ -113,6 +113,16 @@ public/
 - Composants shadcn/ui comme base, customisés via le thème
 - Responsive : mobile-first (`sm:`, `md:`, `lg:`)
 - Dark mode : utiliser la classe `dark:` (toggle dans les paramètres + détection système)
+
+### Supabase (DB online)
+
+- **Toutes les opérations DB visent l'instance Supabase distante** (`pwkguejpxaiilzdajlkk.supabase.co`). Pas de Postgres local — ni docker, ni `supabase start`.
+- Connexion dev + migrations : **Session Pooler** (`aws-1-eu-west-3.pooler.supabase.com:5432`, user `postgres.<project-ref>`) — IPv4-friendly, supporte les transactions DDL.
+- Connexion runtime serverless (Cloudflare Pages) : **Transaction Pooler** (port 6543) — à configurer via `DATABASE_URL` côté Cloudflare uniquement, jamais en local (pas de prepared statements ni LISTEN/NOTIFY).
+- Connexion directe (`db.<project-ref>.supabase.co:5432`) : IPv6 only — ne pas utiliser sauf cas CI explicite via `DATABASE_URL_MIGRATE`.
+- Clés API : nouveau format Supabase — `SUPABASE_PUBLISHABLE_KEY` (client, ex-anon) et `SUPABASE_SECRET_KEY` (serveur uniquement, ex-service_role). L'ancien format `SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY` est encore accepté par `lib/env.ts` en fallback.
+- Toutes les variables Supabase sont validées par Zod dans `lib/env.ts`. Ne jamais lire `process.env.*` ailleurs — passer par `getEnv()`.
+- Avant tout schéma : créer une migration Payload (`pnpm payload:migrate:create`), la commit, puis l'appliquer avec `pnpm payload:migrate`. Ne jamais modifier le schéma Postgres à la main via le SQL Editor Supabase.
 
 ### Payload CMS
 

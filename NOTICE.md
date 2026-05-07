@@ -1,0 +1,37 @@
+# NOTICE
+
+## Liquid Glass Navbar (composants `components/navbar/`)
+
+L'effet WebGL "liquid glass" et l'architecture du fallback CSS s'inspirent
+de [`clayharmon/webgl-liquid-glass`](https://github.com/clayharmon/webgl-liquid-glass)
+sous **licence MIT**, copyright © Clay Harmon.
+
+L'implémentation présente dans ce dépôt est une **réécriture** en TypeScript
+strict, adaptée à notre stack (Next.js 15 / React 19 / Tailwind 4) et à nos
+exigences (WCAG AAA, fallback runtime, prefers-reduced-motion). Elle n'embarque
+pas le code source du repo amont.
+
+```
+MIT License
+
+Copyright (c) Clay Harmon
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+```
+
+## Solar Icon Set (inspiration)
+
+Les icônes SVG inline de la navbar (`components/navbar/tab-icon.tsx`) sont des
+réinterprétations stylistiques inspirées du [Solar Icon Set](https://solar-icons.com/)
+(licence CC BY 4.0). Aucun fichier du set n'est embarqué : les paths sont
+réécrits à la main.

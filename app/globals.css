@@ -228,3 +228,30 @@ h4 {
     opacity: 0.5;
   }
 }
+
+/* ─────────────────────────────────────────────────────────────
+   VIEW TRANSITIONS API (story 1.11)
+   ───────────────────────────────────────────────────────────── */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(page-content),
+::view-transition-new(page-content) {
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Disable view-transition snapshotting entirely — animation-duration: 0
+     still pays the snapshot cost and drops a frame on low-end devices. */
+  ::view-transition-group(page-content),
+  ::view-transition-image-pair(page-content),
+  ::view-transition-old(page-content),
+  ::view-transition-new(page-content) {
+    animation: none !important;
+  }
+  [style*='view-transition-name'] {
+    view-transition-name: none !important;
+  }
+}

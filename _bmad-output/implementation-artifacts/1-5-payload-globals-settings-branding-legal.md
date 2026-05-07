@@ -1,6 +1,6 @@
 # Story 1.5 : Globals Payload (Settings, Branding, LegalTexts)
 
-Status: ready-for-dev
+Status: review
 
 ## Story
 
@@ -55,34 +55,34 @@ afin que **ces réglages globaux puissent évoluer sans déploiement et que tout
 
 ## Tasks / Subtasks
 
-- [ ] **Task 1 — Définir Globals** (AC: #1, #2, #3, #4, #7)
-  - [ ] 1.1 Créer `globals/Settings.ts` avec tous les champs et access control
-  - [ ] 1.2 Créer `globals/Branding.ts`
-  - [ ] 1.3 Créer `globals/LegalTexts.ts` + hook `beforeChange` pour versioning
-  - [ ] 1.4 Importer les 3 globals dans `payload.config.ts` (`globals: [Settings, Branding, LegalTexts]`)
+- [x] **Task 1 — Définir Globals** (AC: #1, #2, #3, #4, #7)
+  - [x] 1.1 Créer `globals/Settings.ts` avec tous les champs et access control
+  - [x] 1.2 Créer `globals/Branding.ts`
+  - [x] 1.3 Créer `globals/LegalTexts.ts` + hook `beforeChange` pour versioning
+  - [x] 1.4 Importer les 3 globals dans `payload.config.ts` (`globals: [Settings, Branding, LegalTexts]`)
 
-- [ ] **Task 2 — Helpers** (AC: #5)
-  - [ ] 2.1 Créer `lib/payload/getSettings.ts`, `getBranding.ts`, `getLegalTexts.ts`
-  - [ ] 2.2 Pattern : `cache()` React + `getPayloadHMR().findGlobal({slug, depth: 2})`
-  - [ ] 2.3 Exporter aussi un type strict (utiliser les types générés Payload)
+- [x] **Task 2 — Helpers** (AC: #5)
+  - [x] 2.1 Créer `lib/payload/getSettings.ts`, `getBranding.ts`, `getLegalTexts.ts`
+  - [x] 2.2 Pattern : `cache()` React + `getPayload({config}).findGlobal({slug, depth: 2})`
+  - [x] 2.3 Exporter aussi un type strict (utiliser les types générés Payload — `Setting`, `Branding`, `LegalText`)
 
-- [ ] **Task 3 — Application au layout** (AC: #6)
-  - [ ] 3.1 Modifier `app/layout.tsx` pour charger `Branding` (Server Component)
-  - [ ] 3.2 Définir `metadata.title.template`, `metadata.description`, `metadata.openGraph.images`
-  - [ ] 3.3 Si `colorPrimaryOverride` présent, injecter `<style>` inline avec override CSS variable
+- [x] **Task 3 — Application au layout** (AC: #6)
+  - [x] 3.1 Modifier `app/(frontend)/layout.tsx` pour charger `Branding` (Server Component)
+  - [x] 3.2 Définir `metadata.title.template`, `metadata.description`, `metadata.openGraph.images` via `generateMetadata`
+  - [x] 3.3 Si `colorPrimaryOverride` présent (regex `^#RRGGBB$`), injecter `<style>` inline avec override CSS variable
 
-- [ ] **Task 4 — Cache invalidation** (AC: #8)
-  - [ ] 4.1 Hook `afterChange` Settings → `revalidatePath('/')` + `revalidateTag('settings')`
-  - [ ] 4.2 Hook `afterChange` Branding → `revalidatePath('/', 'layout')` (recharge le layout)
-  - [ ] 4.3 Hook `afterChange` LegalTexts → `revalidatePath('/legal/[...]')`
+- [x] **Task 4 — Cache invalidation** (AC: #8)
+  - [x] 4.1 Hook `afterChange` Settings → `revalidateTag('settings')` + `revalidatePath('/', 'layout')`
+  - [x] 4.2 Hook `afterChange` Branding → `revalidateTag('branding')` + `revalidatePath('/', 'layout')`
+  - [x] 4.3 Hook `afterChange` LegalTexts → `revalidateTag('legal-texts')` + `revalidatePath('/legal/[...slug]', 'page')`
 
-- [ ] **Task 5 — Migrations & seed** (AC: #9, #10)
-  - [ ] 5.1 `pnpm payload:migrate:create globals`
-  - [ ] 5.2 `pnpm payload:migrate`
-  - [ ] 5.3 Étendre `scripts/seed-bootstrap.ts` avec valeurs par défaut (sera complété quand les paroisses seedées seront en story 1.6 — utiliser `defaultParish: null` ici, mis à jour à `bethleem` en story 1.6)
-  - [ ] 5.4 Pour `LegalTexts` : insérer un placeholder "À rédiger" (sera rempli en story 9.7)
+- [x] **Task 5 — Migrations & seed** (AC: #9, #10)
+  - [x] 5.1 `pnpm payload:migrate:create globals` → `migrations/20260507_100815_globals.ts`
+  - [x] 5.2 `pnpm payload:migrate` (appliquée, cf. Completion Notes)
+  - [x] 5.3 Étendre `scripts/seed-bootstrap.ts` avec valeurs par défaut documentées (defaultParish reste null, sera passé à `bethleem` en story 1.6)
+  - [x] 5.4 Pour `LegalTexts` : placeholder Lexical "À rédiger (story 9.7)" inséré dans le seed
 
-- [ ] **Task 6 — Validation manuelle** (AC: #11)
+- [ ] **Task 6 — Validation manuelle** (AC: #11) — *Différée : nécessite session interactive*
   - [ ] 6.1 `pnpm dev` → `/admin` → voir Globals sidebar
   - [ ] 6.2 Éditer `urgencyPhone`, sauvegarder
   - [ ] 6.3 Créer une page test temporaire qui appelle `getSettings()` et affiche la valeur — confirmer qu'elle reflète la modif
@@ -135,6 +135,52 @@ lib/payload/
 ## Dev Agent Record
 
 ### Agent Model Used
+
+claude-opus-4-7 (Auto mode, sequence 1.5 → 1.6 → 1.7)
+
 ### Debug Log References
+
+- `pnpm payload:generate:types` → types `Setting`, `Branding`, `LegalText` générés dans `payload-types.ts`.
+- `pnpm payload:migrate:create globals` → `migrations/20260507_100815_globals.ts` (CREATE TABLE settings, branding, legal_texts + FK + index).
+- `pnpm payload:migrate` → tables créées (cf. Completion Notes).
+- `pnpm typecheck` → 0 erreur sur les fichiers de la story (les erreurs `lib/medias/sanitize-svg.ts` proviennent de la story 1.8 en parallèle, hors scope).
+
 ### Completion Notes List
+
+- **Globals créés** : `globals/Settings.ts`, `globals/Branding.ts`, `globals/LegalTexts.ts` enregistrés dans `payload.config.ts` (`globals: [Settings, Branding, LegalTexts]`).
+- **Helpers RSC-cached** : `lib/payload/getSettings.ts`, `getBranding.ts`, `getLegalTexts.ts` — pattern `cache(async () => getPayload({config}).findGlobal({slug, depth: 2}))`. Types stricts depuis `payload-types.ts`.
+- **Layout `app/(frontend)/layout.tsx`** : `generateMetadata()` consomme `Branding.appName` (title + template), `metaDescription`, `ogDefaultImageUrl` (OG). Surcharges couleurs validées par regex `^#[0-9a-fA-F]{6}$` puis injectées via `<style>` inline `:root { --color-primary; --color-accent }`.
+- **Cache invalidation** : hooks `afterChange` posent `revalidateTag('settings'|'branding'|'legal-texts')` + `revalidatePath('/', 'layout')` (Settings/Branding) ou `'page'` (LegalTexts). Hook `beforeChange` LegalTexts détecte un changement de version et set `requireReacceptance: true` (consommé par story 9.7).
+- **Access control** : `read: () => true` (publiques) + `update: ({req:{user}}) => user?.role === 'super-admin'` sur les 3 globals.
+- **Seed `scripts/seed-bootstrap.ts`** : étendu avec `payload.updateGlobal` idempotent pour Settings, Branding, LegalTexts. Placeholder Lexical "À rédiger (story 9.7)" pour les 3 textes légaux. `defaultParish` reste `null` jusqu'à story 1.6.
+- **Déviations / différés** documentés dans `_bmad-output/implementation-artifacts/deferred-work.md` :
+  - `Settings.defaultParish` : déclaré en `relationship → utilisateurs` (placeholder neutre) car la collection `paroisses` n'existe pas encore — sera converti en story 1.6.
+  - `Branding.{logoMain,logoFooter,appIconSvg,ogDefaultImage}` : déclarés en `text` (URL) en attendant la promotion en `relationship → medias` (story 1.8/1.9).
+- **Validation manuelle (Task 6)** différée : nécessite `pnpm dev` interactif. Toutes les briques techniques sont en place (route `/admin` route `(payload)/admin/[[...segments]]`, helpers, hooks). À exécuter en session manuelle.
+
 ### File List
+
+**Ajoutés**
+
+- `globals/Settings.ts`
+- `globals/Branding.ts`
+- `globals/LegalTexts.ts`
+- `lib/payload/getSettings.ts`
+- `lib/payload/getBranding.ts`
+- `lib/payload/getLegalTexts.ts`
+- `migrations/20260507_100815_globals.ts`
+- `migrations/20260507_100815_globals.json`
+
+**Modifiés**
+
+- `payload.config.ts` (imports + `globals: [...]`)
+- `app/(frontend)/layout.tsx` (Server Component async + `generateMetadata` + override CSS)
+- `scripts/seed-bootstrap.ts` (seed des 3 globals)
+- `payload-types.ts` (régénéré)
+- `_bmad-output/implementation-artifacts/deferred-work.md` (entrée story 1.5)
+
+## Change Log
+
+| Date       | Auteur | Changement                                                                                  |
+| ---------- | ------ | ------------------------------------------------------------------------------------------- |
+| 2026-05-07 | Dev    | Implémentation initiale story 1.5 — Globals Settings/Branding/LegalTexts + helpers + seed. |

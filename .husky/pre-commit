@@ -1,2 +1,24 @@
 pnpm exec lint-staged
 pnpm exec tsc --noEmit
+
+# Garde-fou (AC-9 story 1.9) : si payload-types.ts est staged mais qu'un nouveau
+# `payload generate:types` modifierait le fichier, on bloque le commit — preuve
+# que les types n'ont pas été regénérés après une modif de schéma.
+if git diff --cached --name-only | grep -qx 'payload-types.ts'; then
+  TMP="$(mktemp)"
+  cp payload-types.ts "$TMP"
+  if ! pnpm -s payload:generate:types >/dev/null 2>&1; then
+    cp "$TMP" payload-types.ts
+    rm -f "$TMP"
+    echo "⚠  payload:generate:types a échoué (DB offline ?). Impossible de vérifier les types." >&2
+    echo "   Relance 'pnpm payload:generate:types' manuellement, puis re-commit." >&2
+    exit 1
+  fi
+  if ! diff -q "$TMP" payload-types.ts >/dev/null 2>&1; then
+    cp "$TMP" payload-types.ts
+    rm -f "$TMP"
+    echo "✗ payload-types.ts n'est pas à jour. Lance 'pnpm payload:generate:types' puis re-commit." >&2
+    exit 1
+  fi
+  rm -f "$TMP"
+fi

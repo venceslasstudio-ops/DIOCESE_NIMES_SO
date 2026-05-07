@@ -1,0 +1,161 @@
+import type { CollectionConfig } from 'payload'
+import { ValidationError } from 'payload'
+import { revalidatePath, revalidateTag } from 'next/cache'
+
+import { isContributeur, isSuperAdmin, paroissesContribSlugs } from '../lib/payload/access'
+import { HorairesSchema } from '../lib/validation/horaires'
+
+/**
+ * Paroisses — les 5 fiches paroissiales du pôle Nîmes Sud-Ouest.
+ *
+ * Intégrité référentielle stricte : `delete: () => false` (cf. AC-2 story 1.6).
+ * Référencée par toutes les collections multi-paroisse (Annonces, Événements,
+ * Homélies, Vie de la paroisse, Groupes, Missions...).
+ *
+ * Les access control multi-paroisse pour `contributeur` (filtrage par slug ∈
+ * user.paroisses_contrib) sont câblés en story 1.7 (collection Utilisateurs
+ * étendue). Pour l'instant : super-admin + pretre OK ; autres : refus.
+ */
+export const Paroisses: CollectionConfig = {
+  slug: 'paroisses',
+  labels: { singular: 'Paroisse', plural: 'Paroisses' },
+  admin: {
+    useAsTitle: 'nom',
+    defaultColumns: ['ordreAffichage', 'nom', 'slug', 'horairesActifs'],
+    description:
+      "Les 5 paroisses du pôle Nîmes Sud-Ouest. Suppression désactivée (intégrité référentielle).",
+  },
+  access: {
+    read: () => true,
+    create: ({ req: { user } }) => isSuperAdmin(user),
+    update: ({ req: { user } }) => {
+      if (!user) return false
+      if (isSuperAdmin(user) || user.role === 'pretre') return true
+      if (isContributeur(user)) {
+        const slugs = paroissesContribSlugs(user)
+        if (slugs.length === 0) return false
+        return { slug: { in: slugs } }
+      }
+      return false
+    },
+    delete: () => false,
+  },
+  hooks: {
+    beforeValidate: [
+      async ({ data }) => {
+        if (data?.horairesEte !== undefined && data.horairesEte !== null) {
+          const r = HorairesSchema.safeParse(data.horairesEte)
+          if (!r.success) throw new ValidationError({ errors: [{ path: 'horairesEte', message: r.error.message }] })
+        }
+        if (data?.horairesHiver !== undefined && data.horairesHiver !== null) {
+          const r = HorairesSchema.safeParse(data.horairesHiver)
+          if (!r.success) throw new ValidationError({ errors: [{ path: 'horairesHiver', message: r.error.message }] })
+        }
+        return data
+      },
+    ],
+    beforeChange: [
+      async ({ data, originalDoc, req, operation }) => {
+        if (operation !== 'update' || !originalDoc) return data
+        if (data?.slug && data.slug !== originalDoc.slug) {
+          // Bloquer les changements de slug si la paroisse est référencée.
+          // Au seed initial seules les Paroisses existent ; on durcira la
+          // vérification quand les collections aval seront créées (epic 2+).
+          req.payload.logger.warn(
+            `[Paroisses] Tentative de changement de slug ${originalDoc.slug} → ${data.slug}. Bloquée pour intégrité référentielle.`,
+          )
+          throw new Error(
+            "Le slug d'une paroisse ne peut être modifié (intégrité référentielle). Contacter un super-admin.",
+          )
+        }
+        return data
+      },
+    ],
+    afterChange: [
+      ({ doc }) => {
+        // Hors contexte Next (CLI seed, scripts), revalidate* throw —
+        // on swallow car la revalidation est implicite au prochain render.
+        try {
+          revalidateTag('paroisses')
+          if (doc?.slug) revalidatePath(`/paroisses/${doc.slug}`)
+        } catch {
+          /* no-op hors request Next */
+        }
+      },
+    ],
+  },
+  fields: [
+    { name: 'nom', type: 'text', required: true },
+    {
+      name: 'slug',
+      type: 'text',
+      required: true,
+      unique: true,
+      index: true,
+      admin: {
+        description: 'Identifiant kebab-case (ex: bethleem). Non modifiable après création.',
+      },
+    },
+    { name: 'adresse', type: 'text' },
+    { name: 'telephone', type: 'text' },
+    { name: 'email', type: 'email' },
+    {
+      name: 'photoCouvUrl',
+      type: 'text',
+      label: 'Photo couverture (URL ou path)',
+      admin: {
+        description:
+          'Sera converti en relation → medias en story 1.8/1.9 (cf. deferred-work).',
+      },
+    },
+    {
+      name: 'couleur',
+      type: 'text',
+      admin: { description: 'Couleur identitaire (hex #RRGGBB).' },
+    },
+    {
+      name: 'horairesEte',
+      type: 'json',
+      admin: {
+        description:
+          'Forme : { samedi?: "HH:MM", dimanche?: "HH:MM", semaine: [{jour, heure}] }',
+      },
+    },
+    { name: 'horairesHiver', type: 'json' },
+    {
+      name: 'horairesActifs',
+      type: 'select',
+      defaultValue: 'hiver',
+      options: [
+        { label: 'Été', value: 'ete' },
+        { label: 'Hiver', value: 'hiver' },
+      ],
+    },
+    { name: 'adoration', type: 'text' },
+    { name: 'confession', type: 'text' },
+    { name: 'chapelet', type: 'text' },
+    {
+      name: 'coordonneesGps',
+      type: 'group',
+      fields: [
+        { name: 'lat', type: 'number' },
+        { name: 'lng', type: 'number' },
+      ],
+    },
+    { name: 'description', type: 'richText' },
+    {
+      name: 'couleurLiturgiqueIfPrincipale',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Paroisse principale géographiquement',
+    },
+    {
+      name: 'ordreAffichage',
+      type: 'number',
+      defaultValue: 0,
+      admin: { description: 'Ordre dans le sélecteur de paroisse.' },
+    },
+  ],
+}
+
+export default Paroisses

@@ -1,0 +1,285 @@
+import type { CollectionConfig } from 'payload'
+
+import { supabaseAuthStrategy } from '../lib/auth/supabaseStrategy'
+import {
+  fieldSuperAdminOnly,
+  fieldSuperAdminOrModerateur,
+  isModerateur,
+  isSuperAdmin,
+} from '../lib/payload/access'
+
+/**
+ * Utilisateurs — bridge Supabase Auth ↔ Payload (RBAC complet).
+ *
+ * Source de vérité : Supabase `auth.users` (JWT validé via supabaseStrategy).
+ * Payload porte les champs métier (rôle, paroisse principale, paroisses
+ * contributeur, prefs notifs, soft delete RGPD).
+ *
+ * Story 1.7 — extension complète depuis le squelette de la story 1.4 :
+ * - Ajout des champs métier (paroisse, paroissesContrib, photo, bio, etc.)
+ * - Access control complet (read/create/update/delete + fieldAccess)
+ * - Hooks beforeChange (anti-escalade, cohérence rôle/paroissesContrib)
+ * - Hook afterChange (notification welcome — stub story 5.x)
+ *
+ * NOTE `photo` : déclaré `text` (URL) en attendant la promotion en
+ * `relationship → medias` (story 1.8/1.9, cf. deferred-work).
+ */
+export const Utilisateurs: CollectionConfig = {
+  slug: 'utilisateurs',
+  auth: {
+    disableLocalStrategy: true,
+    strategies: [supabaseAuthStrategy],
+  },
+  admin: {
+    useAsTitle: 'nom',
+    defaultColumns: ['nom', 'email', 'role', 'paroisse', 'verifie', 'archived'],
+    description:
+      'Comptes utilisateurs (bridge Supabase). RBAC + access control multi-paroisse.',
+  },
+  access: {
+    read: ({ req: { user } }) => {
+      if (!user) return false
+      if (isSuperAdmin(user) || user.role === 'pretre' || isModerateur(user)) return true
+      // Sinon : son propre doc uniquement.
+      return { id: { equals: user.id } }
+    },
+    create: ({ req: { user } }) => isSuperAdmin(user),
+    update: ({ req: { user } }) => {
+      if (!user) return false
+      if (isSuperAdmin(user)) return true
+      // Modérateur : peut updater n'importe qui (champ `verifie` filtré
+      // par fieldAccess plus bas).
+      if (isModerateur(user)) return true
+      // Sinon : seulement soi-même.
+      return { id: { equals: user.id } }
+    },
+    delete: ({ req: { user }, id }) => {
+      if (!user) return false
+      if (isSuperAdmin(user)) return true
+      // Auto-suppression (pipeline RGPD story 6.7).
+      // NOTE : `id` est undefined au niveau list-level (DELETE many).
+      // Le check ne fonctionne donc que via DELETE par id, ce qui est
+      // le comportement voulu (pas de suppression batch par un user).
+      return id !== undefined && String(id) === String(user.id)
+    },
+  },
+  hooks: {
+    beforeChange: [
+      async ({ data, originalDoc, req, operation }) => {
+        if (operation !== 'update' || !originalDoc) return data
+        const callingUser = req.user
+
+        // Anti-escalade : seul un super-admin peut changer un `role`.
+        if (data?.role && data.role !== originalDoc.role) {
+          if (!isSuperAdmin(callingUser)) {
+            throw new Error(
+              "Seul un super-admin peut modifier le rôle d'un utilisateur.",
+            )
+          }
+        }
+
+        // Modification de `verifie` : super-admin OU modérateur uniquement.
+        if (
+          data?.verifie !== undefined &&
+          data.verifie !== originalDoc.verifie &&
+          !isSuperAdmin(callingUser) &&
+          !isModerateur(callingUser)
+        ) {
+          throw new Error(
+            "Seul un super-admin ou un modérateur peut vérifier un compte.",
+          )
+        }
+
+        // Cohérence rôle ↔ paroissesContrib.
+        const finalRole = data?.role ?? originalDoc.role
+        const finalContrib = data?.paroissesContrib ?? originalDoc.paroissesContrib
+        if (finalRole === 'contributeur') {
+          if (!Array.isArray(finalContrib) || finalContrib.length === 0) {
+            throw new Error(
+              "Un contributeur doit avoir au moins une paroisse dans `paroissesContrib`.",
+            )
+          }
+        } else if (
+          (finalRole === 'super-admin' || finalRole === 'pretre') &&
+          Array.isArray(finalContrib) &&
+          finalContrib.length > 0
+        ) {
+          // super-admin / pretre : on ignore paroissesContrib (vidé silencieusement).
+          return { ...data, paroissesContrib: [] }
+        }
+
+        // Modérateur : restreint à ne modifier que `verifie`.
+        if (isModerateur(callingUser) && !isSuperAdmin(callingUser)) {
+          const allowedKeys = new Set(['verifie', 'id'])
+          const forbidden = Object.keys(data).filter((k) => !allowedKeys.has(k))
+          if (forbidden.length > 0) {
+            throw new Error(
+              `Un modérateur ne peut modifier que le champ 'verifie'. Champs refusés : ${forbidden.join(', ')}.`,
+            )
+          }
+        }
+
+        return data
+      },
+    ],
+    afterChange: [
+      ({ doc, previousDoc, req }) => {
+        if (
+          previousDoc &&
+          previousDoc.verifie !== true &&
+          doc.verifie === true
+        ) {
+          // Stub story 5.x : à brancher sur la queue notifications.
+          req.payload.logger.info(
+            `[Utilisateurs] welcome-verified pour user id=${doc.id} (email=${doc.email})`,
+          )
+        }
+      },
+    ],
+  },
+  fields: [
+    {
+      name: 'supabase_uid',
+      type: 'text',
+      required: true,
+      unique: true,
+      index: true,
+      access: { update: fieldSuperAdminOnly },
+      admin: {
+        readOnly: true,
+        description: 'UUID Supabase auth.users.id — ne pas modifier.',
+      },
+    },
+    {
+      name: 'email',
+      type: 'email',
+      required: true,
+      unique: true,
+      index: true,
+      access: { update: fieldSuperAdminOnly },
+      admin: {
+        description:
+          'Email source = Supabase. Modifier via flow Supabase dédié (changeEmail).',
+      },
+    },
+    { name: 'nom', type: 'text', required: true, label: 'Nom complet' },
+    {
+      name: 'photoUrl',
+      type: 'text',
+      label: 'Photo de profil (URL ou path)',
+      admin: {
+        description:
+          "Sera converti en relation → medias en story 1.8/1.9 (cf. deferred-work).",
+      },
+    },
+    {
+      name: 'photoSaintSlug',
+      type: 'text',
+      label: 'Avatar saint (slug)',
+      admin: { description: 'Si pas de photo perso, slug de l\'avatar saint (story 6.2).' },
+    },
+    {
+      name: 'paroisse',
+      type: 'relationship',
+      relationTo: 'paroisses',
+      label: "Paroisse principale d'appartenance",
+    },
+    {
+      name: 'role',
+      type: 'select',
+      required: true,
+      defaultValue: 'utilisateur',
+      access: { update: fieldSuperAdminOnly },
+      options: [
+        { label: 'Super-admin', value: 'super-admin' },
+        { label: 'Prêtre', value: 'pretre' },
+        { label: 'Contributeur', value: 'contributeur' },
+        { label: 'Modérateur', value: 'moderateur' },
+        { label: 'Utilisateur vérifié', value: 'utilisateur-verifie' },
+        { label: 'Utilisateur', value: 'utilisateur' },
+      ],
+      index: true,
+    },
+    {
+      name: 'paroissesContrib',
+      type: 'relationship',
+      relationTo: 'paroisses',
+      hasMany: true,
+      access: { update: fieldSuperAdminOnly },
+      admin: {
+        description: 'Paroisses sur lesquelles ce contributeur peut publier.',
+        condition: (data) => data?.role === 'contributeur',
+      },
+    },
+    {
+      name: 'bio',
+      type: 'textarea',
+      maxLength: 500,
+      label: 'Bio (≤ 500 caractères)',
+    },
+    {
+      name: 'champsCustom',
+      type: 'json',
+      label: 'Champs custom (placeholder v2)',
+    },
+    {
+      name: 'verifie',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Compte vérifié',
+      access: { update: fieldSuperAdminOrModerateur },
+    },
+    {
+      name: 'pushSubscription',
+      type: 'json',
+      label: 'Web Push subscription',
+      admin: {
+        hidden: true,
+        description: 'Géré par story 5.1 (Web Push). Non affiché en admin.',
+      },
+    },
+    {
+      name: 'notifPrefs',
+      type: 'json',
+      label: 'Préférences notifications',
+      defaultValue: {
+        annonces: true,
+        homelies: true,
+        evenements: true,
+        communaute: true,
+        benevolat: true,
+      },
+    },
+    {
+      name: 'emailDigestOptIn',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Recevoir le digest hebdomadaire',
+    },
+    {
+      name: 'acceptedCguVersion',
+      type: 'text',
+      access: { update: fieldSuperAdminOnly },
+    },
+    {
+      name: 'acceptedConfidentialiteVersion',
+      type: 'text',
+      access: { update: fieldSuperAdminOnly },
+    },
+    {
+      name: 'archived',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Archivé (soft delete RGPD)',
+      access: { update: fieldSuperAdminOnly },
+    },
+    {
+      name: 'archivedAt',
+      type: 'date',
+      access: { update: fieldSuperAdminOnly },
+      admin: { date: { pickerAppearance: 'dayAndTime' } },
+    },
+  ],
+}
+
+export default Utilisateurs

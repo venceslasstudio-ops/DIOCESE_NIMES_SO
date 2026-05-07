@@ -1,0 +1,109 @@
+import { z } from 'zod'
+
+const postgresUrlMessage = 'doit être une URL Postgres valide (postgres:// ou postgresql://)'
+
+const postgresUrl = z
+  .string()
+  .refine((val) => /^postgres(ql)?:\/\//.test(val), `URL ${postgresUrlMessage}`)
+
+const envSchema = z.object({
+  DATABASE_URL: postgresUrl,
+  DATABASE_URL_MIGRATE: postgresUrl.optional(),
+  PAYLOAD_SECRET: z
+    .string()
+    .min(32, 'PAYLOAD_SECRET doit contenir au moins 32 caractères (openssl rand -hex 32)'),
+  NEXT_PUBLIC_SITE_URL: z.url('NEXT_PUBLIC_SITE_URL doit être une URL valide'),
+  // Supabase Auth + storage. Nouveau format : sb_publishable_* (client),
+  // sb_secret_* (server only — JAMAIS exposée au bundle client).
+  // Les anciens noms anon / service_role restent acceptés en fallback.
+  SUPABASE_URL: z.url('SUPABASE_URL doit être une URL valide').optional(),
+  SUPABASE_PUBLISHABLE_KEY: z.string().min(1).optional(),
+  SUPABASE_SECRET_KEY: z.string().min(1).optional(),
+  SUPABASE_ANON_KEY: z.string().min(1).optional(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
+  NEXT_PUBLIC_SUPABASE_URL: z.url().optional(),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1).optional(),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1).optional(),
+  SUPABASE_PROJECT_REF: z.string().min(1).optional(),
+  SEED_ADMIN_EMAIL: z.email().optional(),
+  SEED_ADMIN_PASSWORD: z.string().min(8).optional(),
+  // Supabase Storage (S3-compatible API). Story 1.8.
+  // Endpoint format : https://[ref].supabase.co/storage/v1/s3
+  // Credentials : générés depuis Supabase Dashboard → Project Settings → Storage → S3 Access Keys.
+  SUPABASE_STORAGE_ENDPOINT: z.url().optional(),
+  S3_ACCESS_KEY_ID: z.string().min(1).optional(),
+  S3_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+  S3_BUCKET_MEDIAS: z.string().min(1).default('medias'),
+  S3_REGION: z.string().min(1).default('eu-west-3'),
+  // Quotas (en octets) — peuvent être surchargés en prod si tier upgradé.
+  MEDIAS_MAX_IMAGE_BYTES: z.coerce.number().int().positive().default(10 * 1024 * 1024),
+  MEDIAS_MAX_AUDIO_BYTES: z.coerce.number().int().positive().default(50 * 1024 * 1024),
+  MEDIAS_MAX_PDF_BYTES: z.coerce.number().int().positive().default(20 * 1024 * 1024),
+  MEDIAS_PAROISSE_QUOTA_BYTES: z.coerce.number().int().positive().default(100 * 1024 * 1024),
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+})
+
+export type Env = z.infer<typeof envSchema>
+
+let cached: Env | null = null
+
+export function getEnv(): Env {
+  if (cached) return cached
+  const parsed = envSchema.safeParse(process.env)
+  if (!parsed.success) {
+    const issues = parsed.error.issues
+      .map((issue) => `  • ${issue.path.join('.')}: ${issue.message}`)
+      .join('\n')
+    throw new Error(
+      `❌ Variables d'environnement invalides ou manquantes :\n${issues}\n\n` +
+        `Vérifiez votre fichier .env (cf. .env.example) ou la config de votre plateforme.`,
+    )
+  }
+  cached = parsed.data
+  return cached
+}
+
+export function requireEnv<K extends keyof Env>(key: K): NonNullable<Env[K]> {
+  const value = getEnv()[key]
+  if (value === undefined) {
+    throw new Error(`Variable d'environnement requise manquante : ${key}`)
+  }
+  return value
+}
+
+/**
+ * Résout l'URL + clé publique Supabase pour le client (browser ou server).
+ * Accepte les nouveaux noms (sb_publishable_*) ET l'ancien format anon, et
+ * tombe en fallback sur les jumeaux NEXT_PUBLIC_* pour le runtime browser.
+ */
+export function getSupabasePublicConfig(): { url: string; key: string } {
+  const env = getEnv()
+  const url = env.SUPABASE_URL ?? env.NEXT_PUBLIC_SUPABASE_URL
+  const key =
+    env.SUPABASE_PUBLISHABLE_KEY ??
+    env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+    env.SUPABASE_ANON_KEY ??
+    env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  if (!url || !key) {
+    throw new Error(
+      "Configuration Supabase manquante : définissez SUPABASE_URL + SUPABASE_PUBLISHABLE_KEY (ou anon key).",
+    )
+  }
+  return { url, key }
+}
+
+/**
+ * Clé secrète Supabase pour les opérations admin (server uniquement).
+ * Throw explicitement si elle manque — n'utiliser que dans des modules
+ * exécutés côté server (route handlers, server components, scripts).
+ */
+export function getSupabaseSecretKey(): string {
+  const env = getEnv()
+  const key = env.SUPABASE_SECRET_KEY ?? env.SUPABASE_SERVICE_ROLE_KEY
+  if (!key) {
+    throw new Error(
+      "SUPABASE_SECRET_KEY manquante (ou SUPABASE_SERVICE_ROLE_KEY en fallback).",
+    )
+  }
+  return key
+}

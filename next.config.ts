@@ -1,7 +1,35 @@
+import { withPayload } from '@payloadcms/next/withPayload'
+import withBundleAnalyzer from '@next/bundle-analyzer'
 import type { NextConfig } from 'next'
 
+const FRONTEND_CACHE = 'public, s-maxage=60, stale-while-revalidate=600'
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  experimental: {
+    reactCompiler: false,
+    viewTransition: true,
+  },
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: '*.supabase.co',
+        pathname: '/storage/v1/object/public/**',
+      },
+    ],
+  },
+  headers() {
+    return Promise.resolve([
+      {
+        source: '/((?!admin|api|_next).*)',
+        headers: [{ key: 'Cache-Control', value: FRONTEND_CACHE }],
+      },
+    ])
+  },
 }
 
-export default nextConfig
+const analyzer = withBundleAnalyzer({ enabled: process.env.ANALYZE === 'true' })
+
+export default withPayload(analyzer(nextConfig), {
+  devBundleServerPackages: false,
+})

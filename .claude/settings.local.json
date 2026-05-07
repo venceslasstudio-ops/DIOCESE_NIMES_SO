@@ -6,8 +6,30 @@
       "Bash(brew install *)",
       "Bash(git init *)",
       "Bash(git add *)",
-      "Bash(git commit *)"
+      "Bash(git commit *)",
+      "Bash(git remote *)",
+      "Bash(git branch *)",
+      "Bash(git push *)",
+      "Bash(ssh-keyscan -H github.com >> ~/.ssh/known_hosts 2>&1 && git push -u origin main)",
+      "Bash(pnpm create *)",
+      "Bash(git diff *)",
+      "Read(//tmp/**)",
+      "Bash(python3 /Users/samy/Downloads/DIOCESE_NIMES_SO_PLATEFORME/_bmad/scripts/resolve_customization.py --skill /Users/samy/Downloads/DIOCESE_NIMES_SO_PLATEFORME/.claude/skills/bmad-dev-story --key workflow)",
+      "Bash(pnpm add *)",
+      "Bash(pnpm typecheck *)",
+      "Bash(pnpm lint *)",
+      "Bash(pnpm build *)",
+      "Bash(rm /Users/samy/Downloads/DIOCESE_NIMES_SO_PLATEFORME/app/\\\\\\(payload\\\\\\)/.gitkeep && mkdir -p /Users/samy/Downloads/DIOCESE_NIMES_SO_PLATEFORME/app/\\\\\\(payload\\\\\\)/admin/\\\\[\\\\[...segments\\\\]\\\\] /Users/samy/Downloads/DIOCESE_NIMES_SO_PLATEFORME/app/\\\\\\(payload\\\\\\)/api/\\\\[...slug\\\\] && ls -la /Users/samy/Downloads/DIOCESE_NIMES_SO_PLATEFORME/app/\\\\\\(payload\\\\\\)/)",
+      "Bash(pnpm format:check)",
+      "Bash(pnpm format *)",
+      "Bash(python3 /Users/samy/Downloads/DIOCESE_NIMES_SO_PLATEFORME/_bmad/scripts/resolve_customization.py --skill /Users/samy/Downloads/DIOCESE_NIMES_SO_PLATEFORME/.claude/skills/bmad-code-review --key workflow)",
+      "Bash(node -e ' *)",
+      "Bash(node -e \"const pkg = require\\('/Users/samy/Downloads/DIOCESE_NIMES_SO_PLATEFORME/node_modules/dompurify/package.json'\\); console.log\\(pkg.version, pkg.types || pkg.typings || 'no types in package'\\)\")"
     ],
-    "defaultMode": "auto"
+    "defaultMode": "auto",
+    "additionalDirectories": [
+      "/Users/samy/.ssh",
+      "/Users/samy/Downloads/DIOCESE_NIMES_SO_PLATEFORME/app/(payload)/admin"
+    ]
   }
 }

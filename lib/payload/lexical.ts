@@ -1,0 +1,119 @@
+// Helpers Lexical : sérialisation HTML (sanitized), extraction texte, troncature.
+// Le richtext Payload est un arbre `SerializedEditorState` (root + children).
+// On reste ici sur un rendu HTML basique — suffisant pour extraits, SEO, feed.
+// Pour des rendus plus riches (composants React custom), passer par Payload's
+// LexicalRenderer côté composant — pas dans ce helper.
+
+import DOMPurify from 'dompurify'
+import { JSDOM } from 'jsdom'
+
+export type LexicalNode = {
+  type?: string
+  tag?: string
+  text?: string
+  format?: number | string
+  url?: string
+  listType?: 'bullet' | 'number' | 'check'
+  children?: LexicalNode[]
+  [k: string]: unknown
+}
+
+export type LexicalRoot = { root: LexicalNode } | null | undefined
+
+const escape = (s: string): string =>
+  s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+
+const HEADING_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
+
+const FORMAT_BOLD = 1
+const FORMAT_ITALIC = 1 << 1
+const FORMAT_UNDERLINE = 1 << 3
+
+const renderText = (node: LexicalNode): string => {
+  const text = escape(node.text ?? '')
+  const f = typeof node.format === 'number' ? node.format : 0
+  let out = text
+  if (f & FORMAT_BOLD) out = `<strong>${out}</strong>`
+  if (f & FORMAT_ITALIC) out = `<em>${out}</em>`
+  if (f & FORMAT_UNDERLINE) out = `<u>${out}</u>`
+  return out
+}
+
+const renderChildren = (children: LexicalNode[] | undefined): string =>
+  (children ?? []).map(renderNode).join('')
+
+const renderNode = (node: LexicalNode): string => {
+  switch (node.type) {
+    case 'text':
+      return renderText(node)
+    case 'linebreak':
+      return '<br />'
+    case 'paragraph':
+      return `<p>${renderChildren(node.children)}</p>`
+    case 'heading': {
+      const raw = (node.tag as string) ?? 'h2'
+      const tag = HEADING_TAGS.has(raw) ? raw : 'h2'
+      return `<${tag}>${renderChildren(node.children)}</${tag}>`
+    }
+    case 'list': {
+      const tag = node.listType === 'number' ? 'ol' : 'ul'
+      return `<${tag}>${renderChildren(node.children)}</${tag}>`
+    }
+    case 'listitem':
+      return `<li>${renderChildren(node.children)}</li>`
+    case 'quote':
+      return `<blockquote>${renderChildren(node.children)}</blockquote>`
+    case 'link': {
+      const href = typeof node.url === 'string' ? escape(node.url) : '#'
+      return `<a href="${href}" rel="noopener noreferrer">${renderChildren(node.children)}</a>`
+    }
+    default:
+      return renderChildren(node.children)
+  }
+}
+
+let _purify: ReturnType<typeof DOMPurify> | null = null
+const getPurify = () => {
+  if (_purify) return _purify
+  // JSDOM window est partiellement compatible avec WindowLike de DOMPurify
+  // mais le typage strict rejette le cast direct — double cast via unknown.
+  const win = new JSDOM('').window as unknown as Parameters<typeof DOMPurify>[0]
+  _purify = DOMPurify(win)
+  return _purify
+}
+
+export function serializeLexicalToHtml(content: LexicalRoot): string {
+  if (!content?.root?.children) return ''
+  const raw = renderChildren(content.root.children)
+  return getPurify().sanitize(raw, { USE_PROFILES: { html: true } })
+}
+
+export function extractPlainText(content: LexicalRoot): string {
+  if (!content?.root?.children) return ''
+  const walk = (nodes: LexicalNode[] | undefined): string =>
+    (nodes ?? [])
+      .map((n) => {
+        if (n.type === 'text') return n.text ?? ''
+        if (n.type === 'linebreak') return ' '
+        const inner = walk(n.children)
+        if (n.type === 'paragraph' || n.type === 'heading' || n.type === 'listitem') {
+          return inner + ' '
+        }
+        return inner
+      })
+      .join('')
+  return walk(content.root.children).replace(/\s+/g, ' ').trim()
+}
+
+export function truncate(text: string, max: number): string {
+  if (max <= 0) return '…'
+  if (text.length <= max) return text
+  const sliced = text.slice(0, max)
+  const lastSpace = sliced.lastIndexOf(' ')
+  const cut = lastSpace > max * 0.6 ? sliced.slice(0, lastSpace) : sliced
+  return `${cut.trimEnd()}…`
+}
