@@ -38,6 +38,8 @@ const eslintConfig = [
       '.agents/**',
       'next-env.d.ts',
       'public/sw.js',
+      'app/sw.ts',
+      'payload-types.ts',
     ],
   },
 

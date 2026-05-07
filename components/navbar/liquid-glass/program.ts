@@ -1,11 +1,23 @@
 /**
- * Helpers de bas niveau pour compiler/lier un programme WebGL et binder
- * un quad plein ecran. Volontairement minimal — pas de class, pas d'abstraction.
+ * WebGL helpers and renderer for the Liquid Glass effect.
+ * Adapted from clayharmon/webgl-liquid-glass (MIT).
  */
 
 export type GLContext = WebGLRenderingContext | WebGL2RenderingContext
 
-export function compileShader(gl: GLContext, type: number, source: string): WebGLShader {
+export interface RenderParams {
+  time: number
+  lightPos: [number, number]
+  pillX: number
+  pillWidth: number
+  pillHeight: number
+  navRadius: number
+  transitionVel: number
+  pressAmt: number
+  tintColor: [number, number, number]
+}
+
+function compileShader(gl: GLContext, type: number, source: string): WebGLShader {
   const shader = gl.createShader(type)
   if (!shader) throw new Error('createShader returned null')
   gl.shaderSource(shader, source)
@@ -18,14 +30,8 @@ export function compileShader(gl: GLContext, type: number, source: string): WebG
   return shader
 }
 
-export function linkProgram(
-  gl: GLContext,
-  vertexSrc: string,
-  fragmentSrc: string,
-): WebGLProgram {
+function linkProgram(gl: GLContext, vertexSrc: string, fragmentSrc: string): WebGLProgram {
   const program = gl.createProgram()
-  // createProgram returns WebGLProgram in modern types but can fail at runtime
-  // (out of memory, lost context). Guard explicitly.
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
   if (!program) throw new Error('createProgram returned null')
   const vs = compileShader(gl, gl.VERTEX_SHADER, vertexSrc)
@@ -40,83 +46,129 @@ export function linkProgram(
     gl.deleteShader(fs)
     throw new Error(`Program link error: ${info}`)
   }
-  // Les shaders peuvent etre supprimes apres link (le programme garde une ref).
   gl.deleteShader(vs)
   gl.deleteShader(fs)
   return program
 }
 
-export function createFullscreenQuad(gl: GLContext): WebGLBuffer {
-  const buffer = gl.createBuffer()
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-  if (!buffer) throw new Error('createBuffer returned null')
-  gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
-  gl.bufferData(
-    gl.ARRAY_BUFFER,
-    new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
-    gl.STATIC_DRAW,
-  )
-  return buffer
+const UNIFORM_NAMES = [
+  'u_resolution',
+  'u_time',
+  'u_lightPos',
+  'u_pillX',
+  'u_pillWidth',
+  'u_pillHeight',
+  'u_navRadius',
+  'u_transitionVel',
+  'u_pressAmt',
+  'u_tintColor',
+] as const
+
+export class LiquidGlassRenderer {
+  private gl: WebGLRenderingContext
+  private program: WebGLProgram
+  private uniforms: Record<string, WebGLUniformLocation | null>
+
+  constructor(canvas: HTMLCanvasElement) {
+    const gl = canvas.getContext('webgl', {
+      premultipliedAlpha: true,
+      alpha: true,
+      antialias: true,
+    })
+    if (!gl) throw new Error('WebGL not supported')
+    this.gl = gl
+
+    // We need to import shaders dynamically to avoid SSR issues.
+    // The caller must pass shader source strings.
+    this.program = null as unknown as WebGLProgram
+    this.uniforms = {}
+  }
+
+  init(vertexSrc: string, fragmentSrc: string) {
+    const { gl } = this
+    const program = linkProgram(gl, vertexSrc, fragmentSrc)
+    this.program = program
+
+    const buf = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf)
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+      gl.STATIC_DRAW,
+    )
+    const aPos = gl.getAttribLocation(program, 'a_position')
+    gl.enableVertexAttribArray(aPos)
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0)
+
+    for (const name of UNIFORM_NAMES) {
+      this.uniforms[name] = gl.getUniformLocation(program, name)
+    }
+
+    gl.useProgram(program)
+    gl.enable(gl.BLEND)
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+    gl.clearColor(0, 0, 0, 0)
+  }
+
+  resize(width: number, height: number): void {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const canvas = this.gl.canvas as HTMLCanvasElement
+    canvas.width = Math.round(width * dpr)
+    canvas.height = Math.round(height * dpr)
+    this.gl.viewport(0, 0, canvas.width, canvas.height)
+  }
+
+  render(params: RenderParams): void {
+    const { gl, uniforms } = this
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+
+    gl.clear(gl.COLOR_BUFFER_BIT)
+
+    gl.uniform2f(uniforms.u_resolution ?? null, gl.canvas.width, gl.canvas.height)
+    gl.uniform1f(uniforms.u_time ?? null, params.time)
+    gl.uniform2f(uniforms.u_lightPos ?? null, params.lightPos[0], params.lightPos[1])
+    gl.uniform1f(uniforms.u_pillX ?? null, params.pillX * dpr)
+    gl.uniform1f(uniforms.u_pillWidth ?? null, params.pillWidth * dpr)
+    gl.uniform1f(uniforms.u_pillHeight ?? null, params.pillHeight * dpr)
+    gl.uniform1f(uniforms.u_navRadius ?? null, params.navRadius * dpr)
+    gl.uniform1f(uniforms.u_transitionVel ?? null, params.transitionVel)
+    gl.uniform1f(uniforms.u_pressAmt ?? null, params.pressAmt)
+    gl.uniform3f(
+      uniforms.u_tintColor ?? null,
+      params.tintColor[0],
+      params.tintColor[1],
+      params.tintColor[2],
+    )
+
+    gl.drawArrays(gl.TRIANGLES, 0, 6)
+  }
+
+  destroy(): void {
+    this.gl.deleteProgram(this.program)
+    const ext = this.gl.getExtension('WEBGL_lose_context')
+    ext?.loseContext()
+  }
 }
 
-/**
- * Lit `--color-primary` ou `--color-accent` du root et retourne RGB 0..1.
- * Supporte #rgb / #rrggbb / #rrggbbaa et rgb()/rgba() avec virgules ou espaces.
- * Pour les autres formes (oklch, hsl, color-mix, ...) on tente une coercion
- * via le canvas — couvre tout ce que le navigateur sait parser.
- */
-export function readCssColor(varName: string, fallback: [number, number, number]): [number, number, number] {
-  if (typeof window === 'undefined') return fallback
-  const raw = getComputedStyle(document.documentElement).getPropertyValue(varName).trim()
-  if (!raw) return fallback
+let _parseCtx: CanvasRenderingContext2D | null = null
 
-  // #rgb, #rgba, #rrggbb, #rrggbbaa
-  const hex = /^#([0-9a-f]{3,8})$/i.exec(raw)
-  if (hex?.[1]) {
-    const h = hex[1]
-    if (h.length === 3 || h.length === 4) {
-      const c0 = h.charAt(0)
-      const c1 = h.charAt(1)
-      const c2 = h.charAt(2)
-      const r = parseInt(c0 + c0, 16)
-      const g = parseInt(c1 + c1, 16)
-      const b = parseInt(c2 + c2, 16)
-      return [r / 255, g / 255, b / 255]
-    }
-    if (h.length === 6 || h.length === 8) {
-      const n = parseInt(h.slice(0, 6), 16)
-      return [((n >> 16) & 0xff) / 255, ((n >> 8) & 0xff) / 255, (n & 0xff) / 255]
-    }
+export function parseColor(color: string): [number, number, number] {
+  if (typeof document === 'undefined') return [0, 0, 0]
+  _parseCtx ??= document.createElement('canvas').getContext('2d')
+  if (!_parseCtx) return [0, 0, 0]
+  _parseCtx.fillStyle = '#000'
+  _parseCtx.fillStyle = color
+  const c = _parseCtx.fillStyle
+  if (c.startsWith('#')) {
+    return [
+      parseInt(c.slice(1, 3), 16) / 255,
+      parseInt(c.slice(3, 5), 16) / 255,
+      parseInt(c.slice(5, 7), 16) / 255,
+    ]
   }
-
-  // rgb(r,g,b) / rgb(r g b) / rgba(r,g,b,a) — separators tolerated.
-  const rgb = /^rgba?\(\s*(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)[\s,]+(\d+(?:\.\d+)?)/i.exec(raw)
-  if (rgb?.[1] && rgb[2] && rgb[3]) {
-    return [Number(rgb[1]) / 255, Number(rgb[2]) / 255, Number(rgb[3]) / 255]
+  const m = c.match(/[\d.]+/g)
+  if (m && m.length >= 3) {
+    return [Number(m[0]) / 255, Number(m[1]) / 255, Number(m[2]) / 255]
   }
-
-  // Last resort: let the browser parse via canvas 2D. Handles oklch/hsl/color-mix.
-  try {
-    const c = document.createElement('canvas')
-    c.width = c.height = 1
-    const ctx = c.getContext('2d')
-    if (!ctx) return fallback
-    ctx.fillStyle = '#000'
-    ctx.fillStyle = raw
-    const computed = ctx.fillStyle
-    if (typeof computed === 'string') {
-      const m = /^#([0-9a-f]{6})$/i.exec(computed)
-      if (m?.[1]) {
-        const n = parseInt(m[1], 16)
-        return [((n >> 16) & 0xff) / 255, ((n >> 8) & 0xff) / 255, (n & 0xff) / 255]
-      }
-      const r2 = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(computed)
-      if (r2?.[1] && r2[2] && r2[3]) {
-        return [Number(r2[1]) / 255, Number(r2[2]) / 255, Number(r2[3]) / 255]
-      }
-    }
-  } catch {
-    // ignore
-  }
-  return fallback
+  return [1, 1, 1]
 }

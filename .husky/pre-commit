@@ -14,6 +14,8 @@ if git diff --cached --name-only | grep -qx 'payload-types.ts'; then
     echo "   Relance 'pnpm payload:generate:types' manuellement, puis re-commit." >&2
     exit 1
   fi
+  # Normalise le format (Prettier tourne sur *.ts en lint-staged)
+  pnpm exec prettier --write payload-types.ts >/dev/null 2>&1 || true
   if ! diff -q "$TMP" payload-types.ts >/dev/null 2>&1; then
     cp "$TMP" payload-types.ts
     rm -f "$TMP"
