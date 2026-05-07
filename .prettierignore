@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+build
+coverage
+playwright-report
+test-results
+_bmad
+_bmad-output
+.claude
+.agents
+public/sw.js
+pnpm-lock.yaml
+*.tsbuildinfo
+next-env.d.ts

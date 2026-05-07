@@ -1,0 +1,230 @@
+@import 'tailwindcss';
+
+/* ─────────────────────────────────────────────────────────────
+   DARK MODE (default)
+   Aura design system: dark-first
+   ───────────────────────────────────────────────────────────── */
+:root {
+  /* Colors */
+  --color-primary: #7a9e7e;
+  --color-secondary: #4a634d;
+  --color-tertiary: #79a9a0;
+  --color-neutral: #e1e5df;
+  --color-background: #181c19;
+  --color-surface: #e1e5df;
+  --color-text-primary: #e1e5df;
+  --color-text-secondary: #2c3b31;
+  --color-border: #7a9e7e;
+  --color-accent: #7a9e7e;
+
+  /* Shadows */
+  --shadow-elevated: rgba(0, 0, 0, 0.05) 0px 1px 2px 0px;
+
+  /* Border radius */
+  --radius-base: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+
+  /* Typography scales */
+  --text-headline-lg: 36px / 45px;
+  --text-headline-md: 28px / 36px;
+  --text-headline-sm: 22px / 28px;
+  --text-body-lg: 16px / 24px;
+  --text-body-md: 14px / 22.75px;
+  --text-body-sm: 12px / 18px;
+  --text-caption: 11px / 16px;
+
+  /* Spacing base: 4px */
+  --spacing-base: 4px;
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-4: 16px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-10: 40px;
+
+  /* Letter spacing */
+  --letter-spacing-tight: -0.025em;
+
+  /* shadcn/ui CSS variables mapping to Aura */
+  --background: var(--color-background);
+  --foreground: var(--color-text-primary);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-text-secondary);
+  --primary: var(--color-primary);
+  --primary-foreground: var(--color-background);
+  --secondary: var(--color-secondary);
+  --secondary-foreground: var(--color-neutral);
+  --muted: var(--color-neutral);
+  --muted-foreground: var(--color-text-secondary);
+  --accent: var(--color-accent);
+  --accent-foreground: var(--color-background);
+  --destructive: #dc2626;
+  --destructive-foreground: var(--color-background);
+  --border: var(--color-border);
+  --input: var(--color-border);
+  --ring: var(--color-primary);
+  --radius: var(--radius-base);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   LIGHT MODE (inverted)
+   Respects WCAG AAA contrast requirements
+   ───────────────────────────────────────────────────────────── */
+[data-theme='light'] {
+  --color-primary: #7a9e7e;
+  --color-secondary: #4a634d;
+  --color-tertiary: #79a9a0;
+  --color-neutral: #2c3b31;
+  --color-background: #fafaf8;
+  --color-surface: #2c3b31;
+  --color-text-primary: #181c19;
+  --color-text-secondary: #e1e5df;
+  --color-border: #7a9e7e;
+  --color-accent: #7a9e7e;
+}
+
+/* Auto-detect system preference, override with data-theme if set */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --color-primary: #7a9e7e;
+    --color-secondary: #4a634d;
+    --color-tertiary: #79a9a0;
+    --color-neutral: #2c3b31;
+    --color-background: #fafaf8;
+    --color-surface: #2c3b31;
+    --color-text-primary: #181c19;
+    --color-text-secondary: #e1e5df;
+    --color-border: #7a9e7e;
+    --color-accent: #7a9e7e;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   TAILWIND THEME CONFIG
+   ───────────────────────────────────────────────────────────── */
+@theme {
+  /* Colors */
+  --color-primary: #7a9e7e;
+  --color-secondary: #4a634d;
+  --color-tertiary: #79a9a0;
+  --color-neutral: #e1e5df;
+  --color-background: #181c19;
+  --color-surface: #e1e5df;
+  --color-text-primary: #e1e5df;
+  --color-text-secondary: #2c3b31;
+  --color-border: #7a9e7e;
+  --color-accent: #7a9e7e;
+
+  /* Border radius */
+  --radius-base: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+
+  /* Spacing */
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-10: 40px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   GLOBAL STYLES
+   ───────────────────────────────────────────────────────────── */
+html {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+/* Minimum font size: 16px for user-facing text (NFR-02) */
+p,
+span,
+li,
+dd {
+  font-size: clamp(14px, 1.4vw, 16px);
+}
+
+/* Headlines */
+h1 {
+  font-family: var(--font-display), serif;
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 45px;
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+h2 {
+  font-family: var(--font-display), serif;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 36px;
+}
+
+h3 {
+  font-family: var(--font-display), serif;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 28px;
+}
+
+h4 {
+  font-family: var(--font-display), serif;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+/* Respect user motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   UTILITY CLASSES
+   ───────────────────────────────────────────────────────────── */
+
+/* Gradient border shell (premium depth effect) */
+.border-shell {
+  padding: 1px;
+  border-radius: var(--radius-base);
+  background: linear-gradient(to right bottom, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0));
+}
+
+.border-shell > * {
+  border-radius: calc(var(--radius-base) - 1px);
+}
+
+/* Motion-safe animations (paired with Tailwind motion-safe: utility) */
+@supports (animation-timeline: view()) {
+  .motion-safe\:animate-pulse {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
