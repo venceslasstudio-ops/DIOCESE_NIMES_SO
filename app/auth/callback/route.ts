@@ -1,4 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { getPayload } from 'payload'
+import config from '@payload-config'
 
 import { createServerClient } from '@/lib/supabase/server'
 
@@ -6,8 +8,12 @@ export const runtime = 'nodejs'
 
 /**
  * Callback Magic Link / OAuth Supabase. Échange le code contre une session,
- * pose le cookie httpOnly, puis appelle l'endpoint interne `/api/auth/sync`
- * pour garantir la présence du user en Payload (idempotent), enfin redirige.
+ * pose le cookie httpOnly, synchronise le user Payload, puis redirige.
+ *
+ * La synchronisation se fait directement via l'instance supabase courante —
+ * qui a la session en mémoire après exchangeCodeForSession. Un fetch HTTP vers
+ * /api/auth/sync utiliserait les cookies de la requête entrante (antérieurs à
+ * l'échange) et recevrait un 401 systématique.
  */
 export async function GET(request: NextRequest) {
   const url = request.nextUrl
@@ -38,26 +44,67 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(fail)
   }
 
-  // Sync user Payload (idempotent — couvre le cas où le trigger Postgres
-  // n'aurait pas opéré, ex. user pré-existant créé avant l'install du trigger).
-  const syncRes = await fetch(new URL('/api/auth/sync', url).toString(), {
-    method: 'POST',
-    headers: { cookie: request.headers.get('cookie') ?? '' },
-  })
-  let isNew = false
-  if (syncRes.ok) {
-    const body = (await syncRes.json().catch(() => ({}))) as { created?: boolean }
-    isNew = body.created === true
+  // Sync utilisateur Payload directement (instance supabase déjà authentifiée).
+  let needsOnboarding = false
+  try {
+    const {
+      data: { user: sbUser },
+    } = await supabase.auth.getUser()
+    if (sbUser?.email) {
+      const payload = await getPayload({ config })
+      const existing = await payload.find({
+        collection: 'utilisateurs',
+        where: { supabase_uid: { equals: sbUser.id } },
+        limit: 1,
+        overrideAccess: true,
+      })
+      if (existing.docs[0]) {
+        const doc = existing.docs[0]
+        if (doc.email !== sbUser.email) {
+          await payload.update({
+            collection: 'utilisateurs',
+            id: doc.id,
+            data: { email: sbUser.email },
+            overrideAccess: true,
+          })
+        }
+        needsOnboarding = !doc.paroisse || !doc.acceptedCguVersion
+      } else {
+        const meta = sbUser.user_metadata as { full_name?: string; name?: string }
+        const nom = meta.full_name ?? meta.name ?? sbUser.email
+        await payload.create({
+          collection: 'utilisateurs',
+          data: {
+            supabase_uid: sbUser.id,
+            email: sbUser.email,
+            nom,
+            role: 'utilisateur',
+            verifie: false,
+          },
+          overrideAccess: true,
+        })
+        needsOnboarding = true
+      }
+    }
+  } catch {
+    // Non bloquant : si le sync échoue, l'utilisateur est redirigé normalement.
+    // La prochaine requête sur une page protégée déclenchera /api/auth/sync.
   }
 
   // Filtre open-redirect : seul un chemin interne (commençant par "/" et
   // pas par "//" ou "/\") est accepté comme `next`. Sinon fallback "/".
   const safeNext =
-    next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\')
-      ? next
-      : '/'
+    next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : '/'
+
   const dest = url.clone()
   dest.search = ''
-  dest.pathname = isNew ? '/onboarding' : safeNext
+
+  if (needsOnboarding) {
+    dest.pathname = '/onboarding'
+    dest.search = safeNext !== '/' ? `?next=${encodeURIComponent(safeNext)}` : ''
+  } else {
+    dest.pathname = safeNext
+  }
+
   return NextResponse.redirect(dest)
 }

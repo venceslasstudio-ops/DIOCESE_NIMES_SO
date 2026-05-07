@@ -35,3 +35,33 @@ Les icônes SVG inline de la navbar (`components/navbar/tab-icon.tsx`) sont des
 réinterprétations stylistiques inspirées du [Solar Icon Set](https://solar-icons.com/)
 (licence CC BY 4.0). Aucun fichier du set n'est embarqué : les paths sont
 réécrits à la main.
+
+---
+
+## Librairies principales (licences notables)
+
+| Librairie                                             | Licence    | Usage                           |
+| ----------------------------------------------------- | ---------- | ------------------------------- |
+| [Next.js](https://nextjs.org)                         | MIT        | Framework React (Vercel)        |
+| [Payload CMS](https://payloadcms.com)                 | MIT        | CMS embarqué                    |
+| [Supabase JS](https://supabase.com)                   | MIT        | Client DB/Auth/Storage          |
+| [Tailwind CSS](https://tailwindcss.com)               | MIT        | Styling utilitaire              |
+| [shadcn/ui](https://ui.shadcn.com)                    | MIT        | Composants UI (copie locale)    |
+| [Radix UI](https://radix-ui.com)                      | MIT        | Primitives UI accessibles       |
+| [Lucide React](https://lucide.dev)                    | ISC        | Icônes vectorielles             |
+| [rrule.js](https://github.com/jkbrzt/rrule)           | MIT        | Calcul de récurrences iCalendar |
+| [web-push](https://github.com/web-push-libs/web-push) | MPL-2.0    | Envoi de notifications Web Push |
+| [Resend SDK](https://resend.com)                      | MIT        | Client email transactionnel     |
+| [@logtail/next](https://betterstack.com)              | Apache-2.0 | Logs structurés                 |
+| [Vitest](https://vitest.dev)                          | MIT        | Tests unitaires                 |
+| [Playwright](https://playwright.dev)                  | Apache-2.0 | Tests E2E                       |
+| [Zod](https://zod.dev)                                | MIT        | Validation de schémas           |
+
+Les licences complètes sont disponibles dans les répertoires respectifs de `node_modules/`.
+
+---
+
+## Contenu liturgique
+
+Les lectures du jour sont fournies par l'API [AELF](https://www.aelf.org) (Association Épiscopale
+Liturgique pour les pays Francophones). Utilisation soumise aux conditions d'utilisation AELF.

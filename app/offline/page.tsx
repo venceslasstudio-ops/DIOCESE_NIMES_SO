@@ -69,6 +69,28 @@ export default function OfflinePage() {
         </nav>
       </div>
 
+      <div className="flex w-full max-w-xs flex-col gap-2">
+        <p className="text-xs font-medium tracking-wide uppercase opacity-40">Nos paroisses</p>
+        <nav className="flex flex-wrap justify-center gap-2" aria-label="Paroisses">
+          {[
+            { slug: 'bethleem', label: 'Bethléem' },
+            { slug: 'notre-dame-des-enfants', label: 'Notre-Dame des Enfants' },
+            { slug: 'caissargues', label: 'Caissargues' },
+            { slug: 'saint-pierre', label: 'Saint-Pierre' },
+            { slug: 'saint-cesaire', label: 'Saint-Césaire' },
+          ].map(({ slug, label }) => (
+            <Link
+              key={slug}
+              href={`/paroisses/${slug}`}
+              className="rounded-full px-3 py-1 text-xs transition-opacity hover:opacity-80"
+              style={{ background: 'var(--color-surface-raised, #2A2F2B)' }}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+      </div>
+
       <p className="max-w-xs text-xs opacity-40">
         Reconnectez-vous à internet pour accéder à tous les contenus.
       </p>

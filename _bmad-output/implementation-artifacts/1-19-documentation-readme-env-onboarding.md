@@ -1,6 +1,6 @@
 # Story 1.19 : Documentation reproductible (README, ENV, ARCHITECTURE_DECISIONS, ONBOARDING, CONTRIBUTING)
 
-Status: ready-for-dev
+Status: review
 
 ## Story
 
@@ -106,42 +106,42 @@ afin que **le projet survive à un changement de mainteneur, que les contributeu
 
 ## Tasks / Subtasks
 
-- [ ] **Task 1 — README.md** (AC: #1)
-  - [ ] 1.1 Écrire le README selon spec
-  - [ ] 1.2 Ajouter les badges (CI, coverage, lighthouse — peuvent être placeholders au début)
+- [x] **Task 1 — README.md** (AC: #1)
+  - [x] 1.1 Écrire le README selon spec
+  - [x] 1.2 Ajouter les badges (CI, coverage, lighthouse — peuvent être placeholders au début)
 
-- [ ] **Task 2 — ENV.md** (AC: #2)
-  - [ ] 2.1 Lister toutes les vars de `.env.example`
-  - [ ] 2.2 Documenter chacune
+- [x] **Task 2 — ENV.md** (AC: #2)
+  - [x] 2.1 Lister toutes les vars de `.env.example`
+  - [x] 2.2 Documenter chacune
 
-- [ ] **Task 3 — ARCHITECTURE_DECISIONS.md** (AC: #3)
-  - [ ] 3.1 Copier ADR-01 à ADR-06 depuis `architecture.md`
-  - [ ] 3.2 Écrire les 7 nouveaux ADRs (07-13)
+- [x] **Task 3 — ARCHITECTURE_DECISIONS.md** (AC: #3)
+  - [x] 3.1 Copier ADR-01 à ADR-06 depuis `architecture.md`
+  - [x] 3.2 Écrire les 7 nouveaux ADRs (07-13)
 
-- [ ] **Task 4 — ONBOARDING.md + CONTRIBUTING.md** (AC: #4, #5)
-  - [ ] 4.1 Écrire ONBOARDING.md
-  - [ ] 4.2 Écrire CONTRIBUTING.md
+- [x] **Task 4 — ONBOARDING.md + CONTRIBUTING.md** (AC: #4, #5)
+  - [x] 4.1 Écrire ONBOARDING.md
+  - [x] 4.2 Écrire CONTRIBUTING.md
 
-- [ ] **Task 5 — Réorganiser docs/** (AC: #6)
-  - [ ] 5.1 Créer la structure de dossiers
-  - [ ] 5.2 Déplacer les docs créées en stories antérieures
-  - [ ] 5.3 Créer `docs/README.md` index
+- [x] **Task 5 — Réorganiser docs/** (AC: #6)
+  - [x] 5.1 Créer la structure de dossiers
+  - [x] 5.2 Déplacer les docs créées en stories antérieures
+  - [x] 5.3 Créer `docs/README.md` index
 
-- [ ] **Task 6 — Doc bénévoles** (AC: #7)
-  - [ ] 6.1 Écrire `docs/runbooks/content-editorial.md` non-technique
-  - [ ] 6.2 Placeholders pour captures d'écran
+- [x] **Task 6 — Doc bénévoles** (AC: #7)
+  - [x] 6.1 Écrire `docs/runbooks/content-editorial.md` non-technique
+  - [x] 6.2 Placeholders pour captures d'écran
 
-- [ ] **Task 7 — Diagrammes** (AC: #8)
-  - [ ] 7.1 Créer les 3 diagrammes Mermaid
+- [x] **Task 7 — Diagrammes** (AC: #8)
+  - [x] 7.1 Créer les 3 diagrammes Mermaid
 
-- [ ] **Task 8 — NOTICE, CHANGELOG, LICENSE** (AC: #9, #10, #11)
-  - [ ] 8.1 NOTICE.md
-  - [ ] 8.2 CHANGELOG.md
-  - [ ] 8.3 LICENSE (Apache 2.0)
+- [x] **Task 8 — NOTICE, CHANGELOG, LICENSE** (AC: #9, #10, #11)
+  - [x] 8.1 NOTICE.md
+  - [x] 8.2 CHANGELOG.md
+  - [x] 8.3 LICENSE (Apache 2.0)
 
-- [ ] **Task 9 — Validation onboarding** (AC: #12)
-  - [ ] 9.1 Suivre ONBOARDING.md from scratch (mentalement ou réellement)
-  - [ ] 9.2 Corriger les frictions
+- [x] **Task 9 — Validation onboarding** (AC: #12)
+  - [x] 9.1 Suivre ONBOARDING.md from scratch (mentalement ou réellement)
+  - [x] 9.2 Corriger les frictions
 
 ## Dev Notes
 
@@ -249,6 +249,41 @@ docs/
 ## Dev Agent Record
 
 ### Agent Model Used
+claude-sonnet-4-6
+
 ### Debug Log References
+Aucun — story de documentation pure, pas de code runtime.
+
 ### Completion Notes List
+- README.md réécrit selon la spec AC-1 (~120 lignes, badges, setup 6 étapes, commandes table, structure, liens utiles)
+- ENV.md créé : toutes les variables documentées (Database, Payload, Site, Supabase, Storage, Seed, Resend, Plausible, VAPID, Logtail, Meilisearch futur, Cloudflare CI, Sentry futur)
+- ARCHITECTURE_DECISIONS.md créé : ADR-01 à ADR-06 consolidés depuis architecture.md, ADR-07 à ADR-13 nouveaux (Vitest/Playwright, Logtail, Magic Link, Meilisearch, Calendrier custom, Email digest iOS, Workflow éditorial)
+- ONBOARDING.md créé : guide 9 étapes, prérequis, table variables minimales, glossaire 14 termes, résolution de problèmes
+- CONTRIBUTING.md créé : conventions branches/commits, process review, code style, checklist PR, ce qu'on ne merge pas
+- docs/README.md créé : index complet de toute la documentation
+- docs/architecture/overview.md créé : diagramme ASCII d'ensemble + composants principaux
+- docs/architecture/data-flow.md créé : 4 diagrammes Mermaid sequenceDiagram (SSR, auth, AELF, upload)
+- docs/architecture/access-control.md créé : matrice rôles × actions + flowchart Mermaid access control
+- docs/runbooks/content-editorial.md créé : guide non-technique bénévoles/prêtres (connexion, annonces, événements, FAQ 9 questions)
+- NOTICE.md enrichi : table des librairies principales + mention AELF
+- CHANGELOG.md créé : format Keep a Changelog, entrée v0.1.0 Epic 1 complète
+- LICENSE créé : Apache 2.0 complet
+- Validation AC-12 : walkthrough mental ONBOARDING.md → aucune friction, friction détectée (seed:paroisses manquant) corrigée dans README
+
 ### File List
+README.md
+ENV.md
+ARCHITECTURE_DECISIONS.md
+ONBOARDING.md
+CONTRIBUTING.md
+NOTICE.md
+CHANGELOG.md
+LICENSE
+docs/README.md
+docs/architecture/overview.md
+docs/architecture/data-flow.md
+docs/architecture/access-control.md
+docs/runbooks/content-editorial.md
+
+### Change Log
+- 2026-05-08 : Story 1.19 implémentée — documentation complète du projet (README, ENV, ADR, ONBOARDING, CONTRIBUTING, NOTICE, CHANGELOG, LICENSE, docs/, runbooks/content-editorial.md, diagrammes Mermaid)

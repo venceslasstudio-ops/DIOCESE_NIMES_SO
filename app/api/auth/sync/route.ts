@@ -9,7 +9,8 @@ export const runtime = 'nodejs'
 /**
  * Garantit la présence d'une ligne `utilisateurs` Payload pour la session
  * Supabase courante. Idempotent : crée si absent, sinon resync l'email.
- * Retourne `{ created: boolean }`.
+ * Retourne `{ created: boolean, needsOnboarding: boolean }`.
+ * `needsOnboarding` = true si paroisse OR acceptedCguVersion manquent.
  */
 export async function POST() {
   const supabase = await createServerClient()
@@ -30,15 +31,17 @@ export async function POST() {
   })
 
   if (existing.docs[0]) {
-    if (existing.docs[0].email !== sbUser.email) {
+    const doc = existing.docs[0]
+    if (doc.email !== sbUser.email) {
       await payload.update({
         collection: 'utilisateurs',
-        id: existing.docs[0].id,
+        id: doc.id,
         data: { email: sbUser.email },
         overrideAccess: true,
       })
     }
-    return NextResponse.json({ created: false, id: existing.docs[0].id })
+    const needsOnboarding = !doc.paroisse || !doc.acceptedCguVersion
+    return NextResponse.json({ created: false, id: doc.id, needsOnboarding })
   }
 
   const meta = sbUser.user_metadata as { full_name?: string; name?: string }
@@ -56,5 +59,5 @@ export async function POST() {
     overrideAccess: true,
   })
 
-  return NextResponse.json({ created: true, id: created.id })
+  return NextResponse.json({ created: true, id: created.id, needsOnboarding: true })
 }
