@@ -40,6 +40,8 @@ const eslintConfig = [
       'public/sw.js',
       'app/sw.ts',
       'payload-types.ts',
+      // Cloudflare Worker autonome (story 1.13) — runtime Workers, lint dédié via crons/tsconfig.json.
+      'crons/**',
     ],
   },
 

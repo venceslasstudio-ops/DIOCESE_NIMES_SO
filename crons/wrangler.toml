@@ -1,0 +1,29 @@
+name = "paroisse-nimes-sud-ouest-crons"
+main = "index.ts"
+compatibility_date = "2026-04-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Cloudflare Pages ne supporte pas les Cron Triggers natifs.
+# Ce Worker autonome (déployé via `wrangler deploy --config crons/wrangler.toml`)
+# appelle des endpoints HTTP du site principal, qui font le vrai travail.
+# Avantage : un seul endroit pour toute la logique métier (côté Next.js / Payload),
+# le cron worker est juste un déclencheur planifié.
+
+[triggers]
+crons = [
+  # Daily 06:00 UTC : prefetch AELF lectures du lendemain (cache warming) — story 3.1
+  "0 6 * * *",
+  # Wednesday 18:00 UTC : compose newsletter digest pilote — story 5.9
+  "0 18 * * 3",
+  # Wednesday 21:00 UTC : envoi newsletter final — story 5.10
+  "0 21 * * 3",
+  # Daily 03:00 UTC : cleanup dead push subscriptions — story 5.2
+  "0 3 * * *",
+]
+
+# Vars (non secrètes) — l'URL du site, pour pinger les endpoints internes.
+[vars]
+SITE_URL = "https://nimes-sud.catholique.fr"
+
+# Secrets à provisionner via `wrangler secret put` :
+#   CRON_INTERNAL_TOKEN  — header Bearer permettant aux endpoints de vérifier la source

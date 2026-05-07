@@ -4,6 +4,8 @@ import { updateSession } from '@/lib/supabase/middleware'
 
 const ADMIN_ROLES = new Set(['super-admin', 'pretre', 'contributeur', 'moderateur'])
 
+const REQUEST_ID_HEADER = 'x-request-id'
+
 /**
  * Middleware Next.js — refresh la session Supabase à chaque requête, et
  * protège l'admin Payload (`/admin`).
@@ -19,6 +21,9 @@ const ADMIN_ROLES = new Set(['super-admin', 'pretre', 'contributeur', 'moderateu
  */
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
+
+  // Génère un requestId unique par requête — jamais depuis le client (log injection)
+  const requestId = crypto.randomUUID()
 
   // Refresh session pour toutes les routes (sauf assets) → cookie à jour
   const { response, user } = await updateSession(request)
@@ -42,6 +47,7 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  response.headers.set(REQUEST_ID_HEADER, requestId)
   return response
 }
 

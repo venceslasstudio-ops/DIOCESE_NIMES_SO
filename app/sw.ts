@@ -130,7 +130,7 @@ self.addEventListener('push', (event) => {
     event.waitUntil(
       self.registration.showNotification(data.title || 'Nîmes Sud-Ouest', {
         body: data.body || 'Nouvelle notification',
-        icon: '/icons/icon-192.png',
+        icon: '/icons/manifest-icon-192.png',
       }),
     )
   }

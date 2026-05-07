@@ -1,9 +1,15 @@
 import type { Metadata, Viewport } from 'next'
 import { Geist, Playfair_Display } from 'next/font/google'
+import Script from 'next/script'
 import type { ReactNode } from 'react'
 
 import { NavbarShell } from '../../components/navbar/navbar-shell'
+import { OfflineBanner } from '../../components/pwa/offline-banner'
+import { ServiceWorkerRegister } from '../../components/pwa/sw-register'
+import { UpdateBanner } from '../../components/pwa/update-banner'
+import { getEnv } from '../../lib/env'
 import { getBranding } from '../../lib/payload/getBranding'
+import { appleSplashScreens } from '../../lib/pwa/apple-splash-screens'
 import '../globals.css'
 
 const playfair = Playfair_Display({
@@ -34,211 +40,13 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     manifest: '/manifest.json',
     appleWebApp: {
-      title: 'Nîmes Sud-Ouest Catho',
+      title: 'Diocèse NSO',
       capable: true,
       statusBarStyle: 'black-translucent',
-      startupImage: [
-        {
-          url: '/icons/apple-splash-1125-2436.png',
-          media:
-            '(device-width: 1125px) and (device-height: 2436px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-1136-640.png',
-          media:
-            '(device-width: 1136px) and (device-height: 640px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-1170-2532.png',
-          media:
-            '(device-width: 1170px) and (device-height: 2532px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-1179-2556.png',
-          media:
-            '(device-width: 1179px) and (device-height: 2556px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-1206-2622.png',
-          media:
-            '(device-width: 1206px) and (device-height: 2622px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-1242-2208.png',
-          media:
-            '(device-width: 1242px) and (device-height: 2208px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-1242-2688.png',
-          media:
-            '(device-width: 1242px) and (device-height: 2688px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-1260-2736.png',
-          media:
-            '(device-width: 1260px) and (device-height: 2736px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-1284-2778.png',
-          media:
-            '(device-width: 1284px) and (device-height: 2778px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-1290-2796.png',
-          media:
-            '(device-width: 1290px) and (device-height: 2796px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-1320-2868.png',
-          media:
-            '(device-width: 1320px) and (device-height: 2868px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-1334-750.png',
-          media:
-            '(device-width: 1334px) and (device-height: 750px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-1488-2266.png',
-          media:
-            '(device-width: 1488px) and (device-height: 2266px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-1536-2048.png',
-          media:
-            '(device-width: 1536px) and (device-height: 2048px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-1620-2160.png',
-          media:
-            '(device-width: 1620px) and (device-height: 2160px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-1640-2360.png',
-          media:
-            '(device-width: 1640px) and (device-height: 2360px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-1668-2224.png',
-          media:
-            '(device-width: 1668px) and (device-height: 2224px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-1668-2388.png',
-          media:
-            '(device-width: 1668px) and (device-height: 2388px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-1792-828.png',
-          media:
-            '(device-width: 1792px) and (device-height: 828px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-2048-1536.png',
-          media:
-            '(device-width: 2048px) and (device-height: 1536px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-2048-2732.png',
-          media:
-            '(device-width: 2048px) and (device-height: 2732px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-2160-1620.png',
-          media:
-            '(device-width: 2160px) and (device-height: 1620px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-2208-1242.png',
-          media:
-            '(device-width: 2208px) and (device-height: 1242px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-2224-1668.png',
-          media:
-            '(device-width: 2224px) and (device-height: 1668px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-2266-1488.png',
-          media:
-            '(device-width: 2266px) and (device-height: 1488px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-2360-1640.png',
-          media:
-            '(device-width: 2360px) and (device-height: 1640px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-2388-1668.png',
-          media:
-            '(device-width: 2388px) and (device-height: 1668px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-2436-1125.png',
-          media:
-            '(device-width: 2436px) and (device-height: 1125px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-2532-1170.png',
-          media:
-            '(device-width: 2532px) and (device-height: 1170px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-2556-1179.png',
-          media:
-            '(device-width: 2556px) and (device-height: 1179px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-2622-1206.png',
-          media:
-            '(device-width: 2622px) and (device-height: 1206px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-2688-1242.png',
-          media:
-            '(device-width: 2688px) and (device-height: 1242px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-2732-2048.png',
-          media:
-            '(device-width: 2732px) and (device-height: 2048px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-2736-1260.png',
-          media:
-            '(device-width: 2736px) and (device-height: 1260px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-2778-1284.png',
-          media:
-            '(device-width: 2778px) and (device-height: 1284px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-2796-1290.png',
-          media:
-            '(device-width: 2796px) and (device-height: 1290px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-2868-1320.png',
-          media:
-            '(device-width: 2868px) and (device-height: 1320px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-640-1136.png',
-          media:
-            '(device-width: 640px) and (device-height: 1136px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-750-1334.png',
-          media:
-            '(device-width: 750px) and (device-height: 1334px) and (-webkit-device-pixel-ratio: 2)',
-        },
-        {
-          url: '/icons/apple-splash-828-1792.png',
-          media:
-            '(device-width: 828px) and (device-height: 1792px) and (-webkit-device-pixel-ratio: 2)',
-        },
-      ],
+      startupImage: appleSplashScreens,
+    },
+    icons: {
+      apple: [{ url: '/icons/apple-icon-180.png', sizes: '180x180' }],
     },
     openGraph: {
       title: appName,
@@ -254,6 +62,10 @@ export const viewport: Viewport = {
 }
 
 export default async function FrontendLayout({ children }: { children: ReactNode }) {
+  const env = getEnv()
+  const plausibleDomain = env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN
+  const plausibleHost = env.NEXT_PUBLIC_PLAUSIBLE_API_HOST
+
   const branding = await getBranding().catch(() => null)
   const primaryOverride =
     branding?.colorPrimaryOverride && HEX_RE.test(branding.colorPrimaryOverride)
@@ -292,6 +104,8 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         {overrideCss ? <style dangerouslySetInnerHTML={{ __html: overrideCss }} /> : null}
       </head>
       <body className="antialiased">
+        <OfflineBanner />
+        <UpdateBanner />
         <main
           id="main-content"
           tabIndex={-1}
@@ -301,6 +115,15 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           {children}
         </main>
         <NavbarShell />
+        <ServiceWorkerRegister />
+        {plausibleDomain ? (
+          <Script
+            defer
+            data-domain={plausibleDomain}
+            src={`${plausibleHost}/js/script.js`}
+            strategy="afterInteractive"
+          />
+        ) : null}
       </body>
     </html>
   )

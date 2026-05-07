@@ -1,0 +1,60 @@
+name: E2E Full Matrix (on tag)
+
+on:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: e2e-full-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '20'
+  PNPM_VERSION: '11.0.7'
+
+jobs:
+  test-e2e-full:
+    name: E2E full matrix (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - 'Desktop Chrome'
+          - 'Desktop WebKit'
+          - 'Desktop Firefox'
+          - 'Mobile Chrome'
+          - 'Mobile Safari'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-full-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - name: Run E2E tests (${{ matrix.project }})
+        run: pnpm test:e2e --project="${{ matrix.project }}"
+        env:
+          NEXT_PUBLIC_SITE_URL: https://nimes-sud.catholique.fr
+          DATABASE_URL: postgresql://postgres:dummy@localhost:5432/dummy
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET || 'ci-e2e-dummy-secret' }}
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.project }}-${{ github.run_id }}
+          path: playwright-report/
+          retention-days: 7

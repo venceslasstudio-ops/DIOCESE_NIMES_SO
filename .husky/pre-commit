@@ -1,5 +1,20 @@
+#!/usr/bin/env bash
 pnpm exec lint-staged
 pnpm exec tsc --noEmit
+
+# Si des fichiers de test ou des fichiers lib/components sont modifiés,
+# lance uniquement les tests liés (vitest related) — rapide et ciblé.
+STAGED=$(git diff --cached --name-only)
+if printf '%s\n' "$STAGED" | grep -qE '(\.test\.(ts|tsx)$|^lib/|^components/)'; then
+  RELATED=()
+  while IFS= read -r line; do
+    [[ -n "$line" ]] && RELATED+=("$line")
+  done <<< "$STAGED"
+  VITEST=1 pnpm exec vitest related --run --config vitest.config.unit.ts "${RELATED[@]}" || {
+    echo "✗ Des tests liés ont échoué. Corrige avant de committer." >&2
+    exit 1
+  }
+fi
 
 # Garde-fou (AC-9 story 1.9) : si payload-types.ts est staged mais qu'un nouveau
 # `payload generate:types` modifierait le fichier, on bloque le commit — preuve

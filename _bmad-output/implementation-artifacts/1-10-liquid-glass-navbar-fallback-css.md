@@ -263,6 +263,65 @@ claude-opus-4-7 (1M context)
 | Date | Auteur | Description |
 |---|---|---|
 | 2026-05-07 | dev-story 1.10 | Implémentation Liquid Glass navbar : WebGL canvas + fallback CSS + détection runtime + auto-degrade. Mont dans `(frontend)/layout.tsx`. Doc + attribution MIT clay harmon. |
+| 2026-05-07 | post-merge fix | Suppression du ghost de la couche inactive sous la pilule active (cf. section *Active-tab ghost fix*). |
+
+## Active-tab ghost fix (2026-05-07)
+
+### Symptôme
+
+Sur l'onglet actif, un léger "fantôme" gris apparaissait derrière le label en gras dans la pilule — visible surtout à gauche de chaque lettre. Le défaut était mineur sur la démo originale clay harmon (couleurs blanc-translucide sur verre sombre, peu de contraste) mais devenait nettement visible dans le thème projet (`rgba(0,0,0,0.4)` gris vs `rgba(0,0,0,0.85)` foncé sur verre clair).
+
+### Diagnostic
+
+La navbar suit le pattern dual-layer clay harmon :
+
+- **Couche inactive** (`zIndex: 1`) : 5 onglets en `font-weight: 400`, gris, toujours visibles. Une "ghost cell" cachée en `font-weight: 600` réserve la largeur dans la grille pour empêcher tout shift de layout au changement de poids.
+- **Couche active** (`zIndex: 2`) : mêmes 5 onglets en `font-weight: 600` foncé, masquée intégralement par `clip-path: inset(...)` sauf à l'intérieur de la pilule.
+
+Inspection au sub-pixel (puppeteer + `getBoundingClientRect`) : les deux couches démarrent au **même X exactement** (ex. `183.8125px` pour Notifications). Le clip-path et le transform de la pilule utilisent la même formule (`sx ± effW/2`) et produisent des bornes identiques.
+
+Cause réelle : à cellule de même largeur (sized par la ghost cell 600), les deux versions du label démarrent au même X mais **chaque glyphe en 600 est plus large qu'en 400**. Les positions cumulées des lettres divergent à mesure qu'on lit le mot, donc la version grise transparaît à gauche des lettres en gras. C'est inhérent au pattern dual-layer dès que les deux poids ont des métriques différentes — le repo clay harmon ne corrige pas ce détail parce que le contraste de leur palette le rend invisible.
+
+### Fix
+
+Dans `updatePillAndClip` ([components/navbar/navbar-shell.tsx](../../components/navbar/navbar-shell.tsx)), pour chaque onglet inactif, calcul du ratio de recouvrement entre la pilule et la bbox de l'onglet, puis application de `opacity = 1 - ratio` aux **enfants** du `<a>` (icône + grille de label) :
+
+```ts
+const cRect = container.getBoundingClientRect()
+const pillLeft = sx.current - effW / 2
+const pillRight = sx.current + effW / 2
+for (let i = 0; i < itemRefs.current.length; i++) {
+  const btn = itemRefs.current[i]
+  if (!btn) continue
+  const bRect = btn.getBoundingClientRect()
+  const tabLeft = bRect.left - cRect.left
+  const tabRight = tabLeft + bRect.width
+  const overlap = Math.max(0, Math.min(pillRight, tabRight) - Math.max(pillLeft, tabLeft))
+  const ratio = bRect.width > 0 ? overlap / bRect.width : 0
+  const opacity = `${1 - ratio}`
+  for (let c = 0; c < btn.children.length; c++) {
+    ;(btn.children[c] as HTMLElement).style.opacity = opacity
+  }
+}
+```
+
+Conséquences :
+
+- Pilule loin de l'onglet → opacité 1 → gris visible normalement.
+- Pilule sur l'onglet → opacité 0 → seule la version active foncée reste, plus de fantôme.
+- Pendant la transition spring → fade synchronisée frame-par-frame avec le mouvement de la pilule, aucun pop visuel, aucun moment "trou" sur l'onglet de destination.
+- Cleanup du `useEffect` WebGL remet `style.opacity = ''` sur tous les enfants pour ne pas laisser un onglet invisible si on bascule en CSS fallback (perte de contexte WebGL).
+
+### Pourquoi appliquer l'opacité sur les enfants et pas sur le `<a>` lui-même
+
+Le `<a>` porte `focus-visible:ring-*`. Mettre `opacity: 0` sur le `<a>` ferait disparaître l'anneau de focus pour un utilisateur clavier qui tabule sur l'onglet actif. Les enfants (icône + grille de label) sont des `<div>` neutres côté accessibilité, donc passer leur opacité à 0 ne dégrade ni le focus ring ni l'annonce du `aria-label` par les screen readers.
+
+### Pièges à ne pas réintroduire
+
+- ❌ Ne pas mettre `opacity` sur le `<a>` parent — casse focus-visible.
+- ❌ Ne pas conditionner la fade sur "is active tab" booléen — pendant la transition spring la pilule est entre deux onglets et un fade discret ne marche pas, c'est le ratio de recouvrement qui doit piloter l'opacité.
+- ❌ Ne pas baser le calcul sur `sw.current` brut : utiliser `effW = sw.current * morphScaleX` (qui inclut le bulge) pour rester aligné avec le clip-path quand la pilule morphe.
+- ❌ Ne pas oublier le reset des opacités dans le cleanup `useEffect` — sinon une perte de contexte WebGL laisse l'onglet actif invisible jusqu'au remount.
 
 ## Review Findings (2026-05-07)
 

@@ -36,11 +36,41 @@ const envSchema = z.object({
   S3_BUCKET_MEDIAS: z.string().min(1).default('medias'),
   S3_REGION: z.string().min(1).default('eu-west-3'),
   // Quotas (en octets) — peuvent être surchargés en prod si tier upgradé.
-  MEDIAS_MAX_IMAGE_BYTES: z.coerce.number().int().positive().default(10 * 1024 * 1024),
-  MEDIAS_MAX_AUDIO_BYTES: z.coerce.number().int().positive().default(50 * 1024 * 1024),
-  MEDIAS_MAX_PDF_BYTES: z.coerce.number().int().positive().default(20 * 1024 * 1024),
-  MEDIAS_PAROISSE_QUOTA_BYTES: z.coerce.number().int().positive().default(100 * 1024 * 1024),
+  MEDIAS_MAX_IMAGE_BYTES: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(10 * 1024 * 1024),
+  MEDIAS_MAX_AUDIO_BYTES: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(50 * 1024 * 1024),
+  MEDIAS_MAX_PDF_BYTES: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(20 * 1024 * 1024),
+  MEDIAS_PAROISSE_QUOTA_BYTES: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(100 * 1024 * 1024),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  // ─── Resend (email transactionnel + newsletter) ──────────
+  RESEND_API_KEY: z.string().min(1).optional(),
+  RESEND_FROM_EMAIL: z.email().default('noreply@nimes-sud.catholique.fr'),
+  RESEND_REPLY_TO: z.email().default('contact@nimes-sud.catholique.fr'),
+  // ─── Plausible (analytics cookie-less) ──────────────────
+  NEXT_PUBLIC_PLAUSIBLE_DOMAIN: z.string().min(1).optional(),
+  NEXT_PUBLIC_PLAUSIBLE_API_HOST: z.url().default('https://plausible.io'),
+  // ─── VAPID (Web Push) ────────────────────────────────────
+  VAPID_PUBLIC_KEY: z.string().min(1).optional(),
+  VAPID_PRIVATE_KEY: z.string().min(1).optional(),
+  VAPID_SUBJECT: z.string().default('mailto:contact@nimes-sud.catholique.fr'),
+  // ─── Logtail / Better Stack (logs structurés) ────────────
+  LOGTAIL_TOKEN: z.string().min(1).optional(),
+  LOGTAIL_HOST: z.url().default('https://in.logs.betterstack.com'),
 })
 
 export type Env = z.infer<typeof envSchema>
@@ -59,6 +89,22 @@ export function getEnv(): Env {
         `Vérifiez votre fichier .env (cf. .env.example) ou la config de votre plateforme.`,
     )
   }
+  // En production, certaines variables sont obligatoires
+  if (parsed.data.NODE_ENV === 'production') {
+    const prodRequired = [
+      'RESEND_API_KEY',
+      'VAPID_PUBLIC_KEY',
+      'VAPID_PRIVATE_KEY',
+    ] as const satisfies readonly (keyof typeof parsed.data)[]
+    const missing = prodRequired.filter((k) => !parsed.data[k])
+    if (missing.length > 0) {
+      throw new Error(
+        `❌ Variables requises en production manquantes : ${missing.join(', ')}\n` +
+          `Configurez ces variables dans Cloudflare Pages → Settings → Environment Variables.`,
+      )
+    }
+  }
+
   cached = parsed.data
   return cached
 }
@@ -86,7 +132,7 @@ export function getSupabasePublicConfig(): { url: string; key: string } {
     env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   if (!url || !key) {
     throw new Error(
-      "Configuration Supabase manquante : définissez SUPABASE_URL + SUPABASE_PUBLISHABLE_KEY (ou anon key).",
+      'Configuration Supabase manquante : définissez SUPABASE_URL + SUPABASE_PUBLISHABLE_KEY (ou anon key).',
     )
   }
   return { url, key }
@@ -101,9 +147,7 @@ export function getSupabaseSecretKey(): string {
   const env = getEnv()
   const key = env.SUPABASE_SECRET_KEY ?? env.SUPABASE_SERVICE_ROLE_KEY
   if (!key) {
-    throw new Error(
-      "SUPABASE_SECRET_KEY manquante (ou SUPABASE_SERVICE_ROLE_KEY en fallback).",
-    )
+    throw new Error('SUPABASE_SECRET_KEY manquante (ou SUPABASE_SERVICE_ROLE_KEY en fallback).')
   }
   return key
 }
