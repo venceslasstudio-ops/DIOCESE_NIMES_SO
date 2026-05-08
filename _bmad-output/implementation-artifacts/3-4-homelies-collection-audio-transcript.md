@@ -146,3 +146,4 @@ Gemini CLI
 - 2026-05-08 : Story régénérée avec le niveau d'exigence et le formalisme de l'Epic 2.
 - 2026-05-08 : Implémentation terminée par l'agent. Collection `Homelies` créée et testée.
 - 2026-05-08 : Revue autonome et correction des erreurs TypeScript, nettoyage des tests, correction des typages Payload, paramétrage de l'env et validation complétée. Story passée en done.
+- 2026-05-08 : Correction d'un bug critique où le slug d'une homélie était régénéré à chaque mise à jour même partielle, risquant de briser les liens. Correction des types TypeScript résiduels (`any` vers `Record<string, unknown>`). Validation finale.

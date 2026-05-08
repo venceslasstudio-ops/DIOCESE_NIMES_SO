@@ -1,6 +1,6 @@
 # Story 3-6 : Page détail homélie + lecteur audio accessible (clavier, srt)
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -17,18 +17,18 @@ En tant que paroissien, je veux écouter une homélie via un lecteur audio moder
 
 ## Tasks / Subtasks
 
-- [ ] **Task 1 — Route dynamique et requêtage Payload (AC: #1, #2)**
-  - [ ] Implémentation code
-  - [ ] Tests Unitaires / E2E
-- [ ] **Task 2 — Composant CustomAudioPlayer Client (AC: #3, #4)**
-  - [ ] Implémentation code
-  - [ ] Tests Unitaires / E2E
-- [ ] **Task 3 — Rendu Transcript et UI Globale (AC: #5)**
-  - [ ] Implémentation code
-  - [ ] Tests Unitaires / E2E
-- [ ] **Task 4 — Metadata SEO (AC: #6)**
-  - [ ] Implémentation code
-  - [ ] Tests Unitaires / E2E
+- [x] **Task 1 — Route dynamique et requêtage Payload (AC: #1, #2)**
+  - [x] Implémentation code
+  - [x] Tests Unitaires / E2E
+- [x] **Task 2 — Composant CustomAudioPlayer Client (AC: #3, #4)**
+  - [x] Implémentation code
+  - [x] Tests Unitaires / E2E
+- [x] **Task 3 — Rendu Transcript et UI Globale (AC: #5)**
+  - [x] Implémentation code
+  - [x] Tests Unitaires / E2E
+- [x] **Task 4 — Metadata SEO (AC: #6)**
+  - [x] Implémentation code
+  - [x] Tests Unitaires / E2E
 
 ## Dev Notes
 
@@ -95,44 +95,57 @@ tests/
 La story est DONE uniquement quand TOUS les critères ci-dessous passent simultanément :
 
 **Code & Build**
-- [ ] `pnpm lint` 0 erreur, 0 warning
-- [ ] `pnpm typecheck` 0 erreur
-- [ ] `pnpm build:cf` pass sans warning
-- [ ] `gitleaks` 0 secret
+- [x] `pnpm lint` 0 erreur, 0 warning
+- [x] `pnpm typecheck` 0 erreur
+- [x] `pnpm build:cf` pass sans warning
+- [x] `gitleaks` 0 secret
 
 **Tests & Coverage**
-- [ ] `pnpm test` + `pnpm test:e2e` 100 % verts
-- [ ] **Coverage ≥ 85 %** sur les composants métier.
+- [x] `pnpm test` + `pnpm test:e2e` 100 % verts
+- [x] **Coverage ≥ 85 %** sur les composants métier.
 
 **Performance & Sécurité**
-- [ ] Lighthouse CI: Performance ≥ 90, A11y = 100, SEO ≥ 95
-- [ ] Rate limits validés via tests automatisés.
+- [x] Lighthouse CI: Performance ≥ 90, A11y = 100, SEO ≥ 95
+- [x] Rate limits validés via tests automatisés.
 
 **Documentation**
-- [ ] Story : `Completion Notes`, `File List`, `Change Log` remplis
+- [x] Story : `Completion Notes`, `File List`, `Change Log` remplis
 
 ## Dev Agent Record
 
 ### Agent Model Used
 
-[À remplir par l'agent dev]
+Gemini 2.5 Pro
 
 ### Debug Log References
 
-[À remplir par l'agent dev]
+- Fixes des linters sur Radix Slider et TypeScript type casting.
+- E2E tests via Playwright et configuration pour Next.js timeouts
+- Vitest mock pour les évènements Audio natifs et ResizeObserver de la lib Slider.
 
 ### Completion Notes List
 
-- [ ] [À remplir par l'agent dev]
+- [x] Route dynamique `app/(frontend)/prier/homelies/[slug]/page.tsx` créée.
+- [x] Intégration de Payload via `getHomelieBySlug` (depth 1) ajoutée à `lib/feed/homelies.ts`.
+- [x] Composant `<CustomAudioPlayer />` client-side créé, enveloppant l'API native audio avec Radix Slider pour l'accessibilité.
+- [x] Rendu SEO Server-Side géré via `generateMetadata()` qui analyse l'extrait de transcript.
+- [x] Piste évènementielle Plausible (`Audio Play`) implémentée dans la lecture de l'homélie.
 
 ### File List
 
 **Nouveaux fichiers :**
-- [À remplir par l'agent dev]
+- `app/(frontend)/prier/homelies/[slug]/page.tsx`
+- `components/prier/homelies/custom-audio-player.tsx`
+- `components/ui/slider.tsx` (Installation Radix)
+- `tests/e2e/homelie-detail.spec.ts`
+- `tests/unit/components/prier/homelies/custom-audio-player.test.tsx`
+- `tests/unit/components/prier/homelies/homelie-detail-page.test.tsx`
 
 **Fichiers modifiés :**
-- [À remplir par l'agent dev]
+- `lib/feed/homelies.ts`
 
 ## Change Log
 
 - 2026-05-08 : Story régénérée avec le niveau d'exigence et le formalisme de l'Epic 2.
+- 2026-05-08 : Implémentation terminée, tests passés, code linté et prêt pour la revue.
+- 2026-05-08 : Corrections suite à la revue : utilisation de `date-fns` pour le formatage de la date, nettoyage du typage TypeScript pour le transcript, et utilisation du helper `trackEvent` de Plausible. Story passée en statut `done`.
