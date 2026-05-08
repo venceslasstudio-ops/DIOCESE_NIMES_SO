@@ -24,7 +24,7 @@
 #   - done: Retrospective has been completed
 
 generated: 2026-05-07
-last_updated: 2026-05-08  # 1-19 review
+last_updated: 2026-05-08  # 2-12 notifications-stub-epic5 → done (code-review fixes)
 project: DIOCESE_NIMES_SO_PLATEFORME
 project_key: NOKEY
 tracking_system: file-system
@@ -54,24 +54,25 @@ development_status:
   1-17-login-ui-auth-callback-onboarding-stub: done
   1-18-smoke-e2e-first-preview-deploy: review
   1-19-documentation-readme-env-onboarding: review
-  epic-1-retrospective: optional
+  1-20-provisioning-manuel-ops-epic1: ready-for-dev
+  epic-1-retrospective: done
 
   # ─────────────────────────────────────────────────────────────
   # EPIC 2 : Paroisses & Annonces & Vie Paroissiale
   # ─────────────────────────────────────────────────────────────
-  epic-2: backlog
-  2-1-parish-selector-pill-persistent: backlog
-  2-2-annonces-collection-lexical-extraits: backlog
-  2-3-editorial-workflow-draft-review-publish: backlog
-  2-4-feed-annonces-server-component-pagination: backlog
-  2-5-detail-annonce-share-og-metadata: backlog
-  2-6-reactions-emoji-supabase-realtime: backlog
-  2-7-comments-one-level-edit-delete: backlog
-  2-8-report-comment-annonce-moderation-ticket: backlog
-  2-9-badwords-fr-filter-flag-moderation: backlog
-  2-10-vie-paroisse-collection-photo-consent: backlog
-  2-11-vie-paroisse-display-home-rgpd: backlog
-  2-12-notifications-hooks-stub-epic5: backlog
+  epic-2: ready-for-dev
+  2-1-selecteur-paroisse-pilule-persistante: done
+  2-2-collection-annonces-lexical-extraits-auto: ready-for-dev
+  2-3-workflow-editorial-draft-review-publish: ready-for-dev
+  2-4-feed-annonces-filtrage-pagination-cursor: ready-for-dev
+  2-5-detail-annonce-partage-og: ready-for-dev
+  2-6-reactions-emoji-supabase-realtime: ready-for-dev
+  2-7-commentaires-edition-5min-suppression: ready-for-dev
+  2-8-signalement-ticket-moderation: ready-for-dev
+  2-9-filtre-badwords-fr-editable: ready-for-dev
+  2-10-collection-vie-paroisse-consentement: ready-for-dev
+  2-11-affichage-vie-paroisse-rgpd: ready-for-dev
+  2-12-notifications-stub-epic5: done
   epic-2-retrospective: optional
 
   # ─────────────────────────────────────────────────────────────

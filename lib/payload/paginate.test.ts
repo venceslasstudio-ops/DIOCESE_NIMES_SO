@@ -47,7 +47,6 @@ describe('paginate', () => {
     // @ts-expect-error mock does not match Payload type
     payload.find.mockResolvedValue(mockPaginatedResult([]))
     const where = { _status: { equals: 'published' } }
-    // @ts-expect-error test collection name not in types
     await paginate(payload as never, 'annonces', { where })
 
     // @ts-expect-error mock does not match Payload type
@@ -58,7 +57,6 @@ describe('paginate', () => {
   it('passe au moins limit+1 à Payload pour détecter hasMore', async () => {
     // @ts-expect-error mock does not match Payload type
     payload.find.mockResolvedValue(mockPaginatedResult([]))
-    // @ts-expect-error test collection name not in types
     await paginate(payload as never, 'annonces', { limit: 5 })
 
     // @ts-expect-error mock does not match Payload type
@@ -69,7 +67,6 @@ describe('paginate', () => {
   it('retourne un tableau vide si aucun document', async () => {
     // @ts-expect-error mock does not match Payload type
     payload.find.mockResolvedValue(mockPaginatedResult([]))
-    // @ts-expect-error test collection name not in types
     const result = await paginate(payload as never, 'annonces')
     expect(result.docs).toEqual([])
     expect(result.hasMore).toBe(false)
@@ -79,7 +76,6 @@ describe('paginate', () => {
   it('ignore un cursor invalide (format incorrect)', async () => {
     // @ts-expect-error mock does not match Payload type
     payload.find.mockResolvedValue(mockPaginatedResult([]))
-    // @ts-expect-error test collection name not in types
     await paginate(payload as never, 'annonces', { cursor: 'invalid-cursor' })
     // @ts-expect-error mock does not match Payload type
     const callArg = payload.find.mock.calls[0][0]

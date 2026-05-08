@@ -22,7 +22,12 @@ export default defineConfig({
   test: {
     name: 'unit',
     environment: 'jsdom',
-    include: ['lib/**/*.test.ts', 'lib/**/*.test.tsx', 'components/**/*.test.tsx'],
+    include: [
+      'lib/**/*.test.ts',
+      'lib/**/*.test.tsx',
+      'components/**/*.test.tsx',
+      'tests/unit/**/*.test.ts',
+    ],
     setupFiles: ['./tests/setup.ts'],
     globals: false,
     coverage: {
@@ -32,7 +37,24 @@ export default defineConfig({
       // components/** threshold applies once component tests are written (story 2+).
       // Avoids false negatives from collections/, migrations/, emails/,
       // .agents/skills/**, etc. that are legitimately not unit-tested.
-      include: ['lib/**/*.ts', 'lib/**/*.tsx'],
+      include: [
+        'lib/**/*.ts',
+        'lib/**/*.tsx',
+        'collections/VieParoisse.ts',
+        'hooks/validateVieParoisse.ts',
+        'collections/Annonces.ts',
+        'hooks/assignAuteur.ts',
+        'hooks/validateParoisseContrib.ts',
+        'hooks/autoExtrait.ts',
+        'hooks/autoSlug.ts',
+        'hooks/filterDateExpiration.ts',
+        'hooks/sanitizeTitre.ts',
+        'hooks/notifyModerationWorkflow.ts',
+        'hooks/notifyVieParoissePublished.ts',
+        'lib/payload/access-annonces.ts',
+        'lib/payload/validate-lexical.ts',
+        'lib/payload/lexical-features.ts',
+      ],
       exclude: [
         'node_modules/**',
         '.next/**',
@@ -66,8 +88,18 @@ export default defineConfig({
         functions: 70,
         branches: 70,
         'lib/**': { lines: 90, functions: 90, branches: 90 },
-        // hooks/** threshold: 85% — activé dès qu'un hook a des tests (story 2+)
-        // 'hooks/**': { lines: 85, functions: 85, branches: 85 },
+        'hooks/validateVieParoisse.ts': { lines: 90, functions: 90, branches: 90 },
+        'collections/VieParoisse.ts': { lines: 85, functions: 85, branches: 85 },
+        'lib/payload/access-annonces.ts': { lines: 90, functions: 90, branches: 90 },
+        'lib/payload/validate-lexical.ts': { lines: 90, functions: 90, branches: 90 },
+        'hooks/assignAuteur.ts': { lines: 85, functions: 85, branches: 85 },
+        'hooks/validateParoisseContrib.ts': { lines: 85, functions: 85, branches: 85 },
+        'hooks/autoExtrait.ts': { lines: 85, functions: 85, branches: 85 },
+        'hooks/autoSlug.ts': { lines: 85, functions: 85, branches: 85 },
+        'hooks/filterDateExpiration.ts': { lines: 85, functions: 85, branches: 85 },
+        'hooks/sanitizeTitre.ts': { lines: 85, functions: 85, branches: 85 },
+        'hooks/notifyModerationWorkflow.ts': { lines: 90, functions: 90, branches: 90 },
+        'hooks/notifyVieParoissePublished.ts': { lines: 90, functions: 90, branches: 90 },
         // components/** threshold: 60% — activé en story 2+ avec tests composants
         // 'components/**': { lines: 60, functions: 60, branches: 60 },
       },

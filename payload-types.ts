@@ -70,6 +70,8 @@ export interface Config {
     utilisateurs: Utilisateur
     medias: Media
     paroisses: Paroiss
+    'vie-paroisse': VieParoisse
+    annonces: Annonce
     'payload-kv': PayloadKv
     'payload-locked-documents': PayloadLockedDocument
     'payload-preferences': PayloadPreference
@@ -80,6 +82,8 @@ export interface Config {
     utilisateurs: UtilisateursSelect<false> | UtilisateursSelect<true>
     medias: MediasSelect<false> | MediasSelect<true>
     paroisses: ParoissesSelect<false> | ParoissesSelect<true>
+    'vie-paroisse': VieParoisseSelect<false> | VieParoisseSelect<true>
+    annonces: AnnoncesSelect<false> | AnnoncesSelect<true>
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>
     'payload-locked-documents':
       | PayloadLockedDocumentsSelect<false>
@@ -368,6 +372,113 @@ export interface Media {
   }
 }
 /**
+ * Décès, mariages et baptêmes des paroissiens.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "vie-paroisse".
+ */
+export interface VieParoisse {
+  id: number
+  type: 'deces' | 'mariage' | 'bapteme'
+  /**
+   * Défunt·e, marié·e principal·e ou baptisé·e
+   */
+  nomPrincipal: string
+  /**
+   * Nom du/de la second·e marié·e
+   */
+  nomSecondaire?: string | null
+  dateEvenement: string
+  paroisse: number | Paroiss
+  pretre?: (number | null) | Utilisateur
+  /**
+   * Texte court (300 caractères max recommandé)
+   */
+  description?: {
+    root: {
+      type: string
+      children: {
+        type: any
+        version: number
+        [k: string]: unknown
+      }[]
+      direction: ('ltr' | 'rtl') | null
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+      indent: number
+      version: number
+    }
+    [k: string]: unknown
+  } | null
+  photo?: (number | null) | Media
+  /**
+   * ⚠️ RGPD — Sans cet accord, la photo ne sera jamais visible publiquement même si elle est uploadée.
+   */
+  consentementPhoto?: boolean | null
+  /**
+   * ⚠️ RGPD — Si décoché, seul le prénom et l'initiale du nom seront affichés (ex. "Marie D.").
+   */
+  consentementPublication?: boolean | null
+  statut: 'draft' | 'published'
+  /**
+   * Auto-généré : <type>-<nom>-<année>
+   */
+  slug?: string | null
+  /**
+   * Générés automatiquement par les validations du système.
+   */
+  commentairesInternes?: string | null
+  updatedAt: string
+  createdAt: string
+}
+/**
+ * Annonces paroissiales — workflow draft → review → published.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "annonces".
+ */
+export interface Annonce {
+  id: number
+  titre: string
+  /**
+   * Généré automatiquement depuis le titre.
+   */
+  slug?: string | null
+  contenu: {
+    root: {
+      type: string
+      children: {
+        type: any
+        version: number
+        [k: string]: unknown
+      }[]
+      direction: ('ltr' | 'rtl') | null
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+      indent: number
+      version: number
+    }
+    [k: string]: unknown
+  }
+  /**
+   * Calculé automatiquement depuis le contenu. Non modifiable.
+   */
+  extrait?: string | null
+  paroisse: number | Paroiss
+  categorie: 'annonce' | 'evenement' | 'besoin' | 'offre' | 'urgence'
+  statut: 'draft' | 'review' | 'published' | 'archived'
+  photo?: (number | null) | Media
+  lienExterne?: string | null
+  /**
+   * Passée cette date, l'annonce disparaît du feed public.
+   */
+  dateExpiration?: string | null
+  /**
+   * Assigné automatiquement au créateur.
+   */
+  auteur?: (number | null) | Utilisateur
+  updatedAt: string
+  createdAt: string
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -402,6 +513,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'paroisses'
         value: number | Paroiss
+      } | null)
+    | ({
+        relationTo: 'vie-paroisse'
+        value: number | VieParoisse
+      } | null)
+    | ({
+        relationTo: 'annonces'
+        value: number | Annonce
       } | null)
   globalSlug?: string | null
   user: {
@@ -575,6 +694,46 @@ export interface ParoissesSelect<T extends boolean = true> {
   description?: T
   couleurLiturgiqueIfPrincipale?: T
   ordreAffichage?: T
+  updatedAt?: T
+  createdAt?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "vie-paroisse_select".
+ */
+export interface VieParoisseSelect<T extends boolean = true> {
+  type?: T
+  nomPrincipal?: T
+  nomSecondaire?: T
+  dateEvenement?: T
+  paroisse?: T
+  pretre?: T
+  description?: T
+  photo?: T
+  consentementPhoto?: T
+  consentementPublication?: T
+  statut?: T
+  slug?: T
+  commentairesInternes?: T
+  updatedAt?: T
+  createdAt?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "annonces_select".
+ */
+export interface AnnoncesSelect<T extends boolean = true> {
+  titre?: T
+  slug?: T
+  contenu?: T
+  extrait?: T
+  paroisse?: T
+  categorie?: T
+  statut?: T
+  photo?: T
+  lienExterne?: T
+  dateExpiration?: T
+  auteur?: T
   updatedAt?: T
   createdAt?: T
 }
