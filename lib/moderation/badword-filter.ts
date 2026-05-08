@@ -22,9 +22,10 @@ export function normalize(text: string): string {
 export function buildPattern(word: string): RegExp {
   const normalized = normalize(word).trim()
   if (!normalized) throw new Error('Mot invalide ou vide')
-  
-  if (patternCache.has(normalized)) {
-    return patternCache.get(normalized)!
+
+  const cached = patternCache.get(normalized)
+  if (cached) {
+    return cached
   }
 
   // Pour éviter des ReDoS sur des mots trop longs ou bizarres
@@ -34,30 +35,33 @@ export function buildPattern(word: string): RegExp {
   // Attention à échapper les caractères spéciaux regex existants dans le mot
   const escaped = normalized.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const spaced = escaped.split('').join('[\\W_]*')
-  
+
   // Utilisation de \b pour le word boundary. Le drapeau 'u' est ajouté pour le support unicode
   const regex = new RegExp(`\\b${spaced}\\b`, 'iu')
-  
+
   // Limiter la taille du cache pour éviter des fuites de mémoire (ex. 1000 mots max)
   if (patternCache.size >= 1000) {
     const firstKey = patternCache.keys().next().value
     if (firstKey) patternCache.delete(firstKey)
   }
-  
+
   patternCache.set(normalized, regex)
   return regex
 }
 
 /**
  * Vérifie si le texte contient au moins un des mots interdits.
- * 
+ *
  * @param text Le texte à vérifier (max 5000 chars pour éviter ReDoS)
  * @param badwordsList La liste des mots interdits (chaines de caractères)
  * @returns { hasBadword: boolean, matches: string[] }
  * @throws Error si le texte dépasse 5000 caractères
  */
-export function checkBadwords(text: string, badwordsList: string[]): { hasBadword: boolean, matches: string[] } {
-  if (text.trim() === '' || !badwordsList || badwordsList.length === 0) {
+export function checkBadwords(
+  text: string,
+  badwordsList: string[],
+): { hasBadword: boolean; matches: string[] } {
+  if (text.trim() === '' || badwordsList.length === 0) {
     return { hasBadword: false, matches: [] }
   }
 

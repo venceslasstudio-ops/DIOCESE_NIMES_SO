@@ -1,4 +1,11 @@
-global.ResizeObserver = class ResizeObserver { observe() {} unobserve() {} disconnect() {} };
+global.ResizeObserver = class ResizeObserver {
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
+  observe() {}
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
+  unobserve() {}
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
+  disconnect() {}
+}
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, waitFor, cleanup } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -28,7 +35,7 @@ describe('IntentionForm', () => {
 
   it('renders the form with default values (anonyme=true)', () => {
     render(<IntentionForm />)
-    
+
     expect(screen.getByLabelText(/Texte de votre intention/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/Rester anonyme/i)).toBeChecked()
     expect(screen.queryByLabelText(/Prénom/i)).not.toBeInTheDocument()
@@ -38,10 +45,10 @@ describe('IntentionForm', () => {
   it('shows prenom field when anonyme is unchecked', async () => {
     render(<IntentionForm />)
     const user = userEvent.setup()
-    
+
     const anonymeCheckbox = screen.getByLabelText(/Rester anonyme/i)
     await user.click(anonymeCheckbox)
-    
+
     expect(anonymeCheckbox).not.toBeChecked()
     expect(screen.getByLabelText(/Prénom/i)).toBeInTheDocument()
   })
@@ -50,13 +57,16 @@ describe('IntentionForm', () => {
     const { soumettreIntention } = await import('@/app/actions/soumettreIntention')
     const { toast } = await import('sonner')
     vi.mocked(soumettreIntention).mockResolvedValue({ success: true })
-    
+
     render(<IntentionForm />)
     const user = userEvent.setup()
-    
-    await user.type(screen.getByLabelText(/Texte de votre intention/i), 'Prière pour la paix dans le monde')
+
+    await user.type(
+      screen.getByLabelText(/Texte de votre intention/i),
+      'Prière pour la paix dans le monde',
+    )
     await user.click(screen.getByRole('button', { name: /Confier cette intention/i }))
-    
+
     await waitFor(() => {
       expect(soumettreIntention).toHaveBeenCalledWith({
         texte: 'Prière pour la paix dans le monde',
@@ -64,8 +74,10 @@ describe('IntentionForm', () => {
         prenom: '',
       })
     })
-    
-    expect(toast.success).toHaveBeenCalledWith('Votre intention a été confiée, elle sera publiée après relecture')
+
+    expect(toast.success).toHaveBeenCalledWith(
+      'Votre intention a été confiée, elle sera publiée après relecture',
+    )
     // Check if form was reset
     expect(screen.getByLabelText(/Texte de votre intention/i)).toHaveValue('')
   })
@@ -73,12 +85,12 @@ describe('IntentionForm', () => {
   it('shows validation errors', async () => {
     render(<IntentionForm />)
     const user = userEvent.setup()
-    
+
     // Submit empty form
     await user.click(screen.getByRole('button', { name: /Confier cette intention/i }))
-    
+
     expect(await screen.findByText(/L'intention est requise/i)).toBeInTheDocument()
-    
+
     // Check prenom validation
     await user.click(screen.getByLabelText(/Rester anonyme/i))
     await user.click(screen.getByRole('button', { name: /Confier cette intention/i }))

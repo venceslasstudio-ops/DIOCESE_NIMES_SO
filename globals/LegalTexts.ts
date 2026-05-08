@@ -21,27 +21,25 @@ export const LegalTexts: GlobalConfig = {
   },
   admin: {
     description:
-      "Mentions légales, CGU, confidentialité. Un changement de version déclenche la ré-acceptation utilisateur.",
+      'Mentions légales, CGU, confidentialité. Un changement de version déclenche la ré-acceptation utilisateur.',
   },
   hooks: {
     beforeChange: [
-      async ({ data, originalDoc, req }) => {
-        if (!originalDoc) return data
+      ({ data, originalDoc, req }) => {
+        if (!originalDoc) return data as unknown
         const versionFields = [
           'mentionsLegalesVersion',
           'cguVersion',
           'confidentialiteVersion',
         ] as const
-        const changed = versionFields.some(
-          (f) => data?.[f] !== undefined && data[f] !== originalDoc[f],
-        )
+        const d = data as Record<string, unknown>
+        const orig = originalDoc as Record<string, unknown>
+        const changed = versionFields.some((f) => d[f] !== undefined && d[f] !== orig[f])
         if (changed) {
-          req.payload.logger.info(
-            '[LegalTexts] Version changée — requireReacceptance: true',
-          )
-          return { ...data, requireReacceptance: true }
+          req.payload.logger.info('[LegalTexts] Version changée — requireReacceptance: true')
+          return { ...data, requireReacceptance: true } as unknown
         }
-        return data
+        return data as unknown
       },
     ],
     afterChange: [
@@ -96,7 +94,7 @@ export const LegalTexts: GlobalConfig = {
       defaultValue: false,
       admin: {
         description:
-          "Positionné automatiquement par hook beforeChange quand une version change. Consommé par story 9.7 (front).",
+          'Positionné automatiquement par hook beforeChange quand une version change. Consommé par story 9.7 (front).',
         readOnly: false,
       },
     },

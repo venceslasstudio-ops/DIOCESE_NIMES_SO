@@ -33,8 +33,7 @@ export const Utilisateurs: CollectionConfig = {
   admin: {
     useAsTitle: 'nom',
     defaultColumns: ['nom', 'email', 'role', 'paroisse', 'verifie', 'archived'],
-    description:
-      'Comptes utilisateurs (bridge Supabase). RBAC + access control multi-paroisse.',
+    description: 'Comptes utilisateurs (bridge Supabase). RBAC + access control multi-paroisse.',
   },
   access: {
     read: ({ req: { user } }) => {
@@ -65,38 +64,37 @@ export const Utilisateurs: CollectionConfig = {
   },
   hooks: {
     beforeChange: [
-      async ({ data, originalDoc, req, operation }) => {
+      ({ data, originalDoc, req, operation }) => {
         if (operation !== 'update' || !originalDoc) return data
         const callingUser = req.user
 
         // Anti-escalade : seul un super-admin peut changer un `role`.
-        if (data?.role && data.role !== originalDoc.role) {
+        if (data.role && data.role !== (originalDoc as Record<string, unknown>).role) {
           if (!isSuperAdmin(callingUser)) {
-            throw new Error(
-              "Seul un super-admin peut modifier le rôle d'un utilisateur.",
-            )
+            throw new Error("Seul un super-admin peut modifier le rôle d'un utilisateur.")
           }
         }
 
         // Modification de `verifie` : super-admin OU modérateur uniquement.
         if (
-          data?.verifie !== undefined &&
-          data.verifie !== originalDoc.verifie &&
+          data.verifie !== undefined &&
+          data.verifie !== (originalDoc as Record<string, unknown>).verifie &&
           !isSuperAdmin(callingUser) &&
           !isModerateur(callingUser)
         ) {
-          throw new Error(
-            "Seul un super-admin ou un modérateur peut vérifier un compte.",
-          )
+          throw new Error('Seul un super-admin ou un modérateur peut vérifier un compte.')
         }
 
         // Cohérence rôle ↔ paroissesContrib.
-        const finalRole = data?.role ?? originalDoc.role
-        const finalContrib = data?.paroissesContrib ?? originalDoc.paroissesContrib
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        const finalRole = data.role ?? (originalDoc as Record<string, unknown>).role
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+        const finalContrib =
+          data.paroissesContrib ?? (originalDoc as Record<string, unknown>).paroissesContrib
         if (finalRole === 'contributeur') {
           if (!Array.isArray(finalContrib) || finalContrib.length === 0) {
             throw new Error(
-              "Un contributeur doit avoir au moins une paroisse dans `paroissesContrib`.",
+              'Un contributeur doit avoir au moins une paroisse dans `paroissesContrib`.',
             )
           }
         } else if (
@@ -126,12 +124,13 @@ export const Utilisateurs: CollectionConfig = {
       ({ doc, previousDoc, req }) => {
         if (
           previousDoc &&
-          previousDoc.verifie !== true &&
-          doc.verifie === true
+          (previousDoc as Record<string, unknown>).verifie !== true &&
+          (doc as Record<string, unknown>).verifie === true
         ) {
           // Stub story 5.x : à brancher sur la queue notifications.
           req.payload.logger.info(
-            `[Utilisateurs] welcome-verified pour user id=${doc.id} (email=${doc.email})`,
+            // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
+            `[Utilisateurs] welcome-verified pour user id=${(doc as Record<string, unknown>).id} (email=${(doc as Record<string, unknown>).email})`,
           )
         }
       },
@@ -158,8 +157,7 @@ export const Utilisateurs: CollectionConfig = {
       index: true,
       access: { update: fieldSuperAdminOnly },
       admin: {
-        description:
-          'Email source = Supabase. Modifier via flow Supabase dédié (changeEmail).',
+        description: 'Email source = Supabase. Modifier via flow Supabase dédié (changeEmail).',
       },
     },
     { name: 'nom', type: 'text', required: true, label: 'Nom complet' },
@@ -168,15 +166,14 @@ export const Utilisateurs: CollectionConfig = {
       type: 'text',
       label: 'Photo de profil (URL ou path)',
       admin: {
-        description:
-          "Sera converti en relation → medias en story 1.8/1.9 (cf. deferred-work).",
+        description: 'Sera converti en relation → medias en story 1.8/1.9 (cf. deferred-work).',
       },
     },
     {
       name: 'photoSaintSlug',
       type: 'text',
       label: 'Avatar saint (slug)',
-      admin: { description: 'Si pas de photo perso, slug de l\'avatar saint (story 6.2).' },
+      admin: { description: "Si pas de photo perso, slug de l'avatar saint (story 6.2)." },
     },
     {
       name: 'paroisse',
@@ -208,7 +205,7 @@ export const Utilisateurs: CollectionConfig = {
       access: { update: fieldSuperAdminOnly },
       admin: {
         description: 'Paroisses sur lesquelles ce contributeur peut publier.',
-        condition: (data) => data?.role === 'contributeur',
+        condition: (data) => (data as Record<string, unknown>).role === 'contributeur',
       },
     },
     {

@@ -29,10 +29,7 @@ export function usePrefetchAllTabs(): void {
       if (cancelled) return
       for (const href of ALL_TABS) {
         try {
-          const result: unknown = router.prefetch(href)
-          if (result && typeof result === 'object' && 'then' in result) {
-            void (result as Promise<unknown>).catch(() => {})
-          }
+          router.prefetch(href)
         } catch {
           // best-effort — swallow sync throws (offline, route not yet built)
         }

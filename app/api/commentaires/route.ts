@@ -18,22 +18,25 @@ const postCommentaireSchema = z.object({
 export async function POST(request: Request) {
   try {
     const supabase = await createServerClient()
-    const { data: { user }, error: authError } = await supabase.auth.getUser()
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser()
 
     if (authError || !user) {
       return NextResponse.json(
         { success: false, message: 'Vous devez être connecté pour commenter.' },
-        { status: 401 }
+        { status: 401 },
       )
     }
 
-    const body = await request.json()
+    const body: unknown = await request.json()
     const parsed = postCommentaireSchema.safeParse(body)
 
     if (!parsed.success) {
       return NextResponse.json(
-        { success: false, message: 'Données invalides.', errors: parsed.error.format() },
-        { status: 400 }
+        { success: false, message: 'Données invalides.', errors: z.treeifyError(parsed.error) },
+        { status: 400 },
       )
     }
 
@@ -47,14 +50,18 @@ export async function POST(request: Request) {
     const is_flagged = hasBadword
 
     if (hasBadword) {
-      logger.info({
-        type: 'commentaire',
-        targetId: 'new',
-        matchCount: matches.length,
-      }, 'Contenu auto-flaggé (commentaire)')
+      logger.info(
+        {
+          type: 'commentaire',
+          targetId: 'new',
+          matchCount: matches.length,
+        },
+        'Contenu auto-flaggé (commentaire)',
+      )
     }
 
     // Insert comment using Supabase directly
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     const { data: commentaire, error: insertError } = await supabase
       .from('commentaires')
       .insert({
@@ -73,13 +80,14 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       message: 'Commentaire publié avec succès.',
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       data: commentaire,
     })
   } catch (error) {
     logger.error({ error }, 'Erreur lors de la création du commentaire')
     return NextResponse.json(
       { success: false, message: 'Une erreur est survenue lors de la création du commentaire.' },
-      { status: 500 }
+      { status: 500 },
     )
   }
 }

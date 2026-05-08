@@ -20,6 +20,7 @@ vi.mock('next/image', () => ({
     sizes?: string
     loading?: string
     className?: string
+    // eslint-disable-next-line @next/next/no-img-element
   }) => <img src={src} alt={alt} data-testid="next-image" {...rest} />,
 }))
 
@@ -46,7 +47,11 @@ const makeItem = (overrides: Partial<VieParoisseItem> = {}): VieParoisseItem =>
 describe('VieParoisseCard', () => {
   describe('titres formatés par type', () => {
     it('décès : "Nous prions pour Marie Dupont"', () => {
-      render(<ul><VieParoisseCard item={makeItem({ type: 'deces' })} /></ul>)
+      render(
+        <ul>
+          <VieParoisseCard item={makeItem({ type: 'deces' })} />
+        </ul>,
+      )
       expect(screen.getByText(/Nous prions pour Marie Dupont/)).toBeDefined()
     })
 
@@ -68,9 +73,7 @@ describe('VieParoisseCard', () => {
     it('baptême : "Bienvenue à Lucas Girard"', () => {
       render(
         <ul>
-          <VieParoisseCard
-            item={makeItem({ type: 'bapteme', nomPrincipal: 'Lucas Girard' })}
-          />
+          <VieParoisseCard item={makeItem({ type: 'bapteme', nomPrincipal: 'Lucas Girard' })} />
         </ul>,
       )
       expect(screen.getByText(/Bienvenue à Lucas Girard/)).toBeDefined()
@@ -78,13 +81,22 @@ describe('VieParoisseCard', () => {
   })
 
   describe('masquage photo RGPD', () => {
-    const photoObj = { id: 2, url: 'https://example.com/photo.jpg', alt: 'Portrait', width: 100, height: 100 }
+    const photoObj = {
+      id: 2,
+      url: 'https://example.com/photo.jpg',
+      alt: 'Portrait',
+      width: 100,
+      height: 100,
+    }
 
     it("n'affiche PAS l'image si consentementPhoto === false", () => {
       render(
         <ul>
           <VieParoisseCard
-            item={makeItem({ consentementPhoto: false, photo: photoObj as unknown as VieParoisseItem['photo'] })}
+            item={makeItem({
+              consentementPhoto: false,
+              photo: photoObj as unknown as VieParoisseItem['photo'],
+            })}
           />
         </ul>,
       )
@@ -104,7 +116,10 @@ describe('VieParoisseCard', () => {
       render(
         <ul>
           <VieParoisseCard
-            item={makeItem({ consentementPhoto: true, photo: photoObj as unknown as VieParoisseItem['photo'] })}
+            item={makeItem({
+              consentementPhoto: true,
+              photo: photoObj as unknown as VieParoisseItem['photo'],
+            })}
           />
         </ul>,
       )
@@ -115,7 +130,10 @@ describe('VieParoisseCard', () => {
       const { container } = render(
         <ul>
           <VieParoisseCard
-            item={makeItem({ consentementPhoto: false, photo: photoObj as unknown as VieParoisseItem['photo'] })}
+            item={makeItem({
+              consentementPhoto: false,
+              photo: photoObj as unknown as VieParoisseItem['photo'],
+            })}
           />
         </ul>,
       )
@@ -192,11 +210,20 @@ describe('VieParoisseCard', () => {
 
   describe('alt photo fallback', () => {
     it('utilise le label du type comme alt si photo.alt est vide', () => {
-      const photoObj = { id: 2, url: 'https://example.com/photo.jpg', alt: '', width: 100, height: 100 }
+      const photoObj = {
+        id: 2,
+        url: 'https://example.com/photo.jpg',
+        alt: '',
+        width: 100,
+        height: 100,
+      }
       render(
         <ul>
           <VieParoisseCard
-            item={makeItem({ consentementPhoto: true, photo: photoObj as unknown as VieParoisseItem['photo'] })}
+            item={makeItem({
+              consentementPhoto: true,
+              photo: photoObj as unknown as VieParoisseItem['photo'],
+            })}
           />
         </ul>,
       )

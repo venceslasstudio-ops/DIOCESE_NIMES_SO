@@ -27,13 +27,13 @@ export const ModerationTicketNotification = ({
 }: ModerationTicketNotificationProps) => (
   <Html>
     <Head />
-    <Preview>Nouveau signalement : {type} — motif : {motif}</Preview>
+    <Preview>
+      Nouveau signalement : {type} — motif : {motif}
+    </Preview>
     <Body style={main}>
       <Container style={container}>
         <Heading style={h1}>Nouveau signalement de modération</Heading>
-        <Text style={text}>
-          Un nouveau signalement a été créé sur la plateforme.
-        </Text>
+        <Text style={text}>Un nouveau signalement a été créé sur la plateforme.</Text>
         <Section style={section}>
           <Text style={text}>
             <strong>Type de contenu :</strong> {type}
@@ -43,8 +43,11 @@ export const ModerationTicketNotification = ({
           </Text>
         </Section>
         <Section style={btnContainer}>
-          <Button style={button} href={`https://nimes-sud.catholique.fr/admin/collections/moderation-tickets/${ticketId}`}>
-            Voir le ticket dans l'administration
+          <Button
+            style={button}
+            href={`https://nimes-sud.catholique.fr/admin/collections/moderation-tickets/${ticketId}`}
+          >
+            Voir le ticket dans l&apos;administration
           </Button>
         </Section>
         <Section style={btnContainer}>
@@ -53,9 +56,7 @@ export const ModerationTicketNotification = ({
           </Button>
         </Section>
         <Hr style={hr} />
-        <Text style={footer}>
-          Diocèse de Nîmes — Ensemble paroissial Nîmes Sud-Ouest
-        </Text>
+        <Text style={footer}>Diocèse de Nîmes — Ensemble paroissial Nîmes Sud-Ouest</Text>
       </Container>
     </Body>
   </Html>

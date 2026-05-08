@@ -7,16 +7,21 @@ import { logger } from '../lib/logger'
 function extractTextFromLexical(node: any): string {
   if (!node) return ''
   if (typeof node === 'string') return node
-  if (node.text) return node.text
-  
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+  if (node.text) return node.text as string
+
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
   if (node.children && Array.isArray(node.children)) {
-    return node.children.map(extractTextFromLexical).join('')
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    return (node.children as unknown[]).map(extractTextFromLexical).join('')
   }
-  
+
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
   if (node.root) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     return extractTextFromLexical(node.root)
   }
-  
+
   return ''
 }
 
@@ -27,16 +32,19 @@ export const checkBadwordsAnnonce: CollectionBeforeChangeHook = async ({ data, r
     return data
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const badwordsList = (global.mots ?? []).map((item: any) => item.mot).filter(Boolean)
-  
+  const badwordsList = ((global.mots ?? []) as { mot?: string }[])
+    .map((item) => item.mot)
+    .filter((m): m is string => Boolean(m))
+
   if (badwordsList.length === 0) {
     return data
   }
 
   // extract the text payload
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const titre = data.titre ?? ''
-  const contenuText = typeof data.contenu === 'string' ? data.contenu : extractTextFromLexical(data.contenu)
+  const contenuText: string =
+    typeof data.contenu === 'string' ? data.contenu : extractTextFromLexical(data.contenu)
 
   const textToCheck = `${String(titre)} ${contenuText}`
 
@@ -45,12 +53,12 @@ export const checkBadwordsAnnonce: CollectionBeforeChangeHook = async ({ data, r
   // Comme c'est un hook BeforeChange, une erreur annulera la sauvegarde, ce qui est sécurisé.
   let hasBadword = false
   let matches: string[] = []
-  
+
   try {
     const result = checkBadwords(textToCheck, badwordsList)
     hasBadword = result.hasBadword
     matches = result.matches
-  } catch (error) {
+  } catch {
     // Si le texte est > 5000 chars, on refuse silencieusement de publier et on force en review pour vérification humaine
     hasBadword = true
     matches = ['[Texte trop long - vérification manuelle requise]']
@@ -58,7 +66,7 @@ export const checkBadwordsAnnonce: CollectionBeforeChangeHook = async ({ data, r
 
   if (hasBadword) {
     data.statut = 'review'
-    
+
     // Ajout note interne sans écraser ce qu'il y avait, avec les vrais mots (Fix UX)
     const matchesStr = matches.join(', ')
     const newNote = `[Auto-Modération] Contenu flaggé automatiquement. Mots détectés : ${matchesStr}`
@@ -69,11 +77,14 @@ export const checkBadwordsAnnonce: CollectionBeforeChangeHook = async ({ data, r
     }
 
     // Logger info (sans exposer les matches dans les logs centraux pour éviter d'imprimer des badwords)
-    logger.info({
-      type: 'annonce',
-      targetId: data.id ?? 'new',
-      matchCount: matches.length,
-    }, 'Contenu auto-flaggé (annonce)')
+    logger.info(
+      {
+        type: 'annonce',
+        targetId: data.id ?? 'new',
+        matchCount: matches.length,
+      },
+      'Contenu auto-flaggé (annonce)',
+    )
   }
 
   return data

@@ -4,12 +4,13 @@ import config from '../payload.config'
 import { getEnv } from '../lib/env'
 
 async function seedBadwords() {
-  const env = getEnv()
+  const _env = getEnv()
   const payload = await getPayload({ config })
 
   let seedWords: string[] = []
   if (process.env.BADWORDS_SEED) {
     try {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       seedWords = JSON.parse(process.env.BADWORDS_SEED)
       if (!Array.isArray(seedWords)) {
         throw new Error('BADWORDS_SEED must be a JSON array of strings')
@@ -32,11 +33,11 @@ async function seedBadwords() {
     },
   })
 
-  console.log(`Seeded bad-word-list with ${seedWords.length} words.`)
+  console.log(`Seeded bad-word-list with ${String(seedWords.length)} words.`)
   process.exit(0)
 }
 
-seedBadwords().catch((err) => {
+seedBadwords().catch((err: unknown) => {
   console.error(err)
   process.exit(1)
 })

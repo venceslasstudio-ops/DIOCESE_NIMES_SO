@@ -6,7 +6,6 @@ import type { Session } from '@supabase/supabase-js'
 
 import { createBrowserClient } from '@/lib/supabase/client'
 import { trackEvent } from '@/lib/analytics/plausible'
-import type { Database } from '@/lib/supabase/database.types'
 
 const EMOJIS = ['🕊️', '🙏', '❤️', '✝️'] as const
 type Emoji = (typeof EMOJIS)[number]
@@ -18,7 +17,13 @@ const EMOJI_NAMES: Record<Emoji, string> = {
   '✝️': 'croix',
 }
 
-type Reaction = Database['public']['Tables']['annonce_reactions']['Row']
+interface Reaction {
+  id: string
+  annonce_id: string
+  user_id: string
+  emoji: string
+  created_at: string
+}
 
 interface Props {
   annonceId: number
@@ -115,7 +120,7 @@ export function ReactionsSection({ annonceId, paroisseSlug }: Props) {
                 return [...prev, newReaction]
               })
             } else if (payload.eventType === 'DELETE') {
-              setReactions((prev) => prev.filter((r) => r.id !== payload.old.id))
+              setReactions((prev) => prev.filter((r) => r.id !== (payload.old as Reaction).id))
             }
           },
         )
@@ -181,15 +186,11 @@ export function ReactionsSection({ annonceId, paroisseSlug }: Props) {
       try {
         const userId = session.user.id
         const currentReactions = reactionsRef.current
-        const hasReacted = currentReactions.some(
-          (r) => r.user_id === userId && r.emoji === emoji,
-        )
+        const hasReacted = currentReactions.some((r) => r.user_id === userId && r.emoji === emoji)
 
         // Optimistic update (AC-4)
         if (hasReacted) {
-          setReactions((prev) =>
-            prev.filter((r) => !(r.user_id === userId && r.emoji === emoji)),
-          )
+          setReactions((prev) => prev.filter((r) => !(r.user_id === userId && r.emoji === emoji)))
         } else {
           const optimistic: Reaction = {
             id: crypto.randomUUID(),
@@ -250,22 +251,17 @@ export function ReactionsSection({ annonceId, paroisseSlug }: Props) {
   // Compteurs agrégés par emoji (AC-6)
   const counts = useMemo(
     () =>
-      EMOJIS.reduce<Record<string, number>>(
-        (acc, e) => {
-          acc[e] = reactions.filter((r) => r.emoji === e).length
-          return acc
-        },
-        {},
-      ),
+      EMOJIS.reduce<Record<string, number>>((acc, e) => {
+        acc[e] = reactions.filter((r) => r.emoji === e).length
+        return acc
+      }, {}),
     [reactions],
   )
 
   const userReactions = useMemo(
     () =>
       new Set(
-        session
-          ? reactions.filter((r) => r.user_id === session.user.id).map((r) => r.emoji)
-          : [],
+        session ? reactions.filter((r) => r.user_id === session.user.id).map((r) => r.emoji) : [],
       ),
     [reactions, session],
   )
@@ -285,11 +281,7 @@ export function ReactionsSection({ annonceId, paroisseSlug }: Props) {
   }
 
   return (
-    <div
-      className="mt-6 flex flex-wrap gap-2"
-      role="group"
-      aria-label="Réactions à l'annonce"
-    >
+    <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Réactions à l'annonce">
       {EMOJIS.map((emoji) => {
         const count = counts[emoji] ?? 0
         const isActive = userReactions.has(emoji)

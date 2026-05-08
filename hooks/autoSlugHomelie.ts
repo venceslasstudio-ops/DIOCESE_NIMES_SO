@@ -2,15 +2,23 @@ import slugify from 'slugify'
 import type { CollectionBeforeValidateHook } from 'payload'
 import { format } from 'date-fns'
 
-export const autoSlugHomelie: CollectionBeforeValidateHook = async ({ data, req, operation }) => {
+export const autoSlugHomelie: CollectionBeforeValidateHook = async ({
+  data,
+  req,
+  operation,
+  originalDoc,
+}) => {
+  // On ne régénère pas le slug à l'update si un slug est déjà présent
+  if (operation === 'update' && (originalDoc as Record<string, unknown>).slug) return data
+
   const titre = data?.titre as string | undefined
   const dateStr = data?.date as string | undefined
 
-  if (!titre || (operation === 'update' && data?.slug)) return data
+  if (!titre) return data
 
   const dateToUse = dateStr ? new Date(dateStr) : new Date()
   const dateFormatted = format(dateToUse, 'yyyy-MM-dd')
-  
+
   const titleSlug = slugify(titre, { locale: 'fr', lower: true, strict: true })
   const base = `${dateFormatted}-${titleSlug}`
 

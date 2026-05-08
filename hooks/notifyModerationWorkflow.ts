@@ -1,8 +1,9 @@
 import { type CollectionAfterChangeHook } from 'payload'
-import { getEnv } from '../lib/env'
 import { logger } from '../lib/logger'
 import { sendEmail } from '../lib/email/resend'
 import { sendAnnonceNotification } from '../lib/notifications/notification-stub'
+
+type DocRecord = Record<string, unknown>
 
 export const notifyModerationWorkflow: CollectionAfterChangeHook = async ({
   doc,
@@ -10,60 +11,72 @@ export const notifyModerationWorkflow: CollectionAfterChangeHook = async ({
   operation,
   req: { payload },
 }) => {
-  if (operation === 'update' && doc.statut === 'review' && previousDoc.statut === 'draft') {
+  const d = doc as DocRecord
+  const prev = previousDoc as DocRecord
+
+  if (operation === 'update' && d.statut === 'review' && prev.statut === 'draft') {
     try {
       const adminUsers = await payload.find({
         collection: 'utilisateurs',
         where: {
-          role: { in: ['super-admin', 'moderateur', 'pretre'] }
-        }
+          role: { in: ['super-admin', 'moderateur', 'pretre'] },
+        },
       })
-      const adminEmails = adminUsers.docs.map(u => u.email).filter(Boolean)
+      const adminEmails = adminUsers.docs.map((u) => u.email).filter(Boolean)
 
       if (adminEmails.length > 0) {
         void sendEmail({
           to: adminEmails,
-          subject: "Nouvelle annonce en attente de validation : " + doc.titre,
-          html: "<p>L'annonce " + doc.titre + " attend votre validation.</p>",
-        }).catch(err => { logger.error({ err, annonceId: doc.id }, 'Erreur email modérateur'); })
+          subject: 'Nouvelle annonce en attente de validation : ' + String(d.titre),
+          html: "<p>L'annonce " + String(d.titre) + ' attend votre validation.</p>',
+        }).catch((err: unknown) => {
+          logger.error({ err, annonceId: d.id }, 'Erreur email modérateur')
+        })
       }
-    } catch (err) {
-      logger.error({ err, annonceId: doc.id }, 'Erreur hook review annonce')
+    } catch (err: unknown) {
+      logger.error({ err, annonceId: d.id }, 'Erreur hook review annonce')
     }
   }
 
-  if (operation === 'update' && doc.statut === 'draft' && previousDoc.statut === 'review') {
+  if (operation === 'update' && d.statut === 'draft' && prev.statut === 'review') {
     try {
-      if (doc.auteur) {
-        const auteurId = typeof doc.auteur === 'object' ? doc.auteur.id : doc.auteur
+      if (d.auteur) {
+        const auteur = d.auteur as Record<string, unknown> | string | number
+        const auteurId = typeof auteur === 'object' ? auteur.id : auteur
         const user = await payload.findByID({
           collection: 'utilisateurs',
-          id: auteurId
+          id: auteurId as string,
         })
-        if (user && user.email) {
-          let html = "<p>Votre annonce " + doc.titre + " a été refusée.</p>"
-          if (doc.commentaireModeration) {
-              html += "<p><strong>Raison :</strong> " + doc.commentaireModeration + "</p>"
+        if (user.email) {
+          let html = '<p>Votre annonce ' + String(d.titre) + ' a été refusée.</p>'
+          const commentaire =
+            typeof d.commentaireModeration === 'string' ? d.commentaireModeration : ''
+          if (commentaire) {
+            html += '<p><strong>Raison :</strong> ' + commentaire + '</p>'
           }
           void sendEmail({
             to: user.email,
-            subject: "Votre annonce a été refusée : " + doc.titre,
-            html
-          }).catch(err => { logger.error({ err, annonceId: doc.id }, 'Erreur email refus annonce'); })
+            subject: 'Votre annonce a été refusée : ' + String(d.titre),
+            html,
+          }).catch((err: unknown) => {
+            logger.error({ err, annonceId: d.id }, 'Erreur email refus annonce')
+          })
         }
       }
-    } catch (err) {
-      logger.error({ err, annonceId: doc.id }, 'Erreur hook refus annonce')
+    } catch (err: unknown) {
+      logger.error({ err, annonceId: d.id }, 'Erreur hook refus annonce')
     }
   }
 
-  if (operation === 'update' && doc.statut === 'published' && previousDoc.statut !== 'published') {
+  if (operation === 'update' && d.statut === 'published' && prev.statut !== 'published') {
     try {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       await sendAnnonceNotification(doc)
-    } catch (err) {
-      logger.error({ err, annonceId: doc.id }, 'Erreur envoi notification annonce')
+    } catch (err: unknown) {
+      logger.error({ err, annonceId: d.id }, 'Erreur envoi notification annonce')
     }
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return doc
 }

@@ -8,24 +8,27 @@ import { isModerateur, isSuperAdmin, isPretre } from '@/lib/payload/access'
 
 const logger = getLogger({ requestId: 'system', route: 'flagged-comments-api' })
 
-export async function GET(request: Request) {
+export async function GET(_request: Request) {
   try {
     const supabase = await createServerClient()
-    const { data: { user }, error: authError } = await supabase.auth.getUser()
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser()
 
     if (authError || !user) {
       return NextResponse.json({ success: false, message: 'Non autorisé.' }, { status: 401 })
     }
 
     const payload = await getPayload({ config: configPromise })
-    
+
     // Vérification du rôle via Payload
     const fullUser = await payload.findByID({
       collection: 'utilisateurs',
-      id: user.id
+      id: user.id,
     })
 
-    const hasAccess = fullUser && (isSuperAdmin(fullUser) || isPretre(fullUser) || isModerateur(fullUser))
+    const hasAccess = isSuperAdmin(fullUser) || isPretre(fullUser) || isModerateur(fullUser)
 
     if (!hasAccess) {
       return NextResponse.json({ success: false, message: 'Accès refusé.' }, { status: 403 })
@@ -51,7 +54,7 @@ export async function GET(request: Request) {
     logger.error({ error }, 'Erreur lors de la récupération des commentaires flaggés')
     return NextResponse.json(
       { success: false, message: 'Erreur interne du serveur.' },
-      { status: 500 }
+      { status: 500 },
     )
   }
 }

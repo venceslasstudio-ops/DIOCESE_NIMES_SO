@@ -5,7 +5,10 @@ import { z } from 'zod'
 
 import { VieParoisseCard } from '../../../components/vie-paroisse/vie-paroisse-card'
 import { VieParoisseTypeFilters } from '../../../components/vie-paroisse/vie-paroisse-type-filters'
-import { getPaginatedVieParoisse, type VieParoisseItem } from '../../../lib/vie-paroisse/get-vie-paroisse'
+import {
+  getPaginatedVieParoisse,
+  type VieParoisseItem,
+} from '../../../lib/vie-paroisse/get-vie-paroisse'
 import { getNomAffiche } from '../../../lib/vie-paroisse/nom-affiche'
 
 const typeSchema = z.enum(['deces', 'mariage', 'bapteme']).optional()
@@ -19,7 +22,7 @@ interface PageProps {
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const params = await searchParams
-  const hasFilter = Boolean(params.type || params.paroisse)
+  const hasFilter = Boolean(params.type ?? params.paroisse)
   return {
     title: 'Vie de la Paroisse — Nîmes Sud-Ouest',
     robots: hasFilter ? 'noindex, follow' : 'index, follow',
@@ -112,10 +115,7 @@ function buildJsonLd(docs: VieParoisseItem[]) {
         ? `${nom} et ${getNomAffiche(item.nomSecondaire, consenti(item))}`
         : nom
 
-    const locationName =
-      item.paroisse !== null && typeof item.paroisse === 'object'
-        ? item.paroisse.nom
-        : 'Nîmes Sud-Ouest'
+    const locationName = item.paroisse.nom
 
     return {
       '@type': 'ListItem',

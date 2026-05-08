@@ -55,6 +55,8 @@ async function main() {
       payload.logger.info(`✓ Super-admin Supabase déjà présent (${ADMIN_EMAIL}) — skip create.`)
     }
 
+    // sbUser is always set by this point (found or created)
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     if (!sbUser) throw new Error('Impossible de récupérer le super-admin Supabase.')
 
     // Le trigger Postgres a déjà créé la ligne Payload — on la trouve par supabase_uid.
@@ -123,8 +125,7 @@ async function main() {
         data: {
           appName: 'Paroisse Nîmes Sud-Ouest',
           appShortName: 'Nîmes Sud-Ouest Catho',
-          metaDescription:
-            'Paroisse Nîmes Sud-Ouest — communauté des 5 paroisses catholiques.',
+          metaDescription: 'Paroisse Nîmes Sud-Ouest — communauté des 5 paroisses catholiques.',
         },
         overrideAccess: true,
       })
@@ -172,9 +173,7 @@ async function main() {
       })
       payload.logger.info('✓ Globals seedées (Settings, Branding, LegalTexts).')
     } catch (e) {
-      payload.logger.warn(
-        `⚠ Seed des Globals échoué (non bloquant) : ${(e as Error).message}`,
-      )
+      payload.logger.warn(`⚠ Seed des Globals échoué (non bloquant) : ${(e as Error).message}`)
     }
 
     process.stdout.write(
@@ -184,7 +183,7 @@ async function main() {
         '────────────────────────────────────────────────────────────────────────\n' +
         `  Email          : ${ADMIN_EMAIL}\n` +
         `  Supabase UID   : ${sbUser.id}\n` +
-        `  Payload ID     : ${payloadUserId}\n` +
+        `  Payload ID     : ${String(payloadUserId)}\n` +
         '  Login          : Magic Link via /admin-login (pas de password)\n' +
         '════════════════════════════════════════════════════════════════════════\n',
     )

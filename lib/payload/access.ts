@@ -54,7 +54,7 @@ export function paroissesContribSlugs(u: MaybeUser): string[] {
   const list = u?.paroissesContrib
   if (!Array.isArray(list)) return []
   return list
-    .map((p) => (typeof p === 'object' && p !== null && 'slug' in p ? (p as { slug?: string }).slug : undefined))
+    .map((p) => (typeof p === 'object' && 'slug' in p ? (p as { slug?: string }).slug : undefined))
     .filter((s): s is string => typeof s === 'string')
 }
 
@@ -98,8 +98,7 @@ export const accessControlMultiParoisse = (): {
 /**
  * fieldAccess utilitaire : super-admin uniquement.
  */
-export const fieldSuperAdminOnly: FieldAccess = ({ req: { user } }) =>
-  isSuperAdmin(user)
+export const fieldSuperAdminOnly: FieldAccess = ({ req: { user } }) => isSuperAdmin(user)
 
 /**
  * fieldAccess : super-admin OU modérateur (typiquement pour `verifie`).

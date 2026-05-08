@@ -2,7 +2,6 @@ import { createServerClient as createSSRClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 import { getSupabasePublicConfig } from '../env'
-import type { Database } from './database.types'
 
 /**
  * Refresh la session Supabase à chaque requête middleware. Retourne la

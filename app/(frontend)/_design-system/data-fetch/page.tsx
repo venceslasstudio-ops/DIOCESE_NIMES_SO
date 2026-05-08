@@ -3,8 +3,6 @@
 
 import { notFound } from 'next/navigation'
 import { getPayload, serializeForClient } from '@/lib/payload'
-import type { Paroisse } from '@/lib/payload'
-import type { Serialized } from '@/lib/payload/serialize'
 import ParoisseDemoList from './_components/ParoisseDemoList'
 
 export const dynamic = 'force-dynamic'

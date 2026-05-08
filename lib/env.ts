@@ -98,10 +98,28 @@ export function getEnv(): Env {
     ] as const satisfies readonly (keyof typeof parsed.data)[]
     const missing = prodRequired.filter((k) => !parsed.data[k])
     if (missing.length > 0) {
-      throw new Error(
-        `❌ Variables requises en production manquantes : ${missing.join(', ')}\n` +
-          `Configurez ces variables dans Cloudflare Pages → Settings → Environment Variables.`,
-      )
+      if (
+        process.env.SKIP_ENV_VALIDATION === '1' ||
+        process.env.SKIP_ENV_VALIDATION === 'true' ||
+        process.env.CI
+      ) {
+        if (!process.env.SUPPRESS_ENV_WARNINGS) {
+          console.warn(
+            `⚠️ Warning: Variables requises en production manquantes (ignorées par SKIP_ENV_VALIDATION) : ${missing.join(', ')}`,
+          )
+          process.env.SUPPRESS_ENV_WARNINGS = '1' // Prevent log spam during build
+        }
+        // Pour éviter le crash/loop pendant la génération de page (Static Generation)
+        missing.forEach((k) => {
+          ;(parsed.data as Record<string, unknown>)[k] = ''
+        })
+      } else {
+        throw new Error(
+          `❌ Variables requises en production manquantes : ${missing.join(', ')}\n` +
+            `Configurez ces variables dans Cloudflare Pages → Settings → Environment Variables.\n` +
+            `(Ou ajoutez SKIP_ENV_VALIDATION=1 pour bypasser lors du build)`,
+        )
+      }
     }
   }
 

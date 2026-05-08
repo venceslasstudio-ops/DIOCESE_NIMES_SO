@@ -19,6 +19,9 @@ import { HorairesSchema } from '../lib/validation/horaires'
 export const Paroisses: CollectionConfig = {
   slug: 'paroisses',
   labels: { singular: 'Paroisse', plural: 'Paroisses' },
+  typescript: {
+    interface: 'Paroisse',
+  },
   admin: {
     useAsTitle: 'nom',
     defaultColumns: ['ordreAffichage', 'nom', 'slug', 'horairesActifs'],
@@ -61,7 +64,6 @@ export const Paroisses: CollectionConfig = {
       },
     ],
     beforeChange: [
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ({
         data,
         originalDoc,
@@ -79,7 +81,7 @@ export const Paroisses: CollectionConfig = {
         if (operation !== 'update' || !originalDoc) return data as unknown
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
         const dataSlug: string | null = typeof data.slug === 'string' ? (data.slug as string) : null
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
         const origSlugRaw: unknown = originalDoc?.slug
         const origSlug: string = typeof origSlugRaw === 'string' ? origSlugRaw : ''
         if (dataSlug && dataSlug !== origSlug) {

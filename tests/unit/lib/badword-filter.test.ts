@@ -39,7 +39,7 @@ describe('badword-filter', () => {
     it('should detect spaced badwords', () => {
       const { hasBadword } = checkBadwords('Ceci est un s p a m', list)
       expect(hasBadword).toBe(true)
-      
+
       const { hasBadword: h2 } = checkBadwords('Ceci est un s   p  a m', list)
       expect(h2).toBe(true)
     })
@@ -47,7 +47,7 @@ describe('badword-filter', () => {
     it('should NOT match false positives (word boundaries)', () => {
       const { hasBadword } = checkBadwords('Je vais consulter ma conscience', list)
       expect(hasBadword).toBe(false)
-      
+
       const { hasBadword: h2 } = checkBadwords('ambassadeur', ['assassin'])
       expect(h2).toBe(false)
     })
@@ -67,35 +67,35 @@ describe('badword-filter', () => {
     it('filter check should be < 5ms per 500 chars', () => {
       const list = ['mot1', 'mot2', 'mot3', 'merde', 'spam', 'connard', 'salope']
       const text500 = 'a'.repeat(495) + ' merd '
-      
+
       const start = performance.now()
       const { hasBadword } = checkBadwords(text500, list)
       const end = performance.now()
-      
-      expect(end - start).toBeLessThan(15) 
+
+      expect(end - start).toBeLessThan(15)
       expect(hasBadword).toBe(false)
     })
 
     it('filter check should be fast', () => {
       const list = ['mot1', 'mot2', 'mot3', 'merde', 'spam', 'connard', 'salope']
       const text5000 = 'a'.repeat(5000)
-      
+
       const start = performance.now()
       checkBadwords(text5000, list)
       const end = performance.now()
-      
+
       expect(end - start).toBeLessThan(50)
     })
 
     it('buildPattern should be < 50ms per 100 words', () => {
-      const words = Array.from({ length: 100 }, (_, i) => "mot" + i)
-      
+      const words = Array.from({ length: 100 }, (_, i) => 'mot' + String(i))
+
       const start = performance.now()
       for (const w of words) {
         buildPattern(w)
       }
       const end = performance.now()
-      
+
       expect(end - start).toBeLessThan(50)
     })
   })

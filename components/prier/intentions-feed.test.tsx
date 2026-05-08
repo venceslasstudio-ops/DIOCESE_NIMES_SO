@@ -1,4 +1,6 @@
+import type * as React from 'react'
 import { describe, it, expect, vi } from 'vitest'
+import type { BasePayload } from 'payload'
 import { render, screen } from '@testing-library/react'
 import IntentionsFeed from '@/components/prier/intentions-feed'
 import { getPayload } from '@/lib/payload/getPayloadHMR'
@@ -8,9 +10,12 @@ vi.mock('@/lib/payload/getPayloadHMR', () => ({
 }))
 
 // RSC testing workaround: wait for the component to render
-const renderRSC = async (Component: any, props = {}) => {
+const renderRSC = async (
+  Component: (props: Record<string, unknown>) => Promise<React.ReactNode>,
+  props: Record<string, unknown> = {},
+) => {
   const result = await Component(props)
-  return render(result)
+  return render(result as React.ReactElement)
 }
 
 describe('IntentionsFeed RSC', () => {
@@ -37,9 +42,9 @@ describe('IntentionsFeed RSC', () => {
         ],
       }),
     }
-    vi.mocked(getPayload).mockResolvedValue(mockPayload as any)
+    vi.mocked(getPayload).mockResolvedValue(mockPayload as unknown as BasePayload)
 
-    await renderRSC(IntentionsFeed)
+    await renderRSC(IntentionsFeed as (props: Record<string, unknown>) => Promise<React.ReactNode>)
 
     expect(mockPayload.find).toHaveBeenCalledWith({
       collection: 'intentions-priere',
@@ -63,9 +68,9 @@ describe('IntentionsFeed RSC', () => {
     const mockPayload = {
       find: vi.fn().mockResolvedValue({ docs: [] }),
     }
-    vi.mocked(getPayload).mockResolvedValue(mockPayload as any)
+    vi.mocked(getPayload).mockResolvedValue(mockPayload as unknown as BasePayload)
 
-    await renderRSC(IntentionsFeed)
+    await renderRSC(IntentionsFeed as (props: Record<string, unknown>) => Promise<React.ReactNode>)
 
     expect(screen.getByText(/Aucune intention pour le moment/i)).toBeInTheDocument()
   })

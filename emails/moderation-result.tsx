@@ -21,7 +21,7 @@ export const ModerationResultNotification = ({
   noteModerateur,
 }: ModerationResultNotificationProps) => {
   const isResolu = statut === 'resolu'
-  
+
   return (
     <Html>
       <Head />
@@ -29,28 +29,35 @@ export const ModerationResultNotification = ({
       <Body style={main}>
         <Container style={container}>
           <Heading style={h1}>Suite à votre signalement</Heading>
+          <Text style={text}>Bonjour,</Text>
           <Text style={text}>
-            Bonjour,
+            Vous avez récemment signalé un contenu sur notre plateforme. Nous vous remercions pour
+            votre vigilance.
           </Text>
           <Text style={text}>
-            Vous avez récemment signalé un contenu sur notre plateforme. Nous vous remercions pour votre vigilance.
+            Notre équipe de modération a examiné votre signalement. Son statut est désormais :{' '}
+            <strong>
+              {isResolu
+                ? 'Résolu (le contenu a été modéré)'
+                : 'Rejeté (le contenu a été jugé conforme)'}
+            </strong>
+            .
           </Text>
-          <Text style={text}>
-            Notre équipe de modération a examiné votre signalement. Son statut est désormais : <strong>{isResolu ? 'Résolu (le contenu a été modéré)' : 'Rejeté (le contenu a été jugé conforme)'}</strong>.
-          </Text>
-          
-          {noteModerateur ? <Section style={noteSection}>
-              <Text style={noteTitle}>Note de l'équipe de modération :</Text>
+
+          {noteModerateur ? (
+            <Section style={noteSection}>
+              <Text style={noteTitle}>Note de l&apos;équipe de modération :</Text>
               <Text style={noteContent}>{noteModerateur}</Text>
-            </Section> : null}
-          
+            </Section>
+          ) : null}
+
           <Text style={text}>
             Merci de contribuer à faire de notre plateforme un espace bienveillant.
           </Text>
-          
+
           <Hr style={hr} />
           <Text style={footer}>
-            L'équipe de modération
+            L&apos;équipe de modération
             <br />
             Diocèse de Nîmes — Ensemble paroissial Nîmes Sud-Ouest
           </Text>

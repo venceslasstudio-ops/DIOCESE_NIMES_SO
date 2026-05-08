@@ -210,6 +210,8 @@ export function NavbarShell() {
     const canvas = canvasRef.current
     const container = containerRef.current
     if (!canvas || !container) return
+    // Capture ref value at effect time for safe use in cleanup
+    const itemRefsSnapshot = itemRefs.current
 
     let renderer: LiquidGlassRenderer | null = null
     let motion: ReturnType<typeof createMotionTracker> | null = null
@@ -440,7 +442,7 @@ export function NavbarShell() {
       renderer.destroy()
       // Reset any opacity we set on inactive items so a fallback to CSS-only
       // rendering doesn't leave the active tab invisible.
-      for (const btn of itemRefs.current) {
+      for (const btn of itemRefsSnapshot) {
         if (!btn) continue
         for (const child of Array.from(btn.children)) {
           ;(child as HTMLElement).style.opacity = ''

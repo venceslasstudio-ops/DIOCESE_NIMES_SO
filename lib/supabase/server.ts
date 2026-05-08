@@ -5,7 +5,6 @@ import { createServerClient as createSSRClient, type CookieOptions } from '@supa
 import { createClient } from '@supabase/supabase-js'
 
 import { getSupabasePublicConfig, getSupabaseSecretKey } from '../env'
-import type { Database } from './database.types'
 
 /**
  * Client Supabase server-side, lié au cookie httpOnly de la requête courante.
@@ -22,9 +21,11 @@ export async function createServerClient() {
       },
       setAll(cookiesToSet) {
         try {
-          cookiesToSet.forEach(({ name, value, options }: { name: string; value: string; options: CookieOptions }) => {
-            cookieStore.set(name, value, options)
-          })
+          cookiesToSet.forEach(
+            ({ name, value, options }: { name: string; value: string; options: CookieOptions }) => {
+              cookieStore.set(name, value, options)
+            },
+          )
         } catch {
           // setAll appelé depuis un Server Component pur : ignore. Le middleware
           // refresh se chargera de mettre à jour le cookie côté response.

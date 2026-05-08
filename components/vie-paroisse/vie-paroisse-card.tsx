@@ -25,12 +25,11 @@ interface VieParoisseCardProps {
 }
 
 export function VieParoisseCard({ item, showParoisse = false }: VieParoisseCardProps) {
-  const icon = TYPE_ICONS[item.type] ?? FALLBACK_ICON
+  const icon = TYPE_ICONS[item.type] ?? FALLBACK_ICON // eslint-disable-line @typescript-eslint/no-unnecessary-condition
   const titre = formatTitreVieParoisse(item)
   const dateAffichee = formatDateRelative(item.dateEvenement)
 
-  const photo =
-    item.photo !== null && item.consentementPhoto === true ? item.photo : null
+  const photo = item.photo !== null && item.consentementPhoto === true ? item.photo : null
 
   const paroisse = showParoisse ? item.paroisse : null
 
@@ -58,22 +57,23 @@ export function VieParoisseCard({ item, showParoisse = false }: VieParoisseCardP
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-[var(--color-text-primary)]">
           <span aria-hidden="true">{icon.emoji}</span>
-          <span className="sr-only">{icon.label} —</span>{' '}
-          {titre}
+          <span className="sr-only">{icon.label} —</span> {titre}
         </p>
         <p className="mt-0.5 text-xs text-[var(--color-text-primary)]/60">
           {dateAffichee}
-          {paroisse ? (() => {
-            const couleur = sanitizeCouleur(paroisse.couleur)
-            return (
-              <span
-                className="ml-2 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium"
-                style={couleur ? { backgroundColor: `${couleur}22`, color: couleur } : {}}
-              >
-                {paroisse.nom}
-              </span>
-            )
-          })() : null}
+          {paroisse
+            ? (() => {
+                const couleur = sanitizeCouleur(paroisse.couleur)
+                return (
+                  <span
+                    className="ml-2 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium"
+                    style={couleur ? { backgroundColor: `${couleur}22`, color: couleur } : {}}
+                  >
+                    {paroisse.nom}
+                  </span>
+                )
+              })()
+            : null}
         </p>
       </div>
     </li>

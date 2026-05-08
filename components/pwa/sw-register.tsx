@@ -8,6 +8,15 @@ export function ServiceWorkerRegister() {
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return
 
+    if (process.env.NODE_ENV === 'development') {
+      void navigator.serviceWorker.getRegistrations().then((registrations) => {
+        for (const registration of registrations) {
+          void registration.unregister()
+        }
+      })
+      return
+    }
+
     navigator.serviceWorker
       .register('/sw.js')
       .then((registration) => {
@@ -23,9 +32,7 @@ export function ServiceWorkerRegister() {
         })
       })
       .catch((err: unknown) => {
-        if (process.env.NODE_ENV === 'development') {
-          console.warn('[SW] Registration failed:', err)
-        }
+        console.warn('[SW] Registration failed:', err)
       })
   }, [])
 

@@ -2,16 +2,9 @@
 
 import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
-import { z } from 'zod'
 import { toast } from 'sonner'
 
-
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 
@@ -38,7 +31,7 @@ export function SignalementModal({ isOpen, onClose, targetId, type }: Signalemen
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent) => {
     e.preventDefault()
     if (!motif) {
       setError('Veuillez sélectionner un motif.')
@@ -60,33 +53,49 @@ export function SignalementModal({ isOpen, onClose, targetId, type }: Signalemen
         }),
       })
 
-      const data = await res.json()
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      const data: { message?: string } = await res.json()
 
       if (!res.ok) {
-        throw new Error(data.message || 'Une erreur est survenue.')
+        throw new Error(data.message ?? 'Une erreur est survenue.')
       }
 
       toast.success('Signalement envoyé. Merci pour votre vigilance.')
       setMotif('')
       setDetails('')
       onClose()
-    } catch (err: any) {
-      setError(err.message || 'Une erreur est survenue lors du signalement.')
+    } catch (err: unknown) {
+      setError(
+        (err instanceof Error ? err.message : null) ??
+          'Une erreur est survenue lors du signalement.',
+      )
     } finally {
       setIsSubmitting(false)
     }
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose()
+      }}
+    >
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Signaler ce contenu</DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 pt-4">
+        <form
+          onSubmit={(e) => {
+            void handleSubmit(e)
+          }}
+          className="space-y-4 pt-4"
+        >
           <div className="space-y-2">
-            <label htmlFor="motif" className="text-sm font-medium">Motif du signalement *</label>
+            <label htmlFor="motif" className="text-sm font-medium">
+              Motif du signalement *
+            </label>
             <Select value={motif} onValueChange={setMotif} required>
               <SelectTrigger id="motif">
                 <SelectValue placeholder="Sélectionnez un motif" />
@@ -103,26 +112,30 @@ export function SignalementModal({ isOpen, onClose, targetId, type }: Signalemen
 
           <div className="space-y-2">
             <div className="flex justify-between">
-              <label htmlFor="details" className="text-sm font-medium">Détails (optionnel)</label>
-              <span className="text-xs text-muted-foreground">{details.length}/500</span>
+              <label htmlFor="details" className="text-sm font-medium">
+                Détails (optionnel)
+              </label>
+              <span className="text-muted-foreground text-xs">{details.length}/500</span>
             </div>
             <Textarea
               id="details"
               placeholder="Veuillez préciser pourquoi vous signalez ce contenu..."
               value={details}
-              onChange={(e) => { setDetails(e.target.value); }}
+              onChange={(e) => {
+                setDetails(e.target.value)
+              }}
               maxLength={500}
-              className="resize-none h-24"
+              className="h-24 resize-none"
             />
           </div>
 
-          {error ? <p className="text-sm text-destructive font-medium">{error}</p> : null}
+          {error ? <p className="text-destructive text-sm font-medium">{error}</p> : null}
 
           <div className="flex justify-end pt-2">
-            <Button 
-              type="button" 
-              variant="outline" 
-              onClick={onClose} 
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
               className="mr-2"
               disabled={isSubmitting}
             >

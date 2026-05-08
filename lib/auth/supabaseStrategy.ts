@@ -38,8 +38,8 @@ export const supabaseAuthStrategy: AuthStrategy = {
           collection: 'utilisateurs',
         },
       }
-    } catch (e) {
-      payload.logger.warn(`[supabaseStrategy] ${e}`)
+    } catch (e: unknown) {
+      payload.logger.warn(`[supabaseStrategy] ${String(e)}`)
       return { user: null }
     }
   },

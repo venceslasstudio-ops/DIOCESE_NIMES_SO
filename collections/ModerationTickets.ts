@@ -39,7 +39,6 @@ export const ModerationTickets: CollectionConfig = {
   },
   hooks: {
     beforeChange: [
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (({
         data,
         req,

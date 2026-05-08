@@ -1,6 +1,6 @@
 import { type MigrateUpArgs, type MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
-export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+export async function up({ db, payload: _payload, req: _req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    CREATE TYPE "public"."enum_intentions_priere_statut" AS ENUM('pending', 'approved', 'rejected');
   CREATE TABLE "aelf_cache" (
@@ -61,7 +61,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payload_locked_documents_rels_intentions_priere_id_idx" ON "payload_locked_documents_rels" USING btree ("intentions_priere_id");`)
 }
 
-export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
+export async function down({ db, payload: _payload, req: _req }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
    ALTER TABLE "aelf_cache" DISABLE ROW LEVEL SECURITY;
   ALTER TABLE "homelies" DISABLE ROW LEVEL SECURITY;

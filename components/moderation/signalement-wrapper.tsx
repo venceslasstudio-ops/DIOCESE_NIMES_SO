@@ -18,23 +18,25 @@ export function SignalementWrapper({ targetId, targetType, auteurId }: Props) {
 
   useEffect(() => {
     const supabase = createBrowserClient()
-    supabase.auth.getUser().then(({ data }) => {
+    void supabase.auth.getUser().then(({ data }) => {
       if (data.user) setCurrentUserId(data.user.id)
     })
   }, [])
 
   // Ne pas afficher si non connecté ou si l'utilisateur est l'auteur
-  if (!currentUserId || String(currentUserId) === String(auteurId)) {
+  if (!currentUserId || currentUserId === String(auteurId)) {
     return <div></div> // empty div to keep layout if using justify-between
   }
 
   return (
     <>
-      <Button 
-        variant="ghost" 
-        size="sm" 
+      <Button
+        variant="ghost"
+        size="sm"
         className="text-muted-foreground hover:text-destructive gap-2 transition-colors"
-        onClick={() => { setIsOpen(true); }}
+        onClick={() => {
+          setIsOpen(true)
+        }}
       >
         <Flag className="h-4 w-4" />
         <span className="text-xs">Signaler</span>
@@ -42,7 +44,9 @@ export function SignalementWrapper({ targetId, targetType, auteurId }: Props) {
 
       <SignalementModal
         isOpen={isOpen}
-        onClose={() => { setIsOpen(false); }}
+        onClose={() => {
+          setIsOpen(false)
+        }}
         targetId={targetId}
         type={targetType}
       />

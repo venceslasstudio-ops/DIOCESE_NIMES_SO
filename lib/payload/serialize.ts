@@ -17,7 +17,7 @@ export type Serialized<T> = T extends Date
 
 const isPlainObject = (v: unknown): v is Record<string, unknown> => {
   if (v === null || typeof v !== 'object') return false
-  const proto = Object.getPrototypeOf(v)
+  const proto: unknown = Object.getPrototypeOf(v)
   return proto === Object.prototype || proto === null
 }
 
@@ -37,6 +37,7 @@ function _serialize(value: unknown, visited: Set<unknown>): unknown {
   visited.add(value)
   if (Array.isArray(value)) return value.map((v) => _serialize(v, visited))
   if (value instanceof Map) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
     return Array.from(value.entries()).map(([k, v]) => [k, _serialize(v, visited)])
   }
   if (value instanceof Set) return Array.from(value).map((v) => _serialize(v, visited))
