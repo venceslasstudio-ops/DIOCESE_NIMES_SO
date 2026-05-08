@@ -7,9 +7,11 @@ import { s3Storage } from '@payloadcms/storage-s3'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
 
+import { Annonces } from './collections/Annonces'
 import { Medias } from './collections/Medias'
 import { Paroisses } from './collections/Paroisses'
 import { Utilisateurs } from './collections/Utilisateurs'
+import { VieParoisse } from './collections/VieParoisse'
 import { Branding } from './globals/Branding'
 import { LegalTexts } from './globals/LegalTexts'
 import { Settings } from './globals/Settings'
@@ -33,7 +35,7 @@ export default buildConfig({
     },
   },
 
-  collections: [Utilisateurs, Medias, Paroisses],
+  collections: [Utilisateurs, Medias, Paroisses, VieParoisse, Annonces],
 
   globals: [Settings, Branding, LegalTexts],
 
@@ -66,9 +68,7 @@ export default buildConfig({
     // Supabase Storage via API S3-compatible. Le plugin n'est actif que si
     // les credentials sont définis — en dev sans bucket configuré, Payload
     // tombe en local filesystem (`upload.staticDir`).
-    ...(env.SUPABASE_STORAGE_ENDPOINT &&
-    env.S3_ACCESS_KEY_ID &&
-    env.S3_SECRET_ACCESS_KEY
+    ...(env.SUPABASE_STORAGE_ENDPOINT && env.S3_ACCESS_KEY_ID && env.S3_SECRET_ACCESS_KEY
       ? [
           s3Storage({
             collections: { medias: true },

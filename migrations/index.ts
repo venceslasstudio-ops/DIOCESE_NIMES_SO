@@ -1,9 +1,11 @@
-import * as migration_20260507_095519_supabase_bridge from './20260507_095519_supabase_bridge';
-import * as migration_20260507_100815_globals from './20260507_100815_globals';
-import * as migration_20260507_101800_medias from './20260507_101800_medias';
-import * as migration_20260507_103230_paroisses from './20260507_103230_paroisses';
-import * as migration_20260507_103324_medias_paroisse from './20260507_103324_medias_paroisse';
-import * as migration_20260507_103645_utilisateurs_complete from './20260507_103645_utilisateurs_complete';
+import * as migration_20260507_095519_supabase_bridge from './20260507_095519_supabase_bridge'
+import * as migration_20260507_100815_globals from './20260507_100815_globals'
+import * as migration_20260507_101800_medias from './20260507_101800_medias'
+import * as migration_20260507_103230_paroisses from './20260507_103230_paroisses'
+import * as migration_20260507_103324_medias_paroisse from './20260507_103324_medias_paroisse'
+import * as migration_20260507_103645_utilisateurs_complete from './20260507_103645_utilisateurs_complete'
+import * as migration_20260508_013042 from './20260508_013042'
+import * as migration_20260508_020147_0003_annonces from './20260508_020147_0003_annonces'
 
 export const migrations = [
   {
@@ -34,6 +36,16 @@ export const migrations = [
   {
     up: migration_20260507_103645_utilisateurs_complete.up,
     down: migration_20260507_103645_utilisateurs_complete.down,
-    name: '20260507_103645_utilisateurs_complete'
+    name: '20260507_103645_utilisateurs_complete',
   },
-];
+  {
+    up: migration_20260508_013042.up,
+    down: migration_20260508_013042.down,
+    name: '20260508_013042',
+  },
+  {
+    up: migration_20260508_020147_0003_annonces.up,
+    down: migration_20260508_020147_0003_annonces.down,
+    name: '20260508_020147_0003_annonces',
+  },
+]

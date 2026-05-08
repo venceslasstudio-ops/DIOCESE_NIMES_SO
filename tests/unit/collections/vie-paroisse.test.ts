@@ -18,7 +18,15 @@ vi.mock('payload', () => {
       this.errors = errors
     }
   }
-  return { ValidationError }
+  class APIError extends Error {
+    status: number
+    constructor(message: string, status = 400) {
+      super(message)
+      this.name = 'APIError'
+      this.status = status
+    }
+  }
+  return { ValidationError, APIError }
 })
 
 // Mocks modules tiers chargés transitivement via notifyVieParoissePublished
@@ -37,6 +45,7 @@ vi.mock('@/lib/notifications/pending-payload-types', () => ({}))
 // ─── Imports ──────────────────────────────────────────────────────────────────
 
 import { VieParoisse } from '@/collections/VieParoisse'
+import { validateParoisseContrib } from '@/hooks/validateParoisseContrib'
 import {
   slugify,
   sanitizeName,
@@ -60,6 +69,12 @@ const makeUser = (role: string, paroisses: string[] = []) => ({
   id: 1,
   role,
   paroissesContrib: paroisses.map((slug) => ({ slug })),
+})
+
+const makeUserWithIds = (role: string, paroisseIds: number[] = []) => ({
+  id: 1,
+  role,
+  paroissesContrib: paroisseIds.map((id) => ({ id, slug: `paroisse-${id.toString()}` })),
 })
 
 const makeReq = (user: ReturnType<typeof makeUser> | null = null, payloadMock = {}) => ({
@@ -127,6 +142,7 @@ describe('validateVieParoisse', () => {
         data: { dateEvenement: tomorrow },
         req: req as never,
         operation: 'create',
+        context: {},
         collection: {} as never,
         originalDoc: undefined,
       })
@@ -141,6 +157,7 @@ describe('validateVieParoisse', () => {
         data: { dateEvenement: '1899-12-31T00:00:00.000Z' },
         req: req as never,
         operation: 'create',
+        context: {},
         collection: {} as never,
         originalDoc: undefined,
       })
@@ -470,6 +487,138 @@ describe('afterRead — masquage photo RGPD', () => {
     const doc = { photo: { id: 1 }, consentementPhoto: false }
     const result = afterReadHook({ doc, req: { user: makeUser('super-admin') } })
     expect(result.photo).toEqual({ id: 1 })
+  })
+})
+
+// ─── validateParoisseContrib — restriction paroisse contributeur ──────────────
+
+describe('validateParoisseContrib', () => {
+  it('accepte le contributeur dont la paroisse correspond', () => {
+    const req = makeReq(makeUserWithIds('contributeur', [1]))
+    expect(() => {
+      validateParoisseContrib({
+        data: { paroisse: 1 },
+        req: req as never,
+        operation: 'create',
+        context: {},
+        collection: {} as never,
+        originalDoc: undefined,
+      })
+    }).not.toThrow()
+  })
+
+  it('bloque le contributeur dont la paroisse ne correspond pas', () => {
+    const req = makeReq(makeUserWithIds('contributeur', [2]))
+    expect(() => {
+      validateParoisseContrib({
+        data: { paroisse: 1 },
+        req: req as never,
+        operation: 'create',
+        context: {},
+        collection: {} as never,
+        originalDoc: undefined,
+      })
+    }).toThrow()
+  })
+
+  it('laisse passer le pretre (non contributeur)', () => {
+    const req = makeReq(makeUser('pretre'))
+    expect(() => {
+      validateParoisseContrib({
+        data: { paroisse: 99 },
+        req: req as never,
+        operation: 'create',
+        context: {},
+        collection: {} as never,
+        originalDoc: undefined,
+      })
+    }).not.toThrow()
+  })
+
+  it('laisse passer si paroisse non fournie', () => {
+    const req = makeReq(makeUserWithIds('contributeur', [1]))
+    expect(() => {
+      validateParoisseContrib({
+        data: {},
+        req: req as never,
+        operation: 'create',
+        context: {},
+        collection: {} as never,
+        originalDoc: undefined,
+      })
+    }).not.toThrow()
+  })
+})
+
+// ─── commentairesInternes — reset à chaque save (pas d'accumulation) ──────────
+
+describe('commentairesInternes reset', () => {
+  it("régénère les warnings à partir de l'état courant (pas d'accumulation)", () => {
+    const req = makeReq(makeUser('pretre'))
+    // Premier save avec photo sans consentement
+    const result1 = validateVieParoisse({
+      data: { photo: 1, consentementPhoto: false },
+      req: req as never,
+      operation: 'create',
+      context: {},
+      collection: {} as never,
+      originalDoc: undefined,
+    }) as HookData
+    expect(result1.commentairesInternes).toContain('consentement non obtenu')
+
+    // Deuxième save — même état (simule un re-save)
+    const result2 = validateVieParoisse({
+      data: { photo: 1, consentementPhoto: false },
+      req: req as never,
+      operation: 'update',
+      context: {},
+      collection: {} as never,
+      originalDoc: { commentairesInternes: result1.commentairesInternes } as never,
+    }) as HookData
+    // Le warning ne doit pas être dupliqué
+    const occurrences =
+      (result2.commentairesInternes ?? '').split('consentement non obtenu').length - 1
+    expect(occurrences).toBe(1)
+  })
+
+  it('efface les warnings quand les problèmes sont résolus', () => {
+    const req = makeReq(makeUser('pretre'))
+    const result = validateVieParoisse({
+      data: { photo: null, consentementPhoto: true },
+      req: req as never,
+      operation: 'update',
+      context: {},
+      collection: {} as never,
+      originalDoc: {
+        commentairesInternes: 'Photo uploadée mais consentement non obtenu — photo non publiée',
+      } as never,
+    }) as HookData
+    expect(result.commentairesInternes).toBeUndefined()
+  })
+})
+
+// ─── generateSlugVieParoisse — fallback timestamp après MAX tentatives ─────────
+
+describe('generateSlugVieParoisse — slug loop exhaustion', () => {
+  it('génère un slug avec fallback timestamp si toutes les tentatives sont épuisées', async () => {
+    // Simule 20 collisions consécutives
+    const reqWithFullCollisions = makeReq(makeUser('pretre'), {
+      find: vi.fn().mockResolvedValue({ docs: [{ id: 99 }], totalDocs: 1 }),
+    })
+    const result = (await generateSlugVieParoisse({
+      data: {
+        type: 'deces',
+        nomPrincipal: 'Jean Martin',
+        dateEvenement: '2025-01-01T00:00:00.000Z',
+      },
+      req: reqWithFullCollisions as never,
+      operation: 'create',
+      context: {},
+      collection: {} as never,
+      originalDoc: undefined,
+    })) as HookData
+    // Le slug doit exister et commencer par la base attendue
+    expect(result.slug).toMatch(/^deces-jean-martin-2025-/)
   })
 })
 

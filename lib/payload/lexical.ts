@@ -7,7 +7,7 @@
 import DOMPurify from 'dompurify'
 import { JSDOM } from 'jsdom'
 
-export type LexicalNode = {
+export interface LexicalNode {
   type?: string
   tag?: string
   text?: string
@@ -21,11 +21,7 @@ export type LexicalNode = {
 export type LexicalRoot = { root: LexicalNode } | null | undefined
 
 const escape = (s: string): string =>
-  s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 const HEADING_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
 
@@ -55,8 +51,7 @@ const renderNode = (node: LexicalNode): string => {
     case 'paragraph':
       return `<p>${renderChildren(node.children)}</p>`
     case 'heading': {
-      const raw = (node.tag as string) ?? 'h2'
-      const tag = HEADING_TAGS.has(raw) ? raw : 'h2'
+      const tag = typeof node.tag === 'string' && HEADING_TAGS.has(node.tag) ? node.tag : 'h2'
       return `<${tag}>${renderChildren(node.children)}</${tag}>`
     }
     case 'list': {
@@ -87,13 +82,13 @@ const getPurify = () => {
 }
 
 export function serializeLexicalToHtml(content: LexicalRoot): string {
-  if (!content?.root?.children) return ''
+  if (!content?.root.children) return ''
   const raw = renderChildren(content.root.children)
   return getPurify().sanitize(raw, { USE_PROFILES: { html: true } })
 }
 
 export function extractPlainText(content: LexicalRoot): string {
-  if (!content?.root?.children) return ''
+  if (!content?.root.children) return ''
   const walk = (nodes: LexicalNode[] | undefined): string =>
     (nodes ?? [])
       .map((n) => {
@@ -116,4 +111,11 @@ export function truncate(text: string, max: number): string {
   const lastSpace = sliced.lastIndexOf(' ')
   const cut = lastSpace > max * 0.6 ? sliced.slice(0, lastSpace) : sliced
   return `${cut.trimEnd()}…`
+}
+
+export function serializeLexicalToText(content: LexicalRoot, maxLength = 300): string {
+  const text = extractPlainText(content)
+  if (text.length <= maxLength) return text
+  const cut = text.lastIndexOf(' ', maxLength)
+  return text.slice(0, cut > 0 ? cut : maxLength) + '…'
 }

@@ -15,6 +15,7 @@ import {
   paroissesContribSlugs,
 } from '../lib/payload/access'
 import { notifyVieParoissePublished } from '../hooks/notifyVieParoissePublished'
+import { validateParoisseContrib } from '../hooks/validateParoisseContrib'
 import { generateSlugVieParoisse, validateVieParoisse } from '../hooks/validateVieParoisse'
 
 type UserArg = Parameters<typeof isSuperAdmin>[0]
@@ -98,7 +99,7 @@ export const VieParoisse: CollectionConfig = {
   },
   hooks: {
     beforeValidate: [generateSlugVieParoisse],
-    beforeChange: [validateVieParoisse],
+    beforeChange: [validateParoisseContrib, validateVieParoisse],
     afterChange: [notifyVieParoissePublished],
     afterRead: [
       ({ doc, req }) => {
@@ -117,7 +118,7 @@ export const VieParoisse: CollectionConfig = {
     ],
   },
   fields: [
-    // ─── Groupe Événement ─────────────────────────────────────
+    // ─── Sidebar : type, statut, slug ──────────────────────────
     {
       name: 'type',
       type: 'select',
@@ -132,94 +133,6 @@ export const VieParoisse: CollectionConfig = {
         position: 'sidebar',
       },
     },
-    {
-      name: 'nomPrincipal',
-      type: 'text',
-      label: 'Nom principal',
-      required: true,
-      maxLength: 100,
-      admin: {
-        description: 'Défunt·e, marié·e principal·e ou baptisé·e',
-      },
-    },
-    {
-      name: 'nomSecondaire',
-      type: 'text',
-      label: 'Second·e marié·e',
-      maxLength: 100,
-      admin: {
-        description: 'Nom du/de la second·e marié·e',
-        condition: (data) => (data as { type?: string }).type === 'mariage',
-      },
-    },
-    {
-      name: 'dateEvenement',
-      type: 'date',
-      label: "Date de l'événement",
-      required: true,
-      admin: {
-        date: {
-          pickerAppearance: 'dayOnly',
-          displayFormat: 'dd/MM/yyyy',
-        },
-      },
-    },
-    {
-      name: 'paroisse',
-      type: 'relationship',
-      label: 'Paroisse',
-      relationTo: 'paroisses',
-      required: true,
-    },
-    {
-      name: 'pretre',
-      type: 'relationship',
-      label: 'Prêtre célébrant',
-      relationTo: 'utilisateurs',
-      filterOptions: {
-        role: { equals: 'pretre' },
-      },
-    },
-    // ─── Groupe Contenu ─────────────────────────────────────
-    {
-      name: 'description',
-      type: 'richText',
-      label: 'Description',
-      editor: lexicalEditor({
-        features: [ParagraphFeature(), BoldFeature(), ItalicFeature()],
-      }),
-      admin: {
-        description: 'Texte court (300 caractères max recommandé)',
-      },
-    },
-    {
-      name: 'photo',
-      type: 'upload',
-      label: 'Photo',
-      relationTo: 'medias',
-    },
-    // ─── Groupe Confidentialité ─────────────────────────────
-    {
-      name: 'consentementPhoto',
-      type: 'checkbox',
-      label: 'Accord famille pour afficher la photo',
-      defaultValue: false,
-      admin: {
-        description:
-          '⚠️ RGPD — Sans cet accord, la photo ne sera jamais visible publiquement même si elle est uploadée.',
-      },
-    },
-    {
-      name: 'consentementPublication',
-      type: 'checkbox',
-      label: 'Accord pour publication publique',
-      defaultValue: true,
-      admin: {
-        description:
-          '⚠️ RGPD — Si décoché, seul le prénom et l\'initiale du nom seront affichés (ex. "Marie D.").',
-      },
-    },
-    // ─── Statut & Slug ─────────────────────────────────────
     {
       name: 'statut',
       type: 'select',
@@ -249,6 +162,112 @@ export const VieParoisse: CollectionConfig = {
         description: 'Auto-généré : <type>-<nom>-<année>',
         position: 'sidebar',
       },
+    },
+    // ─── Groupe Événement ─────────────────────────────────────
+    {
+      type: 'collapsible',
+      label: 'Événement',
+      fields: [
+        {
+          name: 'nomPrincipal',
+          type: 'text',
+          label: 'Nom principal',
+          required: true,
+          maxLength: 100,
+          admin: {
+            description: 'Défunt·e, marié·e principal·e ou baptisé·e',
+          },
+        },
+        {
+          name: 'nomSecondaire',
+          type: 'text',
+          label: 'Second·e marié·e',
+          maxLength: 100,
+          admin: {
+            description: 'Nom du/de la second·e marié·e',
+            condition: (data) => (data as { type?: string }).type === 'mariage',
+          },
+        },
+        {
+          name: 'dateEvenement',
+          type: 'date',
+          label: "Date de l'événement",
+          required: true,
+          admin: {
+            date: {
+              pickerAppearance: 'dayOnly',
+              displayFormat: 'dd/MM/yyyy',
+            },
+          },
+        },
+        {
+          name: 'paroisse',
+          type: 'relationship',
+          label: 'Paroisse',
+          relationTo: 'paroisses',
+          required: true,
+        },
+        {
+          name: 'pretre',
+          type: 'relationship',
+          label: 'Prêtre célébrant',
+          relationTo: 'utilisateurs',
+          filterOptions: {
+            role: { equals: 'pretre' },
+          },
+        },
+      ],
+    },
+    // ─── Groupe Contenu ─────────────────────────────────────
+    {
+      type: 'collapsible',
+      label: 'Contenu',
+      fields: [
+        {
+          name: 'description',
+          type: 'richText',
+          label: 'Description',
+          editor: lexicalEditor({
+            features: [ParagraphFeature(), BoldFeature(), ItalicFeature()],
+          }),
+          admin: {
+            description: 'Texte court (300 caractères max recommandé)',
+          },
+        },
+        {
+          name: 'photo',
+          type: 'upload',
+          label: 'Photo',
+          relationTo: 'medias',
+        },
+      ],
+    },
+    // ─── Groupe Confidentialité ──────────────────────────────
+    {
+      type: 'collapsible',
+      label: '⚠️ Confidentialité RGPD',
+      fields: [
+        {
+          name: 'consentementPhoto',
+          type: 'checkbox',
+          label: 'Accord famille pour afficher la photo',
+          defaultValue: false,
+          admin: {
+            description:
+              '⚠️ RGPD — Sans cet accord, la photo ne sera jamais visible publiquement même si elle est uploadée.',
+          },
+        },
+        {
+          name: 'consentementPublication',
+          type: 'checkbox',
+          label: 'Accord pour publication publique',
+          defaultValue: true,
+          admin: {
+            description:
+              '⚠️ RGPD — Si décoché, seul le prénom et l\'initiale du nom seront affichés (ex. "Marie D.").',
+          },
+        },
+      ],
     },
     // ─── Champ interne (avertissements) ─────────────────────
     {

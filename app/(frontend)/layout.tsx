@@ -6,12 +6,16 @@ import type { ReactNode } from 'react'
 
 import { GlobalErrorListener } from '../../components/global-error-listener'
 import { NavbarShell } from '../../components/navbar/navbar-shell'
+import { ParishSelector } from '../../components/parish-selector/parish-selector'
 import { OfflineBanner } from '../../components/pwa/offline-banner'
 import { ServiceWorkerRegister } from '../../components/pwa/sw-register'
 import { UpdateBanner } from '../../components/pwa/update-banner'
 import { Toaster } from '../../components/ui/sonner'
 import { getEnv } from '../../lib/env'
+import { ParishProvider } from '../../lib/parish-context'
 import { getBranding } from '../../lib/payload/getBranding'
+import { getAllParoisses } from '../../lib/payload/getParoisses'
+import { getSetting } from '../../lib/payload/getSettings'
 import { appleSplashScreens } from '../../lib/pwa/apple-splash-screens'
 import '../globals.css'
 
@@ -72,7 +76,18 @@ export default async function FrontendLayout({ children }: { children: ReactNode
   const headersList = await headers()
   const pageRequestId = headersList.get('x-request-id') ?? crypto.randomUUID()
 
-  const branding = await getBranding().catch(() => null)
+  const [branding, paroisses, settings] = await Promise.all([
+    getBranding().catch(() => null),
+    getAllParoisses().catch(() => [] as Awaited<ReturnType<typeof getAllParoisses>>),
+    getSetting().catch(() => null),
+  ])
+
+  const defaultParishRel = settings?.defaultParish
+  const defaultParishSlug =
+    defaultParishRel && typeof defaultParishRel === 'object' && 'slug' in defaultParishRel
+      ? defaultParishRel.slug || null
+      : null
+
   const primaryOverride =
     branding?.colorPrimaryOverride && HEX_RE.test(branding.colorPrimaryOverride)
       ? branding.colorPrimaryOverride
@@ -113,14 +128,17 @@ export default async function FrontendLayout({ children }: { children: ReactNode
       <body className="antialiased">
         <OfflineBanner />
         <UpdateBanner />
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="min-h-screen pb-[calc(72px+env(safe-area-inset-bottom))] focus:outline-none md:pb-[calc(88px+env(safe-area-inset-bottom))]"
-          style={{ viewTransitionName: 'page-content' }}
-        >
-          {children}
-        </main>
+        <ParishProvider paroisses={paroisses} defaultParish={defaultParishSlug}>
+          <ParishSelector />
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="min-h-screen pb-[calc(72px+env(safe-area-inset-bottom))] focus:outline-none md:pb-[calc(88px+env(safe-area-inset-bottom))]"
+            style={{ viewTransitionName: 'page-content' }}
+          >
+            {children}
+          </main>
+        </ParishProvider>
         <NavbarShell />
         <ServiceWorkerRegister />
         <GlobalErrorListener />

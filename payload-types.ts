@@ -380,6 +380,11 @@ export interface Media {
 export interface VieParoisse {
   id: number
   type: 'deces' | 'mariage' | 'bapteme'
+  statut: 'draft' | 'published'
+  /**
+   * Auto-généré : <type>-<nom>-<année>
+   */
+  slug?: string | null
   /**
    * Défunt·e, marié·e principal·e ou baptisé·e
    */
@@ -418,11 +423,6 @@ export interface VieParoisse {
    * ⚠️ RGPD — Si décoché, seul le prénom et l'initiale du nom seront affichés (ex. "Marie D.").
    */
   consentementPublication?: boolean | null
-  statut: 'draft' | 'published'
-  /**
-   * Auto-généré : <type>-<nom>-<année>
-   */
-  slug?: string | null
   /**
    * Générés automatiquement par les validations du système.
    */
@@ -703,6 +703,8 @@ export interface ParoissesSelect<T extends boolean = true> {
  */
 export interface VieParoisseSelect<T extends boolean = true> {
   type?: T
+  statut?: T
+  slug?: T
   nomPrincipal?: T
   nomSecondaire?: T
   dateEvenement?: T
@@ -712,8 +714,6 @@ export interface VieParoisseSelect<T extends boolean = true> {
   photo?: T
   consentementPhoto?: T
   consentementPublication?: T
-  statut?: T
-  slug?: T
   commentairesInternes?: T
   updatedAt?: T
   createdAt?: T
