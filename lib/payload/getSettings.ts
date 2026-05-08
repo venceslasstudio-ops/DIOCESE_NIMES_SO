@@ -1,12 +1,10 @@
 import { unstable_cache } from 'next/cache'
-import { getPayload } from 'payload'
 import type { Setting } from '../../payload-types'
-
-import config from '../../payload.config'
+import { getPayload } from './getPayloadHMR'
 
 export const getSetting = unstable_cache(
   async (): Promise<Setting> => {
-    const payload = await getPayload({ config })
+    const payload = await getPayload()
     return payload.findGlobal({ slug: 'settings', depth: 2 })
   },
   ['settings'],

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Script from 'next/script'
 
-import { getAnnonceBySlug, getPublishedAnnonceSlugs } from '../../../../lib/annonces/get-annonce'
+import { getAnnonceBySlug } from '../../../../lib/annonces/get-annonce'
 import { ShareButton } from '../../../../components/annonces/share-button'
 import { AnnonceDetailHeader } from '../../../../components/annonces/annonce-detail-header'
 import { ReactionsSection } from '../../../../components/annonces/reactions-section'
@@ -20,15 +20,6 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://nimes-sud.catholique
 
 interface Props {
   params: Promise<{ slug: string }>
-}
-
-export async function generateStaticParams() {
-  try {
-    const slugs = await getPublishedAnnonceSlugs()
-    return slugs.map((slug) => ({ slug }))
-  } catch {
-    return []
-  }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

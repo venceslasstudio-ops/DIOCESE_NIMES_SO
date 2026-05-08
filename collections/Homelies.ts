@@ -1,17 +1,17 @@
 import type { CollectionConfig } from 'payload'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 
-import {
-  homelieCreate,
-  homelieRead,
-  homelieUpdateDelete,
-} from '../lib/payload/access-homelies'
+import { homelieCreate, homelieRead, homelieUpdateDelete } from '../lib/payload/access-homelies'
 import { validateParoisseContrib } from '../hooks/validateParoisseContrib'
 import { autoSlugHomelie } from '../hooks/autoSlugHomelie'
+import { notifyHomeliePublished } from '../hooks/notifyHomeliePublished'
 
 export const Homelies: CollectionConfig = {
   slug: 'homelies',
   labels: { singular: 'Homélie', plural: 'Homélies' },
+  typescript: {
+    interface: 'Homelie',
+  },
   admin: {
     useAsTitle: 'titre',
     defaultColumns: ['titre', 'pretre', 'date', 'paroisse', 'updatedAt'],
@@ -27,14 +27,19 @@ export const Homelies: CollectionConfig = {
     beforeValidate: [autoSlugHomelie],
     beforeChange: [validateParoisseContrib],
     afterChange: [
+      notifyHomeliePublished,
       ({ req, doc, operation }) => {
         if (operation === 'create') {
-          const titre = typeof doc.titre === 'string' ? doc.titre : 'inconnu';
-          const id = typeof doc.id === 'string' || typeof doc.id === 'number' ? String(doc.id) : 'inconnu';
+          const typedDoc = doc as Record<string, unknown>
+          const titre = typeof typedDoc.titre === 'string' ? typedDoc.titre : 'inconnu'
+          const id =
+            typeof typedDoc.id === 'string' || typeof typedDoc.id === 'number'
+              ? String(typedDoc.id)
+              : 'inconnu'
           req.payload.logger.info(`[homelies] Nouvelle homélie créée : ${titre} (${id})`)
         }
-      }
-    ]
+      },
+    ],
   },
   fields: [
     {

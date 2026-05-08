@@ -4,6 +4,7 @@ import { getEnv } from '@/lib/env'
 import { sendEmail } from '@/lib/email/resend'
 
 export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
 
 export async function GET() {
   if (process.env.NODE_ENV === 'production') {

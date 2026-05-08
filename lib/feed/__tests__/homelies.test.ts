@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { getHomeliesFeed } from '../homelies'
 import { getPayload } from '../../payload/getPayloadHMR'
 import { parseHomeliesParams, decodeHomeliesCursor, encodeHomeliesCursor } from '../params-homelies'
+import type { Payload } from 'payload'
 
 vi.mock('../../payload/getPayloadHMR', () => ({
   getPayload: vi.fn(),
@@ -32,7 +33,7 @@ describe('Homelies Feed', () => {
 
   it('getHomeliesFeed applies conditions correctly', async () => {
     const mockFind = vi.fn().mockResolvedValue({ docs: [] })
-    vi.mocked(getPayload).mockResolvedValue({ find: mockFind } as any)
+    vi.mocked(getPayload).mockResolvedValue({ find: mockFind } as unknown as Payload)
 
     await getHomeliesFeed({ paroisse: 'saint-pierre', pretre: 'Père Jean' })
 
@@ -45,7 +46,7 @@ describe('Homelies Feed', () => {
             { pretre: { equals: 'Père Jean' } },
           ],
         },
-      })
+      }),
     )
   })
 })

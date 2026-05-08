@@ -27,20 +27,45 @@ test.describe('Feed Homélies — filtrage, pagination, état vide', () => {
     }
   })
 
-  test('le filtre prêtre met à jour l\'URL', async ({ page }) => {
+  test("le filtre prêtre met à jour l'URL", async ({ page }) => {
     await page.goto('/prier/homelies')
     const searchInput = page.getByRole('textbox', { name: /Rechercher un prêtre/i })
     await searchInput.fill('Pierre')
-    
-    await expect.poll(() => new URL(page.url()).searchParams.get('pretre')).toBe('Pierre')
+
+    // Attendre que le debounce (300ms) soit passé et que l'URL soit mise à jour
+    await expect
+      .poll(
+        () => {
+          const url = new URL(page.url())
+          return url.searchParams.get('pretre')
+        },
+        {
+          message: "L'URL doit contenir le paramètre pretre=Pierre",
+          timeout: 10000,
+        },
+      )
+      .toBe('Pierre')
   })
 
-  test('effacer le filtre prêtre met à jour l\'URL', async ({ page }) => {
+  test("effacer le filtre prêtre met à jour l'URL", async ({ page }) => {
     await page.goto('/prier/homelies?pretre=Pierre')
     const clearButton = page.getByRole('button', { name: /Effacer le filtre/i })
+    await expect(clearButton).toBeVisible()
     await clearButton.click()
-    
-    await expect.poll(() => new URL(page.url()).searchParams.get('pretre')).toBeNull()
+
+    // Attendre que l'URL soit mise à jour
+    await expect
+      .poll(
+        () => {
+          const url = new URL(page.url())
+          return url.searchParams.get('pretre')
+        },
+        {
+          message: "L'URL ne doit plus contenir le paramètre pretre",
+          timeout: 15000,
+        },
+      )
+      .toBeNull()
   })
 
   test('le bouton "Charger plus" charge des homélies supplémentaires', async ({ page }) => {
@@ -52,9 +77,11 @@ test.describe('Feed Homélies — filtrage, pagination, état vide', () => {
       const initialCount = await page.locator('.group.relative.flex').count()
       await loadMoreBtn.click()
       // Attendre que les nouvelles cartes apparaissent
-      await expect.poll(async () => {
-        return await page.locator('.group.relative.flex').count()
-      }).toBeGreaterThan(initialCount)
+      await expect
+        .poll(async () => {
+          return await page.locator('.group.relative.flex').count()
+        })
+        .toBeGreaterThan(initialCount)
     }
   })
 })

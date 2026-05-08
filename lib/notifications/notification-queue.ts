@@ -8,7 +8,7 @@ import { logger } from '@/lib/logger'
 
 // TODO Epic 5 (story 5.1): étendre avec des champs push-spécifiques (TTL, priority, etc.)
 export interface NotificationPayload {
-  type: 'annonce' | 'vie_paroisse' | 'homélie' | 'événement' // extensible Epic 5
+  type: 'annonce' | 'vie_paroisse' | 'homélie' | 'homelie' | 'événement' // extensible Epic 5
   targetParoisses: string[] // slugs des paroisses destinataires
   title: string
   body: string

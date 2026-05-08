@@ -19,21 +19,16 @@ export default async function HomeliesFeed({ searchParams }: Props) {
   return (
     <section aria-label="Liste des homélies">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {docs.map((homelie, i) => (
+        {docs.map((homelie) => (
           <HomelieCard
             key={homelie.id}
             homelie={homelie}
-            priority={i < 3}
             showParoisse={!params.paroisse || params.paroisse === 'toutes'}
           />
         ))}
       </div>
       {hasMore && nextCursor ? (
-        <LoadMoreButton
-          cursor={nextCursor}
-          paroisse={params.paroisse}
-          pretre={params.pretre}
-        />
+        <LoadMoreButton cursor={nextCursor} paroisse={params.paroisse} pretre={params.pretre} />
       ) : null}
     </section>
   )

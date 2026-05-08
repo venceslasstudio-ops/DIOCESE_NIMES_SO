@@ -17,12 +17,17 @@ function getEffectiveType(): EffectiveConnectionType | null {
 }
 
 export function useOnlineStatus(): OnlineStatus {
-  const [status, setStatus] = useState<OnlineStatus>(() => ({
-    online: typeof navigator !== 'undefined' ? navigator.onLine : true,
-    effectiveType: getEffectiveType(),
-  }))
+  const [status, setStatus] = useState<OnlineStatus>({
+    online: true,
+    effectiveType: null,
+  })
 
   useEffect(() => {
+    setStatus({
+      online: navigator.onLine,
+      effectiveType: getEffectiveType(),
+    })
+
     function handleOnline() {
       setStatus({ online: true, effectiveType: getEffectiveType() })
     }
@@ -32,6 +37,7 @@ export function useOnlineStatus(): OnlineStatus {
 
     window.addEventListener('online', handleOnline)
     window.addEventListener('offline', handleOffline)
+
     return () => {
       window.removeEventListener('online', handleOnline)
       window.removeEventListener('offline', handleOffline)

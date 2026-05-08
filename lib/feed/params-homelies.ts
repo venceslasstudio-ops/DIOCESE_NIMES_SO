@@ -7,26 +7,22 @@ export type ParoisseSlug = (typeof VALID_PAROISSES)[number]
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/
 
 const CursorHomeliesSchema = z.object({
-  date: z.string().regex(ISO_RE, 'date doit être au format ISO8601').or(z.string().datetime()),
+  date: z.string().regex(ISO_RE, 'date doit être au format ISO8601').or(z.iso.datetime()),
   id: z.union([z.number(), z.string()]), // Payload uses string IDs sometimes for Postgres? Actually ID is probably string or number, let's accept both.
 })
 
 export type HomeliesCursor = z.infer<typeof CursorHomeliesSchema>
 
 export const HomeliesParamsSchema = z.object({
-  paroisse: z
-    .enum(VALID_PAROISSES)
-    .optional()
-    .catch(undefined),
-  pretre: z
-    .string()
-    .optional()
-    .catch(undefined),
+  paroisse: z.enum(VALID_PAROISSES).optional().catch(undefined),
+  pretre: z.string().optional().catch(undefined),
 })
 
 export type HomeliesParams = z.infer<typeof HomeliesParamsSchema>
 
-export function parseHomeliesParams(raw: Record<string, string | string[] | undefined>): HomeliesParams {
+export function parseHomeliesParams(
+  raw: Record<string, string | string[] | undefined>,
+): HomeliesParams {
   const paroisse = typeof raw.paroisse === 'string' ? raw.paroisse : undefined
   const pretre = typeof raw.pretre === 'string' ? raw.pretre : undefined
   return HomeliesParamsSchema.parse({ paroisse, pretre })

@@ -1,12 +1,10 @@
 import { unstable_cache } from 'next/cache'
-import { getPayload } from 'payload'
-
-import config from '../../payload.config'
 import type { Paroisse } from '../../payload-types'
+import { getPayload } from './getPayloadHMR'
 
 export const getAllParoisses = unstable_cache(
   async (): Promise<Paroisse[]> => {
-    const payload = await getPayload({ config })
+    const payload = await getPayload()
     const res = await payload.find({
       collection: 'paroisses',
       limit: 50,
@@ -21,7 +19,7 @@ export const getAllParoisses = unstable_cache(
 
 export const getParoisseBySlug = unstable_cache(
   async (slug: string): Promise<Paroisse> => {
-    const payload = await getPayload({ config })
+    const payload = await getPayload()
     const res = await payload.find({
       collection: 'paroisses',
       where: { slug: { equals: slug } },

@@ -86,44 +86,62 @@ describe('Homélies — autoSlugHomelie hook', () => {
   it('génère un slug à partir de la date et du titre', async () => {
     const mockPayloadFind = vi.fn().mockResolvedValue({ totalDocs: 0 })
     const req = { payload: { find: mockPayloadFind } } as unknown as PayloadRequest
-    
+
     const data = {
       titre: 'Dimanche de Pâques',
       date: '2026-04-05T10:00:00.000Z',
     }
 
-    const result = await autoSlugHomelie({ data, req, operation: 'create', originalDoc: {} } as unknown as Parameters<typeof autoSlugHomelie>[0])
+    const result = await autoSlugHomelie({
+      data,
+      req,
+      operation: 'create',
+      originalDoc: {},
+    } as unknown as Parameters<typeof autoSlugHomelie>[0])
 
-    expect((result as any).slug).toBe('2026-04-05-dimanche-de-paques')
+    expect((result as Record<string, unknown>).slug).toBe('2026-04-05-dimanche-de-paques')
   })
 
   it('génère un slug avec suffixe en cas de collision', async () => {
-    const mockPayloadFind = vi.fn()
+    const mockPayloadFind = vi
+      .fn()
       // La base existe déjà
       .mockResolvedValueOnce({ totalDocs: 1 })
       // Mais avec le suffixe -2 ça passe
       .mockResolvedValueOnce({ totalDocs: 0 })
 
     const req = { payload: { find: mockPayloadFind } } as unknown as PayloadRequest
-    
+
     const data = {
       titre: 'Homélie spéciale',
       date: '2026-05-08T10:00:00.000Z',
     }
 
-    const result = await autoSlugHomelie({ data, req, operation: 'create', originalDoc: {} } as unknown as Parameters<typeof autoSlugHomelie>[0])
+    const result = await autoSlugHomelie({
+      data,
+      req,
+      operation: 'create',
+      originalDoc: {},
+    } as unknown as Parameters<typeof autoSlugHomelie>[0])
 
-    expect((result as any).slug).toBe('2026-05-08-homelie-speciale-2')
+    expect((result as Record<string, unknown>).slug).toBe('2026-05-08-homelie-speciale-2')
     expect(mockPayloadFind).toHaveBeenCalledTimes(2)
   })
 
-  it('ne modifie pas le slug existant lors d\'un update', async () => {
+  it("ne modifie pas le slug existant lors d'un update", async () => {
     const data = {
       titre: 'Titre modifié',
-      slug: '2026-01-01-ancien-titre',
       date: '2026-01-01T10:00:00.000Z',
     }
-    const result = await autoSlugHomelie({ data, req: {} as PayloadRequest, operation: 'update', originalDoc: {} } as unknown as Parameters<typeof autoSlugHomelie>[0])
+    const originalDoc = {
+      slug: '2026-01-01-ancien-titre',
+    }
+    const result = await autoSlugHomelie({
+      data,
+      req: {} as PayloadRequest,
+      operation: 'update',
+      originalDoc,
+    } as unknown as Parameters<typeof autoSlugHomelie>[0])
     expect(result).toBe(data)
   })
 })

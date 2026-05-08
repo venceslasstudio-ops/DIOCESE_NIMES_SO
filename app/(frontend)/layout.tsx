@@ -4,6 +4,8 @@ import { headers } from 'next/headers'
 import Script from 'next/script'
 import type { ReactNode } from 'react'
 
+export const dynamic = 'force-dynamic'
+
 import { GlobalErrorListener } from '../../components/global-error-listener'
 import { NavbarShell } from '../../components/navbar/navbar-shell'
 import { ParishSelector } from '../../components/parish-selector/parish-selector'
