@@ -36,11 +36,11 @@ const ls: Storage = window.localStorage
 // React doit être importé pour le runtime JSX classique utilisé par esbuild/vitest ici.
 void React
 
-import type { Paroiss } from '../../payload-types'
+import type { Paroisse } from '../../payload-types'
 import { ParishProvider, PARISH_STORAGE_KEY } from '../../lib/parish-context'
 import { ParishSelector } from './parish-selector'
 
-const paroissesFixture: Paroiss[] = [
+const paroissesFixture: Paroisse[] = [
   {
     id: 1,
     nom: 'Bethléem',
@@ -48,7 +48,7 @@ const paroissesFixture: Paroiss[] = [
     couleur: '#7A9E7E',
     horairesActifs: 'hiver',
     ordreAffichage: 1,
-  } as Paroiss,
+  } as Paroisse,
   {
     id: 2,
     nom: 'Notre-Dame des Enfants',
@@ -56,7 +56,7 @@ const paroissesFixture: Paroiss[] = [
     couleur: '#2E5E5C',
     horairesActifs: 'hiver',
     ordreAffichage: 2,
-  } as Paroiss,
+  } as Paroisse,
   {
     id: 3,
     nom: 'Caissargues',
@@ -64,7 +64,7 @@ const paroissesFixture: Paroiss[] = [
     couleur: '#A04B4B',
     horairesActifs: 'hiver',
     ordreAffichage: 3,
-  } as Paroiss,
+  } as Paroisse,
   {
     id: 4,
     nom: 'Saint-Pierre',
@@ -72,7 +72,7 @@ const paroissesFixture: Paroiss[] = [
     couleur: '#D4AF37',
     horairesActifs: 'hiver',
     ordreAffichage: 4,
-  } as Paroiss,
+  } as Paroisse,
   {
     id: 5,
     nom: 'Saint-Césaire',
@@ -80,7 +80,7 @@ const paroissesFixture: Paroiss[] = [
     couleur: '#5B3A8E',
     horairesActifs: 'hiver',
     ordreAffichage: 5,
-  } as Paroiss,
+  } as Paroisse,
 ]
 
 function renderWith({

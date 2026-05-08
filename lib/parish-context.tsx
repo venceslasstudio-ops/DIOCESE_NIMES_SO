@@ -12,7 +12,7 @@ import React, {
 } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
-import type { Paroiss } from '../payload-types'
+import type { Paroisse } from '../payload-types'
 import { trackEvent } from './analytics/plausible'
 
 export const ALL_PAROISSES = 'toutes' as const
@@ -23,7 +23,7 @@ export type ParishSlug = string
 interface ParishContextValue {
   selectedParish: ParishSlug
   setSelectedParish: (slug: ParishSlug) => void
-  paroisses: Paroiss[]
+  paroisses: Paroisse[]
   validSlugs: readonly ParishSlug[]
 }
 
@@ -45,7 +45,7 @@ export function ParishProvider({
   defaultParish,
 }: {
   children: ReactNode
-  paroisses: Paroiss[]
+  paroisses: Paroisse[]
   defaultParish: ParishSlug | null
 }) {
   const router = useRouter()

@@ -1,5 +1,5 @@
 # generated: 2026-05-07
-# last_updated: 2026-05-07
+# last_updated: '$(date +%Y-%m-%d)'
 # project: DIOCESE_NIMES_SO_PLATEFORME
 # project_key: NOKEY
 # tracking_system: file-system
@@ -24,7 +24,7 @@
 #   - done: Retrospective has been completed
 
 generated: 2026-05-07
-last_updated: 2026-05-08  # 2-A in-progress, epic-1 bloquée par actions manuelles Samy
+last_updated: '$(date +%Y-%m-%d)'
 project: DIOCESE_NIMES_SO_PLATEFORME
 project_key: NOKEY
 tracking_system: file-system
@@ -81,15 +81,15 @@ development_status:
   # ─────────────────────────────────────────────────────────────
   epic-3: in-progress
   3-1-aelf-client-cache-postgres-fallback: done
-  3-2-prier-page-lectures-saint-couleur: review
-  3-3-liturgical-calendar-annual-palette: ready-for-dev
-  3-4-homelies-collection-audio-transcript: review
-  3-5-homelies-list-pagination-filters: in-progress
-  3-6-homelie-detail-audio-player-a11y: ready-for-dev
+  3-2-prier-page-lectures-saint-couleur: done
+  3-3-liturgical-calendar-annual-palette: done
+  3-4-homelies-collection-audio-transcript: done
+  3-5-homelies-list-pagination-filters: done
+  3-6-homelie-detail-audio-player-a11y: done
   3-7-intentions-priere-collection-moderation: done
   3-8-intentions-page-form-validated-feed: done
-  3-9-intention-of-the-day-home-rotation: ready-for-dev
-  3-10-push-notification-new-homelie: ready-for-dev
+  3-9-intention-of-the-day-home-rotation: done
+  3-10-push-notification-new-homelie: done
   epic-3-retrospective: optional
 
   # ─────────────────────────────────────────────────────────────

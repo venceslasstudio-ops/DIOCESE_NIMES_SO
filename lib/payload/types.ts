@@ -6,7 +6,7 @@ import type {
   Config as PayloadConfig,
   LegalText,
   Media,
-  Paroiss as ParoisseGenerated,
+  Paroisse as ParoisseGenerated,
   Setting as SettingsGlobal,
   Utilisateur,
 } from '@/payload-types'

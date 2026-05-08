@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { HomelieCard } from '../../../../../components/prier/homelies/homelie-card'
-import type { Homely as Homelie } from '../../../../../payload-types'
+import type { Homelie } from '../../../../../payload-types'
 
 describe('HomelieCard', () => {
   const mockHomelie: Homelie = {
@@ -19,14 +19,16 @@ describe('HomelieCard', () => {
       createdAt: '2024-03-10T10:00:00.000Z',
     },
     audio: 123,
-    transcript: { root: { children: [], direction: null, format: '', indent: 0, type: 'root', version: 1 } },
+    transcript: {
+      root: { children: [], direction: null, format: '', indent: 0, type: 'root', version: 1 },
+    },
     updatedAt: '2024-03-10T10:00:00.000Z',
     createdAt: '2024-03-10T10:00:00.000Z',
   }
 
   it('affiche le titre, prêtre et date', () => {
     render(<HomelieCard homelie={mockHomelie} showParoisse={false} />)
-    
+
     expect(screen.getByText('Homélie du 4e dimanche de Carême')).toBeInTheDocument()
     expect(screen.getByText('Par Père Pierre')).toBeInTheDocument()
     expect(screen.getByText('10 mars 2024')).toBeInTheDocument()

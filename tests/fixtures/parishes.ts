@@ -1,6 +1,6 @@
-import type { Paroiss } from '@/payload-types'
+import type { Paroisse } from '@/payload-types'
 
-const makeParoisse = (overrides: Partial<Paroiss>): Paroiss => ({
+const makeParoisse = (overrides: Partial<Paroisse>): Paroisse => ({
   id: 1,
   slug: 'bethleem',
   nom: 'Bethléem',
@@ -11,7 +11,7 @@ const makeParoisse = (overrides: Partial<Paroiss>): Paroiss => ({
   ...overrides,
 })
 
-export const fixtureParoisses: Paroiss[] = [
+export const fixtureParoisses: Paroisse[] = [
   makeParoisse({ id: 1, slug: 'bethleem', nom: 'Bethléem', ordreAffichage: 1 }),
   makeParoisse({
     id: 2,
@@ -24,7 +24,7 @@ export const fixtureParoisses: Paroiss[] = [
   makeParoisse({ id: 5, slug: 'saint-cesaire', nom: 'Saint-Césaire', ordreAffichage: 5 }),
 ]
 
-function getFixtureParoisse(index: number): Paroiss {
+function getFixtureParoisse(index: number): Paroisse {
   const p = fixtureParoisses[index]
   if (p === undefined) throw new Error(`Paroisse at index ${String(index)} not found`)
   return p

@@ -2,10 +2,10 @@ import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 
 import config from '../../payload.config'
-import type { Paroiss } from '../../payload-types'
+import type { Paroisse } from '../../payload-types'
 
 export const getAllParoisses = unstable_cache(
-  async (): Promise<Paroiss[]> => {
+  async (): Promise<Paroisse[]> => {
     const payload = await getPayload({ config })
     const res = await payload.find({
       collection: 'paroisses',
@@ -20,7 +20,7 @@ export const getAllParoisses = unstable_cache(
 )
 
 export const getParoisseBySlug = unstable_cache(
-  async (slug: string): Promise<Paroiss> => {
+  async (slug: string): Promise<Paroisse> => {
     const payload = await getPayload({ config })
     const res = await payload.find({
       collection: 'paroisses',
@@ -38,8 +38,10 @@ export const getParoisseBySlug = unstable_cache(
   { tags: ['paroisses'] },
 )
 
-type Horaires = NonNullable<Paroiss['horairesEte']>
+type Horaires = NonNullable<Paroisse['horairesEte']>
 
-export function getCurrentHoraires(p: Pick<Paroiss, 'horairesActifs' | 'horairesEte' | 'horairesHiver'>): Horaires | null | undefined {
+export function getCurrentHoraires(
+  p: Pick<Paroisse, 'horairesActifs' | 'horairesEte' | 'horairesHiver'>,
+): Horaires | null | undefined {
   return p.horairesActifs === 'ete' ? p.horairesEte : p.horairesHiver
 }

@@ -4,7 +4,7 @@ import type { Where } from 'payload'
 import { getPayload } from '../payload/getPayloadHMR'
 import type { HomeliesCursor, HomeliesParams } from './params-homelies'
 import { encodeHomeliesCursor } from './params-homelies'
-import type { Homely as Homelie } from '../../payload-types'
+import type { Homelie } from '../../payload-types'
 
 export const HOMELIES_PAGE_SIZE = 12
 
@@ -36,10 +36,7 @@ export async function getHomeliesFeed(
       or: [
         { date: { less_than: cursor.date } },
         {
-          and: [
-            { date: { equals: cursor.date } },
-            { id: { less_than: cursor.id } },
-          ],
+          and: [{ date: { equals: cursor.date } }, { id: { less_than: cursor.id } }],
         },
       ],
     })
@@ -60,9 +57,20 @@ export async function getHomeliesFeed(
 
   const last = docs[docs.length - 1]
   const nextCursor =
-    hasMore && last?.date
-      ? encodeHomeliesCursor({ date: last.date, id: last.id })
-      : null
+    hasMore && last?.date ? encodeHomeliesCursor({ date: last.date, id: last.id }) : null
 
   return { docs, nextCursor, hasMore }
+}
+
+export async function getHomelieBySlug(slug: string): Promise<Homelie | null> {
+  const payload = await getPayload()
+
+  const result = await payload.find({
+    collection: 'homelies',
+    where: { slug: { equals: slug } },
+    depth: 1, // we need media audio details
+    overrideAccess: false,
+  })
+
+  return result.docs.length > 0 ? (result.docs[0] ?? null) : null
 }

@@ -2,7 +2,7 @@ import 'server-only'
 import type { Where } from 'payload'
 import { z } from 'zod'
 
-import type { Media, Paroiss, VieParoisse } from '../../payload-types'
+import type { Media, Paroisse, VieParoisse } from '../../payload-types'
 import { getPayload } from '../payload/getPayloadHMR'
 import { paginate, type PaginatedResult } from '../payload/paginate'
 
@@ -17,7 +17,7 @@ const VALID_PAROISSES = [
 const validTypeSchema = z.enum(['deces', 'mariage', 'bapteme'])
 
 export type VieParoisseItem = Omit<VieParoisse, 'paroisse' | 'photo'> & {
-  paroisse: Pick<Paroiss, 'id' | 'nom' | 'slug' | 'couleur'>
+  paroisse: Pick<Paroisse, 'id' | 'nom' | 'slug' | 'couleur'>
   photo: Pick<Media, 'id' | 'url' | 'alt' | 'width' | 'height'> | null
 }
 

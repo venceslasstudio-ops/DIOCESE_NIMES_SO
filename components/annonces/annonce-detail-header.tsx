@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import { format } from 'date-fns'
 import { fr } from 'date-fns/locale'
-import type { Media, Paroiss } from '../../payload-types'
+import type { Media, Paroisse } from '../../payload-types'
 
 type Categorie = 'annonce' | 'evenement' | 'besoin' | 'offre' | 'urgence'
 
@@ -17,7 +17,7 @@ interface Props {
   titre: string
   categorie: Categorie
   categorieLabel: string
-  paroisse: Paroiss | null
+  paroisse: Paroisse | null
   publishedAt: string | null
   nomAuteur: string
   photo: Media | null
@@ -34,7 +34,9 @@ export function AnnonceDetailHeader({
 }: Props) {
   const badgeCls = CATEGORIE_STYLES[categorie]
   const dateIso = publishedAt ? format(new Date(publishedAt), 'yyyy-MM-dd') : null
-  const dateLabel = publishedAt ? format(new Date(publishedAt), 'd MMMM yyyy', { locale: fr }) : null
+  const dateLabel = publishedAt
+    ? format(new Date(publishedAt), 'd MMMM yyyy', { locale: fr })
+    : null
 
   return (
     <header className="mb-8">

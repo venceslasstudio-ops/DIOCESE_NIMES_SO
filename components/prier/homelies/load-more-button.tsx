@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Button } from '../../ui/button'
 import { HomelieCard } from './homelie-card'
-import type { Homely as Homelie } from '../../../payload-types'
+import type { Homelie } from '../../../payload-types'
 import { loadMoreHomelies } from '../../../app/actions/load-more-homelies'
 import { toast } from 'sonner'
 import type { ParoisseSlug } from '../../../lib/feed/params-homelies'

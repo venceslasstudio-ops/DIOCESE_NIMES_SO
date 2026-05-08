@@ -7,7 +7,7 @@
  * NE PAS modifier ces interfaces sans mettre à jour Epic 5 en conséquence.
  */
 
-import type { Paroiss, Utilisateur } from '@/payload-types'
+import type { Paroisse, Utilisateur } from '@/payload-types'
 
 // TODO story 2.2: remplacer par `export type { Annonce } from '@/payload-types'`
 export interface Annonce {
@@ -17,7 +17,7 @@ export interface Annonce {
   contenu?: Record<string, unknown> | null
   extrait?: string | null
   /** Relationship : peut être un id (number) ou l'objet résolu */
-  paroisse: number | Paroiss
+  paroisse: number | Paroisse
   categorie?: ('annonce' | 'evenement' | 'besoin' | 'offre' | 'urgence') | null
   statut?: ('draft' | 'review' | 'published' | 'archived') | null
   /** Relationship : peut être un id (number) ou l'objet résolu */
@@ -37,7 +37,7 @@ export interface VieParoisse {
   nomPrincipal: string
   nomSecondaire?: string | null
   /** Relationship : peut être un id (number) ou l'objet résolu */
-  paroisse: number | Paroiss
+  paroisse: number | Paroisse
   statut?: ('draft' | 'published') | null
   slug?: string | null
   dateEvenement?: string | null

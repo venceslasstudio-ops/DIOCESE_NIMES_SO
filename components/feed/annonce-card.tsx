@@ -2,7 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { formatDistanceToNow } from 'date-fns'
 import { fr } from 'date-fns/locale'
-import type { Annonce, Media, Paroiss } from '../../payload-types'
+import type { Annonce, Media, Paroisse } from '../../payload-types'
 
 interface CategorieColor {
   bg: string
@@ -49,7 +49,7 @@ function resolveMedia(photo: Annonce['photo']): Media | null {
   return photo
 }
 
-function resolveParoisse(paroisse: Annonce['paroisse']): Paroiss | null {
+function resolveParoisse(paroisse: Annonce['paroisse']): Paroisse | null {
   if (!paroisse || typeof paroisse === 'number') return null
   return paroisse
 }

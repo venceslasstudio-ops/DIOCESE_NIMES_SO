@@ -11,9 +11,10 @@ import { CommentsSection } from '../../../../components/annonces/comments-sectio
 import { SignalementWrapper } from '../../../../components/moderation/signalement-wrapper'
 import { AnnonceCard } from '../../../../components/feed/annonce-card'
 import { LexicalContent } from '../../../../components/annonces/lexical-content'
-import type { Annonce, Media, Paroiss } from '../../../../payload-types'
+import type { Annonce, Media, Paroisse } from '../../../../payload-types'
 
 export const revalidate = 3600
+export const dynamicParams = true
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://nimes-sud.catholique.fr'
 
@@ -22,8 +23,12 @@ interface Props {
 }
 
 export async function generateStaticParams() {
-  const slugs = await getPublishedAnnonceSlugs()
-  return slugs.map((slug) => ({ slug }))
+  try {
+    const slugs = await getPublishedAnnonceSlugs()
+    return slugs.map((slug) => ({ slug }))
+  } catch {
+    return []
+  }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -65,7 +70,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-function resolveParoisse(p: Annonce['paroisse']): Paroiss | null {
+function resolveParoisse(p: Annonce['paroisse']): Paroisse | null {
   if (!p || typeof p === 'number') return null
   return p
 }
@@ -216,8 +221,12 @@ export default async function AnnonceDetailPage({ params }: Props) {
         <LexicalContent data={annonce.contenu} />
 
         {/* Boutons d'action : partage et signalement */}
-        <div className="mt-8 flex items-center justify-between border-t border-b border-border py-4">
-          <SignalementWrapper targetId={String(annonce.id)} targetType="annonce" auteurId={typeof annonce.auteur === 'object' ? annonce.auteur?.id : annonce.auteur} />
+        <div className="border-border mt-8 flex items-center justify-between border-t border-b py-4">
+          <SignalementWrapper
+            targetId={String(annonce.id)}
+            targetType="annonce"
+            auteurId={typeof annonce.auteur === 'object' ? annonce.auteur?.id : annonce.auteur}
+          />
           <ShareButton
             url={canonicalUrl}
             title={annonce.titre}

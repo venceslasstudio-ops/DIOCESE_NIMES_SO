@@ -4,6 +4,7 @@ import { VieParoisseVisibility } from '../../components/vie-paroisse/vie-paroiss
 import AnnoncesFeed from '../../components/feed/annonces-feed'
 import { CategoryFilter } from '../../components/feed/category-filter'
 import { AnnonceCardSkeleton } from '../../components/feed/annonce-card-skeleton'
+import { IntentionDuJour } from '../../components/prier/intention-du-jour'
 
 interface HomePageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>
@@ -14,6 +15,14 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
+      <Suspense
+        fallback={
+          <div className="mx-auto my-8 h-48 w-full max-w-4xl animate-pulse rounded-2xl bg-white/5" />
+        }
+      >
+        <IntentionDuJour />
+      </Suspense>
+
       <h1 className="font-display mb-2 text-3xl font-semibold tracking-tight sm:text-4xl">
         Annonces
       </h1>
@@ -36,7 +45,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       </Suspense>
 
       <VieParoisseVisibility>
-        <VieParoisseSection paroisse={typeof resolvedParams.paroisse === 'string' ? resolvedParams.paroisse : null} />
+        <VieParoisseSection
+          paroisse={typeof resolvedParams.paroisse === 'string' ? resolvedParams.paroisse : null}
+        />
       </VieParoisseVisibility>
     </div>
   )

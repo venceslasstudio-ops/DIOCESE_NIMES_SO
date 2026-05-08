@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { getHomeliesFeed } from '../../lib/feed/homelies'
 import { decodeHomeliesCursor, HomeliesParamsSchema } from '../../lib/feed/params-homelies'
 import { checkKVRateLimit } from '../../lib/rate-limit/kv'
-import type { Homely as Homelie } from '../../payload-types'
+import type { Homelie } from '../../payload-types'
 import { VALID_PAROISSES } from '../../lib/feed/params'
 
 const LoadMoreInputSchema = z.object({
