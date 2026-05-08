@@ -28,6 +28,7 @@
     "payload:generate:importmap": "payload generate:importmap",
     "seed": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/seed-bootstrap.ts",
     "seed:paroisses": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/seed-paroisses.ts",
+    "seed:badwords": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/seed-badwords.ts",
     "supabase:types": "supabase gen types typescript --project-id pwkguejpxaiilzdajlkk --schema public > lib/supabase/database.types.ts",
     "supabase:migrate": "tsx --env-file-if-exists=.env scripts/apply-supabase-migration.ts",
     "supabase:test-bridge": "tsx --env-file-if-exists=.env scripts/test-auth-bridge.ts",

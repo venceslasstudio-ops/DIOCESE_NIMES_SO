@@ -10,12 +10,14 @@ import sharp from 'sharp'
 import { Annonces } from './collections/Annonces'
 import { AuditLogs } from './collections/AuditLogs'
 import { Medias } from './collections/Medias'
+import { ModerationTickets } from './collections/ModerationTickets'
 import { Paroisses } from './collections/Paroisses'
 import { Utilisateurs } from './collections/Utilisateurs'
 import { VieParoisse } from './collections/VieParoisse'
 import { Branding } from './globals/Branding'
 import { LegalTexts } from './globals/LegalTexts'
 import { Settings } from './globals/Settings'
+import { BadwordList } from './globals/BadwordList'
 import { getEnv } from './lib/env'
 
 const filename = fileURLToPath(import.meta.url)
@@ -34,11 +36,13 @@ export default buildConfig({
     meta: {
       titleSuffix: ' — Paroisse Nîmes Sud-Ouest',
     },
+    components: {
+      beforeDashboard: ['@/components/admin/FlaggedCommentsLink'],
+    },
   },
 
-  collections: [Utilisateurs, Medias, Paroisses, VieParoisse, Annonces, AuditLogs],
-
-  globals: [Settings, Branding, LegalTexts],
+  collections: [Utilisateurs, Medias, Paroisses, VieParoisse, Annonces, ModerationTickets, AuditLogs],
+  globals: [Settings, Branding, LegalTexts, BadwordList],
 
   editor: lexicalEditor({}),
 

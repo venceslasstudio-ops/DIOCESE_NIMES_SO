@@ -73,7 +73,7 @@ export function ShareButton({ url, title, text }: Props) {
     return (
       <button
         type="button"
-        onClick={() => void handleNativeShare()}
+        onClick={() => { void handleNativeShare() }}
         className="border-border text-foreground hover:bg-accent focus-visible:outline-ring inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
         aria-label="Partager cette annonce"
       >

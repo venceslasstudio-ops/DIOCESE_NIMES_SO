@@ -1,128 +1,94 @@
-import type { CollectionAfterChangeHook } from 'payload'
+import { CollectionAfterChangeHook } from 'payload'
+import { getEnv } from '../lib/env'
+import { getLogger } from '../lib/logger'
+import { sendEmail } from '../lib/email/resend'
+import { ModerationTicketNotification } from '../emails/moderation-ticket'
+import { ModerationResultNotification } from '../emails/moderation-result'
 
-import { logger } from '@/lib/logger'
-import { sendAnnonceNotification } from '@/lib/notifications/notification-stub'
-import type { Annonce } from '@/lib/notifications/pending-payload-types'
-import { sendEmail } from '@/lib/email/resend'
-import { getEnv } from '@/lib/env'
+const logger = getLogger('moderation-hooks')
 
-function escapeHtml(str: string): string {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-}
+export const notifyModerationWorkflow: CollectionAfterChangeHook = async ({
+  doc,
+  previousDoc,
+  operation,
+  req: { payload },
+}) => {
+  // Envoi email modérateur à la création
+  if (operation === 'create') {
+    try {
+      const env = getEnv()
+      const targetUrl = doc.type === 'annonce' 
+        ? `https://nimes-sud.catholique.fr/communaute/annonces/${doc.targetId}`
+        : `https://nimes-sud.catholique.fr/admin/collections/commentaires/${doc.targetId}`
 
-function getAdminAnnonceUrl(annonceId: string | number): string {
-  const env = getEnv()
-  return `${env.NEXT_PUBLIC_SITE_URL}/admin/collections/annonces/${String(annonceId)}`
-}
+      // We send to a general moderation email, or dynamically to users with 'moderateur' role
+      // For simplicity here, assuming a generic admin email from settings or env
+      // Alternatively, we could query users where role === 'moderateur'
+      
+      const adminUsers = await payload.find({
+        collection: 'utilisateurs',
+        where: {
+          role: { in: ['super-admin', 'moderateur'] }
+        }
+      })
+      
+      const adminEmails = adminUsers.docs.map(u => u.email).filter(Boolean)
 
-async function notifyModeratorsReview(
-  doc: Annonce,
-  payload: Parameters<CollectionAfterChangeHook>[0]['req']['payload'],
-): Promise<void> {
-  const result = await payload.find({
-    collection: 'utilisateurs',
-    where: {
-      or: [{ role: { equals: 'moderateur' } }, { role: { equals: 'pretre' } }],
-    },
-    limit: 20,
-    depth: 0,
-    overrideAccess: true,
-  })
-
-  const emails = result.docs
-    .map((u) => (u as unknown as { email?: string }).email)
-    .filter((e): e is string => typeof e === 'string' && e.length > 0)
-
-  if (emails.length === 0) return
-
-  const adminUrl = getAdminAnnonceUrl(doc.id)
-  const safeTitre = escapeHtml(doc.titre)
-
-  const html = `
-    <p>Une annonce est en attente de validation.</p>
-    <p><strong>Titre :</strong> ${safeTitre}</p>
-    <p><strong>Lien admin :</strong> <a href="${adminUrl}">${adminUrl}</a></p>
-    <p>Connectez-vous à l'espace d'administration pour approuver ou refuser cette annonce.</p>
-  `.trim()
-
-  await sendEmail({
-    to: emails,
-    subject: `Annonce en attente de validation : ${doc.titre}`,
-    html,
-  })
-}
-
-async function notifyAuthorRefused(
-  doc: Annonce,
-  previousDoc: Partial<Annonce>,
-  payload: Parameters<CollectionAfterChangeHook>[0]['req']['payload'],
-): Promise<void> {
-  const auteurId = typeof doc.auteur === 'number' ? doc.auteur : doc.auteur?.id
-  if (!auteurId) return
-
-  const auteur = await payload.findByID({
-    collection: 'utilisateurs',
-    id: auteurId,
-    depth: 0,
-    overrideAccess: true,
-  })
-
-  const email = (auteur as unknown as { email?: string }).email
-  if (!email) return
-
-  const raison = doc.commentaireModeration
-  const adminUrl = getAdminAnnonceUrl(doc.id)
-  const safeTitre = escapeHtml(doc.titre)
-  const safeRaison = raison ? escapeHtml(raison) : null
-
-  const html = `
-    <p>Votre annonce <strong>${safeTitre}</strong> a été refusée par un modérateur.</p>
-    ${safeRaison ? `<p><strong>Raison :</strong> ${safeRaison}</p>` : ''}
-    <p>Vous pouvez la corriger et la soumettre à nouveau : <a href="${adminUrl}">${adminUrl}</a></p>
-  `.trim()
-
-  await sendEmail({
-    to: email,
-    subject: `Annonce refusée : ${doc.titre}`,
-    html,
-  })
-}
-
-export const notifyModerationWorkflow: CollectionAfterChangeHook = ({ doc, previousDoc, req }) => {
-  const annonce = doc as Annonce
-  const previous = previousDoc as Partial<Annonce>
-
-  const statut = annonce.statut
-  const previousStatut = previous.statut
-
-  if (statut === previousStatut) return
-
-  // Soumission en révision → notifier les modérateurs/prêtres (AC-3)
-  if (statut === 'review') {
-    void notifyModeratorsReview(annonce, req.payload).catch((err: unknown) => {
-      logger.error({ err, annonceId: annonce.id }, 'Échec email notification révision')
-    })
+      if (adminEmails.length > 0) {
+        // Fire and forget
+        void sendEmail({
+          to: adminEmails as string[],
+          subject: `Nouveau signalement de modération : ${doc.type}`,
+          react: ModerationTicketNotification({
+            type: doc.type,
+            motif: doc.motif,
+            ticketId: doc.id as string,
+            targetUrl
+          })
+        }).catch(err => logger.error({ err, ticketId: doc.id }, 'Erreur email modérateur'))
+      }
+    } catch (err) {
+      logger.error({ err, ticketId: doc.id }, 'Erreur hook création moderation ticket')
+    }
   }
 
-  // Refus : statut retourne à draft depuis review → notifier l'auteur (AC-6)
-  if (statut === 'draft' && previousStatut === 'review') {
-    void notifyAuthorRefused(annonce, previous, req.payload).catch((err: unknown) => {
-      logger.error({ err, annonceId: annonce.id }, 'Échec email notification refus')
-    })
+  // Envoi email utilisateur quand résolu ou rejeté
+  if (operation === 'update' && previousDoc) {
+    if (
+      (doc.statut === 'resolu' || doc.statut === 'rejete') &&
+      previousDoc.statut !== doc.statut
+    ) {
+      try {
+        let userEmail = null
+        
+        // The relationship might be populated or just an ID
+        if (typeof doc.signalePar === 'object' && doc.signalePar?.email) {
+          userEmail = doc.signalePar.email
+        } else if (doc.signalePar) {
+          const user = await payload.findByID({
+            collection: 'utilisateurs',
+            id: typeof doc.signalePar === 'object' ? doc.signalePar.id : doc.signalePar
+          })
+          if (user && user.email) {
+            userEmail = user.email
+          }
+        }
+
+        if (userEmail) {
+          void sendEmail({
+            to: userEmail,
+            subject: 'Suite à votre signalement de modération',
+            react: ModerationResultNotification({
+              statut: doc.statut,
+              noteModerateur: doc.noteModerateur
+            })
+          }).catch(err => logger.error({ err, ticketId: doc.id }, 'Erreur email utilisateur signalement'))
+        }
+      } catch (err) {
+        logger.error({ err, ticketId: doc.id }, 'Erreur hook update moderation ticket')
+      }
+    }
   }
 
-  // Publication → notification push (stub Epic 5) (AC-4)
-  if (statut === 'published' && previousStatut !== 'published') {
-    void sendAnnonceNotification(annonce).catch((err: unknown) => {
-      logger.error({ err }, '[STUB] sendAnnonceNotification inattendu')
-    })
-  }
+  return doc
 }
-
-// Exports pour tests unitaires
-export { notifyModeratorsReview, notifyAuthorRefused }

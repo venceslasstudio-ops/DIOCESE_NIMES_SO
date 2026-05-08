@@ -1,5 +1,6 @@
 import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { UserMenu } from '@/components/auth/user-menu'
+import { VieParoisseToggle } from '@/components/vie-paroisse/vie-paroisse-toggle'
 
 export default async function ParametresPage() {
   const user = await getCurrentUser()
@@ -35,6 +36,14 @@ export default async function ParametresPage() {
           </a>
         </div>
       )}
+      <div className="mt-8">
+        <h2 className="mb-3 text-xs font-semibold tracking-widest text-[var(--color-text-primary)]/50 uppercase">
+          Confidentialité et affichage
+        </h2>
+        <div className="space-y-3">
+          <VieParoisseToggle />
+        </div>
+      </div>
     </section>
   )
 }

@@ -24,7 +24,7 @@
 #   - done: Retrospective has been completed
 
 generated: 2026-05-07
-last_updated: 2026-05-08  # 2-4 feed-annonces → done (code review)
+last_updated: 2026-05-08  # 2-5 detail-annonce → done (code review)
 project: DIOCESE_NIMES_SO_PLATEFORME
 project_key: NOKEY
 tracking_system: file-system
@@ -54,22 +54,22 @@ development_status:
   1-17-login-ui-auth-callback-onboarding-stub: done
   1-18-smoke-e2e-first-preview-deploy: review
   1-19-documentation-readme-env-onboarding: review
-  1-20-provisioning-manuel-ops-epic1: ready-for-dev
+  1-20-provisioning-manuel-ops-epic1: in-progress
   epic-1-retrospective: done
 
   # ─────────────────────────────────────────────────────────────
   # EPIC 2 : Paroisses & Annonces & Vie Paroissiale
   # ─────────────────────────────────────────────────────────────
-  epic-2: ready-for-dev
+  epic-2: in-progress
   2-1-selecteur-paroisse-pilule-persistante: done
   2-2-collection-annonces-lexical-extraits-auto: done
   2-3-workflow-editorial-draft-review-publish: done
   2-4-feed-annonces-filtrage-pagination-cursor: done
-  2-5-detail-annonce-partage-og: in-progress
-  2-6-reactions-emoji-supabase-realtime: ready-for-dev
-  2-7-commentaires-edition-5min-suppression: ready-for-dev
-  2-8-signalement-ticket-moderation: ready-for-dev
-  2-9-filtre-badwords-fr-editable: ready-for-dev
+  2-5-detail-annonce-partage-og: done
+  2-6-reactions-emoji-supabase-realtime: done
+  2-7-commentaires-edition-5min-suppression: review
+  2-8-signalement-ticket-moderation: review
+  2-9-filtre-badwords-fr-editable: review
   2-10-collection-vie-paroisse-consentement: done
   2-11-affichage-vie-paroisse-rgpd: done
   2-12-notifications-stub-epic5: done

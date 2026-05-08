@@ -17,6 +17,7 @@ import { notifyModerationWorkflow } from '../hooks/notifyModerationWorkflow'
 import { sanitizeTitre } from '../hooks/sanitizeTitre'
 import { validateParoisseContrib } from '../hooks/validateParoisseContrib'
 import { validateStatutTransition } from '../hooks/validateStatutTransition'
+import { checkBadwordsAnnonce } from '../hooks/checkBadwordsAnnonce'
 import { isSuperAdmin, isModerateur, isPretre } from '../lib/payload/access'
 
 const URL_REGEX = /^https:\/\/[^\s<>"']+$/
@@ -46,7 +47,7 @@ export const Annonces: CollectionConfig = {
   },
   hooks: {
     beforeValidate: [sanitizeTitre, autoSlug],
-    beforeChange: [assignAuteur, validateParoisseContrib, validateStatutTransition, autoExtrait],
+    beforeChange: [assignAuteur, validateParoisseContrib, validateStatutTransition, autoExtrait, checkBadwordsAnnonce],
     // Cast justifié : le type de retour de BeforeOperationHook est un générique
     // complexe (Parameters<OperationMap>) que TypeScript ne peut pas réconcilier
     // avec notre signature plus simple. La structure est correcte à l'exécution.

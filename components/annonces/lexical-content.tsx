@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import type { Annonce } from '../../payload-types'
 
 interface Props {
@@ -94,6 +95,24 @@ function renderLexNode(node: LexNode, key: string): React.ReactNode {
         >
           {kids(children, key)}
         </a>
+      )
+    }
+
+    case 'upload': {
+      const media = node.value as { url?: string; alt?: string; width?: number; height?: number } | undefined
+      if (!media?.url || typeof media.url !== 'string') return null
+      const w = typeof media.width === 'number' ? media.width : 800
+      const h = typeof media.height === 'number' ? media.height : 450
+      return (
+        <figure key={key} className="my-4">
+          <Image
+            src={media.url}
+            alt={typeof media.alt === 'string' ? media.alt : ''}
+            width={w}
+            height={h}
+            className="max-w-full rounded-lg"
+          />
+        </figure>
       )
     }
 

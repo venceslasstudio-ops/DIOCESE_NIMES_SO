@@ -2,14 +2,13 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Script from 'next/script'
-import { format } from 'date-fns'
-import { fr } from 'date-fns/locale'
 
 import { getAnnonceBySlug, getPublishedAnnonceSlugs } from '../../../../lib/annonces/get-annonce'
 import { ShareButton } from '../../../../components/annonces/share-button'
 import { AnnonceDetailHeader } from '../../../../components/annonces/annonce-detail-header'
 import { ReactionsSection } from '../../../../components/annonces/reactions-section'
 import { CommentsSection } from '../../../../components/annonces/comments-section'
+import { SignalementWrapper } from '../../../../components/moderation/signalement-wrapper'
 import { AnnonceCard } from '../../../../components/feed/annonce-card'
 import { LexicalContent } from '../../../../components/annonces/lexical-content'
 import type { Annonce, Media, Paroiss } from '../../../../payload-types'
@@ -97,10 +96,6 @@ export default async function AnnonceDetailPage({ params }: Props) {
   // RGPD : profil.public non implémenté avant story 6.x — fallback systématique
   const nomAffiche = "L'équipe paroissiale"
 
-  const datePublication = annonce.publishedAt
-    ? format(new Date(annonce.publishedAt), 'd MMMM yyyy', { locale: fr })
-    : null
-
   const canonicalUrl = `${APP_URL}/annonces/${slug}`
   const paroisseSlug = paroisse?.slug ?? ''
 
@@ -183,7 +178,7 @@ export default async function AnnonceDetailPage({ params }: Props) {
           categorie={annonce.categorie}
           categorieLabel={CATEGORIE_LABELS[annonce.categorie] ?? annonce.categorie}
           paroisse={paroisse}
-          datePublication={datePublication}
+          publishedAt={annonce.publishedAt ?? null}
           nomAuteur={nomAffiche}
           photo={photo}
         />
@@ -220,8 +215,9 @@ export default async function AnnonceDetailPage({ params }: Props) {
         {/* Contenu Lexical */}
         <LexicalContent data={annonce.contenu} />
 
-        {/* Bouton partage */}
-        <div className="mt-8 flex items-center justify-end">
+        {/* Boutons d'action : partage et signalement */}
+        <div className="mt-8 flex items-center justify-between border-t border-b border-border py-4">
+          <SignalementWrapper targetId={String(annonce.id)} targetType="annonce" auteurId={typeof annonce.auteur === 'object' ? annonce.auteur?.id : annonce.auteur} />
           <ShareButton
             url={canonicalUrl}
             title={annonce.titre}
@@ -229,9 +225,9 @@ export default async function AnnonceDetailPage({ params }: Props) {
           />
         </div>
 
-        {/* Stubs réactions et commentaires */}
-        <ReactionsSection annonceId={annonce.id} />
-        <CommentsSection annonceId={annonce.id} />
+        {/* Réactions et commentaires */}
+        <ReactionsSection annonceId={annonce.id} paroisseSlug={paroisseSlug} />
+        <CommentsSection annonceId={annonce.id} annonceSlug={slug} />
 
         {/* Autres annonces de cette paroisse */}
         {autresAnnonces.length > 0 ? (
