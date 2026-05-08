@@ -1,4 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { Ratelimit } from '@upstash/ratelimit'
+import { kv } from '@vercel/kv'
 
 import { updateSession } from '@/lib/supabase/middleware'
 
@@ -23,6 +25,13 @@ const MAINTENANCE_BYPASS = [
   '/api/globals/',
   '/maintenance',
 ]
+
+// Rate limiting for public form submissions
+const publicApiRatelimit = new Ratelimit({
+  redis: kv,
+  limiter: Ratelimit.slidingWindow(5, '1 h'),
+  analytics: false,
+})
 
 // Cache maintenance per-isolate (best-effort — réinitialisé lors d'un cold start)
 let maintenanceCache: { enabled: boolean; at: number } | null = null
@@ -66,6 +75,28 @@ export async function middleware(request: NextRequest) {
 
   // Génère un requestId unique par requête — jamais depuis le client (log injection)
   const requestId = crypto.randomUUID()
+
+  // Rate Limiting (Public APIs)
+  if (pathname === '/api/intentions-priere' && request.method === 'POST') {
+    const ip = request.headers.get('x-forwarded-for') ?? request.headers.get('x-real-ip') ?? '127.0.0.1'
+    const identifier = `rl_intentions_${ip}`
+    const { success, limit, reset, remaining } = await publicApiRatelimit.limit(identifier)
+    
+    if (!success) {
+      return NextResponse.json(
+        { error: 'Trop de requêtes. Veuillez réessayer plus tard.' },
+        {
+          status: 429,
+          headers: {
+            'X-RateLimit-Limit': limit.toString(),
+            'X-RateLimit-Remaining': remaining.toString(),
+            'X-RateLimit-Reset': reset.toString(),
+            'Retry-After': Math.ceil((reset - Date.now()) / 1000).toString(),
+          },
+        }
+      )
+    }
+  }
 
   // Mode maintenance — vérification avant toute autre logique (sauf bypass)
   // startsWith(p + '/') évite que '/maintenance-foo' bypasse à cause de '/maintenance'

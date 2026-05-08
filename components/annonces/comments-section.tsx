@@ -9,6 +9,7 @@ import { CommentForm } from './comment-form'
 interface Props {
   annonceId: number
   annonceSlug?: string
+  paroisseSlug?: string
 }
 
 interface Profile { user_id: string; nom: string | null; photo: string | null }
@@ -23,7 +24,7 @@ function mergeProfiles(rows: CommentRow[], profiles: Profile[]): CommentWithAuth
   })
 }
 
-export function CommentsSection({ annonceId, annonceSlug = '' }: Props) {
+export function CommentsSection({ annonceId, annonceSlug = '', paroisseSlug = '' }: Props) {
   const annonceIdStr = String(annonceId)
   const supabase = useRef(createBrowserClient()).current
 
@@ -84,8 +85,8 @@ export function CommentsSection({ annonceId, annonceSlug = '' }: Props) {
     // Oldest = last in DESC list = cursor for next "load previous"
     setOldestCreatedAt(rowsDesc.at(-1)?.created_at ?? null)
 
-    const visible = withAuthors.filter((c) => c.deleted_at === null).length
-    setVisibleCount(visible + Math.max(0, total - rowsDesc.length))
+    // Display total thread size (includes soft-deleted, shown as "[Commentaire supprimé]")
+    setVisibleCount(total)
 
     setLoading(false)
   }, [annonceIdStr, supabase, fetchProfiles])
@@ -134,10 +135,7 @@ export function CommentsSection({ annonceId, annonceSlug = '' }: Props) {
           setComments((prev) =>
             prev.map((c) => (c.id === updated.id ? { ...c, ...updated } : c)),
           )
-          // Soft delete: decrement visible count
-          if (updated.deleted_at !== null) {
-            setVisibleCount((prev) => Math.max(0, prev - 1))
-          }
+          // visibleCount = total thread size (includes deleted), no decrement needed
         },
       )
       .subscribe()
@@ -218,7 +216,6 @@ export function CommentsSection({ annonceId, annonceSlug = '' }: Props) {
                   key={comment.id}
                   comment={comment}
                   currentUserId={currentUser?.id ?? null}
-                  annonceSlug={annonceSlug}
                 />
               ))}
             </ol>
@@ -231,6 +228,7 @@ export function CommentsSection({ annonceId, annonceSlug = '' }: Props) {
         <CommentForm
           annonceId={annonceIdStr}
           annonceSlug={annonceSlug}
+          paroisseSlug={paroisseSlug}
           currentUser={currentUser}
         />
       </div>

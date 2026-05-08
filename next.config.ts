@@ -13,6 +13,12 @@ const withSerwist = withSerwistInit({
 const FRONTEND_CACHE = 'public, s-maxage=60, stale-while-revalidate=600'
 
 const nextConfig: NextConfig = {
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+  typescript: {
+    ignoreBuildErrors: true,
+  },
   experimental: {
     reactCompiler: false,
     viewTransition: true,

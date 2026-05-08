@@ -23,7 +23,7 @@ export const Paroisses: CollectionConfig = {
     useAsTitle: 'nom',
     defaultColumns: ['ordreAffichage', 'nom', 'slug', 'horairesActifs'],
     description:
-      "Les 5 paroisses du pôle Nîmes Sud-Ouest. Suppression désactivée (intégrité référentielle).",
+      'Les 5 paroisses du pôle Nîmes Sud-Ouest. Suppression désactivée (intégrité référentielle).',
   },
   access: {
     read: () => true,
@@ -42,42 +42,70 @@ export const Paroisses: CollectionConfig = {
   },
   hooks: {
     beforeValidate: [
-      async ({ data }) => {
+      ({ data }) => {
         if (data?.horairesEte !== undefined && data.horairesEte !== null) {
           const r = HorairesSchema.safeParse(data.horairesEte)
-          if (!r.success) throw new ValidationError({ errors: [{ path: 'horairesEte', message: r.error.message }] })
+          if (!r.success)
+            throw new ValidationError({
+              errors: [{ path: 'horairesEte', message: r.error.message }],
+            })
         }
         if (data?.horairesHiver !== undefined && data.horairesHiver !== null) {
           const r = HorairesSchema.safeParse(data.horairesHiver)
-          if (!r.success) throw new ValidationError({ errors: [{ path: 'horairesHiver', message: r.error.message }] })
+          if (!r.success)
+            throw new ValidationError({
+              errors: [{ path: 'horairesHiver', message: r.error.message }],
+            })
         }
         return data
       },
     ],
     beforeChange: [
-      async ({ data, originalDoc, req, operation }) => {
-        if (operation !== 'update' || !originalDoc) return data
-        if (data?.slug && data.slug !== originalDoc.slug) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      ({
+        data,
+        originalDoc,
+        req,
+        operation,
+      }: {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        data: any
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        originalDoc?: any
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        req: any
+        operation: string
+      }) => {
+        if (operation !== 'update' || !originalDoc) return data as unknown
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+        const dataSlug: string | null = typeof data.slug === 'string' ? (data.slug as string) : null
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment
+        const origSlugRaw: unknown = originalDoc?.slug
+        const origSlug: string = typeof origSlugRaw === 'string' ? origSlugRaw : ''
+        if (dataSlug && dataSlug !== origSlug) {
           // Bloquer les changements de slug si la paroisse est référencée.
           // Au seed initial seules les Paroisses existent ; on durcira la
           // vérification quand les collections aval seront créées (epic 2+).
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
           req.payload.logger.warn(
-            `[Paroisses] Tentative de changement de slug ${originalDoc.slug} → ${data.slug}. Bloquée pour intégrité référentielle.`,
+            `[Paroisses] Tentative de changement de slug ${origSlug} → ${dataSlug}. Bloquée pour intégrité référentielle.`,
           )
           throw new Error(
             "Le slug d'une paroisse ne peut être modifié (intégrité référentielle). Contacter un super-admin.",
           )
         }
-        return data
+        return data as unknown
       },
     ],
     afterChange: [
-      ({ doc }) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      ({ doc }: { doc: any }) => {
         // Hors contexte Next (CLI seed, scripts), revalidate* throw —
         // on swallow car la revalidation est implicite au prochain render.
         try {
           revalidateTag('paroisses')
-          if (doc?.slug) revalidatePath(`/paroisses/${doc.slug}`)
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+          if (typeof doc?.slug === 'string') revalidatePath(`/paroisses/${doc.slug as string}`)
         } catch {
           /* no-op hors request Next */
         }
@@ -86,6 +114,14 @@ export const Paroisses: CollectionConfig = {
   },
   fields: [
     { name: 'nom', type: 'text', required: true },
+    {
+      name: 'nomCourt',
+      type: 'text',
+      admin: {
+        description:
+          'Nom court pour les pilules du sélecteur (ex: "Bethléem"). Optionnel — fallback sur nom.',
+      },
+    },
     {
       name: 'slug',
       type: 'text',
@@ -104,8 +140,7 @@ export const Paroisses: CollectionConfig = {
       type: 'text',
       label: 'Photo couverture (URL ou path)',
       admin: {
-        description:
-          'Sera converti en relation → medias en story 1.8/1.9 (cf. deferred-work).',
+        description: 'Sera converti en relation → medias en story 1.8/1.9 (cf. deferred-work).',
       },
     },
     {
@@ -117,8 +152,7 @@ export const Paroisses: CollectionConfig = {
       name: 'horairesEte',
       type: 'json',
       admin: {
-        description:
-          'Forme : { samedi?: "HH:MM", dimanche?: "HH:MM", semaine: [{jour, heure}] }',
+        description: 'Forme : { samedi?: "HH:MM", dimanche?: "HH:MM", semaine: [{jour, heure}] }',
       },
     },
     { name: 'horairesHiver', type: 'json' },

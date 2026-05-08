@@ -3,10 +3,18 @@
   "style": "new-york",
   "rsc": true,
   "tsx": true,
-  "baseColor": "neutral",
-  "cssVariables": true,
+  "tailwind": {
+    "config": "tailwind.config.ts",
+    "css": "app/globals.css",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
   "aliases": {
-    "@/components/ui": "./components/ui",
-    "@/lib/utils": "./lib/utils"
+    "components": "@/components",
+    "utils": "@/lib/utils",
+    "ui": "@/components/ui",
+    "lib": "@/lib",
+    "hooks": "@/hooks"
   }
 }

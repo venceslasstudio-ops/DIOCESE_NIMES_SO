@@ -27,7 +27,7 @@ export const byCategorie = (categorie: string): Where => ({
   categorie: { equals: categorie },
 })
 
-export const and = (...clauses: Array<Where | undefined>): Where | undefined => {
+export const and = (...clauses: (Where | undefined)[]): Where | undefined => {
   const filtered = clauses.filter((c): c is Where => Boolean(c))
   if (filtered.length === 0) return undefined
   return { and: filtered }

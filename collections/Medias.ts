@@ -17,6 +17,8 @@ const ALLOWED_AUDIO_MIMES = [
   'audio/mp4',
   'audio/wav',
   'audio/ogg',
+  'audio/m4a',
+  'audio/aac',
 ] as const
 
 const ALLOWED_PDF_MIMES = ['application/pdf'] as const
@@ -246,8 +248,8 @@ export const Medias: CollectionConfig = {
           const getRelId = (val: unknown): string | null => {
             if (val === null || val === undefined) return null
             if (typeof val === 'string' || typeof val === 'number') return String(val)
-            if (typeof val === 'object' && 'id' in (val as object))
-              return String((val as { id: unknown }).id)
+            if (typeof val === 'object' && 'id' in (val))
+              return String((val).id)
             return null
           }
           const paroisseId = getRelId((doc as { paroisse?: unknown }).paroisse)

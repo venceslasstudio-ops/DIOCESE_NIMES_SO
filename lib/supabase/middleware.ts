@@ -12,7 +12,7 @@ export async function updateSession(request: NextRequest) {
   const { url, key } = getSupabasePublicConfig()
   let response = NextResponse.next({ request })
 
-  const supabase = createSSRClient<Database>(url, key, {
+  const supabase = createSSRClient(url, key, {
     cookies: {
       getAll() {
         return request.cookies.getAll()

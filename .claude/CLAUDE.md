@@ -201,3 +201,4 @@ public/
 - Ne pas hardcoder les horaires de messe — ils sont dans la collection `paroisses` Payload
 - Ne pas ignorer le mobile — c'est la cible principale
 - Ne co-signe jamais les pushs github, seul le compte venceslas studio doit signer les push github
+- **Ne JAMAIS implémenter un rate limiter in-memory (`new Map()`) en production.** Cloudflare Pages est stateless — chaque requête peut arriver sur une instance différente. Un rate limit in-memory ne protège rien. **Toujours utiliser `lib/rate-limit/kv.ts`** (Cloudflare KV binding `RATE_LIMIT_KV`). Le helper dégrade gracieusement en dev (no-op). Voir `docs/setup-db.md` pour le provisioning KV.

@@ -19,5 +19,5 @@ export function createBrowserClient() {
       'Configuration Supabase publique manquante : NEXT_PUBLIC_SUPABASE_URL + NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.',
     )
   }
-  return createSSRBrowserClient<Database>(url, key)
+  return createSSRBrowserClient(url, key)
 }

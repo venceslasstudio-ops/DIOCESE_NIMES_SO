@@ -14,6 +14,9 @@ import { ModerationTickets } from './collections/ModerationTickets'
 import { Paroisses } from './collections/Paroisses'
 import { Utilisateurs } from './collections/Utilisateurs'
 import { VieParoisse } from './collections/VieParoisse'
+import { AelfCache } from './collections/AelfCache'
+import { Homelies } from './collections/Homelies'
+import { IntentionsPriere } from './collections/IntentionsPriere'
 import { Branding } from './globals/Branding'
 import { LegalTexts } from './globals/LegalTexts'
 import { Settings } from './globals/Settings'
@@ -41,13 +44,11 @@ export default buildConfig({
     },
   },
 
-  collections: [Utilisateurs, Medias, Paroisses, VieParoisse, Annonces, ModerationTickets, AuditLogs],
+  collections: [Utilisateurs, Medias, Paroisses, VieParoisse, Annonces, ModerationTickets, AuditLogs, AelfCache, Homelies, IntentionsPriere],
   globals: [Settings, Branding, LegalTexts, BadwordList],
 
   editor: lexicalEditor({}),
 
-  // Runtime utilise DATABASE_URL (pooler 6543 en prod). DATABASE_URL_MIGRATE
-  // n'est consommée qu'en CLI de migration (cf. AC-13 / Dev Notes story 1.3).
   db: postgresAdapter({
     pool: {
       connectionString: env.DATABASE_URL,
@@ -70,9 +71,6 @@ export default buildConfig({
   csrf: [env.NEXT_PUBLIC_SITE_URL],
 
   plugins: [
-    // Supabase Storage via API S3-compatible. Le plugin n'est actif que si
-    // les credentials sont définis — en dev sans bucket configuré, Payload
-    // tombe en local filesystem (`upload.staticDir`).
     ...(env.SUPABASE_STORAGE_ENDPOINT && env.S3_ACCESS_KEY_ID && env.S3_SECRET_ACCESS_KEY
       ? [
           s3Storage({

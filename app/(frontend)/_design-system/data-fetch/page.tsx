@@ -19,7 +19,7 @@ export default async function DataFetchDemoPage() {
     depth: 1,
   })
 
-  const paroisses = serializeForClient(docs as Paroisse[])
+  const paroisses = serializeForClient(docs)
 
   return (
     <main className="mx-auto max-w-2xl p-8">
@@ -28,7 +28,7 @@ export default async function DataFetchDemoPage() {
         Vérifie que <code>serializeForClient</code> élimine les Date objects avant passage en props
         RSC → Client.
       </p>
-      <ParoisseDemoList paroisses={paroisses as Serialized<Paroisse>[]} />
+      <ParoisseDemoList paroisses={paroisses} />
     </main>
   )
 }

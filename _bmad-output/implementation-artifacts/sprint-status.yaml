@@ -24,7 +24,7 @@
 #   - done: Retrospective has been completed
 
 generated: 2026-05-07
-last_updated: 2026-05-08  # 2-5 detail-annonce → done (code review)
+last_updated: 2026-05-08  # 2-A in-progress, epic-1 bloquée par actions manuelles Samy
 project: DIOCESE_NIMES_SO_PLATEFORME
 project_key: NOKEY
 tracking_system: file-system
@@ -67,26 +67,27 @@ development_status:
   2-4-feed-annonces-filtrage-pagination-cursor: done
   2-5-detail-annonce-partage-og: done
   2-6-reactions-emoji-supabase-realtime: done
-  2-7-commentaires-edition-5min-suppression: review
-  2-8-signalement-ticket-moderation: review
+  2-7-commentaires-edition-5min-suppression: done
+  2-8-signalement-ticket-moderation: done
   2-9-filtre-badwords-fr-editable: done
   2-10-collection-vie-paroisse-consentement: done
   2-11-affichage-vie-paroisse-rgpd: done
   2-12-notifications-stub-epic5: done
-  epic-2-retrospective: optional
+  2-A-appendice-dette-critique-epic2: review
+  epic-2-retrospective: done
 
   # ─────────────────────────────────────────────────────────────
   # EPIC 3 : Prier (AELF + Homélies + Intentions)
   # ─────────────────────────────────────────────────────────────
   epic-3: in-progress
-  3-1-aelf-client-cache-postgres-fallback: ready-for-dev
-  3-2-prier-page-lectures-saint-couleur: ready-for-dev
+  3-1-aelf-client-cache-postgres-fallback: done
+  3-2-prier-page-lectures-saint-couleur: review
   3-3-liturgical-calendar-annual-palette: ready-for-dev
-  3-4-homelies-collection-audio-transcript: ready-for-dev
-  3-5-homelies-list-pagination-filters: ready-for-dev
+  3-4-homelies-collection-audio-transcript: review
+  3-5-homelies-list-pagination-filters: in-progress
   3-6-homelie-detail-audio-player-a11y: ready-for-dev
-  3-7-intentions-priere-collection-moderation: ready-for-dev
-  3-8-intentions-page-form-validated-feed: ready-for-dev
+  3-7-intentions-priere-collection-moderation: done
+  3-8-intentions-page-form-validated-feed: done
   3-9-intention-of-the-day-home-rotation: ready-for-dev
   3-10-push-notification-new-homelie: ready-for-dev
   epic-3-retrospective: optional

@@ -15,7 +15,7 @@ import type { Database } from './database.types'
 export async function createServerClient() {
   const { url, key } = getSupabasePublicConfig()
   const cookieStore = await cookies()
-  return createSSRClient<Database>(url, key, {
+  return createSSRClient(url, key, {
     cookies: {
       getAll() {
         return cookieStore.getAll()
@@ -42,7 +42,7 @@ export async function createServerClient() {
 export function createAdminClient() {
   const { url } = getSupabasePublicConfig()
   const secret = getSupabaseSecretKey()
-  return createClient<Database>(url, secret, {
+  return createClient(url, secret, {
     auth: { autoRefreshToken: false, persistSession: false },
   })
 }

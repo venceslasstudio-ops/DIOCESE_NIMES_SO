@@ -74,6 +74,9 @@ export interface Config {
     annonces: Annonce;
     'moderation-tickets': ModerationTicket;
     'audit-logs': AuditLog;
+    'aelf-cache': AelfCache;
+    homelies: Homely;
+    'intentions-priere': IntentionsPriere;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -88,6 +91,9 @@ export interface Config {
     annonces: AnnoncesSelect<false> | AnnoncesSelect<true>;
     'moderation-tickets': ModerationTicketsSelect<false> | ModerationTicketsSelect<true>;
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
+    'aelf-cache': AelfCacheSelect<false> | AelfCacheSelect<true>;
+    homelies: HomeliesSelect<false> | HomeliesSelect<true>;
+    'intentions-priere': IntentionsPriereSelect<false> | IntentionsPriereSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -218,6 +224,10 @@ export interface Utilisateur {
 export interface Paroiss {
   id: number;
   nom: string;
+  /**
+   * Nom court pour les pilules du sélecteur (ex: "Bethléem"). Optionnel — fallback sur nom.
+   */
+  nomCourt?: string | null;
   /**
    * Identifiant kebab-case (ex: bethleem). Non modifiable après création.
    */
@@ -486,18 +496,29 @@ export interface Annonce {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Signalements déposés par les utilisateurs. Triés par date décroissante.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "moderation-tickets".
  */
 export interface ModerationTicket {
   id: number;
   type: 'commentaire' | 'annonce';
+  /**
+   * ID de l'annonce (Payload int) ou ID du commentaire (Supabase UUID)
+   */
   targetId: string;
   motif: 'inapproprie' | 'spam' | 'hors_sujet' | 'faux_profil' | 'autre';
   details?: string | null;
   signalePar: number | Utilisateur;
   statut: 'en_attente' | 'en_traitement' | 'resolu' | 'rejete';
+  /**
+   * Visible uniquement par les modérateurs. Envoyé à l'auteur du signalement si résolu/rejeté.
+   */
   noteModerateur?: string | null;
+  /**
+   * Auto-assigné au premier modérateur qui prend en charge le ticket.
+   */
   traitePar?: (number | null) | Utilisateur;
   updatedAt: string;
   createdAt: string;
@@ -523,6 +544,85 @@ export interface AuditLog {
     | number
     | boolean
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "aelf-cache".
+ */
+export interface AelfCache {
+  id: number;
+  /**
+   * Date au format YYYY-MM-DD
+   */
+  date: string;
+  /**
+   * Réponse JSON complète de l'API AELF
+   */
+  donnees:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Homélies enregistrées (audio + transcription).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homelies".
+ */
+export interface Homely {
+  id: number;
+  titre: string;
+  /**
+   * Généré automatiquement depuis la date et le titre.
+   */
+  slug?: string | null;
+  pretre: string;
+  paroisse: number | Paroiss;
+  date: string;
+  audio: number | Media;
+  transcript?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Intentions de prière soumises par la communauté. Validation requise avant affichage.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "intentions-priere".
+ */
+export interface IntentionsPriere {
+  id: number;
+  texte: string;
+  anonyme?: boolean | null;
+  prenom?: string | null;
+  statut: 'pending' | 'approved' | 'rejected';
+  /**
+   * Coché automatiquement si des mots inappropriés sont détectés lors de la soumission.
+   */
+  flaggedForModeration?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -577,6 +677,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'audit-logs';
         value: number | AuditLog;
+      } | null)
+    | ({
+        relationTo: 'aelf-cache';
+        value: number | AelfCache;
+      } | null)
+    | ({
+        relationTo: 'homelies';
+        value: number | Homely;
+      } | null)
+    | ({
+        relationTo: 'intentions-priere';
+        value: number | IntentionsPriere;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -729,6 +841,7 @@ export interface MediasSelect<T extends boolean = true> {
  */
 export interface ParoissesSelect<T extends boolean = true> {
   nom?: T;
+  nomCourt?: T;
   slug?: T;
   adresse?: T;
   telephone?: T;
@@ -822,6 +935,44 @@ export interface AuditLogsSelect<T extends boolean = true> {
   targetType?: T;
   targetId?: T;
   payloadDiff?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "aelf-cache_select".
+ */
+export interface AelfCacheSelect<T extends boolean = true> {
+  date?: T;
+  donnees?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homelies_select".
+ */
+export interface HomeliesSelect<T extends boolean = true> {
+  titre?: T;
+  slug?: T;
+  pretre?: T;
+  paroisse?: T;
+  date?: T;
+  audio?: T;
+  transcript?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "intentions-priere_select".
+ */
+export interface IntentionsPriereSelect<T extends boolean = true> {
+  texte?: T;
+  anonyme?: T;
+  prenom?: T;
+  statut?: T;
+  flaggedForModeration?: T;
   updatedAt?: T;
   createdAt?: T;
 }

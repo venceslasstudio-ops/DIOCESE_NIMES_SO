@@ -227,7 +227,7 @@ export default async function AnnonceDetailPage({ params }: Props) {
 
         {/* Réactions et commentaires */}
         <ReactionsSection annonceId={annonce.id} paroisseSlug={paroisseSlug} />
-        <CommentsSection annonceId={annonce.id} annonceSlug={slug} />
+        <CommentsSection annonceId={annonce.id} annonceSlug={slug} paroisseSlug={paroisseSlug} />
 
         {/* Autres annonces de cette paroisse */}
         {autresAnnonces.length > 0 ? (

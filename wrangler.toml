@@ -3,6 +3,16 @@ compatibility_date = "2026-04-01"
 compatibility_flags = ["nodejs_compat"]
 pages_build_output_dir = ".vercel/output/static"
 
+# KV namespace pour le rate limiting distribué (CF KV).
+# ACTION MANUELLE SAMY :
+#   1. CF Dashboard → Workers & Pages → KV → Create namespace "RATE_LIMIT_KV"
+#   2. Remplacer "PLACEHOLDER_KV_NAMESPACE_ID" par l'ID obtenu
+#   3. Faire pareil dans [env.preview.kv_namespaces] et [env.production.kv_namespaces]
+#   4. Dans CF Pages Dashboard (Settings → Functions) : bind RATE_LIMIT_KV pour preview et production
+[[kv_namespaces]]
+binding = "RATE_LIMIT_KV"
+id = "PLACEHOLDER_KV_NAMESPACE_ID"
+
 # Environnement Preview (PR / branches non-main)
 # Les variables non secrètes sont dupliquées ici pour traçabilité ;
 # les *secrets* sont gérés via Cloudflare Pages Dashboard ou wrangler secret put.
