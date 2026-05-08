@@ -86,6 +86,10 @@ describe('annonceCreate (access control)', () => {
     expect(annonceCreate(makeAccess(contributeur))).toBe(true)
   })
 
+  it('moderateur → false (ne peut pas créer)', () => {
+    expect(annonceCreate(makeAccess(moderateur))).toBe(false)
+  })
+
   it('pretre → true', () => {
     expect(annonceCreate(makeAccess(pretre))).toBe(true)
   })

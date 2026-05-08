@@ -4,6 +4,9 @@ import path from 'path'
 
 export default defineConfig({
   plugins: [tsconfigPaths()],
+  esbuild: {
+    jsx: 'automatic',
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, '.'),
@@ -27,6 +30,7 @@ export default defineConfig({
       'lib/**/*.test.tsx',
       'components/**/*.test.tsx',
       'tests/unit/**/*.test.ts',
+      'tests/unit/**/*.test.tsx',
     ],
     setupFiles: ['./tests/setup.ts'],
     globals: false,
@@ -51,9 +55,17 @@ export default defineConfig({
         'hooks/sanitizeTitre.ts',
         'hooks/notifyModerationWorkflow.ts',
         'hooks/notifyVieParoissePublished.ts',
+        'hooks/validateStatutTransition.ts',
+        'lib/audit/log-transition.ts',
         'lib/payload/access-annonces.ts',
         'lib/payload/validate-lexical.ts',
         'lib/payload/lexical-features.ts',
+        'lib/vie-paroisse/format-titre.ts',
+        'lib/vie-paroisse/format-date.ts',
+        'lib/vie-paroisse/nom-affiche.ts',
+        'components/vie-paroisse/vie-paroisse-card.tsx',
+        'components/vie-paroisse/vie-paroisse-visibility.tsx',
+        'components/vie-paroisse/vie-paroisse-toggle.tsx',
       ],
       exclude: [
         'node_modules/**',
@@ -100,6 +112,8 @@ export default defineConfig({
         'hooks/sanitizeTitre.ts': { lines: 85, functions: 85, branches: 85 },
         'hooks/notifyModerationWorkflow.ts': { lines: 90, functions: 90, branches: 90 },
         'hooks/notifyVieParoissePublished.ts': { lines: 90, functions: 90, branches: 90 },
+        'hooks/validateStatutTransition.ts': { lines: 90, functions: 90, branches: 90 },
+        'lib/audit/log-transition.ts': { lines: 90, functions: 90, branches: 90 },
         // components/** threshold: 60% — activé en story 2+ avec tests composants
         // 'components/**': { lines: 60, functions: 60, branches: 60 },
       },

@@ -1,4 +1,4 @@
-import type { CollectionBeforeOperationHook, CollectionConfig } from 'payload'
+import type { CollectionBeforeOperationHook, CollectionConfig, FieldAccess } from 'payload'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 
 import {
@@ -16,15 +16,26 @@ import { filterDateExpiration } from '../hooks/filterDateExpiration'
 import { notifyModerationWorkflow } from '../hooks/notifyModerationWorkflow'
 import { sanitizeTitre } from '../hooks/sanitizeTitre'
 import { validateParoisseContrib } from '../hooks/validateParoisseContrib'
+import { validateStatutTransition } from '../hooks/validateStatutTransition'
+import { isSuperAdmin, isModerateur, isPretre } from '../lib/payload/access'
 
 const URL_REGEX = /^https:\/\/[^\s<>"']+$/
+
+const canReadModerationField: FieldAccess = ({ req: { user } }) => {
+  const u = user as Parameters<typeof isSuperAdmin>[0]
+  return isSuperAdmin(u) || isModerateur(u) || isPretre(u)
+}
 
 export const Annonces: CollectionConfig = {
   slug: 'annonces',
   labels: { singular: 'Annonce', plural: 'Annonces' },
+  versions: {
+    drafts: true,
+    maxPerDoc: 10,
+  },
   admin: {
     useAsTitle: 'titre',
-    defaultColumns: ['titre', 'paroisse', 'categorie', 'statut', 'createdAt'],
+    defaultColumns: ['titre', 'paroisse', 'categorie', 'statut', 'updatedAt'],
     description: 'Annonces paroissiales — workflow draft → review → published.',
   },
   access: {
@@ -35,7 +46,7 @@ export const Annonces: CollectionConfig = {
   },
   hooks: {
     beforeValidate: [sanitizeTitre, autoSlug],
-    beforeChange: [assignAuteur, validateParoisseContrib, autoExtrait],
+    beforeChange: [assignAuteur, validateParoisseContrib, validateStatutTransition, autoExtrait],
     // Cast justifié : le type de retour de BeforeOperationHook est un générique
     // complexe (Parameters<OperationMap>) que TypeScript ne peut pas réconcilier
     // avec notre signature plus simple. La structure est correcte à l'exécution.
@@ -125,6 +136,32 @@ export const Annonces: CollectionConfig = {
         { label: 'Publié', value: 'published' },
         { label: 'Archivé', value: 'archived' },
       ],
+    },
+    {
+      name: 'commentaireModeration',
+      type: 'textarea',
+      label: 'Commentaire de modération',
+      maxLength: 1000,
+      access: {
+        read: canReadModerationField,
+        update: canReadModerationField,
+        create: canReadModerationField,
+      },
+      admin: {
+        position: 'sidebar',
+        description: 'Raison du refus (visible uniquement par modérateurs/prêtres/admins).',
+      },
+    },
+    {
+      name: 'publishedAt',
+      type: 'date',
+      label: 'Date de première publication',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description: 'Auto-assigné à la première publication. Immuable ensuite.',
+        date: { pickerAppearance: 'dayAndTime' },
+      },
     },
     {
       name: 'photo',

@@ -14,6 +14,7 @@ export const autoSlug: CollectionBeforeValidateHook = async ({ data, req, operat
   let counter = 1
   const MAX_ITERATIONS = 20
 
+  let found = false
   while (counter <= MAX_ITERATIONS) {
     const existing = await req.payload.find({
       collection: 'annonces',
@@ -23,10 +24,18 @@ export const autoSlug: CollectionBeforeValidateHook = async ({ data, req, operat
       overrideAccess: true,
     })
 
-    if (existing.totalDocs === 0) break
+    if (existing.totalDocs === 0) {
+      found = true
+      break
+    }
 
     counter += 1
     slug = `${base}-${String(counter)}`
+  }
+
+  // Toutes les itérations épuisées sans slug unique → suffixe timestamp base36
+  if (!found) {
+    slug = `${base}-${Date.now().toString(36)}`
   }
 
   return { ...data, slug }

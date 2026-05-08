@@ -6,6 +6,7 @@ import * as migration_20260507_103324_medias_paroisse from './20260507_103324_me
 import * as migration_20260507_103645_utilisateurs_complete from './20260507_103645_utilisateurs_complete'
 import * as migration_20260508_013042 from './20260508_013042'
 import * as migration_20260508_020147_0003_annonces from './20260508_020147_0003_annonces'
+import * as migration_20260508_022437 from './20260508_022437'
 
 export const migrations = [
   {
@@ -47,5 +48,10 @@ export const migrations = [
     up: migration_20260508_020147_0003_annonces.up,
     down: migration_20260508_020147_0003_annonces.down,
     name: '20260508_020147_0003_annonces',
+  },
+  {
+    up: migration_20260508_022437.up,
+    down: migration_20260508_022437.down,
+    name: '20260508_022437',
   },
 ]

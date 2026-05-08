@@ -3,10 +3,10 @@ import type { LexicalNode } from './lexical'
 const MAX_LEXICAL_BYTES = 50 * 1024 // 50 KB
 const MAX_DEPTH = 8
 
+// heading n'est pas dans annonceFeatures (pas de HeadingFeature) — rejeté défensivement
 const ALLOWED_NODE_TYPES = new Set([
   'root',
   'paragraph',
-  'heading',
   'list',
   'listitem',
   'quote',

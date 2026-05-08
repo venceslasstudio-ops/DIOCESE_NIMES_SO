@@ -72,6 +72,7 @@ export interface Config {
     paroisses: Paroiss
     'vie-paroisse': VieParoisse
     annonces: Annonce
+    'audit-logs': AuditLog
     'payload-kv': PayloadKv
     'payload-locked-documents': PayloadLockedDocument
     'payload-preferences': PayloadPreference
@@ -84,6 +85,7 @@ export interface Config {
     paroisses: ParoissesSelect<false> | ParoissesSelect<true>
     'vie-paroisse': VieParoisseSelect<false> | VieParoisseSelect<true>
     annonces: AnnoncesSelect<false> | AnnoncesSelect<true>
+    'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>
     'payload-locked-documents':
       | PayloadLockedDocumentsSelect<false>
@@ -465,6 +467,14 @@ export interface Annonce {
   paroisse: number | Paroiss
   categorie: 'annonce' | 'evenement' | 'besoin' | 'offre' | 'urgence'
   statut: 'draft' | 'review' | 'published' | 'archived'
+  /**
+   * Raison du refus (visible uniquement par modérateurs/prêtres/admins).
+   */
+  commentaireModeration?: string | null
+  /**
+   * Auto-assigné à la première publication. Immuable ensuite.
+   */
+  publishedAt?: string | null
   photo?: (number | null) | Media
   lienExterne?: string | null
   /**
@@ -475,6 +485,31 @@ export interface Annonce {
    * Assigné automatiquement au créateur.
    */
   auteur?: (number | null) | Utilisateur
+  updatedAt: string
+  createdAt: string
+  _status?: ('draft' | 'published') | null
+}
+/**
+ * Journal immuable des transitions de statut (lecture super-admin uniquement).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audit-logs".
+ */
+export interface AuditLog {
+  id: number
+  userId: string
+  action: string
+  targetType: string
+  targetId: string
+  payloadDiff:
+    | {
+        [k: string]: unknown
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null
   updatedAt: string
   createdAt: string
 }
@@ -521,6 +556,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'annonces'
         value: number | Annonce
+      } | null)
+    | ({
+        relationTo: 'audit-logs'
+        value: number | AuditLog
       } | null)
   globalSlug?: string | null
   user: {
@@ -730,10 +769,26 @@ export interface AnnoncesSelect<T extends boolean = true> {
   paroisse?: T
   categorie?: T
   statut?: T
+  commentaireModeration?: T
+  publishedAt?: T
   photo?: T
   lienExterne?: T
   dateExpiration?: T
   auteur?: T
+  updatedAt?: T
+  createdAt?: T
+  _status?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audit-logs_select".
+ */
+export interface AuditLogsSelect<T extends boolean = true> {
+  userId?: T
+  action?: T
+  targetType?: T
+  targetId?: T
+  payloadDiff?: T
   updatedAt?: T
   createdAt?: T
 }

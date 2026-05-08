@@ -8,6 +8,7 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 
 import { Annonces } from './collections/Annonces'
+import { AuditLogs } from './collections/AuditLogs'
 import { Medias } from './collections/Medias'
 import { Paroisses } from './collections/Paroisses'
 import { Utilisateurs } from './collections/Utilisateurs'
@@ -35,7 +36,7 @@ export default buildConfig({
     },
   },
 
-  collections: [Utilisateurs, Medias, Paroisses, VieParoisse, Annonces],
+  collections: [Utilisateurs, Medias, Paroisses, VieParoisse, Annonces, AuditLogs],
 
   globals: [Settings, Branding, LegalTexts],
 

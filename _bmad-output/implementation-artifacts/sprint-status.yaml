@@ -24,7 +24,7 @@
 #   - done: Retrospective has been completed
 
 generated: 2026-05-07
-last_updated: 2026-05-08  # 2-10 vie-paroisse-consentement → done (code-review fixes)
+last_updated: 2026-05-08  # 2-4 feed-annonces → review
 project: DIOCESE_NIMES_SO_PLATEFORME
 project_key: NOKEY
 tracking_system: file-system
@@ -62,16 +62,16 @@ development_status:
   # ─────────────────────────────────────────────────────────────
   epic-2: ready-for-dev
   2-1-selecteur-paroisse-pilule-persistante: done
-  2-2-collection-annonces-lexical-extraits-auto: review
-  2-3-workflow-editorial-draft-review-publish: ready-for-dev
-  2-4-feed-annonces-filtrage-pagination-cursor: ready-for-dev
+  2-2-collection-annonces-lexical-extraits-auto: done
+  2-3-workflow-editorial-draft-review-publish: review
+  2-4-feed-annonces-filtrage-pagination-cursor: review
   2-5-detail-annonce-partage-og: ready-for-dev
   2-6-reactions-emoji-supabase-realtime: ready-for-dev
   2-7-commentaires-edition-5min-suppression: ready-for-dev
   2-8-signalement-ticket-moderation: ready-for-dev
   2-9-filtre-badwords-fr-editable: ready-for-dev
   2-10-collection-vie-paroisse-consentement: done
-  2-11-affichage-vie-paroisse-rgpd: ready-for-dev
+  2-11-affichage-vie-paroisse-rgpd: done
   2-12-notifications-stub-epic5: done
   epic-2-retrospective: optional
 
