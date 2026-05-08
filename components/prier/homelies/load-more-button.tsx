@@ -19,8 +19,6 @@ export function LoadMoreButton({ cursor: initialCursor, paroisse, pretre }: Prop
   const [cursor, setCursor] = useState<string | null>(initialCursor)
   const [docs, setDocs] = useState<Homelie[]>([])
 
-  if (!cursor) return null
-
   const handleLoadMore = async () => {
     setLoading(true)
     try {
@@ -31,7 +29,7 @@ export function LoadMoreButton({ cursor: initialCursor, paroisse, pretre }: Prop
       }
       setDocs((prev) => [...prev, ...result.docs])
       setCursor(result.nextCursor)
-    } catch (e) {
+    } catch {
       toast.error('Erreur réseau.')
     } finally {
       setLoading(false)
@@ -40,7 +38,7 @@ export function LoadMoreButton({ cursor: initialCursor, paroisse, pretre }: Prop
 
   return (
     <>
-      {docs.length > 0 && (
+      {docs.length > 0 ? (
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {docs.map((homelie) => (
             <HomelieCard
@@ -50,11 +48,11 @@ export function LoadMoreButton({ cursor: initialCursor, paroisse, pretre }: Prop
             />
           ))}
         </div>
-      )}
+      ) : null}
       <div className="mt-6 flex justify-center">
         <Button
           variant="outline"
-          onClick={handleLoadMore}
+          onClick={() => void handleLoadMore()}
           disabled={loading}
           aria-busy={loading}
         >

@@ -9,11 +9,11 @@ export function HomeliesFilters() {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const pretreParam = searchParams.get('pretre') || ''
+  const pretreParam = searchParams.get('pretre') ?? ''
   
   const formRef = useRef<HTMLFormElement>(null)
 
-  const handleSubmit = useCallback((e?: React.FormEvent) => {
+  const handleSubmit = useCallback((e?: React.SyntheticEvent) => {
     if (e) e.preventDefault()
     
     if (!formRef.current) return
@@ -33,8 +33,10 @@ export function HomeliesFilters() {
 
   const handleClear = () => {
     if (formRef.current) {
-      const input = formRef.current.elements.namedItem('pretre') as HTMLInputElement
-      if (input) input.value = ''
+      const input = formRef.current.elements.namedItem('pretre')
+      if (input instanceof HTMLInputElement) {
+        input.value = ''
+      }
       handleSubmit()
     }
   }
@@ -66,16 +68,14 @@ export function HomeliesFilters() {
           className="pl-9 pr-10"
           aria-label="Rechercher un prêtre"
         />
-        {pretreParam && (
-          <button
+        {pretreParam ? <button
             type="button"
             onClick={handleClear}
             className="absolute right-2 top-1/2 h-5 w-5 -translate-y-1/2 rounded-sm text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
             aria-label="Effacer le filtre"
           >
             <X className="h-4 w-4" />
-          </button>
-        )}
+          </button> : null}
       </div>
       
       {/* 

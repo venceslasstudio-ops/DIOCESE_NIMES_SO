@@ -46,12 +46,12 @@ describe('HomelieCard', () => {
   })
 
   it('masque les icônes si absents', () => {
-    const homelieSansRien: Homelie = {
+    const homelieSansRien = {
       ...mockHomelie,
-      audio: null as any,
-      transcript: null as any,
-    }
-    
+      audio: null,
+      transcript: null,
+    } as unknown as Homelie
+
     const { container } = render(<HomelieCard homelie={homelieSansRien} showParoisse={true} />)
     expect(container.querySelector('.lucide-headphones')).not.toBeInTheDocument()
     expect(container.querySelector('.lucide-file-text')).not.toBeInTheDocument()

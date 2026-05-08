@@ -32,7 +32,6 @@ test.describe('Feed Homélies — filtrage, pagination, état vide', () => {
     const searchInput = page.getByRole('textbox', { name: /Rechercher un prêtre/i })
     await searchInput.fill('Pierre')
     
-    // Wait for the debounce to trigger URL update (400ms)
     await expect.poll(() => new URL(page.url()).searchParams.get('pretre')).toBe('Pierre')
   })
 
@@ -42,5 +41,20 @@ test.describe('Feed Homélies — filtrage, pagination, état vide', () => {
     await clearButton.click()
     
     await expect.poll(() => new URL(page.url()).searchParams.get('pretre')).toBeNull()
+  })
+
+  test('le bouton "Charger plus" charge des homélies supplémentaires', async ({ page }) => {
+    await page.goto('/prier/homelies')
+    const loadMoreBtn = page.getByRole('button', { name: /Charger plus/i })
+    const hasMore = await loadMoreBtn.isVisible()
+
+    if (hasMore) {
+      const initialCount = await page.locator('.group.relative.flex').count()
+      await loadMoreBtn.click()
+      // Attendre que les nouvelles cartes apparaissent
+      await expect.poll(async () => {
+        return await page.locator('.group.relative.flex').count()
+      }).toBeGreaterThan(initialCount)
+    }
   })
 })

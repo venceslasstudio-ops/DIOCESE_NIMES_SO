@@ -1,6 +1,6 @@
 # Story 3-2 : Page `/prier` : lectures du jour + saint du jour + couleur liturgique
 
-Status: review
+Status: done
 
 ## Story
 
@@ -150,4 +150,5 @@ Gemini-2.5-Pro
 ## Change Log
 
 - 2026-05-08 : Story implémentée et complétée. Ajout d'AELF et badge liturgique.
+- 2026-05-08 : Revue et correction autonome. Remplacement de sanitizeHtml (serveur) par DOMPurify (client) via HtmlRenderer pour le respect des AC. Utilisation explicite du fuseau horaire 'Europe/Paris' pour l'affichage au lieu de UTC. Correction de bugs de typecheck/build en cascade dus aux mocks et au bundler Next.js. Passage en DONE.
 

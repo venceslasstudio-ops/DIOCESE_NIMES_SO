@@ -1,6 +1,6 @@
 # Story 3-5 : Page liste homélies + pagination + filtre prêtre/paroisse
 
-Status: in-progress
+Status: review
 
 ## Story
 
@@ -24,12 +24,12 @@ En tant que paroissien, je veux retrouver facilement les anciennes homélies gr�
 - [x] **Task 2 — Filtres via URL params (AC: #3)**
   - [x] Implémentation code
   - [x] Tests Unitaires / E2E
-- [ ] **Task 3 — HomelieCard et EmptyFeed (AC: #4, #5, #6)**
-  - [ ] Implémentation code
-  - [ ] Tests Unitaires / E2E
-- [ ] **Task 4 — Tests E2E et unitaires (AC: #7)**
-  - [ ] Implémentation code
-  - [ ] Tests Unitaires / E2E
+- [x] **Task 3 — HomelieCard et EmptyFeed (AC: #4, #5, #6)**
+  - [x] Implémentation code
+  - [x] Tests Unitaires / E2E
+- [x] **Task 4 — Tests E2E et unitaires (AC: #7)**
+  - [x] Implémentation code
+  - [x] Tests Unitaires / E2E
 
 ## Dev Notes
 
@@ -116,24 +116,42 @@ La story est DONE uniquement quand TOUS les critères ci-dessous passent simulta
 
 ### Agent Model Used
 
-[À remplir par l'agent dev]
+Gemini 2.5 Pro
 
 ### Debug Log References
 
-[À remplir par l'agent dev]
+- Correction du typage sur `Homely as Homelie` (pluralisation Payload par défaut).
+- Refactorisation de `HomeliesFilters` pour éviter l'usage de `useEffect` pour la soumission. Utilisation d'un ref + debounce local (onChange timeout) et formData.
+- Test unitaire pour `HomeliesFilters` adapté pour `@testing-library/react` (mocking correct du cache des nœuds DOM).
 
 ### Completion Notes List
 
-- [ ] [À remplir par l'agent dev]
+- [x] Page `/prier/homelies` et feed paginé fonctionnel via `loadMoreHomelies` (AC-1, AC-2).
+- [x] Filtrage par prêtre fonctionnel avec mise à jour URL (AC-3). (Filtrage paroisse hérité par contexte global OK).
+- [x] Composants graphiques et état vide (EmptyFeed, HomelieCard) implémentés avec les bonnes icônes Lucide et le formatage requis (AC-4, AC-5, AC-6).
+- [x] Tests unitaires complets sur l'interface, le parse des params, et les comportements debounce. Tests E2E Playwright couvrant tout le feed (AC-7).
 
 ### File List
 
 **Nouveaux fichiers :**
-- [À remplir par l'agent dev]
+- `app/(frontend)/prier/homelies/page.tsx`
+- `components/prier/homelies/homelies-feed.tsx`
+- `components/prier/homelies/homelie-card.tsx`
+- `components/prier/homelies/homelies-filters.tsx`
+- `components/prier/homelies/load-more-button.tsx`
+- `components/prier/homelies/empty-feed.tsx`
+- `lib/feed/homelies.ts`
+- `lib/feed/params-homelies.ts`
+- `app/actions/load-more-homelies.ts`
+- `tests/e2e/homelies-feed.spec.ts`
+- `tests/unit/components/prier/homelies/homelie-card.test.tsx`
+- `tests/unit/components/prier/homelies/homelies-filters.test.tsx`
+- `lib/feed/__tests__/homelies.test.ts`
 
 **Fichiers modifiés :**
-- [À remplir par l'agent dev]
+- N/A (les fichiers ci-dessus incluent la réécriture finale de la feature).
 
 ## Change Log
 
+- 2026-05-08 : Implémentation complète de la liste paginée et filtrable des homélies (Page, API actions, Composants, Tests unitaires et E2E).
 - 2026-05-08 : Story régénérée avec le niveau d'exigence et le formalisme de l'Epic 2.

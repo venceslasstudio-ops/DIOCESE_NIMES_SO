@@ -2,6 +2,8 @@ import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/re
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { HomeliesFilters } from '../../../../../components/prier/homelies/homelies-filters'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
+import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime'
+import type { ReadonlyURLSearchParams } from 'next/navigation'
 
 vi.mock('next/navigation', () => ({
   useRouter: vi.fn(),
@@ -15,16 +17,14 @@ describe('HomeliesFilters', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.mocked(useRouter).mockReturnValue({ replace: mockReplace } as any)
+    vi.mocked(useRouter).mockReturnValue({ replace: mockReplace } as unknown as AppRouterInstance)
     vi.mocked(usePathname).mockReturnValue(mockPathname)
-    vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams() as any)
+    vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams() as unknown as ReadonlyURLSearchParams)
   })
 
   afterEach(() => {
     cleanup()
   })
-
-  
 
   it('renders input with empty initial value', () => {
     render(<HomeliesFilters />)
@@ -33,7 +33,7 @@ describe('HomeliesFilters', () => {
   })
 
   it('renders input with initial value from url', () => {
-    vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams('?pretre=Jean') as any)
+    vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams('?pretre=Jean') as unknown as ReadonlyURLSearchParams)
     render(<HomeliesFilters />)
     const input = screen.getByRole('textbox', { name: /rechercher un prêtre/i })
     expect(input).toHaveValue('Jean')
@@ -51,7 +51,7 @@ describe('HomeliesFilters', () => {
   })
 
   it('clears URL param when clear button clicked', async () => {
-    vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams('?pretre=Jean') as any)
+    vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams('?pretre=Jean') as unknown as ReadonlyURLSearchParams)
     render(<HomeliesFilters />)
     
     const clearButton = screen.getByRole('button', { name: /effacer le filtre/i })
