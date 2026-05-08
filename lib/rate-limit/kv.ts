@@ -13,8 +13,6 @@
  *   3. Bind it in CF Pages Dashboard (preview + production)
  */
 
-import { getRequestContext } from '@cloudflare/next-on-pages'
-
 export interface RateLimitResult {
   allowed: boolean
   retryAfterSeconds: number
@@ -32,8 +30,15 @@ interface CFEnv {
 
 function getKV(): MinimalKV | null {
   try {
+    if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') return null
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { getRequestContext } = require(
+      /* webpackIgnore: true */ '@cloudflare/next-on-pages',
+    ) as {
+      getRequestContext: () => { env: CFEnv }
+    }
     const ctx = getRequestContext()
-    return (ctx.env as CFEnv).RATE_LIMIT_KV ?? null
+    return ctx.env.RATE_LIMIT_KV ?? null
   } catch {
     // Not in CF context (dev/test) — gracefully disable rate limiting
     return null
