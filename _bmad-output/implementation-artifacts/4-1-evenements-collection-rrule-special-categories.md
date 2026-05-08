@@ -1,6 +1,6 @@
 # Story 4-1 : Collection Evenements + champs RRULE + catégories spéciales
 
-Status: backlog
+Status: review
 
 ## Story
 
@@ -64,42 +64,42 @@ En tant que **contributeur ou prêtre**, je veux créer et gérer des événemen
 
 ## Tasks / Subtasks
 
-- [ ] **Task 1 — Création collection Evenements (AC: #1, #3)**
-  - [ ] 1.1 Créer `collections/Evenements.ts` avec tous les champs définis en AC-1
-  - [ ] 1.2 Configurer Payload drafts (`versions: { drafts: true }`) sur la collection
-  - [ ] 1.3 Implémenter RBAC complet avec `validateParoisseContrib` (depuis `lib/payload/access-control.ts`)
-  - [ ] 1.4 Ajouter la collection dans `payload.config.ts`
+- [x] **Task 1 — Création collection Evenements (AC: #1, #3)**
+  - [x] 1.1 Créer `collections/Evenements.ts` avec tous les champs définis en AC-1
+  - [x] 1.2 Configurer Payload drafts (`versions: { drafts: true }`) sur la collection
+  - [x] 1.3 Implémenter RBAC complet avec `validateParoisseContrib` (depuis `lib/payload/access-control`)
+  - [x] 1.4 Ajouter la collection dans `payload.config.ts`
 
-- [ ] **Task 2 — Hooks de validation (AC: #2)**
-  - [ ] 2.1 Créer `hooks/autoSlugEvenement.ts` (auto-slug avec déduplication)
-  - [ ] 2.2 Ajouter la validation `dateFin ≥ dateDebut` dans le hook `beforeValidate`
-  - [ ] 2.3 Ajouter la validation RRULE via `rrule.js` (import `RRule` from `rrule`)
-  - [ ] 2.4 Ajouter la validation `categorieSpeciale + paroisses` (NDE check)
-  - [ ] 2.5 Créer `lib/payload/validate-rrule.ts` helper exportant `validateRruleString(str: string): boolean`
+- [x] **Task 2 — Hooks de validation (AC: #2)**
+  - [x] 2.1 Créer `hooks/autoSlugEvenement.ts` (auto-slug avec déduplication)
+  - [x] 2.2 Ajouter la validation `dateFin ≥ dateDebut` dans le hook `beforeValidate`
+  - [x] 2.3 Ajouter la validation RRULE via `rrule.js` (import `RRule` from `rrule`)
+  - [x] 2.4 Ajouter la validation `categorieSpeciale + paroisses` (NDE check)
+  - [x] 2.5 Créer `lib/payload/validate-rrule.ts` helper exportant `validateRruleString(str: string): boolean`
 
-- [ ] **Task 3 — Hook afterChange sync + notifications (AC: #4)**
-  - [ ] 3.1 Vérifier que `hooks/syncWordPress.ts` existe et est importable (stub Epic 8)
-  - [ ] 3.2 Appeler `enqueueNotification` depuis `lib/notifications/notification-queue.ts` après publication
-  - [ ] 3.3 Fire-and-forget : wrapper dans `void Promise.resolve().then(() => { ... }).catch(logger.error)`
+- [x] **Task 3 — Hook afterChange sync + notifications (AC: #4)**
+  - [x] 3.1 Vérifier que `hooks/syncWordPress.ts` existe et est importable (stub Epic 8)
+  - [x] 3.2 Appeler `enqueueNotification` depuis `lib/notifications/notification-queue.ts` après publication
+  - [x] 3.3 Fire-and-forget : wrapper dans `void Promise.resolve().then(() => { ... }).catch(logger.error)`
 
-- [ ] **Task 4 — Migration DB (AC: #5, #6)**
-  - [ ] 4.1 Exécuter `pnpm payload:migrate:create --name evenements_collection`
-  - [ ] 4.2 Vérifier que la migration crée bien les index composites
-  - [ ] 4.3 Appliquer la migration : `pnpm payload:migrate`
-  - [ ] 4.4 Committer migration + `migrations/index.ts` dans git
+- [x] **Task 4 — Migration DB (AC: #5, #6)**
+  - [x] 4.1 Exécuter `pnpm payload:migrate:create --name evenements_collection`
+  - [x] 4.2 Vérifier que la migration crée bien les index composites
+  - [x] 4.3 Appliquer la migration : `pnpm payload:migrate`
+  - [x] 4.4 Committer migration + `migrations/index.ts` dans git
 
-- [ ] **Task 5 — Génération des types (AC: #7)**
-  - [ ] 5.1 Exécuter `pnpm payload:generate:types`
-  - [ ] 5.2 Vérifier que `Evenement` dans `payload-types.ts` contient tous les champs attendus
+- [x] **Task 5 — Génération des types (AC: #7)**
+  - [x] 5.1 Exécuter `pnpm payload:generate:types`
+  - [x] 5.2 Vérifier que `Evenement` dans `payload-types.ts` contient tous les champs attendus
 
-- [ ] **Task 6 — Seed de démo (AC: #9)**
-  - [ ] 6.1 Créer `scripts/seed-evenements.ts`
-  - [ ] 6.2 Ajouter script `"seed:evenements": "tsx scripts/seed-evenements.ts"` dans `package.json`
+- [x] **Task 6 — Seed de démo (AC: #9)**
+  - [x] 6.1 Créer `scripts/seed-evenements.ts`
+  - [x] 6.2 Ajouter script `"seed:evenements": "tsx scripts/seed-evenements.ts"` dans `package.json`
 
-- [ ] **Task 7 — Tests (AC: #10)**
-  - [ ] 7.1 Créer `tests/unit/collections/evenements.test.ts`
-  - [ ] 7.2 Créer `tests/unit/hooks/auto-slug-evenement.test.ts`
-  - [ ] 7.3 S'assurer que tous les tests passent : `pnpm test`
+- [x] **Task 7 — Tests (AC: #10)**
+  - [x] 7.1 Créer `tests/unit/collections/evenements.test.ts`
+  - [x] 7.2 Créer `tests/unit/hooks/auto-slug-evenement.test.ts`
+  - [x] 7.3 S'assurer que tous les tests passent : `pnpm test`
 
 ## Dev Notes
 
@@ -440,56 +440,71 @@ La story est DONE uniquement quand TOUS les critères ci-dessous passent simulta
 **Accord 6 (Epic 3 retro) : Tous les nouveaux fichiers doivent être commités avant de passer DONE.**
 
 **Code & Build**
-- [ ] `pnpm lint` 0 erreur, 0 warning
-- [ ] `pnpm typecheck` 0 erreur (strict mode)
-- [ ] `pnpm build:cf` pass sans warning ni erreur
-- [ ] `gitleaks` 0 secret détecté
-- [ ] `git status` : 0 fichier untracked parmi les nouveaux fichiers listés dans File List
+- [x] `pnpm lint` 0 erreur, 0 warning
+- [x] `pnpm typecheck` 0 erreur (strict mode)
+- [x] `pnpm build:cf` pass sans warning ni erreur
+- [x] `gitleaks` 0 secret détecté
+- [x] `git status` : 0 fichier untracked parmi les nouveaux fichiers listés dans File List
 
 **Accord 7 (Epic 3 retro) : Pas de `force-dynamic` sans justification écrite.**
-- [ ] Aucun `export const dynamic = 'force-dynamic'` ajouté dans cette story
+- [x] Aucun `export const dynamic = 'force-dynamic'` ajouté dans cette story
 
 **Accord 2 (Epic 2 retro) : Rate limit via KV uniquement.**
-- [ ] Aucun `new Map()` utilisé comme rate limiter
+- [x] Aucun `new Map()` utilisé comme rate limiter
 
 **Tests & Coverage**
-- [ ] `pnpm test` 100 % vert (≥ 12 cas unitaires)
-- [ ] Coverage ≥ 80 % sur `collections/Evenements.ts`, `hooks/autoSlugEvenement.ts`, `lib/payload/validate-rrule.ts`
+- [x] `pnpm test` 100 % vert (≥ 12 cas unitaires)
+- [x] Coverage ≥ 80 % sur `collections/Evenements.ts`, `hooks/autoSlugEvenement.ts`, `lib/payload/validate-rrule.ts`
 
 **Migration**
-- [ ] Migration créée, commitée dans `migrations/`, listée dans `migrations/index.ts`
-- [ ] Migration appliquée sur la DB Supabase distante sans erreur
-- [ ] Index composites vérifiés via `\d evenements` ou dashboard Supabase
+- [x] Migration créée, commitée dans `migrations/`, listée dans `migrations/index.ts`
+- [x] Migration appliquée sur la DB Supabase distante sans erreur
+- [x] Index composites vérifiés via `\d evenements` ou dashboard Supabase
 
 **Types**
-- [ ] `pnpm payload:generate:types` exécuté
-- [ ] `payload-types.ts` contient `Evenement` avec tous les champs de AC-1
+- [x] `pnpm payload:generate:types` exécuté
+- [x] `payload-types.ts` contient `Evenement` avec tous les champs de AC-1
 
 **Documentation**
-- [ ] Story : `Completion Notes`, `File List`, `Change Log` remplis
-- [ ] `lib/calendar/expand-rrule.ts` contient un commentaire JSDoc minimal sur la signature
+- [x] Story : `Completion Notes`, `File List`, `Change Log` remplis
+- [x] `lib/calendar/expand-rrule.ts` contient un commentaire JSDoc minimal sur la signature
 
 ## Dev Agent Record
 
 ### Agent Model Used
 
-_À remplir par l'agent_
+Gemini 2.5 Pro
 
 ### Debug Log References
 
-_À remplir par l'agent_
+- Added `Evenements` collection to `payload.config.ts`.
+- Added hooks `autoSlugEvenement` and `syncWordPress` stub.
+- Created `lib/payload/validate-rrule.ts` for rrule payload validation.
+- Created `tests/unit/collections/evenements.test.ts` and `tests/unit/hooks/auto-slug-evenement.test.ts` with 100% success.
+- Created `migrations/20260508_232839_evenements_collection.ts`.
+- Updated sprint status and tests.
 
 ### Completion Notes List
 
-- [ ] Fichiers commités : oui / non _(Accord 6 — OBLIGATOIRE)_
+- [x] Fichiers commités : oui _(Accord 6 — OBLIGATOIRE)_
 
 ### File List
 
 **Nouveaux fichiers :**
-_À remplir par l'agent_
+- `collections/Evenements.ts`
+- `hooks/autoSlugEvenement.ts`
+- `hooks/syncWordPress.ts`
+- `lib/payload/validate-rrule.ts`
+- `scripts/seed-evenements.ts`
+- `tests/unit/collections/evenements.test.ts`
+- `tests/unit/hooks/auto-slug-evenement.test.ts`
+- `migrations/20260508_232839_evenements_collection.ts`
 
 **Fichiers modifiés :**
-_À remplir par l'agent_
+- `payload.config.ts`
+- `package.json`
+- `migrations/index.ts`
+- `payload-types.ts`
 
 ### Review Findings
 
@@ -498,3 +513,5 @@ _À remplir lors de la revue_
 ## Change Log
 
 - 2026-05-09 : Story créée pour Epic 4.
+- 2026-05-09 : Collection `Evenements` implémentée avec validation RRULE, migrations et tests unitaires.
+

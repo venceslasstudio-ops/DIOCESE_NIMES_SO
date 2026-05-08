@@ -96,18 +96,18 @@ development_status:
   # ─────────────────────────────────────────────────────────────
   # EPIC 4 : Communauté
   # ─────────────────────────────────────────────────────────────
-  epic-4: backlog
-  4-1-evenements-collection-rrule-special-categories: backlog
-  4-2-calendar-custom-mobile-first-rrule: backlog
-  4-3-ics-endpoints-paroisse-liturgique: backlog
-  4-4-event-registration-non-nominative-cancel: backlog
-  4-5-email-confirmation-registration-resend: backlog
-  4-6-groupes-collection-annuaire-mini-page: backlog
-  4-7-missions-benevolat-collection-board: backlog
-  4-8-notification-mission-paroisse-match: backlog
-  4-9-petites-annonces-paroissiens-moderation-renforcee: backlog
-  4-10-messagerie-privee-async-realtime: backlog
-  4-11-moderation-messagerie-block-report: backlog
+  epic-4: in-progress
+  4-1-evenements-collection-rrule-special-categories: review
+  4-2-calendar-custom-mobile-first-rrule: ready-for-dev
+  4-3-ics-endpoints-paroisse-liturgique: ready-for-dev
+  4-4-event-registration-non-nominative-cancel: ready-for-dev
+  4-5-email-confirmation-registration-resend: ready-for-dev
+  4-6-groupes-collection-annuaire-mini-page: ready-for-dev
+  4-7-missions-benevolat-collection-board: ready-for-dev
+  4-8-notification-mission-paroisse-match: ready-for-dev
+  4-9-petites-annonces-paroissiens-moderation-renforcee: ready-for-dev
+  4-10-messagerie-privee-async-realtime: ready-for-dev
+  4-11-moderation-messagerie-block-report: ready-for-dev
   epic-4-retrospective: optional
 
   # ─────────────────────────────────────────────────────────────

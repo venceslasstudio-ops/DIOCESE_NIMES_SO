@@ -77,6 +77,7 @@ export interface Config {
     'aelf-cache': AelfCache
     homelies: Homelie
     'intentions-priere': IntentionsPriere
+    evenements: Evenement
     'payload-kv': PayloadKv
     'payload-locked-documents': PayloadLockedDocument
     'payload-preferences': PayloadPreference
@@ -94,6 +95,7 @@ export interface Config {
     'aelf-cache': AelfCacheSelect<false> | AelfCacheSelect<true>
     homelies: HomeliesSelect<false> | HomeliesSelect<true>
     'intentions-priere': IntentionsPriereSelect<false> | IntentionsPriereSelect<true>
+    evenements: EvenementsSelect<false> | EvenementsSelect<true>
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>
     'payload-locked-documents':
       | PayloadLockedDocumentsSelect<false>
@@ -636,6 +638,70 @@ export interface IntentionsPriere {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "evenements".
+ */
+export interface Evenement {
+  id: number
+  titre: string
+  slug?: string | null
+  description?: {
+    root: {
+      type: string
+      children: {
+        type: any
+        version: number
+        [k: string]: unknown
+      }[]
+      direction: ('ltr' | 'rtl') | null
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+      indent: number
+      version: number
+    }
+    [k: string]: unknown
+  } | null
+  dateDebut: string
+  dateFin?: string | null
+  /**
+   * Règle de récurrence RFC 5545 (sans préfixe RRULE:). Ex: FREQ=WEEKLY;BYDAY=MO,WE,FR — Laisser vide pour un événement ponctuel.
+   */
+  rrule?: string | null
+  paroisses: (number | Paroisse)[]
+  lieu?: string | null
+  lieuGps?: {
+    lat?: number | null
+    lng?: number | null
+  }
+  places?: number | null
+  inscriptionActive?: boolean | null
+  categorie:
+    | 'messe'
+    | 'catechese'
+    | 'reunion'
+    | 'kermesse'
+    | 'pelerinage'
+    | 'concert'
+    | 'formation'
+    | 'adoration'
+    | 'autre'
+  categorieSpeciale?:
+    | (
+        | 'premier-vendredi-nde'
+        | 'messe-chrismale'
+        | 'retraite-diocesaine'
+        | 'procession-corpus-christi'
+        | 'semaine-sainte'
+      )
+    | null
+  image?: (number | null) | Media
+  wpSynced?: boolean | null
+  wpPostId?: number | null
+  statut?: ('draft' | 'published' | 'annule') | null
+  updatedAt: string
+  createdAt: string
+  _status?: ('draft' | 'published') | null
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -697,6 +763,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'intentions-priere'
         value: number | IntentionsPriere
+      } | null)
+    | ({
+        relationTo: 'evenements'
+        value: number | Evenement
       } | null)
   globalSlug?: string | null
   user: {
@@ -983,6 +1053,37 @@ export interface IntentionsPriereSelect<T extends boolean = true> {
   flaggedForModeration?: T
   updatedAt?: T
   createdAt?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "evenements_select".
+ */
+export interface EvenementsSelect<T extends boolean = true> {
+  titre?: T
+  slug?: T
+  description?: T
+  dateDebut?: T
+  dateFin?: T
+  rrule?: T
+  paroisses?: T
+  lieu?: T
+  lieuGps?:
+    | T
+    | {
+        lat?: T
+        lng?: T
+      }
+  places?: T
+  inscriptionActive?: T
+  categorie?: T
+  categorieSpeciale?: T
+  image?: T
+  wpSynced?: T
+  wpPostId?: T
+  statut?: T
+  updatedAt?: T
+  createdAt?: T
+  _status?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

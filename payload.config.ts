@@ -16,6 +16,7 @@ import { Utilisateurs } from './collections/Utilisateurs'
 import { VieParoisse } from './collections/VieParoisse'
 import { AelfCache } from './collections/AelfCache'
 import { Homelies } from './collections/Homelies'
+import { Evenements } from './collections/Evenements'
 import { IntentionsPriere } from './collections/IntentionsPriere'
 import { Branding } from './globals/Branding'
 import { LegalTexts } from './globals/LegalTexts'
@@ -44,7 +45,19 @@ export default buildConfig({
     },
   },
 
-  collections: [Utilisateurs, Medias, Paroisses, VieParoisse, Annonces, ModerationTickets, AuditLogs, AelfCache, Homelies, IntentionsPriere],
+  collections: [
+    Utilisateurs,
+    Medias,
+    Paroisses,
+    VieParoisse,
+    Annonces,
+    ModerationTickets,
+    AuditLogs,
+    AelfCache,
+    Homelies,
+    IntentionsPriere,
+    Evenements,
+  ],
   globals: [Settings, Branding, LegalTexts, BadwordList],
 
   editor: lexicalEditor({}),
