@@ -122,3 +122,7 @@ Autres reports :
 - Si `tsc --noEmit` échoue dans pre-commit, lint-staged ne tourne pas et l'auto-régénération n'est pas déclenchée — limitation d'ordre d'exécution Husky ; à revisiter story 1.15 quand les tests seront en place (pre-commit pourrait être restructuré).
 - `Buffer → base64` sans marqueur d'encodage — choix v1 acceptable ; à documenter explicitement si un champ `Buffer` est consommé côté Client Component.
 - Double-cast `as Paroisse[]` + `as Serialized<Paroisse>[]` dans la page démo dev-only — acceptable pour du code de démonstration.
+## Deferred from: code review of 2-9-filtre-badwords-fr-editable.md (2026-05-08)
+- [Security] Missing Input Validation for Regex Metacharacters in Admin UI. `BadwordList.ts` hook normalizes but doesn't reject regex metacharacters. [globals/BadwordList.ts]
+- [Observability] Missing Observability Implementation (Sentry & Plausible). Hook implements `logger.info` but omits Sentry tags and Plausible events. [hooks/checkBadwordsAnnonce.ts]
+## Deferred from: code review of 2-8-signalement-ticket-moderation.md\n- Intégration du bouton Signaler pour l'annonce (Wrapper mal placé) [app/(frontend)/annonces/[slug]/page.tsx:218] — deferred, pre-existing (kept near ShareButton)
