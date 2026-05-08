@@ -1,4 +1,3 @@
-import { unstable_cache } from 'next/cache'
 import { subDays } from 'date-fns'
 
 import { getPayload } from '@/lib/payload/getPayloadHMR'
@@ -6,15 +5,15 @@ import { logger } from '../logger'
 
 import type { Where } from 'payload'
 
-export const fetchRandomIntention = async () => {
-  const fallback = {
-    texte:
-      'Prions pour notre communauté et pour toutes les personnes qui nous sont chères, afin que la paix et la joie les accompagnent.',
-    anonyme: true,
-    prenom: null,
-    fallback: true,
-  }
+const FALLBACK_INTENTION = {
+  texte:
+    'Prions pour notre communauté et pour toutes les personnes qui nous sont chères, afin que la paix et la joie les accompagnent.',
+  anonyme: true,
+  prenom: null,
+  fallback: true,
+} as const
 
+export const fetchRandomIntention = async () => {
   try {
     const payload = await getPayload()
     const thirtyDaysAgo = subDays(new Date(), 30)
@@ -32,7 +31,7 @@ export const fetchRandomIntention = async () => {
     })
 
     if (totalDocs === 0) {
-      return fallback
+      return FALLBACK_INTENTION
     }
 
     const randomIndex = Math.floor(Math.random() * totalDocs)
@@ -47,7 +46,7 @@ export const fetchRandomIntention = async () => {
     const selected = result.docs[0]
 
     if (!selected) {
-      return fallback
+      return FALLBACK_INTENTION
     }
 
     return {
@@ -58,17 +57,10 @@ export const fetchRandomIntention = async () => {
     }
   } catch (error) {
     logger.error({ error }, "Erreur lors de la récupération de l'intention du jour")
-    return fallback
+    return FALLBACK_INTENTION
   }
 }
 
-export const getIntentionDuJour = unstable_cache(
-  async () => {
-    return fetchRandomIntention()
-  },
-  ['intention-du-jour'],
-  {
-    revalidate: 86400, // 24 hours
-    tags: ['intention-du-jour-cache'],
-  },
-)
+// unstable_cache est no-op sur CF Workers stateless — le cache edge est géré
+// par revalidate au niveau de la route ISR (revalidate = 60 sur /prier/intentions).
+export const getIntentionDuJour = fetchRandomIntention

@@ -1,18 +1,13 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { fetchRandomIntention } from '../../../../lib/prier/getIntentionDuJour'
-import { getPayload } from 'payload'
+import { getPayload } from '../../../../lib/payload/getPayloadHMR'
 
 vi.mock('../../../../lib/logger', () => ({
   logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() },
 }))
 
-vi.mock('payload', () => ({
+vi.mock('../../../../lib/payload/getPayloadHMR', () => ({
   getPayload: vi.fn(),
-  buildConfig: vi.fn(),
-}))
-
-vi.mock('../../../../payload.config', () => ({
-  default: {},
 }))
 
 describe('fetchRandomIntention', () => {
