@@ -21,13 +21,25 @@ export const validateParoisseContrib: CollectionBeforeChangeHook = ({ data, req 
   const user = req.user
   if (!user || !isContributeur(user)) return data
 
-  const paroisseId = data.paroisse as string | number | null | undefined
-  if (!paroisseId) return data
-
   const contribIds = getContribIds(user as unknown as UserWithContrib)
 
-  if (!contribIds.includes(String(paroisseId))) {
-    throw new APIError('Un contributeur ne peut publier que dans ses paroisses assignées.', 403)
+  if (data.paroisse) {
+    const paroisseId = data.paroisse as string | number
+    if (!contribIds.includes(String(paroisseId))) {
+      throw new APIError('Un contributeur ne peut publier que dans ses paroisses assignées.', 403)
+    }
+  }
+
+  if (data.paroisses && Array.isArray(data.paroisses)) {
+    for (const p of data.paroisses) {
+      const pId =
+        typeof p === 'object' && p !== null && 'id' in p
+          ? (p as { id: string | number }).id
+          : (p as string | number)
+      if (!contribIds.includes(String(pId))) {
+        throw new APIError('Un contributeur ne peut publier que dans ses paroisses assignées.', 403)
+      }
+    }
   }
 
   return data

@@ -97,7 +97,7 @@ development_status:
   # EPIC 4 : Communauté
   # ─────────────────────────────────────────────────────────────
   epic-4: in-progress
-  4-1-evenements-collection-rrule-special-categories: review
+  4-1-evenements-collection-rrule-special-categories: done
   4-2-calendar-custom-mobile-first-rrule: ready-for-dev
   4-3-ics-endpoints-paroisse-liturgique: ready-for-dev
   4-4-event-registration-non-nominative-cancel: ready-for-dev

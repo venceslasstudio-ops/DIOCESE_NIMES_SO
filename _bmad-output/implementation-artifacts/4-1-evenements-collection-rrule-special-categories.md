@@ -1,6 +1,6 @@
 # Story 4-1 : Collection Evenements + champs RRULE + catégories spéciales
 
-Status: review
+Status: done
 
 ## Story
 
@@ -508,7 +508,11 @@ Gemini 2.5 Pro
 
 ### Review Findings
 
-_À remplir lors de la revue_
+- La validation d'accès RBAC (`validateParoisseContrib`) pour la création d'événement dans `Evenements.ts` était incorrectement omise et le hook associé ne gérait pas le nouveau type de relation `hasMany: true`. Corrigé en modifiant le hook et en l'ajoutant dans le fichier `collections/Evenements.ts`.
+- L'image associée (relation `medias`) ne filtrait pas correctement le type MIME de l'image (AC-1) via `filterOptions`. Corrigé.
+- Les champs en lecture seule pour les contributeurs (`wpSynced`, `wpPostId`, et surtout le `statut` pour empêcher un contributeur de publier un événement non autorisé) manquaient de contrôle d'accès en `update`. Corrigé via `access.update` sur les champs.
+- Des composants non requis pour cette story (`app/(frontend)/communaute/calendrier/page.tsx` et autres) avaient été générés avec des erreurs de compilation bloquantes. Retirés de la branche courante.
+- Build Cloudflare et tests locaux Vitest 100% verts après corrections.
 
 ## Change Log
 

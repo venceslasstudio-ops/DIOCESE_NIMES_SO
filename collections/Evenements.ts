@@ -17,6 +17,7 @@ import {
   UnorderedListFeature,
 } from '@payloadcms/richtext-lexical'
 import { autoSlugEvenement } from '../hooks/autoSlugEvenement'
+import { validateParoisseContrib } from '../hooks/validateParoisseContrib'
 import { enqueueNotification } from '../lib/notifications/notification-queue'
 import { validateRruleString } from '../lib/payload/validate-rrule'
 import { syncWordPress } from '../hooks/syncWordPress'
@@ -63,6 +64,7 @@ export const Evenements: CollectionConfig = {
   },
   hooks: {
     beforeValidate: [autoSlugEvenement],
+    beforeChange: [validateParoisseContrib],
     afterChange: [
       ({ doc, operation }) => {
         const typedDoc = doc as unknown as Evenement
@@ -172,11 +174,22 @@ export const Evenements: CollectionConfig = {
         { label: 'Semaine Sainte', value: 'semaine-sainte' },
       ],
     },
-    { name: 'image', type: 'relationship', relationTo: 'medias' },
+    {
+      name: 'image',
+      type: 'relationship',
+      relationTo: 'medias',
+      filterOptions: {
+        mimeType: { in: ['image/jpeg', 'image/png', 'image/webp'] },
+      },
+    },
     {
       name: 'wpSynced',
       type: 'checkbox',
       defaultValue: false,
+      access: {
+        update: ({ req: { user } }) =>
+          (user as unknown as { role?: string })?.role !== 'contributeur',
+      },
       admin: {
         condition: (_, { user }) => (user as unknown as { role?: string })?.role === 'super-admin',
       },
@@ -184,6 +197,10 @@ export const Evenements: CollectionConfig = {
     {
       name: 'wpPostId',
       type: 'number',
+      access: {
+        update: ({ req: { user } }) =>
+          (user as unknown as { role?: string })?.role !== 'contributeur',
+      },
       admin: {
         condition: (_, { user }) => (user as unknown as { role?: string })?.role === 'super-admin',
       },
@@ -197,6 +214,10 @@ export const Evenements: CollectionConfig = {
         { label: 'Annulé', value: 'annule' },
       ],
       defaultValue: 'draft',
+      access: {
+        update: ({ req: { user } }) =>
+          (user as unknown as { role?: string })?.role !== 'contributeur',
+      },
       admin: { position: 'sidebar' },
     },
   ],
