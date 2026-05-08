@@ -1,10 +1,12 @@
+import { type Metadata } from 'next'
 import IntentionsFeed from '@/components/prier/intentions-feed'
 import { IntentionForm } from '@/components/prier/intention-form'
 import { Suspense } from 'react'
 
-export const metadata = {
-  title: 'Intentions de prière | Paroisse Nîmes Sud-Ouest',
-  description: 'Confiez vos intentions de prière à la communauté paroissiale.',
+export const metadata: Metadata = {
+  title: 'Intentions de prière — Nîmes Sud-Ouest',
+  description:
+    'Déposez votre intention de prière et priez avec la communauté des paroisses de Nîmes Sud-Ouest.',
 }
 
 export const revalidate = 60
