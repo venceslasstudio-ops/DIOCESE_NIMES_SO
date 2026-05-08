@@ -8,7 +8,7 @@ import { PrierPageTracker } from '@/components/prier/prier-page-tracker'
 import { CalendarIcon } from 'lucide-react'
 import { CalendrierLiturgique } from '@/components/prier/calendrier-liturgique'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export const metadata: Metadata = {
   title: "Prier aujourd'hui — Nîmes Sud-Ouest",
