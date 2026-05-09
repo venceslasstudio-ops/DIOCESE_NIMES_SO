@@ -28,6 +28,18 @@ const serwist = new Serwist({
     ],
   },
   runtimeCaching: [
+    // 0. Calendrier App Shell - StaleWhileRevalidate 24h
+    {
+      matcher: ({ url }) => url.pathname.startsWith('/communaute/calendrier'),
+      handler: 'StaleWhileRevalidate',
+      options: {
+        cacheName: 'calendrier-shell-cache',
+        expiration: {
+          maxEntries: 10,
+          maxAgeSeconds: 24 * 60 * 60, // 24 hours
+        },
+      },
+    },
     // 1. App shell & static assets (CSS/JS) - StaleWhileRevalidate 7d
     {
       matcher: ({ request, url }) =>

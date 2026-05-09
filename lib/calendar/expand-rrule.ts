@@ -4,6 +4,7 @@ import type { Evenement } from '@/payload-types'
 
 export interface EvenementOccurrence {
   evenementId: string
+  slug?: string
   titre: string
   dateDebut: Date
   dateFin: Date | null
@@ -36,6 +37,7 @@ export function expandEvenementOccurrences(
       return [
         {
           evenementId: evenement.id as unknown as string,
+          slug: evenement.slug ?? undefined,
           titre: evenement.titre,
           dateDebut: baseStart,
           dateFin: evenement.dateFin ? new Date(evenement.dateFin) : null,
@@ -54,6 +56,7 @@ export function expandEvenementOccurrences(
   )
   return rule.between(rangeStart, rangeEnd, true).map((date) => ({
     evenementId: evenement.id as unknown as string,
+    slug: evenement.slug ?? undefined,
     titre: evenement.titre,
     dateDebut: date,
     dateFin: duration > 0 ? new Date(date.getTime() + duration) : null,
