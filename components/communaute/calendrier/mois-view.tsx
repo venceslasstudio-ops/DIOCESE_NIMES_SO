@@ -19,14 +19,18 @@ export interface CalendrierMoisViewProps {
 
 const JOURS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche']
 
-export function CalendrierMoisView({ occurrences, moisParam, paroisse }: CalendrierMoisViewProps) {
+export function CalendrierMoisView({
+  occurrences,
+  moisParam,
+  paroisse: _paroisse,
+}: CalendrierMoisViewProps) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
   const [y, m] = moisParam.split('-').map(Number)
   const year = y ?? new Date().getFullYear()
-  const month = m ?? (new Date().getMonth() + 1)
+  const month = m ?? new Date().getMonth() + 1
   const moisDate = new Date(year, month - 1, 1)
 
   const [selectedDay, setSelectedDay] = useState<Date | null>(null)
@@ -35,8 +39,8 @@ export function CalendrierMoisView({ occurrences, moisParam, paroisse }: Calendr
 
   const navigateMonth = (dir: 1 | -1) => {
     const newDate = dir === 1 ? addMonths(moisDate, 1) : subMonths(moisDate, 1)
-    const newMoisParam = `${newDate.getFullYear()}-${String(newDate.getMonth() + 1).padStart(2, '0')}`
-    
+    const newMoisParam = `${String(newDate.getFullYear())}-${String(newDate.getMonth() + 1).padStart(2, '0')}`
+
     const params = new URLSearchParams(searchParams.toString())
     params.set('mois', newMoisParam)
     router.replace(`${pathname}?${params.toString()}`, { scroll: false })
@@ -52,39 +56,64 @@ export function CalendrierMoisView({ occurrences, moisParam, paroisse }: Calendr
   return (
     <div className="space-y-6">
       {/* En-tête Navigation Mois */}
-      <div className="flex items-center justify-between bg-card p-4 rounded-xl border border-border/50">
+      <div className="bg-card border-border/50 flex items-center justify-between rounded-xl border p-4">
         <button
-          onClick={() => { navigateMonth(-1); }}
+          onClick={() => {
+            navigateMonth(-1)
+          }}
           aria-label="Mois précédent"
-          className="p-2 hover:bg-muted rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="hover:bg-muted focus-visible:ring-primary rounded-full p-2 transition-colors focus-visible:ring-2 focus-visible:outline-none"
         >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg
+            className="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
         </button>
-        
-        <h2 className="text-xl font-bold font-serif capitalize">
+
+        <h2 className="font-serif text-xl font-bold capitalize">
           {format(moisDate, 'MMMM yyyy', { locale: fr })}
         </h2>
 
         <button
-          onClick={() => { navigateMonth(1); }}
+          onClick={() => {
+            navigateMonth(1)
+          }}
           aria-label="Mois suivant"
-          className="p-2 hover:bg-muted rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="hover:bg-muted focus-visible:ring-primary rounded-full p-2 transition-colors focus-visible:ring-2 focus-visible:outline-none"
         >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg
+            className="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
           </svg>
         </button>
       </div>
 
       {/* Grille du Mois */}
-      <div className="bg-card rounded-xl border border-border/50 overflow-hidden">
-        <table role="grid" aria-label={`Calendrier de ${format(moisDate, 'MMMM yyyy', { locale: fr })}`} className="w-full border-collapse">
+      <div className="bg-card border-border/50 overflow-hidden rounded-xl border">
+        <table
+          role="grid"
+          aria-label={`Calendrier de ${format(moisDate, 'MMMM yyyy', { locale: fr })}`}
+          className="w-full border-collapse"
+        >
           <thead>
-            <tr role="row" className="bg-muted/50 border-b border-border/50">
-              {JOURS.map(j => (
-                <th key={j} scope="col" abbr={j} className="py-3 text-sm font-semibold text-muted-foreground w-[14.28%]">
+            <tr role="row" className="bg-muted/50 border-border/50 border-b">
+              {JOURS.map((j) => (
+                <th
+                  key={j}
+                  scope="col"
+                  abbr={j}
+                  className="text-muted-foreground w-[14.28%] py-3 text-sm font-semibold"
+                >
                   <span className="hidden sm:inline">{j}</span>
                   <span className="sm:hidden">{j.slice(0, 3)}</span>
                 </th>
@@ -93,26 +122,28 @@ export function CalendrierMoisView({ occurrences, moisParam, paroisse }: Calendr
           </thead>
           <tbody>
             {grid.map((week, wi) => (
-              <tr key={wi} role="row" className="border-b border-border/50 last:border-0">
+              <tr key={String(wi)} role="row" className="border-border/50 border-b last:border-0">
                 {week.map((cell) => {
                   const dayOccurrences = getOccurrencesForDay(cell.date)
                   const count = dayOccurrences.length
                   // Extraire les catégories uniques pour les points (max 3)
-                  const cats = Array.from(new Set(dayOccurrences.map(o => o.categorie)))
-                  
+                  const cats = Array.from(new Set(dayOccurrences.map((o) => o.categorie)))
+
                   return (
                     <td
                       key={cell.date.toISOString()}
                       role="gridcell"
-                      aria-label={`${format(cell.date, 'EEEE d MMMM', { locale: fr })} : ${count === 0 ? 'aucun événement' : `${count} événement${count > 1 ? 's' : ''}`}`}
+                      aria-label={`${format(cell.date, 'EEEE d MMMM', { locale: fr })} : ${count === 0 ? 'aucun événement' : `${String(count)} événement${count > 1 ? 's' : ''}`}`}
                       aria-selected={selectedDay?.toDateString() === cell.date.toDateString()}
                       className={cn(
-                        'relative p-2 h-20 sm:h-24 align-top cursor-pointer hover:bg-muted/50 transition-colors border-r border-border/50 last:border-0',
+                        'hover:bg-muted/50 border-border/50 relative h-20 cursor-pointer border-r p-2 align-top transition-colors last:border-0 sm:h-24',
                         !cell.isCurrentMonth && 'text-muted-foreground opacity-50',
-                        cell.isToday && 'ring-2 ring-primary ring-inset bg-primary/5',
-                        selectedDay?.toDateString() === cell.date.toDateString() && 'bg-primary/10'
+                        cell.isToday && 'ring-primary bg-primary/5 ring-2 ring-inset',
+                        selectedDay?.toDateString() === cell.date.toDateString() && 'bg-primary/10',
                       )}
-                      onClick={() => { setSelectedDay(cell.date); }}
+                      onClick={() => {
+                        setSelectedDay(cell.date)
+                      }}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault()
@@ -121,34 +152,43 @@ export function CalendrierMoisView({ occurrences, moisParam, paroisse }: Calendr
                       }}
                       tabIndex={0}
                     >
-                      <time 
+                      <time
                         dateTime={format(cell.date, 'yyyy-MM-dd')}
                         className={cn(
-                          "flex items-center justify-center w-7 h-7 rounded-full text-sm font-medium",
-                          cell.isToday && "bg-primary text-primary-foreground"
+                          'flex h-7 w-7 items-center justify-center rounded-full text-sm font-medium',
+                          cell.isToday && 'bg-primary text-primary-foreground',
                         )}
                       >
                         {cell.date.getDate()}
                       </time>
-                      
+
                       {/* Points de couleur */}
-                      <div className="absolute bottom-2 left-0 right-0 flex justify-center gap-1 flex-wrap px-1">
+                      <div className="absolute right-0 bottom-2 left-0 flex flex-wrap justify-center gap-1 px-1">
                         {cats.slice(0, 3).map((cat, i) => {
-                          const color = CATEGORIE_COLORS[cat]?.bg?.replace('bg-', 'bg-') || 'bg-slate-400'
-                          // To render proper tailwind dot, we extract a solid color from the background class roughly.
-                          // It's simpler to just map to a solid text color or specific dot color.
-                          const dotColor = CATEGORIE_COLORS[cat]?.text?.replace('text-', 'bg-') || 'bg-slate-500'
+                          const fallbackColors = {
+                            bg: 'bg-slate-100',
+                            text: 'text-slate-800',
+                            dark: { bg: 'dark:bg-slate-700', text: 'dark:text-slate-200' },
+                          }
+                          const catColors =
+                            CATEGORIE_COLORS[cat] ?? CATEGORIE_COLORS.autre ?? fallbackColors
+                          const dotColor = catColors.text.replace('text-', 'bg-')
                           return (
-                            <span 
-                              key={i} 
-                              className={cn("w-2 h-2 rounded-full", dotColor)}
+                            <span
+                              key={String(i)}
+                              className={cn('h-2 w-2 rounded-full', dotColor)}
                               aria-hidden="true"
                             />
                           )
                         })}
-                        {cats.length > 3 ? <span className="text-[10px] leading-none text-muted-foreground font-medium" aria-hidden="true">
+                        {cats.length > 3 ? (
+                          <span
+                            className="text-muted-foreground text-[10px] leading-none font-medium"
+                            aria-hidden="true"
+                          >
                             +
-                          </span> : null}
+                          </span>
+                        ) : null}
                       </div>
                     </td>
                   )
@@ -160,16 +200,17 @@ export function CalendrierMoisView({ occurrences, moisParam, paroisse }: Calendr
       </div>
 
       {/* Liste des événements du jour sélectionné */}
-      {selectedDay ? <div className="mt-8 space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
-          <h3 className="text-xl font-serif font-bold text-foreground border-b border-border/50 pb-2">
+      {selectedDay ? (
+        <div className="animate-in fade-in slide-in-from-bottom-4 mt-8 space-y-4 duration-300">
+          <h3 className="text-foreground border-border/50 border-b pb-2 font-serif text-xl font-bold">
             {format(selectedDay, 'EEEE d MMMM yyyy', { locale: fr })}
           </h3>
-          
+
           {selectedOccurrences.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {selectedOccurrences.map((occurrence, index) => (
                 <EvenementCard
-                  key={`${occurrence.evenementId}-${index}`}
+                  key={`${occurrence.evenementId}-${String(index)}`}
                   id={occurrence.evenementId}
                   slug={occurrence.slug}
                   titre={occurrence.titre}
@@ -183,7 +224,8 @@ export function CalendrierMoisView({ occurrences, moisParam, paroisse }: Calendr
           ) : (
             <EmptyCalendrier />
           )}
-        </div> : null}
+        </div>
+      ) : null}
     </div>
   )
 }

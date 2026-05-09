@@ -67,31 +67,31 @@ En tant que **paroissien authentifié (utilisateur-verifie ou supérieur)**, je 
 
 ## Tasks / Subtasks
 
-- [ ] **Task 1 — Collection Inscriptions (AC: #1, #7)**
-  - [ ] 1.1 Créer `collections/Inscriptions.ts` avec tous les champs
-  - [ ] 1.2 Hook `beforeChange` : vérification unicité active par utilisateur × événement
-  - [ ] 1.3 RBAC : read (propriétaire + admins), create (utilisateur-verifie+), update/delete (super-admin)
-  - [ ] 1.4 Migration, index composite, commit
+- [x] **Task 1 — Collection Inscriptions (AC: #1, #7)**
+  - [x] 1.1 Créer `collections/Inscriptions.ts` avec tous les champs
+  - [x] 1.2 Hook `beforeChange` : vérification unicité active par utilisateur × événement
+  - [x] 1.3 RBAC : read (propriétaire + admins), create (utilisateur-verifie+), update/delete (super-admin)
+  - [x] 1.4 Migration, index composite, commit
 
-- [ ] **Task 2 — Server Actions (AC: #2, #3)**
-  - [ ] 2.1 Créer `app/actions/inscrire-evenement.ts`
-  - [ ] 2.2 Créer `app/actions/annuler-inscription.ts`
-  - [ ] 2.3 Intégrer `rateLimitKV` dans les deux actions
-  - [ ] 2.4 Créer `lib/inscriptions/check-places.ts` : helper de comptage places restantes
+- [x] **Task 2 — Server Actions (AC: #2, #3)**
+  - [x] 2.1 Créer `app/actions/inscrire-evenement.ts`
+  - [x] 2.2 Créer `app/actions/annuler-inscription.ts`
+  - [x] 2.3 Intégrer `rateLimitKV` dans les deux actions
+  - [x] 2.4 Créer `lib/inscriptions/check-places.ts` : helper de comptage places restantes
 
-- [ ] **Task 3 — Page détail événement (AC: #5)**
-  - [ ] 3.1 Créer `app/(frontend)/communaute/calendrier/[slug]/page.tsx`
-  - [ ] 3.2 `generateMetadata` dynamique
-  - [ ] 3.3 Rendu Lexical HTML pour la description
-  - [ ] 3.4 Bouton "Ajouter au calendrier" avec dropdown
-  - [ ] 3.5 Lien Google Maps si `lieuGps` présent
+- [x] **Task 3 — Page détail événement (AC: #5)**
+  - [x] 3.1 Créer `app/(frontend)/communaute/calendrier/[slug]/page.tsx`
+  - [x] 3.2 `generateMetadata` dynamique
+  - [x] 3.3 Rendu Lexical HTML pour la description
+  - [x] 3.4 Bouton "Ajouter au calendrier" avec dropdown
+  - [x] 3.5 Lien Google Maps si `lieuGps` présent
 
-- [ ] **Task 4 — Composant EventInscriptionPanel (AC: #4, #6)**
-  - [ ] 4.1 Créer `components/communaute/calendrier/event-inscription-panel.tsx` (Client)
-  - [ ] 4.2 Formulaire avec useFormStatus
-  - [ ] 4.3 Dialog annulation (Radix AlertDialog)
-  - [ ] 4.4 Compteur places
-  - [ ] 4.5 router.refresh() après inscription/annulation
+- [x] **Task 4 — Composant EventInscriptionPanel (AC: #4, #6)**
+  - [x] 4.1 Créer `components/communaute/calendrier/event-inscription-panel.tsx` (Client)
+  - [x] 4.2 Formulaire avec useFormStatus
+  - [x] 4.3 Dialog annulation (Radix AlertDialog)
+  - [x] 4.4 Compteur places
+  - [x] 4.5 router.refresh() après inscription/annulation
 
 - [ ] **Task 5 — Tests (AC: #8)**
   - [ ] 5.1 Créer `tests/e2e/inscription-evenement.spec.ts`

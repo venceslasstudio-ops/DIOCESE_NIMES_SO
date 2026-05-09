@@ -6,23 +6,23 @@ export interface GroupedOccurrences {
   occurrences: EvenementOccurrence[]
 }
 
-export function groupOccurrencesByDay(
-  occurrences: EvenementOccurrence[],
-): GroupedOccurrences[] {
+export function groupOccurrencesByDay(occurrences: EvenementOccurrence[]): GroupedOccurrences[] {
   const groups = new Map<string, GroupedOccurrences>()
 
   for (const occurrence of occurrences) {
     const d = occurrence.dateDebut
-    const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    const dateKey = `${String(d.getFullYear())}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
-    if (!groups.has(dateKey)) {
-      groups.set(dateKey, {
+    let group = groups.get(dateKey)
+    if (!group) {
+      group = {
         dateKey,
         date: new Date(d.getFullYear(), d.getMonth(), d.getDate()),
         occurrences: [],
-      })
+      }
+      groups.set(dateKey, group)
     }
-    groups.get(dateKey)!.occurrences.push(occurrence)
+    group.occurrences.push(occurrence)
   }
 
   // Convert map to array and sort by date

@@ -17,6 +17,7 @@ import { VieParoisse } from './collections/VieParoisse'
 import { AelfCache } from './collections/AelfCache'
 import { Homelies } from './collections/Homelies'
 import { Evenements } from './collections/Evenements'
+import { Inscriptions } from './collections/Inscriptions'
 import { IntentionsPriere } from './collections/IntentionsPriere'
 import { Branding } from './globals/Branding'
 import { LegalTexts } from './globals/LegalTexts'
@@ -57,6 +58,7 @@ export default buildConfig({
     Homelies,
     IntentionsPriere,
     Evenements,
+    Inscriptions,
   ],
   globals: [Settings, Branding, LegalTexts, BadwordList],
 

@@ -59,91 +59,95 @@ export type SupportedTimezones =
   | 'Pacific/Guam'
   | 'Pacific/Noumea'
   | 'Pacific/Auckland'
-  | 'Pacific/Fiji';
+  | 'Pacific/Fiji'
 
 export interface Config {
   auth: {
-    utilisateurs: UtilisateurAuthOperations;
-  };
-  blocks: {};
+    utilisateurs: UtilisateurAuthOperations
+  }
+  blocks: {}
   collections: {
-    utilisateurs: Utilisateur;
-    medias: Media;
-    paroisses: Paroisse;
-    'vie-paroisse': VieParoisse;
-    annonces: Annonce;
-    'moderation-tickets': ModerationTicket;
-    'audit-logs': AuditLog;
-    'aelf-cache': AelfCache;
-    homelies: Homelie;
-    'intentions-priere': IntentionsPriere;
-    evenements: Evenement;
-    'payload-kv': PayloadKv;
-    'payload-locked-documents': PayloadLockedDocument;
-    'payload-preferences': PayloadPreference;
-    'payload-migrations': PayloadMigration;
-  };
-  collectionsJoins: {};
+    utilisateurs: Utilisateur
+    medias: Media
+    paroisses: Paroisse
+    'vie-paroisse': VieParoisse
+    annonces: Annonce
+    'moderation-tickets': ModerationTicket
+    'audit-logs': AuditLog
+    'aelf-cache': AelfCache
+    homelies: Homelie
+    'intentions-priere': IntentionsPriere
+    evenements: Evenement
+    inscriptions: Inscription
+    'payload-kv': PayloadKv
+    'payload-locked-documents': PayloadLockedDocument
+    'payload-preferences': PayloadPreference
+    'payload-migrations': PayloadMigration
+  }
+  collectionsJoins: {}
   collectionsSelect: {
-    utilisateurs: UtilisateursSelect<false> | UtilisateursSelect<true>;
-    medias: MediasSelect<false> | MediasSelect<true>;
-    paroisses: ParoissesSelect<false> | ParoissesSelect<true>;
-    'vie-paroisse': VieParoisseSelect<false> | VieParoisseSelect<true>;
-    annonces: AnnoncesSelect<false> | AnnoncesSelect<true>;
-    'moderation-tickets': ModerationTicketsSelect<false> | ModerationTicketsSelect<true>;
-    'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
-    'aelf-cache': AelfCacheSelect<false> | AelfCacheSelect<true>;
-    homelies: HomeliesSelect<false> | HomeliesSelect<true>;
-    'intentions-priere': IntentionsPriereSelect<false> | IntentionsPriereSelect<true>;
-    evenements: EvenementsSelect<false> | EvenementsSelect<true>;
-    'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
-    'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
-    'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
-    'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
-  };
+    utilisateurs: UtilisateursSelect<false> | UtilisateursSelect<true>
+    medias: MediasSelect<false> | MediasSelect<true>
+    paroisses: ParoissesSelect<false> | ParoissesSelect<true>
+    'vie-paroisse': VieParoisseSelect<false> | VieParoisseSelect<true>
+    annonces: AnnoncesSelect<false> | AnnoncesSelect<true>
+    'moderation-tickets': ModerationTicketsSelect<false> | ModerationTicketsSelect<true>
+    'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>
+    'aelf-cache': AelfCacheSelect<false> | AelfCacheSelect<true>
+    homelies: HomeliesSelect<false> | HomeliesSelect<true>
+    'intentions-priere': IntentionsPriereSelect<false> | IntentionsPriereSelect<true>
+    evenements: EvenementsSelect<false> | EvenementsSelect<true>
+    inscriptions: InscriptionsSelect<false> | InscriptionsSelect<true>
+    'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>
+    'payload-locked-documents':
+      | PayloadLockedDocumentsSelect<false>
+      | PayloadLockedDocumentsSelect<true>
+    'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>
+    'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>
+  }
   db: {
-    defaultIDType: number;
-  };
-  fallbackLocale: null;
+    defaultIDType: number
+  }
+  fallbackLocale: null
   globals: {
-    settings: Setting;
-    branding: Branding;
-    'legal-texts': LegalText;
-    'bad-word-list': BadWordList;
-  };
+    settings: Setting
+    branding: Branding
+    'legal-texts': LegalText
+    'bad-word-list': BadWordList
+  }
   globalsSelect: {
-    settings: SettingsSelect<false> | SettingsSelect<true>;
-    branding: BrandingSelect<false> | BrandingSelect<true>;
-    'legal-texts': LegalTextsSelect<false> | LegalTextsSelect<true>;
-    'bad-word-list': BadWordListSelect<false> | BadWordListSelect<true>;
-  };
-  locale: null;
+    settings: SettingsSelect<false> | SettingsSelect<true>
+    branding: BrandingSelect<false> | BrandingSelect<true>
+    'legal-texts': LegalTextsSelect<false> | LegalTextsSelect<true>
+    'bad-word-list': BadWordListSelect<false> | BadWordListSelect<true>
+  }
+  locale: null
   widgets: {
-    collections: CollectionsWidget;
-  };
-  user: Utilisateur;
+    collections: CollectionsWidget
+  }
+  user: Utilisateur
   jobs: {
-    tasks: unknown;
-    workflows: unknown;
-  };
+    tasks: unknown
+    workflows: unknown
+  }
 }
 export interface UtilisateurAuthOperations {
   forgotPassword: {
-    email: string;
-    password: string;
-  };
+    email: string
+    password: string
+  }
   login: {
-    email: string;
-    password: string;
-  };
+    email: string
+    password: string
+  }
   registerFirstUser: {
-    email: string;
-    password: string;
-  };
+    email: string
+    password: string
+  }
   unlock: {
-    email: string;
-    password: string;
-  };
+    email: string
+    password: string
+  }
 }
 /**
  * Comptes utilisateurs (bridge Supabase). RBAC + access control multi-paroisse.
@@ -152,70 +156,76 @@ export interface UtilisateurAuthOperations {
  * via the `definition` "utilisateurs".
  */
 export interface Utilisateur {
-  id: number;
+  id: number
   /**
    * UUID Supabase auth.users.id — ne pas modifier.
    */
-  supabase_uid: string;
+  supabase_uid: string
   /**
    * Email source = Supabase. Modifier via flow Supabase dédié (changeEmail).
    */
-  email: string;
-  nom: string;
+  email: string
+  nom: string
   /**
    * Sera converti en relation → medias en story 1.8/1.9 (cf. deferred-work).
    */
-  photoUrl?: string | null;
+  photoUrl?: string | null
   /**
    * Si pas de photo perso, slug de l'avatar saint (story 6.2).
    */
-  photoSaintSlug?: string | null;
-  paroisse?: (number | null) | Paroisse;
-  role: 'super-admin' | 'pretre' | 'contributeur' | 'moderateur' | 'utilisateur-verifie' | 'utilisateur';
+  photoSaintSlug?: string | null
+  paroisse?: (number | null) | Paroisse
+  role:
+    | 'super-admin'
+    | 'pretre'
+    | 'contributeur'
+    | 'moderateur'
+    | 'utilisateur-verifie'
+    | 'utilisateur'
   /**
    * Paroisses sur lesquelles ce contributeur peut publier.
    */
-  paroissesContrib?: (number | Paroisse)[] | null;
-  bio?: string | null;
+  paroissesContrib?: (number | Paroisse)[] | null
+  bio?: string | null
   champsCustom?:
     | {
-        [k: string]: unknown;
+        [k: string]: unknown
       }
     | unknown[]
     | string
     | number
     | boolean
-    | null;
-  verifie?: boolean | null;
+    | null
+  verifie?: boolean | null
   /**
    * Géré par story 5.1 (Web Push). Non affiché en admin.
    */
   pushSubscription?:
     | {
-        [k: string]: unknown;
+        [k: string]: unknown
       }
     | unknown[]
     | string
     | number
     | boolean
-    | null;
+    | null
   notifPrefs?:
     | {
-        [k: string]: unknown;
+        [k: string]: unknown
       }
     | unknown[]
     | string
     | number
     | boolean
-    | null;
-  emailDigestOptIn?: boolean | null;
-  acceptedCguVersion?: string | null;
-  acceptedConfidentialiteVersion?: string | null;
-  archived?: boolean | null;
-  archivedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  collection: 'utilisateurs';
+    | null
+  emailDigestOptIn?: boolean | null
+  acceptedCguVersion?: string | null
+  acceptedConfidentialiteVersion?: string | null
+  archived?: boolean | null
+  archivedAt?: string | null
+  updatedAt: string
+  createdAt: string
+  collection: 'utilisateurs'
 }
 /**
  * Les 5 paroisses du pôle Nîmes Sud-Ouest. Suppression désactivée (intégrité référentielle).
@@ -224,78 +234,78 @@ export interface Utilisateur {
  * via the `definition` "paroisses".
  */
 export interface Paroisse {
-  id: number;
-  nom: string;
+  id: number
+  nom: string
   /**
    * Nom court pour les pilules du sélecteur (ex: "Bethléem"). Optionnel — fallback sur nom.
    */
-  nomCourt?: string | null;
+  nomCourt?: string | null
   /**
    * Identifiant kebab-case (ex: bethleem). Non modifiable après création.
    */
-  slug: string;
-  adresse?: string | null;
-  telephone?: string | null;
-  email?: string | null;
+  slug: string
+  adresse?: string | null
+  telephone?: string | null
+  email?: string | null
   /**
    * Sera converti en relation → medias en story 1.8/1.9 (cf. deferred-work).
    */
-  photoCouvUrl?: string | null;
+  photoCouvUrl?: string | null
   /**
    * Couleur identitaire (hex #RRGGBB).
    */
-  couleur?: string | null;
+  couleur?: string | null
   /**
    * Forme : { samedi?: "HH:MM", dimanche?: "HH:MM", semaine: [{jour, heure}] }
    */
   horairesEte?:
     | {
-        [k: string]: unknown;
+        [k: string]: unknown
       }
     | unknown[]
     | string
     | number
     | boolean
-    | null;
+    | null
   horairesHiver?:
     | {
-        [k: string]: unknown;
+        [k: string]: unknown
       }
     | unknown[]
     | string
     | number
     | boolean
-    | null;
-  horairesActifs?: ('ete' | 'hiver') | null;
-  adoration?: string | null;
-  confession?: string | null;
-  chapelet?: string | null;
+    | null
+  horairesActifs?: ('ete' | 'hiver') | null
+  adoration?: string | null
+  confession?: string | null
+  chapelet?: string | null
   coordonneesGps?: {
-    lat?: number | null;
-    lng?: number | null;
-  };
+    lat?: number | null
+    lng?: number | null
+  }
   description?: {
     root: {
-      type: string;
+      type: string
       children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  couleurLiturgiqueIfPrincipale?: boolean | null;
+        type: any
+        version: number
+        [k: string]: unknown
+      }[]
+      direction: ('ltr' | 'rtl') | null
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+      indent: number
+      version: number
+    }
+    [k: string]: unknown
+  } | null
+  couleurLiturgiqueIfPrincipale?: boolean | null
   /**
    * Ordre dans le sélecteur de paroisse.
    */
-  ordreAffichage?: number | null;
-  updatedAt: string;
-  createdAt: string;
+  ordreAffichage?: number | null
+  updatedAt: string
+  createdAt: string
 }
 /**
  * Médias (images, audio homélies, PDF). Stockés sur Supabase Storage, servis via CDN.
@@ -304,12 +314,12 @@ export interface Paroisse {
  * via the `definition` "medias".
  */
 export interface Media {
-  id: number;
+  id: number
   /**
    * Description accessibilité (WCAG AAA). Décrire le contenu visuel pour les lecteurs d'écran.
    */
-  alt: string;
-  caption?: string | null;
+  alt: string
+  caption?: string | null
   category:
     | 'image-annonce'
     | 'image-evenement'
@@ -317,69 +327,69 @@ export interface Media {
     | 'pdf-groupe'
     | 'photo-paroisse'
     | 'photo-vie-paroisse'
-    | 'autre';
+    | 'autre'
   /**
    * Rattachement paroisse (utile pour quotas + access control multi-paroisse).
    */
-  paroisse?: (number | null) | Paroisse;
+  paroisse?: (number | null) | Paroisse
   /**
    * Auto-rempli depuis req.user au upload.
    */
-  uploadedBy?: (number | null) | Utilisateur;
-  uploadedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
+  uploadedBy?: (number | null) | Utilisateur
+  uploadedAt?: string | null
+  updatedAt: string
+  createdAt: string
+  url?: string | null
+  thumbnailURL?: string | null
+  filename?: string | null
+  mimeType?: string | null
+  filesize?: number | null
+  width?: number | null
+  height?: number | null
+  focalX?: number | null
+  focalY?: number | null
   sizes?: {
     thumbnail?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
+      url?: string | null
+      width?: number | null
+      height?: number | null
+      mimeType?: string | null
+      filesize?: number | null
+      filename?: string | null
+    }
     card?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
+      url?: string | null
+      width?: number | null
+      height?: number | null
+      mimeType?: string | null
+      filesize?: number | null
+      filename?: string | null
+    }
     feature?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
+      url?: string | null
+      width?: number | null
+      height?: number | null
+      mimeType?: string | null
+      filesize?: number | null
+      filename?: string | null
+    }
     hero?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
+      url?: string | null
+      width?: number | null
+      height?: number | null
+      mimeType?: string | null
+      filesize?: number | null
+      filename?: string | null
+    }
     og?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-  };
+      url?: string | null
+      width?: number | null
+      height?: number | null
+      mimeType?: string | null
+      filesize?: number | null
+      filename?: string | null
+    }
+  }
 }
 /**
  * Décès, mariages et baptêmes des paroissiens.
@@ -388,57 +398,57 @@ export interface Media {
  * via the `definition` "vie-paroisse".
  */
 export interface VieParoisse {
-  id: number;
-  type: 'deces' | 'mariage' | 'bapteme';
-  statut: 'draft' | 'published';
+  id: number
+  type: 'deces' | 'mariage' | 'bapteme'
+  statut: 'draft' | 'published'
   /**
    * Auto-généré : <type>-<nom>-<année>
    */
-  slug?: string | null;
+  slug?: string | null
   /**
    * Défunt·e, marié·e principal·e ou baptisé·e
    */
-  nomPrincipal: string;
+  nomPrincipal: string
   /**
    * Nom du/de la second·e marié·e
    */
-  nomSecondaire?: string | null;
-  dateEvenement: string;
-  paroisse: number | Paroisse;
-  pretre?: (number | null) | Utilisateur;
+  nomSecondaire?: string | null
+  dateEvenement: string
+  paroisse: number | Paroisse
+  pretre?: (number | null) | Utilisateur
   /**
    * Texte court (300 caractères max recommandé)
    */
   description?: {
     root: {
-      type: string;
+      type: string
       children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  photo?: (number | null) | Media;
+        type: any
+        version: number
+        [k: string]: unknown
+      }[]
+      direction: ('ltr' | 'rtl') | null
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+      indent: number
+      version: number
+    }
+    [k: string]: unknown
+  } | null
+  photo?: (number | null) | Media
   /**
    * ⚠️ RGPD — Sans cet accord, la photo ne sera jamais visible publiquement même si elle est uploadée.
    */
-  consentementPhoto?: boolean | null;
+  consentementPhoto?: boolean | null
   /**
    * ⚠️ RGPD — Si décoché, seul le prénom et l'initiale du nom seront affichés (ex. "Marie D.").
    */
-  consentementPublication?: boolean | null;
+  consentementPublication?: boolean | null
   /**
    * Générés automatiquement par les validations du système.
    */
-  commentairesInternes?: string | null;
-  updatedAt: string;
-  createdAt: string;
+  commentairesInternes?: string | null
+  updatedAt: string
+  createdAt: string
 }
 /**
  * Annonces paroissiales — workflow draft → review → published.
@@ -447,55 +457,55 @@ export interface VieParoisse {
  * via the `definition` "annonces".
  */
 export interface Annonce {
-  id: number;
-  titre: string;
+  id: number
+  titre: string
   /**
    * Généré automatiquement depuis le titre.
    */
-  slug?: string | null;
+  slug?: string | null
   contenu: {
     root: {
-      type: string;
+      type: string
       children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
+        type: any
+        version: number
+        [k: string]: unknown
+      }[]
+      direction: ('ltr' | 'rtl') | null
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+      indent: number
+      version: number
+    }
+    [k: string]: unknown
+  }
   /**
    * Calculé automatiquement depuis le contenu. Non modifiable.
    */
-  extrait?: string | null;
-  paroisse: number | Paroisse;
-  categorie: 'annonce' | 'evenement' | 'besoin' | 'offre' | 'urgence';
-  statut: 'draft' | 'review' | 'published' | 'archived';
+  extrait?: string | null
+  paroisse: number | Paroisse
+  categorie: 'annonce' | 'evenement' | 'besoin' | 'offre' | 'urgence'
+  statut: 'draft' | 'review' | 'published' | 'archived'
   /**
    * Raison du refus (visible uniquement par modérateurs/prêtres/admins).
    */
-  commentaireModeration?: string | null;
+  commentaireModeration?: string | null
   /**
    * Auto-assigné à la première publication. Immuable ensuite.
    */
-  publishedAt?: string | null;
-  photo?: (number | null) | Media;
-  lienExterne?: string | null;
+  publishedAt?: string | null
+  photo?: (number | null) | Media
+  lienExterne?: string | null
   /**
    * Passée cette date, l'annonce disparaît du feed public.
    */
-  dateExpiration?: string | null;
+  dateExpiration?: string | null
   /**
    * Assigné automatiquement au créateur.
    */
-  auteur?: (number | null) | Utilisateur;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
+  auteur?: (number | null) | Utilisateur
+  updatedAt: string
+  createdAt: string
+  _status?: ('draft' | 'published') | null
 }
 /**
  * Signalements déposés par les utilisateurs. Triés par date décroissante.
@@ -504,26 +514,26 @@ export interface Annonce {
  * via the `definition` "moderation-tickets".
  */
 export interface ModerationTicket {
-  id: number;
-  type: 'commentaire' | 'annonce';
+  id: number
+  type: 'commentaire' | 'annonce'
   /**
    * ID de l'annonce (Payload int) ou ID du commentaire (Supabase UUID)
    */
-  targetId: string;
-  motif: 'inapproprie' | 'spam' | 'hors_sujet' | 'faux_profil' | 'autre';
-  details?: string | null;
-  signalePar: number | Utilisateur;
-  statut: 'en_attente' | 'en_traitement' | 'resolu' | 'rejete';
+  targetId: string
+  motif: 'inapproprie' | 'spam' | 'hors_sujet' | 'faux_profil' | 'autre'
+  details?: string | null
+  signalePar: number | Utilisateur
+  statut: 'en_attente' | 'en_traitement' | 'resolu' | 'rejete'
   /**
    * Visible uniquement par les modérateurs. Envoyé à l'auteur du signalement si résolu/rejeté.
    */
-  noteModerateur?: string | null;
+  noteModerateur?: string | null
   /**
    * Auto-assigné au premier modérateur qui prend en charge le ticket.
    */
-  traitePar?: (number | null) | Utilisateur;
-  updatedAt: string;
-  createdAt: string;
+  traitePar?: (number | null) | Utilisateur
+  updatedAt: string
+  createdAt: string
 }
 /**
  * Journal immuable des transitions de statut (lecture super-admin uniquement).
@@ -532,47 +542,47 @@ export interface ModerationTicket {
  * via the `definition` "audit-logs".
  */
 export interface AuditLog {
-  id: number;
-  userId: string;
-  action: string;
-  targetType: string;
-  targetId: string;
+  id: number
+  userId: string
+  action: string
+  targetType: string
+  targetId: string
   payloadDiff:
     | {
-        [k: string]: unknown;
+        [k: string]: unknown
       }
     | unknown[]
     | string
     | number
     | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
+    | null
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "aelf-cache".
  */
 export interface AelfCache {
-  id: number;
+  id: number
   /**
    * Date au format YYYY-MM-DD
    */
-  date: string;
+  date: string
   /**
    * Réponse JSON complète de l'API AELF
    */
   donnees:
     | {
-        [k: string]: unknown;
+        [k: string]: unknown
       }
     | unknown[]
     | string
     | number
     | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
+    | null
+  updatedAt: string
+  createdAt: string
 }
 /**
  * Homélies enregistrées (audio + transcription).
@@ -581,33 +591,33 @@ export interface AelfCache {
  * via the `definition` "homelies".
  */
 export interface Homelie {
-  id: number;
-  titre: string;
+  id: number
+  titre: string
   /**
    * Généré automatiquement depuis la date et le titre.
    */
-  slug?: string | null;
-  pretre: string;
-  paroisse: number | Paroisse;
-  date: string;
-  audio: number | Media;
+  slug?: string | null
+  pretre: string
+  paroisse: number | Paroisse
+  date: string
+  audio: number | Media
   transcript?: {
     root: {
-      type: string;
+      type: string
       children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  updatedAt: string;
-  createdAt: string;
+        type: any
+        version: number
+        [k: string]: unknown
+      }[]
+      direction: ('ltr' | 'rtl') | null
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+      indent: number
+      version: number
+    }
+    [k: string]: unknown
+  } | null
+  updatedAt: string
+  createdAt: string
 }
 /**
  * Intentions de prière soumises par la communauté. Validation requise avant affichage.
@@ -616,55 +626,55 @@ export interface Homelie {
  * via the `definition` "intentions-priere".
  */
 export interface IntentionsPriere {
-  id: number;
-  texte: string;
-  anonyme?: boolean | null;
-  prenom?: string | null;
-  statut: 'pending' | 'approved' | 'rejected';
+  id: number
+  texte: string
+  anonyme?: boolean | null
+  prenom?: string | null
+  statut: 'pending' | 'approved' | 'rejected'
   /**
    * Coché automatiquement si des mots inappropriés sont détectés lors de la soumission.
    */
-  flaggedForModeration?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
+  flaggedForModeration?: boolean | null
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "evenements".
  */
 export interface Evenement {
-  id: number;
-  titre: string;
-  slug?: string | null;
+  id: number
+  titre: string
+  slug?: string | null
   description?: {
     root: {
-      type: string;
+      type: string
       children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  dateDebut: string;
-  dateFin?: string | null;
+        type: any
+        version: number
+        [k: string]: unknown
+      }[]
+      direction: ('ltr' | 'rtl') | null
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+      indent: number
+      version: number
+    }
+    [k: string]: unknown
+  } | null
+  dateDebut: string
+  dateFin?: string | null
   /**
    * Règle de récurrence RFC 5545 (sans préfixe RRULE:). Ex: FREQ=WEEKLY;BYDAY=MO,WE,FR — Laisser vide pour un événement ponctuel.
    */
-  rrule?: string | null;
-  paroisses: (number | Paroisse)[];
-  lieu?: string | null;
+  rrule?: string | null
+  paroisses: (number | Paroisse)[]
+  lieu?: string | null
   lieuGps?: {
-    lat?: number | null;
-    lng?: number | null;
-  };
-  places?: number | null;
-  inscriptionActive?: boolean | null;
+    lat?: number | null
+    lng?: number | null
+  }
+  places?: number | null
+  inscriptionActive?: boolean | null
   categorie:
     | 'messe'
     | 'catechese'
@@ -674,7 +684,7 @@ export interface Evenement {
     | 'concert'
     | 'formation'
     | 'adoration'
-    | 'autre';
+    | 'autre'
   categorieSpeciale?:
     | (
         | 'premier-vendredi-nde'
@@ -683,439 +693,470 @@ export interface Evenement {
         | 'procession-corpus-christi'
         | 'semaine-sainte'
       )
-    | null;
-  image?: (number | null) | Media;
-  wpSynced?: boolean | null;
-  wpPostId?: number | null;
-  statut?: ('draft' | 'published' | 'annule') | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
+    | null
+  image?: (number | null) | Media
+  wpSynced?: boolean | null
+  wpPostId?: number | null
+  statut?: ('draft' | 'published' | 'annule') | null
+  updatedAt: string
+  createdAt: string
+  _status?: ('draft' | 'published') | null
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inscriptions".
+ */
+export interface Inscription {
+  id: number
+  evenement: number | Evenement
+  utilisateur: number | Utilisateur
+  adultes: number
+  enfants?: number | null
+  statut?: ('active' | 'annulee') | null
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: number;
-  key: string;
+  id: number
+  key: string
   data:
     | {
-        [k: string]: unknown;
+        [k: string]: unknown
       }
     | unknown[]
     | string
     | number
     | boolean
-    | null;
+    | null
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: number;
+  id: number
   document?:
     | ({
-        relationTo: 'utilisateurs';
-        value: number | Utilisateur;
+        relationTo: 'utilisateurs'
+        value: number | Utilisateur
       } | null)
     | ({
-        relationTo: 'medias';
-        value: number | Media;
+        relationTo: 'medias'
+        value: number | Media
       } | null)
     | ({
-        relationTo: 'paroisses';
-        value: number | Paroisse;
+        relationTo: 'paroisses'
+        value: number | Paroisse
       } | null)
     | ({
-        relationTo: 'vie-paroisse';
-        value: number | VieParoisse;
+        relationTo: 'vie-paroisse'
+        value: number | VieParoisse
       } | null)
     | ({
-        relationTo: 'annonces';
-        value: number | Annonce;
+        relationTo: 'annonces'
+        value: number | Annonce
       } | null)
     | ({
-        relationTo: 'moderation-tickets';
-        value: number | ModerationTicket;
+        relationTo: 'moderation-tickets'
+        value: number | ModerationTicket
       } | null)
     | ({
-        relationTo: 'audit-logs';
-        value: number | AuditLog;
+        relationTo: 'audit-logs'
+        value: number | AuditLog
       } | null)
     | ({
-        relationTo: 'aelf-cache';
-        value: number | AelfCache;
+        relationTo: 'aelf-cache'
+        value: number | AelfCache
       } | null)
     | ({
-        relationTo: 'homelies';
-        value: number | Homelie;
+        relationTo: 'homelies'
+        value: number | Homelie
       } | null)
     | ({
-        relationTo: 'intentions-priere';
-        value: number | IntentionsPriere;
+        relationTo: 'intentions-priere'
+        value: number | IntentionsPriere
       } | null)
     | ({
-        relationTo: 'evenements';
-        value: number | Evenement;
-      } | null);
-  globalSlug?: string | null;
+        relationTo: 'evenements'
+        value: number | Evenement
+      } | null)
+    | ({
+        relationTo: 'inscriptions'
+        value: number | Inscription
+      } | null)
+  globalSlug?: string | null
   user: {
-    relationTo: 'utilisateurs';
-    value: number | Utilisateur;
-  };
-  updatedAt: string;
-  createdAt: string;
+    relationTo: 'utilisateurs'
+    value: number | Utilisateur
+  }
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: number;
+  id: number
   user: {
-    relationTo: 'utilisateurs';
-    value: number | Utilisateur;
-  };
-  key?: string | null;
+    relationTo: 'utilisateurs'
+    value: number | Utilisateur
+  }
+  key?: string | null
   value?:
     | {
-        [k: string]: unknown;
+        [k: string]: unknown
       }
     | unknown[]
     | string
     | number
     | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
+    | null
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: number;
-  name?: string | null;
-  batch?: number | null;
-  updatedAt: string;
-  createdAt: string;
+  id: number
+  name?: string | null
+  batch?: number | null
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "utilisateurs_select".
  */
 export interface UtilisateursSelect<T extends boolean = true> {
-  supabase_uid?: T;
-  email?: T;
-  nom?: T;
-  photoUrl?: T;
-  photoSaintSlug?: T;
-  paroisse?: T;
-  role?: T;
-  paroissesContrib?: T;
-  bio?: T;
-  champsCustom?: T;
-  verifie?: T;
-  pushSubscription?: T;
-  notifPrefs?: T;
-  emailDigestOptIn?: T;
-  acceptedCguVersion?: T;
-  acceptedConfidentialiteVersion?: T;
-  archived?: T;
-  archivedAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  supabase_uid?: T
+  email?: T
+  nom?: T
+  photoUrl?: T
+  photoSaintSlug?: T
+  paroisse?: T
+  role?: T
+  paroissesContrib?: T
+  bio?: T
+  champsCustom?: T
+  verifie?: T
+  pushSubscription?: T
+  notifPrefs?: T
+  emailDigestOptIn?: T
+  acceptedCguVersion?: T
+  acceptedConfidentialiteVersion?: T
+  archived?: T
+  archivedAt?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "medias_select".
  */
 export interface MediasSelect<T extends boolean = true> {
-  alt?: T;
-  caption?: T;
-  category?: T;
-  paroisse?: T;
-  uploadedBy?: T;
-  uploadedAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
+  alt?: T
+  caption?: T
+  category?: T
+  paroisse?: T
+  uploadedBy?: T
+  uploadedAt?: T
+  updatedAt?: T
+  createdAt?: T
+  url?: T
+  thumbnailURL?: T
+  filename?: T
+  mimeType?: T
+  filesize?: T
+  width?: T
+  height?: T
+  focalX?: T
+  focalY?: T
   sizes?:
     | T
     | {
         thumbnail?:
           | T
           | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
+              url?: T
+              width?: T
+              height?: T
+              mimeType?: T
+              filesize?: T
+              filename?: T
+            }
         card?:
           | T
           | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
+              url?: T
+              width?: T
+              height?: T
+              mimeType?: T
+              filesize?: T
+              filename?: T
+            }
         feature?:
           | T
           | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
+              url?: T
+              width?: T
+              height?: T
+              mimeType?: T
+              filesize?: T
+              filename?: T
+            }
         hero?:
           | T
           | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
+              url?: T
+              width?: T
+              height?: T
+              mimeType?: T
+              filesize?: T
+              filename?: T
+            }
         og?:
           | T
           | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
-            };
-      };
+              url?: T
+              width?: T
+              height?: T
+              mimeType?: T
+              filesize?: T
+              filename?: T
+            }
+      }
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "paroisses_select".
  */
 export interface ParoissesSelect<T extends boolean = true> {
-  nom?: T;
-  nomCourt?: T;
-  slug?: T;
-  adresse?: T;
-  telephone?: T;
-  email?: T;
-  photoCouvUrl?: T;
-  couleur?: T;
-  horairesEte?: T;
-  horairesHiver?: T;
-  horairesActifs?: T;
-  adoration?: T;
-  confession?: T;
-  chapelet?: T;
+  nom?: T
+  nomCourt?: T
+  slug?: T
+  adresse?: T
+  telephone?: T
+  email?: T
+  photoCouvUrl?: T
+  couleur?: T
+  horairesEte?: T
+  horairesHiver?: T
+  horairesActifs?: T
+  adoration?: T
+  confession?: T
+  chapelet?: T
   coordonneesGps?:
     | T
     | {
-        lat?: T;
-        lng?: T;
-      };
-  description?: T;
-  couleurLiturgiqueIfPrincipale?: T;
-  ordreAffichage?: T;
-  updatedAt?: T;
-  createdAt?: T;
+        lat?: T
+        lng?: T
+      }
+  description?: T
+  couleurLiturgiqueIfPrincipale?: T
+  ordreAffichage?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "vie-paroisse_select".
  */
 export interface VieParoisseSelect<T extends boolean = true> {
-  type?: T;
-  statut?: T;
-  slug?: T;
-  nomPrincipal?: T;
-  nomSecondaire?: T;
-  dateEvenement?: T;
-  paroisse?: T;
-  pretre?: T;
-  description?: T;
-  photo?: T;
-  consentementPhoto?: T;
-  consentementPublication?: T;
-  commentairesInternes?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  type?: T
+  statut?: T
+  slug?: T
+  nomPrincipal?: T
+  nomSecondaire?: T
+  dateEvenement?: T
+  paroisse?: T
+  pretre?: T
+  description?: T
+  photo?: T
+  consentementPhoto?: T
+  consentementPublication?: T
+  commentairesInternes?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "annonces_select".
  */
 export interface AnnoncesSelect<T extends boolean = true> {
-  titre?: T;
-  slug?: T;
-  contenu?: T;
-  extrait?: T;
-  paroisse?: T;
-  categorie?: T;
-  statut?: T;
-  commentaireModeration?: T;
-  publishedAt?: T;
-  photo?: T;
-  lienExterne?: T;
-  dateExpiration?: T;
-  auteur?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
+  titre?: T
+  slug?: T
+  contenu?: T
+  extrait?: T
+  paroisse?: T
+  categorie?: T
+  statut?: T
+  commentaireModeration?: T
+  publishedAt?: T
+  photo?: T
+  lienExterne?: T
+  dateExpiration?: T
+  auteur?: T
+  updatedAt?: T
+  createdAt?: T
+  _status?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "moderation-tickets_select".
  */
 export interface ModerationTicketsSelect<T extends boolean = true> {
-  type?: T;
-  targetId?: T;
-  motif?: T;
-  details?: T;
-  signalePar?: T;
-  statut?: T;
-  noteModerateur?: T;
-  traitePar?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  type?: T
+  targetId?: T
+  motif?: T
+  details?: T
+  signalePar?: T
+  statut?: T
+  noteModerateur?: T
+  traitePar?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "audit-logs_select".
  */
 export interface AuditLogsSelect<T extends boolean = true> {
-  userId?: T;
-  action?: T;
-  targetType?: T;
-  targetId?: T;
-  payloadDiff?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  userId?: T
+  action?: T
+  targetType?: T
+  targetId?: T
+  payloadDiff?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "aelf-cache_select".
  */
 export interface AelfCacheSelect<T extends boolean = true> {
-  date?: T;
-  donnees?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  date?: T
+  donnees?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "homelies_select".
  */
 export interface HomeliesSelect<T extends boolean = true> {
-  titre?: T;
-  slug?: T;
-  pretre?: T;
-  paroisse?: T;
-  date?: T;
-  audio?: T;
-  transcript?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  titre?: T
+  slug?: T
+  pretre?: T
+  paroisse?: T
+  date?: T
+  audio?: T
+  transcript?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "intentions-priere_select".
  */
 export interface IntentionsPriereSelect<T extends boolean = true> {
-  texte?: T;
-  anonyme?: T;
-  prenom?: T;
-  statut?: T;
-  flaggedForModeration?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  texte?: T
+  anonyme?: T
+  prenom?: T
+  statut?: T
+  flaggedForModeration?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "evenements_select".
  */
 export interface EvenementsSelect<T extends boolean = true> {
-  titre?: T;
-  slug?: T;
-  description?: T;
-  dateDebut?: T;
-  dateFin?: T;
-  rrule?: T;
-  paroisses?: T;
-  lieu?: T;
+  titre?: T
+  slug?: T
+  description?: T
+  dateDebut?: T
+  dateFin?: T
+  rrule?: T
+  paroisses?: T
+  lieu?: T
   lieuGps?:
     | T
     | {
-        lat?: T;
-        lng?: T;
-      };
-  places?: T;
-  inscriptionActive?: T;
-  categorie?: T;
-  categorieSpeciale?: T;
-  image?: T;
-  wpSynced?: T;
-  wpPostId?: T;
-  statut?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
+        lat?: T
+        lng?: T
+      }
+  places?: T
+  inscriptionActive?: T
+  categorie?: T
+  categorieSpeciale?: T
+  image?: T
+  wpSynced?: T
+  wpPostId?: T
+  statut?: T
+  updatedAt?: T
+  createdAt?: T
+  _status?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inscriptions_select".
+ */
+export interface InscriptionsSelect<T extends boolean = true> {
+  evenement?: T
+  utilisateur?: T
+  adultes?: T
+  enfants?: T
+  statut?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
-  key?: T;
-  data?: T;
+  key?: T
+  data?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents_select".
  */
 export interface PayloadLockedDocumentsSelect<T extends boolean = true> {
-  document?: T;
-  globalSlug?: T;
-  user?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  document?: T
+  globalSlug?: T
+  user?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-preferences_select".
  */
 export interface PayloadPreferencesSelect<T extends boolean = true> {
-  user?: T;
-  key?: T;
-  value?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  user?: T
+  key?: T
+  value?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-migrations_select".
  */
 export interface PayloadMigrationsSelect<T extends boolean = true> {
-  name?: T;
-  batch?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  name?: T
+  batch?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * Réglages globaux de l'application : paroisse par défaut, contacts d'urgence, URLs externes, maintenance.
@@ -1124,36 +1165,36 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  * via the `definition` "settings".
  */
 export interface Setting {
-  id: number;
+  id: number
   /**
    * Paroisse affichée par défaut aux visiteurs anonymes (par défaut : Bethléem une fois seedée).
    */
-  defaultParish?: (number | null) | Paroisse;
-  urgencyPhone?: string | null;
-  urgencyLabel?: string | null;
-  dpoContact?: string | null;
-  dioceseDonationsUrl?: string | null;
-  wpDioceseUrl?: string | null;
-  messesInfoUrl?: string | null;
-  aelfFallbackUrl?: string | null;
-  enableMaintenance?: boolean | null;
+  defaultParish?: (number | null) | Paroisse
+  urgencyPhone?: string | null
+  urgencyLabel?: string | null
+  dpoContact?: string | null
+  dioceseDonationsUrl?: string | null
+  wpDioceseUrl?: string | null
+  messesInfoUrl?: string | null
+  aelfFallbackUrl?: string | null
+  enableMaintenance?: boolean | null
   maintenanceMessage?: {
     root: {
-      type: string;
+      type: string
       children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
+        type: any
+        version: number
+        [k: string]: unknown
+      }[]
+      direction: ('ltr' | 'rtl') | null
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+      indent: number
+      version: number
+    }
+    [k: string]: unknown
+  } | null
+  updatedAt?: string | null
+  createdAt?: string | null
 }
 /**
  * Logos, icônes, image Open Graph par défaut, surcharges couleurs et nom d'app.
@@ -1162,30 +1203,30 @@ export interface Setting {
  * via the `definition` "branding".
  */
 export interface Branding {
-  id: number;
+  id: number
   /**
    * Logo carré transparent. Sera converti en relation → medias en story 1.8.
    */
-  logoMainUrl?: string | null;
+  logoMainUrl?: string | null
   /**
    * Variante footer (peut être identique au principal).
    */
-  logoFooterUrl?: string | null;
+  logoFooterUrl?: string | null
   /**
    * SVG source pour la génération des icônes PWA (story 1.12).
    */
-  appIconSvgUrl?: string | null;
-  ogDefaultImageUrl?: string | null;
+  appIconSvgUrl?: string | null
+  ogDefaultImageUrl?: string | null
   /**
    * Optionnel. Si vide, utilise design.md (#7A9E7E). Format attendu : #RRGGBB.
    */
-  colorPrimaryOverride?: string | null;
-  colorAccentOverride?: string | null;
-  appName?: string | null;
-  appShortName?: string | null;
-  metaDescription?: string | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
+  colorPrimaryOverride?: string | null
+  colorAccentOverride?: string | null
+  appName?: string | null
+  appShortName?: string | null
+  metaDescription?: string | null
+  updatedAt?: string | null
+  createdAt?: string | null
 }
 /**
  * Mentions légales, CGU, confidentialité. Un changement de version déclenche la ré-acceptation utilisateur.
@@ -1194,61 +1235,61 @@ export interface Branding {
  * via the `definition` "legal-texts".
  */
 export interface LegalText {
-  id: number;
+  id: number
   mentionsLegales?: {
     root: {
-      type: string;
+      type: string
       children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  mentionsLegalesVersion?: string | null;
+        type: any
+        version: number
+        [k: string]: unknown
+      }[]
+      direction: ('ltr' | 'rtl') | null
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+      indent: number
+      version: number
+    }
+    [k: string]: unknown
+  } | null
+  mentionsLegalesVersion?: string | null
   cgu?: {
     root: {
-      type: string;
+      type: string
       children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  cguVersion?: string | null;
+        type: any
+        version: number
+        [k: string]: unknown
+      }[]
+      direction: ('ltr' | 'rtl') | null
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+      indent: number
+      version: number
+    }
+    [k: string]: unknown
+  } | null
+  cguVersion?: string | null
   confidentialite?: {
     root: {
-      type: string;
+      type: string
       children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  confidentialiteVersion?: string | null;
+        type: any
+        version: number
+        [k: string]: unknown
+      }[]
+      direction: ('ltr' | 'rtl') | null
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+      indent: number
+      version: number
+    }
+    [k: string]: unknown
+  } | null
+  confidentialiteVersion?: string | null
   /**
    * Positionné automatiquement par hook beforeChange quand une version change. Consommé par story 9.7 (front).
    */
-  requireReacceptance?: boolean | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
+  requireReacceptance?: boolean | null
+  updatedAt?: string | null
+  createdAt?: string | null
 }
 /**
  * Configuration du filtre automatique de mots interdits pour les commentaires et annonces.
@@ -1257,91 +1298,91 @@ export interface LegalText {
  * via the `definition` "bad-word-list".
  */
 export interface BadWordList {
-  id: number;
+  id: number
   /**
    * Si décoché, les contenus ne seront plus passés par le filtre de mots interdits.
    */
-  actif?: boolean | null;
+  actif?: boolean | null
   /**
    * Chaque mot sera testé avec toutes ses variantes (accents, espaces). Utilisez des mots au singulier, en minuscules.
    */
   mots?:
     | {
-        mot: string;
-        id?: string | null;
+        mot: string
+        id?: string | null
       }[]
-    | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
+    | null
+  updatedAt?: string | null
+  createdAt?: string | null
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "settings_select".
  */
 export interface SettingsSelect<T extends boolean = true> {
-  defaultParish?: T;
-  urgencyPhone?: T;
-  urgencyLabel?: T;
-  dpoContact?: T;
-  dioceseDonationsUrl?: T;
-  wpDioceseUrl?: T;
-  messesInfoUrl?: T;
-  aelfFallbackUrl?: T;
-  enableMaintenance?: T;
-  maintenanceMessage?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+  defaultParish?: T
+  urgencyPhone?: T
+  urgencyLabel?: T
+  dpoContact?: T
+  dioceseDonationsUrl?: T
+  wpDioceseUrl?: T
+  messesInfoUrl?: T
+  aelfFallbackUrl?: T
+  enableMaintenance?: T
+  maintenanceMessage?: T
+  updatedAt?: T
+  createdAt?: T
+  globalType?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "branding_select".
  */
 export interface BrandingSelect<T extends boolean = true> {
-  logoMainUrl?: T;
-  logoFooterUrl?: T;
-  appIconSvgUrl?: T;
-  ogDefaultImageUrl?: T;
-  colorPrimaryOverride?: T;
-  colorAccentOverride?: T;
-  appName?: T;
-  appShortName?: T;
-  metaDescription?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+  logoMainUrl?: T
+  logoFooterUrl?: T
+  appIconSvgUrl?: T
+  ogDefaultImageUrl?: T
+  colorPrimaryOverride?: T
+  colorAccentOverride?: T
+  appName?: T
+  appShortName?: T
+  metaDescription?: T
+  updatedAt?: T
+  createdAt?: T
+  globalType?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "legal-texts_select".
  */
 export interface LegalTextsSelect<T extends boolean = true> {
-  mentionsLegales?: T;
-  mentionsLegalesVersion?: T;
-  cgu?: T;
-  cguVersion?: T;
-  confidentialite?: T;
-  confidentialiteVersion?: T;
-  requireReacceptance?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+  mentionsLegales?: T
+  mentionsLegalesVersion?: T
+  cgu?: T
+  cguVersion?: T
+  confidentialite?: T
+  confidentialiteVersion?: T
+  requireReacceptance?: T
+  updatedAt?: T
+  createdAt?: T
+  globalType?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "bad-word-list_select".
  */
 export interface BadWordListSelect<T extends boolean = true> {
-  actif?: T;
+  actif?: T
   mots?:
     | T
     | {
-        mot?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+        mot?: T
+        id?: T
+      }
+  updatedAt?: T
+  createdAt?: T
+  globalType?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1349,18 +1390,17 @@ export interface BadWordListSelect<T extends boolean = true> {
  */
 export interface CollectionsWidget {
   data?: {
-    [k: string]: unknown;
-  };
-  width: 'full';
+    [k: string]: unknown
+  }
+  width: 'full'
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "auth".
  */
 export interface Auth {
-  [k: string]: unknown;
+  [k: string]: unknown
 }
-
 
 declare module 'payload' {
   export interface GeneratedTypes extends Config {}

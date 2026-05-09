@@ -28,6 +28,7 @@ const eslintConfig = [
       'node_modules/**',
       '.next/**',
       'out/**',
+      '.vercel/**',
       'build/**',
       'coverage/**',
       'playwright-report/**',

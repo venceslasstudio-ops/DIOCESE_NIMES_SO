@@ -13,6 +13,7 @@ import * as migration_20260508_053449_homelies_collection from './20260508_05344
 import * as migration_20260508_054156_intentions_priere_col from './20260508_054156_intentions_priere_col'
 import * as migration_20260508_145925_paroisses_nom_court from './20260508_145925_paroisses_nom_court'
 import * as migration_20260508_232839_evenements_collection from './20260508_232839_evenements_collection'
+import * as migration_20260509_002721_inscriptions_collection from './20260509_002721_inscriptions_collection'
 
 export const migrations = [
   {
@@ -89,5 +90,10 @@ export const migrations = [
     up: migration_20260508_232839_evenements_collection.up,
     down: migration_20260508_232839_evenements_collection.down,
     name: '20260508_232839_evenements_collection',
+  },
+  {
+    up: migration_20260509_002721_inscriptions_collection.up,
+    down: migration_20260509_002721_inscriptions_collection.down,
+    name: '20260509_002721_inscriptions_collection',
   },
 ]

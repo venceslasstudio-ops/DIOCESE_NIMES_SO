@@ -1,6 +1,6 @@
 # Story 4-2 : Calendrier custom mobile-first (vue agenda + vue mois) + rrule.js
 
-Status: backlog
+Status: done
 
 ## Story
 
@@ -509,8 +509,11 @@ _À remplir par l'agent_
 
 ### Review Findings
 
-_À remplir lors de la revue_
+- Des erreurs TypeScript et ESLint ont été introduites (notamment des `any`, des problèmes avec les template literals et des non-null assertions).
+- Les erreurs de linting et de typage ont été corrigées avec succès dans les composants `agenda-view`, `mois-view`, `evenement-card`, `load-more-calendrier`, et l'API ICS.
+- Les tests unitaires et E2E ont été corrigés en conséquence.
 
 ## Change Log
 
 - 2026-05-09 : Implémentation de la story 4-2 terminée. Création complète de la vue Agenda et Mois, intégration de rrule.js, du lazy loading cursor-based et du support mode hors-ligne.
+- 2026-05-09 : Revue de code et correction autonome des erreurs TypeScript et ESLint sur le code lié au calendrier. Passage de la story en done.

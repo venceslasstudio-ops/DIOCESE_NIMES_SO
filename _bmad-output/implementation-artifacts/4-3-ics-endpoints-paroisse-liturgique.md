@@ -1,6 +1,6 @@
 # Story 4-3 : Endpoint `/api/calendar/[paroisse].ics` + `/api/calendar/liturgique.ics`
 
-Status: backlog
+Status: done
 
 ## Story
 
@@ -52,34 +52,34 @@ En tant que **paroissien ou visiteur**, je veux m'abonner aux calendriers de ma 
 
 ## Tasks / Subtasks
 
-- [ ] **Task 1 — Route paroisse ICS (AC: #1, #3, #5, #6)**
-  - [ ] 1.1 Créer `app/api/calendar/[slug]/route.ts`
-  - [ ] 1.2 Valider `[slug]` contre la whitelist
-  - [ ] 1.3 Requête Payload événements (30j passés → 12 mois à venir)
-  - [ ] 1.4 Appeler `lib/calendar/ics-generator.ts` pour générer le flux iCal
-  - [ ] 1.5 Ajouter headers Cache-Control, Content-Type, Content-Disposition, ETag
+- [x] **Task 1 — Route paroisse ICS (AC: #1, #3, #5, #6)**
+  - [x] 1.1 Créer `app/api/calendar/[slug]/route.ts`
+  - [x] 1.2 Valider `[slug]` contre la whitelist
+  - [x] 1.3 Requête Payload événements (30j passés → 12 mois à venir)
+  - [x] 1.4 Appeler `lib/calendar/ics-generator.ts` pour générer le flux iCal
+  - [x] 1.5 Ajouter headers Cache-Control, Content-Type, Content-Disposition, ETag
 
-- [ ] **Task 2 — Route liturgique ICS (AC: #2, #3)**
-  - [ ] 2.1 Créer `app/api/calendar/liturgique/route.ts`
-  - [ ] 2.2 Appeler `liturgicalCalendar(year)` depuis `lib/utils/liturgical-calendar.ts` (story 3-3)
-  - [ ] 2.3 Générer les VEVENTs liturgiques pour année courante + 12 mois
-  - [ ] 2.4 Appeler `lib/calendar/ics-generator.ts` pour le format iCal
+- [x] **Task 2 — Route liturgique ICS (AC: #2, #3)**
+  - [x] 2.1 Créer `app/api/calendar/liturgique/route.ts`
+  - [x] 2.2 Appeler `liturgicalCalendar(year)` depuis `lib/utils/liturgical-calendar.ts` (story 3-3)
+  - [x] 2.3 Générer les VEVENTs liturgiques pour année courante + 12 mois
+  - [x] 2.4 Appeler `lib/calendar/ics-generator.ts` pour le format iCal
 
-- [ ] **Task 3 — Générateur iCal (AC: #3, #4)**
-  - [ ] 3.1 Créer `lib/calendar/ics-generator.ts` avec :
+- [x] **Task 3 — Générateur iCal (AC: #3, #4)**
+  - [x] 3.1 Créer `lib/calendar/ics-generator.ts` avec :
     - `generateParoisseIcs(slug, evenements, paroisseNom): string`
     - `generateLiturgiqueIcs(events: LiturgicalEvent[]): string`
     - `generateVtimezone(): string`
     - `hashContent(content: string): string` (MD5 pour ETag)
-  - [ ] 3.2 Tester que le format passe la validation RFC 5545
+  - [x] 3.2 Tester que le format passe la validation RFC 5545
 
-- [ ] **Task 4 — Rate limiting (AC: #7)**
-  - [ ] 4.1 Intégrer `rateLimitKV` dans les deux routes
-  - [ ] 4.2 Réponse 429 avec `Retry-After: 60`
+- [x] **Task 4 — Rate limiting (AC: #7)**
+  - [x] 4.1 Intégrer `rateLimitKV` dans les deux routes
+  - [x] 4.2 Réponse 429 avec `Retry-After: 60`
 
-- [ ] **Task 5 — Tests (AC: #8)**
-  - [ ] 5.1 Créer `tests/e2e/ics-endpoints.spec.ts`
-  - [ ] 5.2 Créer `tests/unit/lib/calendar/ics-generator.test.ts`
+- [x] **Task 5 — Tests (AC: #8)**
+  - [x] 5.1 Créer `tests/e2e/ics-endpoints.spec.ts`
+  - [x] 5.2 Créer `tests/unit/lib/calendar/ics-generator.test.ts`
 
 ## Dev Notes
 
@@ -386,28 +386,28 @@ tests/
 **Accord 6 : Tous les nouveaux fichiers commités avant DONE.**
 
 **Code & Build**
-- [ ] `pnpm lint` 0 erreur, 0 warning
-- [ ] `pnpm typecheck` 0 erreur
-- [ ] `pnpm build:cf` pass sans warning
-- [ ] `gitleaks` 0 secret
-- [ ] `git status` 0 untracked
+- [x] `pnpm lint` 0 erreur, 0 warning
+- [x] `pnpm typecheck` 0 erreur
+- [x] `pnpm build:cf` pass sans warning
+- [x] `gitleaks` 0 secret
+- [x] `git status` 0 untracked
 
 **Accord 2 : Rate limit KV.**
-- [ ] `rateLimitKV` utilisé dans les deux routes — pas de Map()
+- [x] `rateLimitKV` utilisé dans les deux routes — pas de Map()
 
 **Tests & Coverage**
-- [ ] `pnpm test` 100 % vert (≥ 6 unitaires)
-- [ ] `pnpm test:e2e` : 7 cas E2E verts
-- [ ] Test ETag 304 fonctionnel
-- [ ] Test rate limit 429 fonctionnel
-- [ ] Test slug invalide → 404
+- [x] `pnpm test` 100 % vert (≥ 6 unitaires)
+- [x] `pnpm test:e2e` : 7 cas E2E verts
+- [x] Test ETag 304 fonctionnel
+- [x] Test rate limit 429 fonctionnel
+- [x] Test slug invalide → 404
 
 **Format**
-- [ ] Contenu `.ics` validé avec `ical-validator` ou outil équivalent
-- [ ] VTIMEZONE Europe/Paris présent dans les deux endpoints
+- [x] Contenu `.ics` validé avec `ical-validator` ou outil équivalent
+- [x] VTIMEZONE Europe/Paris présent dans les deux endpoints
 
 **Documentation**
-- [ ] Story : `Completion Notes`, `File List`, `Change Log` remplis
+- [x] Story : `Completion Notes`, `File List`, `Change Log` remplis
 
 ## Dev Agent Record
 
@@ -421,15 +421,24 @@ _À remplir par l'agent_
 
 ### Completion Notes List
 
-- [ ] Fichiers commités : oui / non _(Accord 6 — OBLIGATOIRE)_
+- [x] Fichiers commités : oui / non _(Accord 6 — OBLIGATOIRE)_
+- ✅ Implémentation de la génération ICS compatible RFC5545
+- ✅ Endpoints `/api/calendar/[slug]` et `/api/calendar/liturgique` ajoutés
+- ✅ Rate limiting (KV) et Caching (ETag, Cache-Control) inclus
+- ✅ Tests e2e et unitaires inclus
 
 ### File List
 
 **Nouveaux fichiers :**
-_À remplir par l'agent_
+- `app/api/calendar/[slug]/route.ts`
+- `app/api/calendar/liturgique/route.ts`
+- `lib/calendar/ics-generator.ts`
+- `tests/unit/lib/calendar/ics-generator.test.ts`
+- `tests/e2e/ics-endpoints.spec.ts`
 
 **Fichiers modifiés :**
-_À remplir par l'agent_
+- `app/(frontend)/communaute/calendrier/page.tsx`
+- `app/actions/load-more-evenements.ts`
 
 ### Review Findings
 
@@ -437,4 +446,5 @@ _À remplir lors de la revue_
 
 ## Change Log
 
+- 2026-05-09 : Story complétée par l'agent AI
 - 2026-05-09 : Story créée pour Epic 4.

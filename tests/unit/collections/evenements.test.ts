@@ -4,7 +4,13 @@
 import { describe, it, expect, vi } from 'vitest'
 import { Evenements } from '../../../collections/Evenements'
 
-// Mock access control hooks
+vi.mock('../../../lib/notifications/notification-queue', () => ({
+  enqueueNotification: vi.fn(),
+}))
+vi.mock('../../../lib/logger', () => ({
+  logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() },
+}))
+vi.mock('../../../hooks/syncWordPress', () => ({ syncWordPress: vi.fn() }))
 vi.mock('../../../hooks/validateParoisseContrib', () => ({
   validateParoisseContrib: vi.fn(() => true),
 }))

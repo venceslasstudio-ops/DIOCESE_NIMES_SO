@@ -95,7 +95,7 @@ export default defineConfig({
         'lib/payload/getLegalTexts.ts',
         'lib/payload/getParoisses.ts',
         'lib/payload/getSettings.ts',
-        'lib/payload/getPayloadHMR.ts',
+        'lib/payload/getPayload.ts',
         'lib/payload/index.ts',
         'lib/payload/types.ts',
         'lib/pwa/**',

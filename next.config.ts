@@ -40,6 +40,21 @@ const nextConfig: NextConfig = {
       },
     ])
   },
+  webpack: (
+    config: { resolve?: { fallback?: Record<string, false | string | string[]> } },
+    { isServer }: { isServer: boolean },
+  ) => {
+    if (!isServer) {
+      config.resolve ??= {}
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false,
+        stream: false,
+        path: false,
+      }
+    }
+    return config
+  },
 }
 
 const analyzer = withBundleAnalyzer({ enabled: process.env.ANALYZE === 'true' })

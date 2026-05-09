@@ -1,17 +1,29 @@
 import Image from 'next/image'
-import type { Annonce } from '../../payload-types'
 
-interface Props {
-  data: Annonce['contenu']
+interface LexNode {
+  type?: string
+  children?: LexNode[]
+  text?: string
+  format?: number
+  tag?: string
+  listType?: string
+  url?: string
+  value?: { url?: string; alt?: string; width?: number; height?: number }
 }
 
-type LexNode = Annonce['contenu']['root']['children'][number]
+interface Props {
+  data: {
+    root?: {
+      children?: LexNode[]
+    }
+  }
+}
 
 // URL allowlist : https, http, mailto, tel, ancres
 const SAFE_HREF_RE = /^(?:https?:|mailto:|tel:|#)/i
 
 function renderTextNode(node: LexNode): React.ReactNode {
-  const t = (node.text as string | undefined) ?? ''
+  const t = node.text ?? ''
   const f = typeof node.format === 'number' ? node.format : 0
   let out: React.ReactNode = t
   if (f & 1) out = <strong>{out}</strong>
@@ -25,8 +37,8 @@ function kids(children: LexNode[], prefix: string): React.ReactNode[] {
 }
 
 function renderLexNode(node: LexNode, key: string): React.ReactNode {
-  const type = node.type as string
-  const children = (node.children as LexNode[] | undefined) ?? []
+  const type = node.type ?? ''
+  const children = node.children ?? []
 
   switch (type) {
     case 'text':
@@ -43,7 +55,7 @@ function renderLexNode(node: LexNode, key: string): React.ReactNode {
       )
 
     case 'heading': {
-      const rawTag = (node.tag as string | undefined) ?? 'h2'
+      const rawTag = node.tag ?? 'h2'
       const Tag = (['h2', 'h3', 'h4'].includes(rawTag) ? rawTag : 'h2') as 'h2' | 'h3' | 'h4'
       const cls =
         Tag === 'h2'
@@ -59,7 +71,7 @@ function renderLexNode(node: LexNode, key: string): React.ReactNode {
     }
 
     case 'list': {
-      const Tag = (node.listType as string | undefined) === 'number' ? 'ol' : 'ul'
+      const Tag = node.listType === 'number' ? 'ol' : 'ul'
       const cls =
         Tag === 'ol' ? 'list-decimal pl-5 mb-4 space-y-1' : 'list-disc pl-5 mb-4 space-y-1'
       return (
@@ -99,7 +111,7 @@ function renderLexNode(node: LexNode, key: string): React.ReactNode {
     }
 
     case 'upload': {
-      const media = node.value as { url?: string; alt?: string; width?: number; height?: number } | undefined
+      const media = node.value
       if (!media?.url || typeof media.url !== 'string') return null
       const w = typeof media.width === 'number' ? media.width : 800
       const h = typeof media.height === 'number' ? media.height : 450
@@ -122,11 +134,11 @@ function renderLexNode(node: LexNode, key: string): React.ReactNode {
 }
 
 export function LexicalContent({ data }: Props) {
-  const nodes = data.root.children
+  const nodes = data.root?.children ?? []
   if (nodes.length === 0) return null
   return (
     <div className="max-w-none text-base leading-relaxed">
-      {nodes.map((node, i) => renderLexNode(node, String(i)))}
+      {nodes.map((node: LexNode, i: number) => renderLexNode(node, String(i)))}
     </div>
   )
 }

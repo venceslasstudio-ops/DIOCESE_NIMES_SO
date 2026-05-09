@@ -31,14 +31,14 @@ export function LoadMoreCalendrier({
   const loadMore = async () => {
     setIsLoading(true)
     try {
-      const res = await loadMoreEvenements({ dateDebut: cursor.toISOString() }, paroisse || null)
+      const res = await loadMoreEvenements({ dateDebut: cursor.toISOString() }, paroisse ?? null)
       if (res.error) {
         console.error('Error loading more events', res.error)
         return
       }
       if (res.occurrences.length > 0) {
         setOccurrences((prev) => [...prev, ...res.occurrences])
-        setCursor(res.occurrences[res.occurrences.length - 1]!.dateDebut)
+        setCursor(res.occurrences[res.occurrences.length - 1]?.dateDebut ?? cursor)
       }
       setHasMore(res.hasMore)
     } catch (e) {
@@ -51,16 +51,16 @@ export function LoadMoreCalendrier({
   const grouped = groupOccurrencesByDay(occurrences)
 
   return (
-    <div className="w-full space-y-8 mt-8">
+    <div className="mt-8 w-full space-y-8">
       {grouped.map((group) => (
         <section key={group.dateKey} className="space-y-4">
-          <h2 className="text-xl font-serif font-bold text-foreground border-b border-border/50 pb-2">
+          <h2 className="text-foreground border-border/50 border-b pb-2 font-serif text-xl font-bold">
             {formatDateHeader(group.date)}
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {group.occurrences.map((occurrence, index) => (
               <EvenementCard
-                key={`${occurrence.evenementId}-${index}`}
+                key={`${occurrence.evenementId}-${String(index)}`}
                 id={occurrence.evenementId}
                 slug={occurrence.slug}
                 titre={occurrence.titre}
@@ -74,20 +74,24 @@ export function LoadMoreCalendrier({
         </section>
       ))}
 
-      {isLoading ? <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {isLoading ? (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {Array.from({ length: 4 }).map((_, i) => (
-            <AgendaItemSkeleton key={i} />
+            <AgendaItemSkeleton key={String(i)} />
           ))}
-        </div> : null}
+        </div>
+      ) : null}
 
-      {hasMore && !isLoading ? <div className="flex justify-center pt-4">
+      {hasMore && !isLoading ? (
+        <div className="flex justify-center pt-4">
           <button
-            onClick={loadMore}
-            className="px-6 py-2.5 bg-primary/10 hover:bg-primary/20 text-primary font-medium rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            onClick={() => void loadMore()}
+            className="bg-primary/10 hover:bg-primary/20 text-primary focus-visible:ring-primary rounded-full px-6 py-2.5 font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none"
           >
             Charger plus
           </button>
-        </div> : null}
+        </div>
+      ) : null}
     </div>
   )
 }

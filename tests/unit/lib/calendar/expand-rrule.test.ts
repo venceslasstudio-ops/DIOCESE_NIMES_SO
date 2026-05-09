@@ -18,7 +18,7 @@ describe('expandEvenementOccurrences', () => {
 
     const occurrences = expandEvenementOccurrences(evenement, rangeStart, rangeEnd)
     expect(occurrences).toHaveLength(1)
-    expect(occurrences[0]!.dateDebut).toEqual(new Date('2026-05-15T10:00:00.000Z'))
+    expect(occurrences[0]?.dateDebut).toEqual(new Date('2026-05-15T10:00:00.000Z'))
   })
 
   it('2. Événement ponctuel hors plage → 0 occurrence', () => {
@@ -54,8 +54,8 @@ describe('expandEvenementOccurrences', () => {
     const occurrences = expandEvenementOccurrences(evenement, rangeStart, rangeEnd)
     expect(occurrences).toHaveLength(4)
     // May 4, 11, 18, 25
-    expect(occurrences[0]!.dateDebut.toISOString()).toContain('2026-05-04T18:00:00.000Z')
-    expect(occurrences[3]!.dateDebut.toISOString()).toContain('2026-05-25T18:00:00.000Z')
+    expect(occurrences[0]?.dateDebut.toISOString()).toContain('2026-05-04T18:00:00.000Z')
+    expect(occurrences[3]?.dateDebut.toISOString()).toContain('2026-05-25T18:00:00.000Z')
   })
 
   it('4. RRULE FREQ=MONTHLY;BYDAY=1FR sur 3 mois → 3 occurrences', () => {
@@ -74,9 +74,9 @@ describe('expandEvenementOccurrences', () => {
     const occurrences = expandEvenementOccurrences(evenement, rangeStart, rangeEnd)
     expect(occurrences).toHaveLength(3)
     // May 1, June 5, July 3
-    expect(occurrences[0]!.dateDebut.toISOString()).toContain('2026-05-01T19:00:00.000Z')
-    expect(occurrences[1]!.dateDebut.toISOString()).toContain('2026-06-05T19:00:00.000Z')
-    expect(occurrences[2]!.dateDebut.toISOString()).toContain('2026-07-03T19:00:00.000Z')
+    expect(occurrences[0]?.dateDebut.toISOString()).toContain('2026-05-01T19:00:00.000Z')
+    expect(occurrences[1]?.dateDebut.toISOString()).toContain('2026-06-05T19:00:00.000Z')
+    expect(occurrences[2]?.dateDebut.toISOString()).toContain('2026-07-03T19:00:00.000Z')
   })
 
   it('5. COUNT=2 → exactement 2 occurrences même si plage plus longue', () => {
@@ -112,14 +112,14 @@ describe('expandEvenementOccurrences', () => {
 
     const occurrences = expandEvenementOccurrences(evenement, rangeStart, rangeEnd)
     expect(occurrences).toHaveLength(2) // May 3, May 10
-    
+
     // Check duration is 1 hour for both
-    const occ1Start = occurrences[0]!.dateDebut.getTime()
-    const occ1End = occurrences[0]!.dateFin!.getTime()
+    const occ1Start = occurrences[0]?.dateDebut.getTime() ?? 0
+    const occ1End = occurrences[0]?.dateFin?.getTime() ?? 0
     expect(occ1End - occ1Start).toBe(60 * 60 * 1000)
 
-    const occ2Start = occurrences[1]!.dateDebut.getTime()
-    const occ2End = occurrences[1]!.dateFin!.getTime()
+    const occ2Start = occurrences[1]?.dateDebut.getTime() ?? 0
+    const occ2End = occurrences[1]?.dateFin?.getTime() ?? 0
     expect(occ2End - occ2Start).toBe(60 * 60 * 1000)
   })
 })
