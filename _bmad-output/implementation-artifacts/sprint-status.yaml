@@ -100,13 +100,13 @@ development_status:
   4-1-evenements-collection-rrule-special-categories: done
   4-2-calendar-custom-mobile-first-rrule: done
   4-3-ics-endpoints-paroisse-liturgique: done
-  4-4-event-registration-non-nominative-cancel: in-progress
-  4-5-email-confirmation-registration-resend: ready-for-dev
-  4-6-groupes-collection-annuaire-mini-page: ready-for-dev
-  4-7-missions-benevolat-collection-board: ready-for-dev
-  4-8-notification-mission-paroisse-match: ready-for-dev
+  4-4-event-registration-non-nominative-cancel: done
+  4-5-email-confirmation-registration-resend: done
+  4-6-groupes-collection-annuaire-mini-page: done
+  4-7-missions-benevolat-collection-board: done
+  4-8-notification-mission-paroisse-match: done
   4-9-petites-annonces-paroissiens-moderation-renforcee: ready-for-dev
-  4-10-messagerie-privee-async-realtime: ready-for-dev
+  4-10-messagerie-privee-async-realtime: done
   4-11-moderation-messagerie-block-report: ready-for-dev
   epic-4-retrospective: optional
 

@@ -70,12 +70,13 @@ pnpm payload:migrate:status
 
 ### Migrations Supabase SQL (`supabase/migrations/`)
 
-| Fichier                                  | Contenu                                                                      |
-| ---------------------------------------- | ---------------------------------------------------------------------------- |
-| `*_auth_bridge.sql`                      | Table `utilisateurs` Supabase Auth + triggers                                |
-| `*_annonce_reactions.sql`                | Table `annonce_reactions` (Realtime)                                         |
-| `*_annonce_commentaires.sql`             | Table `annonce_commentaires` (Realtime, RLS, soft delete)                    |
-| `*_moderation_tickets_composite_idx.sql` | Index composite `(signale_par_id, target_id)` pour la query anti-doublon 24h |
+| Fichier                                  | Contenu                                                                        |
+| ---------------------------------------- | ------------------------------------------------------------------------------ |
+| `*_auth_bridge.sql`                      | Table `utilisateurs` Supabase Auth + triggers                                  |
+| `*_annonce_reactions.sql`                | Table `annonce_reactions` (Realtime)                                           |
+| `*_annonce_commentaires.sql`             | Table `annonce_commentaires` (Realtime, RLS, soft delete)                      |
+| `*_moderation_tickets_composite_idx.sql` | Index composite `(signale_par_id, target_id)` pour la query anti-doublon 24h   |
+| `scripts/migrations/messagerie.sql`      | Tables `conversations` et `messages` (Realtime, RLS, soft delete) — Story 4.10 |
 
 ---
 
@@ -101,6 +102,24 @@ pnpm payload:generate:types
 Créer manuellement un fichier `supabase/migrations/YYYYMMDD_description.sql` et l'appliquer via `pnpm supabase db push`.
 
 > Documenter toute nouvelle migration Supabase SQL dans ce fichier.
+
+### Migration messagerie (Story 4.10)
+
+La migration `scripts/migrations/messagerie.sql` utilise des FK sur `auth.users(id)` et ne peut PAS être appliquée via `supabase db push`. Utiliser l'une des méthodes suivantes :
+
+1. **SQL Editor Supabase** (recommandé en dev) :
+   - Supabase Dashboard → SQL Editor → coller le contenu de `scripts/migrations/messagerie.sql` → Run
+
+2. **psql via Session Pooler** :
+
+   ```bash
+   DATABASE_URL=postgresql://postgres.<ref>:<password>@aws-1-eu-west-3.pooler.supabase.com:5432/postgres psql -f scripts/migrations/messagerie.sql
+   ```
+
+3. Vérifier dans Supabase Dashboard :
+   - **Table Editor** : `conversations` et `messages` apparaissent
+   - **Authentication → Policies** : RLS activée avec les 6 politiques
+   - **Database → Replication** : `REPLICA IDENTITY FULL` + tables dans `supabase_realtime`
 
 ---
 
