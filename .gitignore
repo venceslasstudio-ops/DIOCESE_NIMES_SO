@@ -55,5 +55,14 @@ Thumbs.db
 .claude/worktrees/
 .tmp/
 
+# BMad framework (générique, réinstallable). Garder _bmad-output/ (projet) +
+# _bmad/_config/, _bmad/config*.toml, _bmad/custom/ (install spécifique projet).
+_bmad/bmb/
+_bmad/bmm/
+_bmad/cis/
+_bmad/core/
+_bmad/tea/
+_bmad/scripts/
+
 # Service worker (généré, ne pas committer)
 public/sw.js

@@ -14,6 +14,7 @@ import * as migration_20260508_054156_intentions_priere_col from './20260508_054
 import * as migration_20260508_145925_paroisses_nom_court from './20260508_145925_paroisses_nom_court'
 import * as migration_20260508_232839_evenements_collection from './20260508_232839_evenements_collection'
 import * as migration_20260509_002721_inscriptions_collection from './20260509_002721_inscriptions_collection'
+import * as migration_20260510_120000_inscriptions_capacity_trigger from './20260510_120000_inscriptions_capacity_trigger'
 
 export const migrations = [
   {
@@ -95,5 +96,10 @@ export const migrations = [
     up: migration_20260509_002721_inscriptions_collection.up,
     down: migration_20260509_002721_inscriptions_collection.down,
     name: '20260509_002721_inscriptions_collection',
+  },
+  {
+    up: migration_20260510_120000_inscriptions_capacity_trigger.up,
+    down: migration_20260510_120000_inscriptions_capacity_trigger.down,
+    name: '20260510_120000_inscriptions_capacity_trigger',
   },
 ]
