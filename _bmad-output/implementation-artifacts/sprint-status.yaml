@@ -105,25 +105,25 @@ development_status:
   4-6-groupes-collection-annuaire-mini-page: done
   4-7-missions-benevolat-collection-board: done
   4-8-notification-mission-paroisse-match: done
-  4-9-petites-annonces-paroissiens-moderation-renforcee: ready-for-dev
+  4-9-petites-annonces-paroissiens-moderation-renforcee: done
   4-10-messagerie-privee-async-realtime: done
-  4-11-moderation-messagerie-block-report: ready-for-dev
+  4-11-moderation-messagerie-block-report: done
   epic-4-retrospective: optional
 
   # ─────────────────────────────────────────────────────────────
   # EPIC 5 : Notifications
   # ─────────────────────────────────────────────────────────────
   epic-5: backlog
-  5-1-web-push-subscribe-storage: backlog
+  5-1-subscription-web-push-storage: backlog
   5-2-web-push-send-retry-cleanup: backlog
-  5-3-notification-center-grouped-badge: backlog
-  5-4-notification-preferences-granular: backlog
-  5-5-email-digest-weekly-resend-validation: backlog
-  5-6-ios-not-installed-prompt-email-fallback: backlog
-  5-7-public-newsletter-opt-in-page: backlog
-  5-8-payload-after-change-notification-queue: backlog
-  5-9-cron-wednesday-1800-compose-pilot: backlog
-  5-10-cron-wednesday-2100-final-send: backlog
+  5-3-centre-notifications-in-app-grouped: backlog
+  5-4-preferences-granulaires-notifications: backlog
+  5-5-email-digest-hebdo-resend: backlog
+  5-6-detection-ios-pwa-prompt-installation: backlog
+  5-7-newsletter-publique-opt-in-fideles: backlog
+  5-8-hooks-payload-afterchange-debounce-groupage: backlog
+  5-9-cron-mercredi-18h-compose-pilote: backlog
+  5-10-cron-mercredi-21h-envoi-final: backlog
   epic-5-retrospective: optional
 
   # ─────────────────────────────────────────────────────────────
