@@ -18,14 +18,46 @@ interface CategorieStyle {
 }
 
 const CATEGORIE_STYLES: Record<string, CategorieStyle> = {
-  don: { bg: 'bg-emerald-100 dark:bg-emerald-900/30', text: 'text-emerald-700 dark:text-emerald-300', label: 'Don' },
-  vente: { bg: 'bg-blue-100 dark:bg-blue-900/30', text: 'text-blue-700 dark:text-blue-300', label: 'Vente' },
-  recherche: { bg: 'bg-amber-100 dark:bg-amber-900/30', text: 'text-amber-700 dark:text-amber-300', label: 'Recherche' },
-  service: { bg: 'bg-purple-100 dark:bg-purple-900/30', text: 'text-purple-700 dark:text-purple-300', label: 'Service' },
-  covoiturage: { bg: 'bg-cyan-100 dark:bg-cyan-900/30', text: 'text-cyan-700 dark:text-cyan-300', label: 'Covoiturage' },
-  'colocation-temporaire': { bg: 'bg-pink-100 dark:bg-pink-900/30', text: 'text-pink-700 dark:text-pink-300', label: 'Coloc.' },
-  'aide-bricolage': { bg: 'bg-orange-100 dark:bg-orange-900/30', text: 'text-orange-700 dark:text-orange-300', label: 'Bricolage' },
-  autre: { bg: 'bg-gray-100 dark:bg-gray-800', text: 'text-gray-700 dark:text-gray-300', label: 'Autre' },
+  don: {
+    bg: 'bg-emerald-100 dark:bg-emerald-900/30',
+    text: 'text-emerald-700 dark:text-emerald-300',
+    label: 'Don',
+  },
+  vente: {
+    bg: 'bg-blue-100 dark:bg-blue-900/30',
+    text: 'text-blue-700 dark:text-blue-300',
+    label: 'Vente',
+  },
+  recherche: {
+    bg: 'bg-amber-100 dark:bg-amber-900/30',
+    text: 'text-amber-700 dark:text-amber-300',
+    label: 'Recherche',
+  },
+  service: {
+    bg: 'bg-purple-100 dark:bg-purple-900/30',
+    text: 'text-purple-700 dark:text-purple-300',
+    label: 'Service',
+  },
+  covoiturage: {
+    bg: 'bg-cyan-100 dark:bg-cyan-900/30',
+    text: 'text-cyan-700 dark:text-cyan-300',
+    label: 'Covoiturage',
+  },
+  'colocation-temporaire': {
+    bg: 'bg-pink-100 dark:bg-pink-900/30',
+    text: 'text-pink-700 dark:text-pink-300',
+    label: 'Coloc.',
+  },
+  'aide-bricolage': {
+    bg: 'bg-orange-100 dark:bg-orange-900/30',
+    text: 'text-orange-700 dark:text-orange-300',
+    label: 'Bricolage',
+  },
+  autre: {
+    bg: 'bg-gray-100 dark:bg-gray-800',
+    text: 'text-gray-700 dark:text-gray-300',
+    label: 'Autre',
+  },
 }
 
 function resolveParoisse(paroisse: unknown): Paroisse | null {
@@ -35,9 +67,7 @@ function resolveParoisse(paroisse: unknown): Paroisse | null {
 
 export function PetiteAnnonceCard({ annonce, priority = false, showParoisse = true }: Props) {
   const imageUrl =
-    annonce.image && typeof annonce.image === 'object' && 'url' in annonce.image
-      ? (annonce.image.url ?? null)
-      : null
+    typeof annonce.image === 'string' && annonce.image.length > 0 ? annonce.image : null
   const paroisse = resolveParoisse(annonce.paroisse)
   const categorie: CategorieStyle =
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -109,7 +139,7 @@ export function PetiteAnnonceCard({ annonce, priority = false, showParoisse = tr
           </p>
 
           <div className="text-muted-foreground mt-auto flex items-center justify-between pt-2 text-xs">
-            <span className="font-medium text-foreground">{prixLabel}</span>
+            <span className="text-foreground font-medium">{prixLabel}</span>
             {dateRelative ? (
               <time dateTime={String(annonce.datePublication)}>{dateRelative}</time>
             ) : null}

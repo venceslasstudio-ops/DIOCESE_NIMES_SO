@@ -78,8 +78,8 @@ export interface Config {
     homelies: Homelie
     'intentions-priere': IntentionsPriere
     evenements: Evenement
-    groupes: Groupe
     inscriptions: Inscription
+    groupes: Groupe
     missions: Mission
     'petites-annonces': PetitesAnnonce
     'payload-kv': PayloadKv
@@ -100,8 +100,8 @@ export interface Config {
     homelies: HomeliesSelect<false> | HomeliesSelect<true>
     'intentions-priere': IntentionsPriereSelect<false> | IntentionsPriereSelect<true>
     evenements: EvenementsSelect<false> | EvenementsSelect<true>
-    groupes: GroupesSelect<false> | GroupesSelect<true>
     inscriptions: InscriptionsSelect<false> | InscriptionsSelect<true>
+    groupes: GroupesSelect<false> | GroupesSelect<true>
     missions: MissionsSelect<false> | MissionsSelect<true>
     'petites-annonces': PetitesAnnoncesSelect<false> | PetitesAnnoncesSelect<true>
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>
@@ -709,6 +709,20 @@ export interface Evenement {
   _status?: ('draft' | 'published') | null
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inscriptions".
+ */
+export interface Inscription {
+  id: number
+  evenement: number | Evenement
+  utilisateur: number | Utilisateur
+  adultes: number
+  enfants?: number | null
+  statut?: ('active' | 'annulee') | null
+  updatedAt: string
+  createdAt: string
+}
+/**
  * Groupes et mouvements paroissiaux.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -779,16 +793,144 @@ export interface Groupe {
   _status?: ('draft' | 'published') | null
 }
 /**
+ * Missions de bénévolat paroissiales.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "inscriptions".
+ * via the `definition` "missions".
  */
-export interface Inscription {
+export interface Mission {
   id: number
-  evenement: number | Evenement
-  utilisateur: number | Utilisateur
-  adultes: number
-  enfants?: number | null
-  statut?: ('active' | 'annulee') | null
+  titre: string
+  /**
+   * Généré automatiquement depuis le titre.
+   */
+  slug?: string | null
+  description?: {
+    root: {
+      type: string
+      children: {
+        type: any
+        version: number
+        [k: string]: unknown
+      }[]
+      direction: ('ltr' | 'rtl') | null
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+      indent: number
+      version: number
+    }
+    [k: string]: unknown
+  } | null
+  paroisse: number | Paroisse
+  categoriemission:
+    | 'eucharistie-malades'
+    | 'nettoyage'
+    | 'accueil'
+    | 'animation-liturgique'
+    | 'jardinage'
+    | 'aide-administrative'
+    | 'transport'
+    | 'animation-enfants'
+    | 'kermesse'
+    | 'informatique'
+    | 'autre'
+  competences?:
+    | {
+        competence: string
+        id?: string | null
+      }[]
+    | null
+  urgence: 'normale' | 'urgente'
+  /**
+   * Si mission ponctuelle.
+   */
+  dateDebut?: string | null
+  /**
+   * Si mission avec deadline.
+   */
+  dateFin?: string | null
+  /**
+   * Nombre de volontaires nécessaires.
+   */
+  nbVolontairesMin?: number | null
+  /**
+   * Plafond de volontaires (optionnel).
+   */
+  nbVolontairesMax?: number | null
+  statut: 'ouverte' | 'pourvue' | 'annulee' | 'terminee'
+  /**
+   * Liste des volontaires inscrits (visible staff uniquement).
+   */
+  volontaires?: (number | Utilisateur)[] | null
+  /**
+   * Contact interne pour l’organisateur.
+   */
+  contactNom?: string | null
+  /**
+   * Flag interne — empêche les doubles envois de notification push.
+   */
+  notifPushEnvoyee?: boolean | null
+  updatedAt: string
+  createdAt: string
+  _status?: ('draft' | 'published') | null
+}
+/**
+ * Petites annonces entre paroissiens — workflow de modération renforcée.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "petites-annonces".
+ */
+export interface PetitesAnnonce {
+  id: number
+  titre: string
+  /**
+   * Généré automatiquement depuis le titre.
+   */
+  slug?: string | null
+  /**
+   * Texte simple uniquement — pas de mise en forme. 500 caractères max.
+   */
+  description: string
+  categorie:
+    | 'don'
+    | 'vente'
+    | 'recherche'
+    | 'service'
+    | 'covoiturage'
+    | 'colocation-temporaire'
+    | 'aide-bricolage'
+    | 'autre'
+  /**
+   * 0 = gratuit. Laissez vide si le prix n'est pas indiqué.
+   */
+  prix?: number | null
+  paroisse: number | Paroisse
+  /**
+   * Assigné automatiquement au créateur.
+   */
+  auteur: number | Utilisateur
+  /**
+   * URL de la photo hébergée sur Supabase Storage — JPEG, PNG ou WebP, 5 Mo max.
+   */
+  image?: string | null
+  /**
+   * Max 30 jours après la publication. Passée cette date, le statut passe à expirée.
+   */
+  dateExpiration: string
+  datePublication?: string | null
+  statut: 'en_attente' | 'publiee' | 'rejetee' | 'expiree' | 'retiree_auteur' | 'retiree_moderation'
+  /**
+   * Visible par l'auteur uniquement (via message en front).
+   */
+  raisonRejet?: string | null
+  nbSignalements?: number | null
+  /**
+   * Auto-détecté : true si c'est la première annonce de l'auteur.
+   */
+  premiereAnnonce?: boolean | null
+  /**
+   * Auto-détecté : true si des mots interdits ont été trouvés dans le contenu.
+   */
+  badwordDetected?: boolean | null
   updatedAt: string
   createdAt: string
 }
@@ -861,12 +1003,20 @@ export interface PayloadLockedDocument {
         value: number | Evenement
       } | null)
     | ({
+        relationTo: 'inscriptions'
+        value: number | Inscription
+      } | null)
+    | ({
         relationTo: 'groupes'
         value: number | Groupe
       } | null)
     | ({
-        relationTo: 'inscriptions'
-        value: number | Inscription
+        relationTo: 'missions'
+        value: number | Mission
+      } | null)
+    | ({
+        relationTo: 'petites-annonces'
+        value: number | PetitesAnnonce
       } | null)
   globalSlug?: string | null
   user: {
@@ -1187,6 +1337,19 @@ export interface EvenementsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inscriptions_select".
+ */
+export interface InscriptionsSelect<T extends boolean = true> {
+  evenement?: T
+  utilisateur?: T
+  adultes?: T
+  enfants?: T
+  statut?: T
+  updatedAt?: T
+  createdAt?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "groupes_select".
  */
 export interface GroupesSelect<T extends boolean = true> {
@@ -1219,14 +1382,53 @@ export interface GroupesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "inscriptions_select".
+ * via the `definition` "missions_select".
  */
-export interface InscriptionsSelect<T extends boolean = true> {
-  evenement?: T
-  utilisateur?: T
-  adultes?: T
-  enfants?: T
+export interface MissionsSelect<T extends boolean = true> {
+  titre?: T
+  slug?: T
+  description?: T
+  paroisse?: T
+  categoriemission?: T
+  competences?:
+    | T
+    | {
+        competence?: T
+        id?: T
+      }
+  urgence?: T
+  dateDebut?: T
+  dateFin?: T
+  nbVolontairesMin?: T
+  nbVolontairesMax?: T
   statut?: T
+  volontaires?: T
+  contactNom?: T
+  notifPushEnvoyee?: T
+  updatedAt?: T
+  createdAt?: T
+  _status?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "petites-annonces_select".
+ */
+export interface PetitesAnnoncesSelect<T extends boolean = true> {
+  titre?: T
+  slug?: T
+  description?: T
+  categorie?: T
+  prix?: T
+  paroisse?: T
+  auteur?: T
+  image?: T
+  dateExpiration?: T
+  datePublication?: T
+  statut?: T
+  raisonRejet?: T
+  nbSignalements?: T
+  premiereAnnonce?: T
+  badwordDetected?: T
   updatedAt?: T
   createdAt?: T
 }
@@ -1512,124 +1714,6 @@ export interface CollectionsWidget {
  */
 export interface Auth {
   [k: string]: unknown
-}
-
-/**
- * Mission de bénévolat.
- * Stub généré manuellement — régénérer via `pnpm payload:generate:types` après enregistrement
- * de la collection Missions dans payload.config.ts.
- */
-export interface Mission {
-  id: number
-  titre: string
-  slug?: string | null
-  description?: {
-    root: {
-      type: string
-      children: {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        type: any
-        version: number
-        [k: string]: unknown
-      }[]
-      direction: ('ltr' | 'rtl') | null
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
-      indent: number
-      version: number
-    }
-    [k: string]: unknown
-  } | null
-  paroisse?: number | Paroisse | null
-  categoriemission?:
-    | 'nettoyage'
-    | 'eucharistie-malades'
-    | 'accueil'
-    | 'animation-liturgique'
-    | 'jardinage'
-    | 'aide-administrative'
-    | 'transport'
-    | 'animation-enfants'
-    | 'kermesse'
-    | 'informatique'
-    | 'autre'
-    | null
-  competences?: { competence?: string | null; id?: string | null }[] | null
-  urgence?: 'normale' | 'urgente' | null
-  dateDebut?: string | null
-  dateFin?: string | null
-  nbVolontairesMin?: number | null
-  nbVolontairesMax?: number | null
-  statut?: 'ouverte' | 'pourvue' | 'annulee' | 'terminee' | null
-  volontaires?: (number | Utilisateur)[] | null
-  contactNom?: string | null
-  notifPushEnvoyee?: boolean | null
-  updatedAt: string
-  createdAt: string
-}
-export interface MissionsSelect<T extends boolean = true> {
-  id?: T
-  titre?: T
-  slug?: T
-  description?: T
-  paroisse?: T
-  categoriemission?: T
-  competences?: T | { competence?: T; id?: T }
-  urgence?: T
-  dateDebut?: T
-  dateFin?: T
-  nbVolontairesMin?: T
-  nbVolontairesMax?: T
-  statut?: T
-  volontaires?: T
-  contactNom?: T
-  notifPushEnvoyee?: T
-  updatedAt?: T
-  createdAt?: T
-}
-/**
- * Petite annonce entre paroissiens.
- * Stub généré manuellement — régénérer via `pnpm payload:generate:types` après enregistrement
- * de la collection PetitesAnnonces dans payload.config.ts.
- */
-export interface PetitesAnnonce {
-  id: number
-  titre: string
-  slug?: string | null
-  description?: string | null
-  categorie:
-    | 'don'
-    | 'vente'
-    | 'recherche'
-    | 'service'
-    | 'covoiturage'
-    | 'colocation-temporaire'
-    | 'aide-bricolage'
-    | 'autre'
-  paroisse?: number | Paroisse | null
-  auteur?: number | Utilisateur | null
-  statut?: 'en-attente' | 'publiee' | 'refusee' | 'expiree' | 'retiree_auteur' | null
-  dateExpiration?: string | null
-  datePublication?: string | null
-  prix?: number | null
-  image?: number | Media | null
-  flagge?: boolean | null
-  updatedAt: string
-  createdAt: string
-}
-export interface PetitesAnnoncesSelect<T extends boolean = true> {
-  id?: T
-  titre?: T
-  slug?: T
-  description?: T
-  categorie?: T
-  paroisse?: T
-  auteur?: T
-  statut?: T
-  dateExpiration?: T
-  image?: T
-  flagge?: T
-  updatedAt?: T
-  createdAt?: T
 }
 
 declare module 'payload' {

@@ -53,11 +53,10 @@ export async function modifierPetiteAnnonce(
     return { success: false, error: "Cette annonce n'est plus modifiable." }
   }
 
-  const imageId = image != null ? (Number.isFinite(Number(image)) ? Number(image) : null) : null
   await payload.update({
     collection: 'petites-annonces',
     id: Number(id),
-    data: { titre, description, image: imageId },
+    data: { titre, description, image: image ?? null },
     overrideAccess: true,
   })
 

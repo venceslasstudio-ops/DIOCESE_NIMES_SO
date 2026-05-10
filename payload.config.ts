@@ -19,6 +19,9 @@ import { Homelies } from './collections/Homelies'
 import { Evenements } from './collections/Evenements'
 import { Inscriptions } from './collections/Inscriptions'
 import { IntentionsPriere } from './collections/IntentionsPriere'
+import { Groupes } from './collections/Groupes'
+import { Missions } from './collections/Missions'
+import { PetitesAnnonces } from './collections/PetitesAnnonces'
 import { Branding } from './globals/Branding'
 import { LegalTexts } from './globals/LegalTexts'
 import { Settings } from './globals/Settings'
@@ -59,6 +62,9 @@ export default buildConfig({
     IntentionsPriere,
     Evenements,
     Inscriptions,
+    Groupes,
+    Missions,
+    PetitesAnnonces,
   ],
   globals: [Settings, Branding, LegalTexts, BadwordList],
 

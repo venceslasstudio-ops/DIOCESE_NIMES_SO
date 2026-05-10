@@ -78,15 +78,11 @@ export default async function PetiteAnnonceDetailPage({ params }: Props) {
 
   const user = await getCurrentUser()
   const auteurId =
-    typeof annonce.auteur === 'object' && annonce.auteur != null
-      ? String(annonce.auteur.id)
-      : String(annonce.auteur)
+    typeof annonce.auteur === 'object' ? String(annonce.auteur.id) : String(annonce.auteur)
   const isAuteur = user && auteurId === String(user.id)
 
   const imageUrl =
-    annonce.image && typeof annonce.image === 'object' && 'url' in annonce.image
-      ? (annonce.image.url ?? null)
-      : null
+    typeof annonce.image === 'string' && annonce.image.length > 0 ? annonce.image : null
   const paroisse = resolveParoisse(annonce.paroisse)
   const categorieLabel = CATEGORIE_LABELS[annonce.categorie] ?? annonce.categorie
 
@@ -131,8 +127,8 @@ export default async function PetiteAnnonceDetailPage({ params }: Props) {
       </div>
 
       <article>
-        <div className="flex flex-wrap items-center gap-2 mb-3">
-          <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <span className="bg-primary/10 text-primary inline-flex items-center rounded-full px-3 py-1 text-xs font-medium">
             {categorieLabel}
           </span>
           {paroisse ? (
@@ -154,11 +150,10 @@ export default async function PetiteAnnonceDetailPage({ params }: Props) {
         </h1>
 
         <div className="text-muted-foreground mt-2 text-sm">
-          <span className="font-medium text-foreground text-base">{prixLabel}</span>
+          <span className="text-foreground text-base font-medium">{prixLabel}</span>
           {annonce.datePublication ? (
             <span className="ml-3">
-              Publiée le{' '}
-              {new Date(annonce.datePublication).toLocaleDateString('fr-FR')}
+              Publiée le {new Date(annonce.datePublication).toLocaleDateString('fr-FR')}
             </span>
           ) : null}
         </div>
@@ -176,24 +171,20 @@ export default async function PetiteAnnonceDetailPage({ params }: Props) {
           </div>
         ) : null}
 
-        <div className="mt-6 whitespace-pre-wrap text-base leading-relaxed">
+        <div className="mt-6 text-base leading-relaxed whitespace-pre-wrap">
           {annonce.description}
         </div>
 
         <div className="border-border mt-8 flex flex-wrap items-center gap-3 border-t pt-6">
-          {user && !isAuteur ? (
-            <ContactButton petiteAnnonceId={String(annonce.id)} />
-          ) : null}
+          {user && !isAuteur ? <ContactButton petiteAnnonceId={String(annonce.id)} /> : null}
 
-          {user && !isAuteur ? (
-            <SignalerButton petiteAnnonceId={String(annonce.id)} />
-          ) : null}
+          {user && !isAuteur ? <SignalerButton petiteAnnonceId={String(annonce.id)} /> : null}
 
           {isAuteur ? (
             <>
               <Link
                 href={`/communaute/annonces/${slug}/modifier`}
-                className="border-border bg-card text-card-foreground inline-flex items-center gap-2 rounded-lg border px-5 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                className="border-border bg-card text-card-foreground hover:bg-muted inline-flex items-center gap-2 rounded-lg border px-5 py-2.5 text-sm font-medium transition-colors"
               >
                 Modifier
               </Link>
@@ -205,7 +196,7 @@ export default async function PetiteAnnonceDetailPage({ params }: Props) {
               >
                 <button
                   type="submit"
-                  className="border-border bg-card text-destructive inline-flex items-center gap-2 rounded-lg border px-5 py-2.5 text-sm font-medium transition-colors hover:bg-destructive/10"
+                  className="border-border bg-card text-destructive hover:bg-destructive/10 inline-flex items-center gap-2 rounded-lg border px-5 py-2.5 text-sm font-medium transition-colors"
                 >
                   Retirer mon annonce
                 </button>
