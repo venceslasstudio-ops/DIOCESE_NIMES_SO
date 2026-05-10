@@ -2,14 +2,33 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react'
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Ban, MoreVertical, ShieldOff, AlertTriangle } from 'lucide-react'
 import { format, isSameDay } from 'date-fns'
 import { fr } from 'date-fns/locale'
 import { createBrowserClient } from '@/lib/supabase/client'
 import { MessageBubble } from '@/components/messagerie/message-bubble'
 import { MessageForm } from '@/components/messagerie/message-form'
 import { getProfilInterlocuteurs } from '@/app/actions/get-profil-interlocuteur'
+import { bloquerUtilisateur } from '@/app/actions/bloquer-utilisateur'
+import { debloquerUtilisateur } from '@/app/actions/debloquer-utilisateur'
 import { logger } from '@/lib/logger'
+import { toast } from 'sonner'
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
 
 interface Message {
   id: string
@@ -23,29 +42,19 @@ interface Message {
 
 const PAGE_SIZE = 50
 
-export default function ConversationPage({
-  params,
-}: {
-  params: Promise<{ conversationId: string }>
-}) {
-  const [conversationId, setConversationId] = useState<string | null>(null)
+export default function ConversationPage({ params }: { params: { conversationId: string } }) {
+  const conversationId = params.conversationId
   const [messages, setMessages] = useState<Message[]>([])
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
   const [isParticipant, setIsParticipant] = useState(false)
   const [loading, setLoading] = useState(true)
   const [hasMore, setHasMore] = useState(true)
   const [interlocuteurName, setInterlocuteurName] = useState('Paroissien anonyme')
+  const [blockedBy, setBlockedBy] = useState<string | null>(null)
+  const [isBlocking, setIsBlocking] = useState(false)
+  const [blockDialogOpen, setBlockDialogOpen] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
   const supabase = createBrowserClient()
-  useEffect(() => {
-    params
-      .then((p) => {
-        setConversationId(p.conversationId)
-      })
-      .catch(() => {
-        /* ignore */
-      })
-  }, [params])
 
   // Fetch initial data
   useEffect(() => {
@@ -62,7 +71,7 @@ export default function ConversationPage({
       // Verify participation
       const { data: convRaw } = await supabase
         .from('conversations')
-        .select('participant_1_id, participant_2_id, unread_count_1, unread_count_2')
+        .select('participant_1_id, participant_2_id, unread_count_1, unread_count_2, blocked_by')
         .eq('id', conversationId)
         .or(`participant_1_id.eq.${user.id},participant_2_id.eq.${user.id}`)
         .maybeSingle()
@@ -71,6 +80,7 @@ export default function ConversationPage({
         participant_2_id: string
         unread_count_1: number
         unread_count_2: number
+        blocked_by: string | null
       } | null = convRaw
 
       /* eslint-disable-next-line @typescript-eslint/no-unnecessary-condition */
@@ -80,6 +90,7 @@ export default function ConversationPage({
         return
       }
       setIsParticipant(true)
+      setBlockedBy(conv.blocked_by)
 
       // Load interlocutor profile
       const otherId =
@@ -191,26 +202,33 @@ export default function ConversationPage({
     }
   }, [conversationId, isParticipant, supabase])
 
+  const [loadingMore, setLoadingMore] = useState(false)
+
   const handleLoadMore = useCallback(async () => {
-    if (!conversationId || messages.length === 0) return
+    if (!conversationId || messages.length === 0 || loadingMore) return
     const oldest = messages[0]
     if (!oldest) return
-    const { data: olderRaw } = await supabase
-      .from('messages')
-      .select('*')
-      .eq('conversation_id', conversationId)
-      .lt('created_at', oldest.created_at)
-      .order('created_at', { ascending: false })
-      .limit(PAGE_SIZE)
-    const older = olderRaw as Message[] | null
+    setLoadingMore(true)
+    try {
+      const { data: olderRaw } = await supabase
+        .from('messages')
+        .select('*')
+        .eq('conversation_id', conversationId)
+        .lt('created_at', oldest.created_at)
+        .order('created_at', { ascending: false })
+        .limit(PAGE_SIZE)
+      const older = olderRaw as Message[] | null
 
-    if (older && older.length > 0) {
-      setMessages((prev) => [...older.reverse(), ...prev])
-      setHasMore(older.length === PAGE_SIZE)
-    } else {
-      setHasMore(false)
+      if (older && older.length > 0) {
+        setMessages((prev) => [...older.reverse(), ...prev])
+        setHasMore(older.length === PAGE_SIZE)
+      } else {
+        setHasMore(false)
+      }
+    } finally {
+      setLoadingMore(false)
     }
-  }, [conversationId, messages, supabase])
+  }, [conversationId, messages, supabase, loadingMore])
 
   const handleOptimisticMessage = useCallback((msg: Message) => {
     setMessages((prev) => [...prev, msg])
@@ -222,6 +240,47 @@ export default function ConversationPage({
   const handleRemoveOptimistic = useCallback((id: string) => {
     setMessages((prev) => prev.filter((m) => m.id !== id))
   }, [])
+
+  const handleUnblock = useCallback(() => {
+    const run = async (): Promise<void> => {
+      setIsBlocking(true)
+      try {
+        const result = await debloquerUtilisateur({ conversationId })
+        if (result.success) {
+          toast.success('Utilisateur débloqué.')
+          setBlockedBy(null)
+        } else {
+          toast.error(result.error)
+        }
+      } finally {
+        setIsBlocking(false)
+      }
+    }
+    run().catch(() => {
+      /* ignore */
+    })
+  }, [conversationId])
+
+  const handleBlock = useCallback(() => {
+    const run = async (): Promise<void> => {
+      setIsBlocking(true)
+      try {
+        await bloquerUtilisateur({ conversationId })
+      } catch (err) {
+        // redirect() throw NEXT_REDIRECT ; tout autre erreur est un vrai problème
+        const message = err instanceof Error ? err.message : String(err)
+        if (!message.includes('NEXT_REDIRECT')) {
+          toast.error(message || 'Impossible de bloquer cet utilisateur.')
+        }
+      } finally {
+        setIsBlocking(false)
+        setBlockDialogOpen(false)
+      }
+    }
+    run().catch(() => {
+      /* ignore */
+    })
+  }, [conversationId])
 
   if (!conversationId || loading) {
     return (
@@ -273,25 +332,108 @@ export default function ConversationPage({
   return (
     <div className="mx-auto flex max-w-2xl flex-col" style={{ height: 'calc(100svh - 72px)' }}>
       {/* Header */}
-      <div className="flex items-center gap-3 border-b px-4 py-3">
-        <Link
-          href="/messagerie"
-          className="text-muted-foreground hover:text-foreground inline-flex items-center transition-colors"
-          aria-label="Retour à l'inbox"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </Link>
-        <span className="text-foreground text-sm font-medium">{interlocuteurName}</span>
+      <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/messagerie"
+            className="text-muted-foreground hover:text-foreground inline-flex items-center transition-colors"
+            aria-label="Retour à l'inbox"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Link>
+          <span className="text-foreground text-sm font-medium">{interlocuteurName}</span>
+        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              aria-label="Options de la conversation"
+              className="text-muted-foreground hover:text-foreground inline-flex items-center rounded-full p-1 transition-colors"
+            >
+              <MoreVertical className="h-5 w-5" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {blockedBy && blockedBy === currentUserId ? (
+              <DropdownMenuItem onSelect={handleUnblock} disabled={isBlocking}>
+                <ShieldOff size={14} className="mr-2" />
+                Débloquer cet utilisateur
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem
+                onSelect={() => {
+                  setBlockDialogOpen(true)
+                }}
+                disabled={isBlocking || !!blockedBy}
+              >
+                <Ban size={14} className="text-destructive mr-2" />
+                Bloquer cet utilisateur
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
+
+      {/* Dialog confirmation blocage */}
+      {blockDialogOpen ? (
+        <Dialog open={blockDialogOpen} onOpenChange={setBlockDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <AlertTriangle className="text-destructive h-5 w-5" />
+                Bloquer cet utilisateur ?
+              </DialogTitle>
+              <DialogDescription>
+                Il ne pourra plus vous envoyer de message. Vous pourrez le débloquer depuis vos
+                paramètres.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setBlockDialogOpen(false)
+                }}
+                disabled={isBlocking}
+              >
+                Annuler
+              </Button>
+              <Button variant="destructive" onClick={handleBlock} disabled={isBlocking}>
+                {isBlocking ? 'Blocage…' : 'Bloquer'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      ) : null}
+
+      {/* Block banner */}
+      {blockedBy && blockedBy === currentUserId ? (
+        <div className="bg-destructive/10 border-destructive/20 flex items-center justify-between border-y px-4 py-2 text-xs">
+          <span className="text-destructive">
+            Vous avez bloqué cet utilisateur. Il ne peut plus vous répondre.
+          </span>
+          <button
+            onClick={handleUnblock}
+            disabled={isBlocking}
+            className="text-primary ml-2 text-xs font-medium underline underline-offset-2"
+          >
+            Débloquer
+          </button>
+        </div>
+      ) : blockedBy && blockedBy !== currentUserId ? (
+        <div className="bg-muted text-muted-foreground border-y px-4 py-2 text-xs">
+          Vous avez été bloqué par cet utilisateur.
+        </div>
+      ) : null}
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-4 py-4">
         {hasMore ? (
           <button
             onClick={() => void handleLoadMore()}
-            className="text-muted-foreground hover:text-foreground mx-auto mb-4 block text-xs font-medium transition-colors"
+            disabled={loadingMore}
+            className="text-muted-foreground hover:text-foreground mx-auto mb-4 block text-xs font-medium transition-colors disabled:opacity-50"
           >
-            Charger plus
+            {loadingMore ? 'Chargement…' : 'Charger plus'}
           </button>
         ) : null}
 
@@ -313,7 +455,7 @@ export default function ConversationPage({
       </div>
 
       {/* Form */}
-      {currentUserId ? (
+      {currentUserId && !blockedBy ? (
         <MessageForm
           conversationId={conversationId}
           onOptimisticMessage={handleOptimisticMessage}

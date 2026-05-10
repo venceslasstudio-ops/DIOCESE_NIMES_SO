@@ -130,6 +130,10 @@ export default async function CalendrierPage({
             />
           )}
         </div>
+
+        <p className="text-muted-foreground mt-6 text-center text-xs">
+          Tous les horaires sont en heure de Paris (Europe/Paris).
+        </p>
       </div>
     </>
   )

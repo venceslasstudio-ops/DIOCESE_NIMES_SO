@@ -59,8 +59,20 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   // ─── Resend (email transactionnel + newsletter) ──────────
   RESEND_API_KEY: z.string().min(1).optional(),
+  // Plan Resend actif — détermine la limite d'envoi quotidienne.
+  // Valeurs : trial (50/j) | free (100/j) | pro (50 000/j) | premium (1 000 000/j)
+  // Ref : https://resend.com/pricing
+  RESEND_PLAN: z.enum(['trial', 'free', 'pro', 'premium']).default('trial'),
   RESEND_FROM_EMAIL: z.email().default('noreply@nimes-sud.catholique.fr'),
   RESEND_REPLY_TO: z.email().default('contact@nimes-sud.catholique.fr'),
+  // ─── JWT annulation inscription ───────────────────────────
+  INSCRIPTION_CANCEL_SECRET: z
+    .string()
+    .min(
+      32,
+      'INSCRIPTION_CANCEL_SECRET doit contenir au moins 32 caractères (openssl rand -hex 32)',
+    )
+    .optional(),
   // ─── Plausible (analytics cookie-less) ──────────────────
   NEXT_PUBLIC_PLAUSIBLE_DOMAIN: z.string().min(1).optional(),
   NEXT_PUBLIC_PLAUSIBLE_API_HOST: z.url().default('https://plausible.io'),
@@ -71,6 +83,11 @@ const envSchema = z.object({
   // ─── Logtail / Better Stack (logs structurés) ────────────
   LOGTAIL_TOKEN: z.string().min(1).optional(),
   LOGTAIL_HOST: z.url().default('https://in.logs.betterstack.com'),
+  // ─── Cron secret (expiration petites annonces, etc.) ─────
+  CRON_SECRET: z
+    .string()
+    .min(32, 'CRON_SECRET doit contenir au moins 32 caractères (openssl rand -hex 32)')
+    .optional(),
 })
 
 export type Env = z.infer<typeof envSchema>

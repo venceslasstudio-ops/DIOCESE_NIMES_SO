@@ -19,3 +19,23 @@ export const annonceFeatures = [
   BlockquoteFeature(),
   UploadFeature({ collections: { medias: { fields: [] } } }),
 ]
+
+export const groupeFeatures = [
+  BoldFeature(),
+  ItalicFeature(),
+  UnderlineFeature(),
+  LinkFeature({ enabledCollections: [] }),
+  UnorderedListFeature(),
+  OrderedListFeature(),
+  BlockquoteFeature(),
+  UploadFeature({ collections: { medias: { fields: [] } } }),
+]
+
+export const missionFeatures = [
+  BoldFeature(),
+  ItalicFeature(),
+  UnderlineFeature(),
+  LinkFeature({ enabledCollections: [] }),
+  UnorderedListFeature(),
+  OrderedListFeature(),
+]

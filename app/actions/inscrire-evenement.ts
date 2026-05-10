@@ -6,9 +6,6 @@ import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { getPayload } from '@/lib/payload/getPayloadHMR'
 import { checkKVRateLimit } from '@/lib/rate-limit/kv'
 import { getPlacesRestantes } from '@/lib/inscriptions/check-places'
-import { sendInscriptionConfirmation } from '@/lib/email/send-inscription-confirmation'
-import { getEnv } from '@/lib/env'
-import { logger } from '@/lib/logger'
 import type { Evenement } from '@/payload-types'
 
 const InputSchema = z.object({
@@ -19,7 +16,10 @@ const InputSchema = z.object({
 
 export async function inscrireEvenement(
   rawInput: unknown,
-): Promise<{ success: true; inscriptionId: string | number } | { success: false; error: string }> {
+): Promise<
+  | { success: true; inscriptionId: string | number; emailMissing?: boolean }
+  | { success: false; error: string }
+> {
   const ip = (await headers()).get('cf-connecting-ip') ?? 'unknown'
   const { allowed } = await checkKVRateLimit(`inscription:${ip}`, 10, 600)
   if (!allowed) return { success: false, error: 'Trop de tentatives. Réessayez dans 10 minutes.' }
@@ -84,49 +84,34 @@ export async function inscrireEvenement(
     }
   }
 
-  const inscription = await payload.create({
-    collection: 'inscriptions',
-    data: {
-      evenement: evenementIdNum,
-      utilisateur: user.id,
-      adultes: parsed.data.adultes,
-      enfants: parsed.data.enfants,
-      statut: 'active',
-    },
-  })
-
-  // Observabilité
-  const placesRestantesAfter = evenement.places
-    ? await getPlacesRestantes(evenementIdNum, evenement.places)
-    : null
-  logger.info({
-    op: 'inscription.create',
-    evenementId: evenementIdNum,
-    userId: String(user.id),
-    adultes: parsed.data.adultes,
-    enfants: parsed.data.enfants,
-    placesRestantes: placesRestantesAfter,
-  })
-  if (placesRestantesAfter !== null && placesRestantesAfter < 5) {
-    logger.warn({
-      op: 'inscription.create',
-      evenementId: evenementIdNum,
-      placesRestantes: placesRestantesAfter,
-      msg: 'Places restantes faibles',
+  // L'INSERT est protégé en base par le trigger `enforce_inscriptions_capacity`
+  // (migration 20260510_120000) qui sérialise les inserts concurrents et
+  // refuse les overbookings. Le check applicatif ci-dessus reste utile pour
+  // un retour utilisateur immédiat, mais c'est la base qui fait foi.
+  try {
+    const inscription = await payload.create({
+      collection: 'inscriptions',
+      data: {
+        evenement: evenementIdNum,
+        utilisateur: user.id,
+        adultes: parsed.data.adultes,
+        enfants: parsed.data.enfants,
+        statut: 'active',
+      },
     })
+
+    const userEmail = typeof user.email === 'string' ? user.email.trim() : ''
+
+    return {
+      success: true,
+      inscriptionId: inscription.id,
+      ...(userEmail ? {} : { emailMissing: true }),
+    }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err)
+    if (message.includes('inscriptions_overbooked')) {
+      return { success: false, error: 'Plus de places disponibles.' }
+    }
+    throw err
   }
-
-  // Fire-and-forget : envoi email de confirmation (ne bloque pas l'inscription)
-  const baseUrl = getEnv().NEXT_PUBLIC_SITE_URL
-  void sendInscriptionConfirmation({
-    userEmail: user.email,
-    userName: user.nom,
-    evenement,
-    inscription: { ...inscription, evenement: evenementIdNum, utilisateur: user.id },
-    baseUrl,
-  }).catch(() => {
-    // Silence — le logger interne de sendInscriptionConfirmation capture l'erreur
-  })
-
-  return { success: true, inscriptionId: inscription.id }
 }

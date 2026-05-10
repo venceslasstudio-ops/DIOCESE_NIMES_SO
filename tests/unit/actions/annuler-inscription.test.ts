@@ -20,6 +20,14 @@ vi.mock('next/headers', () => ({
     get: vi.fn().mockReturnValue('127.0.0.1'),
   }),
 }))
+vi.mock('@/lib/logger', () => ({
+  logger: {
+    info: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn(),
+    child: vi.fn(() => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() })),
+  },
+}))
 
 describe('annulerInscription', () => {
   beforeEach(() => {
