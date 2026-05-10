@@ -51,5 +51,9 @@ Thumbs.db
 .turbo/
 .vercel/
 
+# Claude Code internals
+.claude/worktrees/
+.tmp/
+
 # Service worker (généré, ne pas committer)
 public/sw.js
