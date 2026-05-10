@@ -6,6 +6,9 @@ import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { getPayload } from '@/lib/payload/getPayloadHMR'
 import { checkKVRateLimit } from '@/lib/rate-limit/kv'
 import { getPlacesRestantes } from '@/lib/inscriptions/check-places'
+import { sendInscriptionConfirmation } from '@/lib/email/send-inscription-confirmation'
+import { getEnv } from '@/lib/env'
+import { logger } from '@/lib/logger'
 import type { Evenement } from '@/payload-types'
 
 const InputSchema = z.object({
@@ -90,6 +93,39 @@ export async function inscrireEvenement(
       enfants: parsed.data.enfants,
       statut: 'active',
     },
+  })
+
+  // Observabilité
+  const placesRestantesAfter = evenement.places
+    ? await getPlacesRestantes(evenementIdNum, evenement.places)
+    : null
+  logger.info({
+    op: 'inscription.create',
+    evenementId: evenementIdNum,
+    userId: String(user.id),
+    adultes: parsed.data.adultes,
+    enfants: parsed.data.enfants,
+    placesRestantes: placesRestantesAfter,
+  })
+  if (placesRestantesAfter !== null && placesRestantesAfter < 5) {
+    logger.warn({
+      op: 'inscription.create',
+      evenementId: evenementIdNum,
+      placesRestantes: placesRestantesAfter,
+      msg: 'Places restantes faibles',
+    })
+  }
+
+  // Fire-and-forget : envoi email de confirmation (ne bloque pas l'inscription)
+  const baseUrl = getEnv().NEXT_PUBLIC_SITE_URL
+  void sendInscriptionConfirmation({
+    userEmail: user.email,
+    userName: user.nom,
+    evenement,
+    inscription: { ...inscription, evenement: evenementIdNum, utilisateur: user.id },
+    baseUrl,
+  }).catch(() => {
+    // Silence — le logger interne de sendInscriptionConfirmation capture l'erreur
   })
 
   return { success: true, inscriptionId: inscription.id }

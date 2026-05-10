@@ -28,8 +28,8 @@ export const Inscriptions: CollectionConfig = {
   },
   hooks: {
     beforeChange: [
-      async ({ data, req, operation }) => {
-        if (operation === 'create' && data.statut === 'active') {
+      async ({ data, req, operation: _operation }) => {
+        if (data.statut === 'active') {
           const { payload } = req
           const existing = await payload.find({
             collection: 'inscriptions',

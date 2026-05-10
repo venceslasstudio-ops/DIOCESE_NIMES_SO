@@ -5,6 +5,7 @@ import { headers } from 'next/headers'
 import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { getPayload } from '@/lib/payload/getPayloadHMR'
 import { checkKVRateLimit } from '@/lib/rate-limit/kv'
+import { logger } from '@/lib/logger'
 
 const InputSchema = z.object({
   inscriptionId: z.string().or(z.number()),
@@ -53,6 +54,12 @@ export async function annulerInscription(
       collection: 'inscriptions',
       id: inscriptionIdNum,
       data: { statut: 'annulee' },
+    })
+
+    logger.info({
+      op: 'inscription.cancel',
+      inscriptionId: inscriptionIdNum,
+      userId: String(user.id),
     })
 
     return { success: true }

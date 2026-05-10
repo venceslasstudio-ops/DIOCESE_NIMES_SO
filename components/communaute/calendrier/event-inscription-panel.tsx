@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/select'
 import { toast } from 'sonner'
 import Link from 'next/link'
+import { trackEvent, PlausibleGoal } from '@/lib/analytics/plausible'
 
 interface Props {
   evenementId: string | number
@@ -90,6 +91,11 @@ export function EventInscriptionPanel({
       })
       if (result.success) {
         toast.success('Votre inscription a bien été enregistrée.')
+        trackEvent(PlausibleGoal.InscriptionEvenement, {
+          evenementId: String(evenementId),
+          adultes: Number(adultes),
+          enfants: Number(enfants),
+        })
         router.refresh()
       } else {
         toast.error(result.error || "Une erreur est survenue lors de l'inscription.")
@@ -103,6 +109,9 @@ export function EventInscriptionPanel({
       const result = await annulerInscription({ inscriptionId: userInscription.id })
       if (result.success) {
         toast.success('Votre inscription a été annulée.')
+        trackEvent('Event Inscription Cancelled', {
+          evenementId: String(evenementId),
+        })
         router.refresh()
       } else {
         toast.error(result.error || "Une erreur est survenue lors de l'annulation.")

@@ -20,6 +20,14 @@ vi.mock('@/lib/rate-limit/kv', () => ({
 vi.mock('@/lib/inscriptions/check-places', () => ({
   getPlacesRestantes: vi.fn(),
 }))
+vi.mock('@/lib/email/send-inscription-confirmation', () => ({
+  sendInscriptionConfirmation: vi.fn().mockResolvedValue(undefined),
+}))
+vi.mock('@/lib/env', () => ({
+  getEnv: vi.fn().mockReturnValue({
+    NEXT_PUBLIC_SITE_URL: 'http://localhost:3000',
+  }),
+}))
 vi.mock('next/headers', () => ({
   headers: vi.fn().mockResolvedValue({
     get: vi.fn().mockReturnValue('127.0.0.1'),
@@ -76,6 +84,44 @@ describe('inscrireEvenement', () => {
     })
   })
 
+  it('devrait bloquer à la 11e tentative (rate limit)', async () => {
+    // 10 premières tentatives acceptées
+    for (let i = 0; i < 10; i++) {
+      vi.mocked(rateLimit.checkKVRateLimit).mockResolvedValueOnce({
+        allowed: true,
+        remaining: 10 - i - 1,
+        retryAfterSeconds: 0,
+      })
+    }
+    // 11e bloquée
+    vi.mocked(rateLimit.checkKVRateLimit).mockResolvedValueOnce({
+      allowed: false,
+      remaining: 0,
+      retryAfterSeconds: 60,
+    })
+
+    const mockPayload = {
+      findByID: vi
+        .fn()
+        .mockResolvedValue({ id: 1, inscriptionActive: true, places: 10, statut: 'published' }),
+      find: vi.fn().mockResolvedValue({ totalDocs: 0 }),
+      create: vi.fn().mockResolvedValue({ id: 99 }),
+    }
+    vi.mocked(payloadHMR.getPayload).mockResolvedValue(mockPayload as unknown as BasePayload)
+    vi.mocked(checkPlaces.getPlacesRestantes).mockResolvedValue(5)
+
+    for (let i = 0; i < 10; i++) {
+      const r = await inscrireEvenement({ evenementId: 1, adultes: 1, enfants: 0 })
+      expect(r.success).toBe(true)
+    }
+
+    const result = await inscrireEvenement({ evenementId: 1, adultes: 1, enfants: 0 })
+    expect(result).toEqual({
+      success: false,
+      error: 'Trop de tentatives. Réessayez dans 10 minutes.',
+    })
+  })
+
   it('devrait vérifier les places restantes', async () => {
     const mockPayload = {
       findByID: vi
@@ -100,6 +146,62 @@ describe('inscrireEvenement', () => {
 
     const result = await inscrireEvenement({ evenementId: 1, adultes: 1, enfants: 0 })
     expect(result).toEqual({ success: false, error: 'Vous êtes déjà inscrit(e) à cet événement.' })
+  })
+
+  it('devrait rejeter adultes=21 (Zod max: 20)', async () => {
+    const result = await inscrireEvenement({ evenementId: 1, adultes: 21, enfants: 0 })
+    expect(result).toEqual({ success: false, error: 'Données invalides.' })
+  })
+
+  it('devrait rejeter si événement annulé', async () => {
+    const mockPayload = {
+      findByID: vi
+        .fn()
+        .mockResolvedValue({ id: 1, inscriptionActive: true, places: 10, statut: 'annule' }),
+    }
+    vi.mocked(payloadHMR.getPayload).mockResolvedValue(mockPayload as unknown as BasePayload)
+
+    const result = await inscrireEvenement({ evenementId: 1, adultes: 1, enfants: 0 })
+    expect(result).toEqual({ success: false, error: 'Cet événement a été annulé.' })
+  })
+
+  it('devrait rejeter si événement passé', async () => {
+    const yesterday = new Date()
+    yesterday.setDate(yesterday.getDate() - 1)
+    const mockPayload = {
+      findByID: vi.fn().mockResolvedValue({
+        id: 1,
+        inscriptionActive: true,
+        places: 10,
+        statut: 'published',
+        dateDebut: yesterday.toISOString(),
+      }),
+    }
+    vi.mocked(payloadHMR.getPayload).mockResolvedValue(mockPayload as unknown as BasePayload)
+
+    const result = await inscrireEvenement({ evenementId: 1, adultes: 1, enfants: 0 })
+    expect(result).toEqual({ success: false, error: "L'événement est déjà passé." })
+  })
+
+  it("devrait rejeter si l'utilisateur n'est pas connecté", async () => {
+    vi.mocked(auth.getCurrentUser).mockResolvedValue(null)
+    const result = await inscrireEvenement({ evenementId: 1, adultes: 1, enfants: 0 })
+    expect(result).toEqual({ success: false, error: 'Vous devez être connecté.' })
+  })
+
+  it('devrait rejeter si inscriptions non ouvertes', async () => {
+    const mockPayload = {
+      findByID: vi
+        .fn()
+        .mockResolvedValue({ id: 1, inscriptionActive: false, places: 10, statut: 'published' }),
+    }
+    vi.mocked(payloadHMR.getPayload).mockResolvedValue(mockPayload as unknown as BasePayload)
+
+    const result = await inscrireEvenement({ evenementId: 1, adultes: 1, enfants: 0 })
+    expect(result).toEqual({
+      success: false,
+      error: 'Les inscriptions ne sont pas ouvertes pour cet événement.',
+    })
   })
 
   it('devrait inscrire avec succès', async () => {

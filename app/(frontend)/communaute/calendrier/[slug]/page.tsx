@@ -8,8 +8,10 @@ import { getEvenementBySlug } from '@/lib/evenements/get-evenement'
 import { getPayload } from '@/lib/payload/getPayloadHMR'
 import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { getPlacesRestantes } from '@/lib/inscriptions/check-places'
+import { getEnv } from '@/lib/env'
 import { LexicalContent } from '@/components/annonces/lexical-content'
 import { EventInscriptionPanel } from '@/components/communaute/calendrier/event-inscription-panel'
+import { CopyLinkItem } from '@/components/communaute/calendrier/copy-link-item'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { CalendarIcon, MapPinIcon, ChevronLeftIcon, CalendarPlusIcon } from 'lucide-react'
@@ -37,9 +39,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? `Événement le ${format(new Date(evenement.dateDebut), 'dd MMMM yyyy', { locale: fr })} à ${evenement.lieu}.`
     : ''
 
+  const imageUrl =
+    evenement.image && typeof evenement.image === 'object' && 'url' in evenement.image
+      ? evenement.image.url
+      : null
+
   return {
     title: evenement.titre,
     description: descriptionText,
+    openGraph: imageUrl
+      ? {
+          images: [{ url: imageUrl }],
+        }
+      : undefined,
   }
 }
 
@@ -63,12 +75,16 @@ function buildIcsContent(evenement: Evenement): string {
   const end = evenement.dateFin
     ? format(new Date(evenement.dateFin), "yyyyMMdd'T'HHmmss")
     : format(new Date(new Date(evenement.dateDebut).getTime() + 3600000), "yyyyMMdd'T'HHmmss")
+  const now = format(new Date(), "yyyyMMdd'T'HHmmss")
+  const uid = `${String(evenement.id)}-${evenement.slug ?? 'event'}@nimes-sud.catholique.fr`
 
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'PRODID:-//Paroisse Nimes Sud//FR',
     'BEGIN:VEVENT',
+    `UID:${uid}`,
+    `DTSTAMP:${now}`,
     `SUMMARY:${evenement.titre}`,
     `DTSTART:${start}`,
     `DTEND:${end}`,
@@ -222,6 +238,9 @@ export default async function EvenementDetailPage({ params }: Props) {
                   Apple / Outlook (.ics)
                 </a>
               </DropdownMenuItem>
+              <CopyLinkItem
+                url={`${getEnv().NEXT_PUBLIC_SITE_URL}/communaute/calendrier/${String(evenement.slug)}`}
+              />
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
