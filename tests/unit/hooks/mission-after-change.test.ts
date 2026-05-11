@@ -1,18 +1,13 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument, @typescript-eslint/unbound-method */
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-argument */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { PayloadRequest } from 'payload'
 
 // ── Mocks (vi.hoisted) ───────────────────────────────────────────────────────
-const mockPushMissionNotification = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
-const mockEnqueueNotification = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
+const mockDispatch = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
 
-vi.mock('../../../lib/notifications/push-missions', () => ({
-  pushMissionNotification: mockPushMissionNotification,
-}))
-
-vi.mock('../../../lib/notifications/notification-queue', () => ({
-  enqueueNotification: mockEnqueueNotification,
+vi.mock('../../../lib/notifications/dispatcher', () => ({
+  dispatch: mockDispatch,
 }))
 
 vi.mock('../../../lib/logger', () => ({
@@ -79,76 +74,59 @@ function makeArgs({
 
 beforeEach(() => {
   vi.clearAllMocks()
-  mockPushMissionNotification.mockResolvedValue(undefined)
-  mockEnqueueNotification.mockResolvedValue(undefined)
+  mockDispatch.mockResolvedValue(undefined)
 })
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 describe('notifyMissionPublished hook', () => {
-  it("déclenche la notification quand statut passe de 'annulee' à 'ouverte' (AC-1)", async () => {
+  it("déclenche dispatch quand statut passe de 'annulee' à 'ouverte'", async () => {
     const doc = makeMission({ statut: 'ouverte', notifPushEnvoyee: false })
     const previousDoc = makeMission({ statut: 'annulee', notifPushEnvoyee: false })
     const args = makeArgs({ doc, previousDoc, operation: 'update' })
 
-    await notifyMissionPublished(args as any)
-    // Fire-and-forget : attendre la microtask
+    notifyMissionPublished(args as any)
     await new Promise((r) => setTimeout(r, 10))
 
-    expect(args.req.payload.update).toHaveBeenCalledWith({
-      collection: 'missions',
-      id: doc.id,
-      data: { notifPushEnvoyee: true },
-      context: { skipNotificationHook: true },
-    })
-    expect(mockEnqueueNotification).toHaveBeenCalledWith(
-      expect.objectContaining({
-        type: 'mission_nouvelle',
-        title: expect.stringContaining('Nouvelle mission'),
-        body: expect.stringContaining('Mission test'),
-        data: expect.objectContaining({ missionId: doc.id }),
-        targetNotifPref: 'benevolat',
-      }),
+    expect(mockDispatch).toHaveBeenCalledOnce()
+    expect(mockDispatch).toHaveBeenCalledWith(
+      args.req.payload,
+      expect.objectContaining({ collection: 'missions', operation: 'update' }),
     )
-    expect(mockPushMissionNotification).toHaveBeenCalledWith(doc, args.req.payload)
   })
 
-  it("ne déclenche PAS la notification sur create avec statut 'ouverte' (AC-1)", async () => {
+  it("ne déclenche PAS dispatch sur create avec statut 'ouverte'", async () => {
     const doc = makeMission({ statut: 'ouverte', notifPushEnvoyee: false })
     const args = makeArgs({ doc, operation: 'create' })
 
-    await notifyMissionPublished(args as any)
+    notifyMissionPublished(args as any)
     await new Promise((r) => setTimeout(r, 10))
 
-    expect(args.req.payload.update).not.toHaveBeenCalled()
-    expect(mockEnqueueNotification).not.toHaveBeenCalled()
-    expect(mockPushMissionNotification).not.toHaveBeenCalled()
+    expect(mockDispatch).not.toHaveBeenCalled()
   })
 
-  it("ne déclenche PAS sur update sans changement de statut (AC-1)", async () => {
+  it('ne déclenche PAS sur update sans changement de statut', async () => {
     const doc = makeMission({ statut: 'ouverte', notifPushEnvoyee: false })
     const previousDoc = makeMission({ statut: 'ouverte', notifPushEnvoyee: false })
     const args = makeArgs({ doc, previousDoc, operation: 'update' })
 
-    await notifyMissionPublished(args as any)
+    notifyMissionPublished(args as any)
     await new Promise((r) => setTimeout(r, 10))
 
-    expect(args.req.payload.update).not.toHaveBeenCalled()
-    expect(mockPushMissionNotification).not.toHaveBeenCalled()
+    expect(mockDispatch).not.toHaveBeenCalled()
   })
 
-  it("ne déclenche PAS si notifPushEnvoyee déjà true (idempotence, AC-5)", async () => {
+  it('ne déclenche PAS si notifPushEnvoyee déjà true (idempotence legacy)', async () => {
     const doc = makeMission({ statut: 'ouverte', notifPushEnvoyee: true })
     const previousDoc = makeMission({ statut: 'annulee', notifPushEnvoyee: false })
     const args = makeArgs({ doc, previousDoc, operation: 'update' })
 
-    await notifyMissionPublished(args as any)
+    notifyMissionPublished(args as any)
     await new Promise((r) => setTimeout(r, 10))
 
-    expect(args.req.payload.update).not.toHaveBeenCalled()
-    expect(mockPushMissionNotification).not.toHaveBeenCalled()
+    expect(mockDispatch).not.toHaveBeenCalled()
   })
 
-  it("retourne immédiatement si req.context.skipNotificationHook est true (anti-boucle, AC-5)", async () => {
+  it('retourne si req.context.skipNotificationHook est true (anti-boucle)', async () => {
     const doc = makeMission({ statut: 'ouverte', notifPushEnvoyee: false })
     const previousDoc = makeMission({ statut: 'annulee', notifPushEnvoyee: false })
     const args = makeArgs({
@@ -158,34 +136,31 @@ describe('notifyMissionPublished hook', () => {
       context: { skipNotificationHook: true },
     })
 
-    await notifyMissionPublished(args as any)
+    notifyMissionPublished(args as any)
     await new Promise((r) => setTimeout(r, 10))
 
-    expect(args.req.payload.update).not.toHaveBeenCalled()
-    expect(mockPushMissionNotification).not.toHaveBeenCalled()
+    expect(mockDispatch).not.toHaveBeenCalled()
   })
 
-  it("ne déclenche PAS si statut reste 'annulee' (AC-1)", async () => {
+  it("ne déclenche PAS si statut reste 'annulee'", async () => {
     const doc = makeMission({ statut: 'annulee', notifPushEnvoyee: false })
     const previousDoc = makeMission({ statut: 'annulee', notifPushEnvoyee: false })
     const args = makeArgs({ doc, previousDoc, operation: 'update' })
 
-    await notifyMissionPublished(args as any)
+    notifyMissionPublished(args as any)
     await new Promise((r) => setTimeout(r, 10))
 
-    expect(args.req.payload.update).not.toHaveBeenCalled()
-    expect(mockPushMissionNotification).not.toHaveBeenCalled()
+    expect(mockDispatch).not.toHaveBeenCalled()
   })
 
-  it("ne déclenche PAS si statut passe à 'pourvue' (AC-1)", async () => {
+  it("ne déclenche PAS si statut passe à 'pourvue'", async () => {
     const doc = makeMission({ statut: 'pourvue', notifPushEnvoyee: false })
     const previousDoc = makeMission({ statut: 'ouverte', notifPushEnvoyee: false })
     const args = makeArgs({ doc, previousDoc, operation: 'update' })
 
-    await notifyMissionPublished(args as any)
+    notifyMissionPublished(args as any)
     await new Promise((r) => setTimeout(r, 10))
 
-    expect(args.req.payload.update).not.toHaveBeenCalled()
-    expect(mockPushMissionNotification).not.toHaveBeenCalled()
+    expect(mockDispatch).not.toHaveBeenCalled()
   })
 })

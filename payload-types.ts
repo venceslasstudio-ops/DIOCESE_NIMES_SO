@@ -82,6 +82,10 @@ export interface Config {
     groupes: Groupe
     missions: Mission
     'petites-annonces': PetitesAnnonce
+    notifications: Notification
+    'digest-runs': DigestRun
+    'digest-deliveries': DigestDelivery
+    'newsletter-subscribers': NewsletterSubscriber
     'payload-kv': PayloadKv
     'payload-locked-documents': PayloadLockedDocument
     'payload-preferences': PayloadPreference
@@ -104,6 +108,10 @@ export interface Config {
     groupes: GroupesSelect<false> | GroupesSelect<true>
     missions: MissionsSelect<false> | MissionsSelect<true>
     'petites-annonces': PetitesAnnoncesSelect<false> | PetitesAnnoncesSelect<true>
+    notifications: NotificationsSelect<false> | NotificationsSelect<true>
+    'digest-runs': DigestRunsSelect<false> | DigestRunsSelect<true>
+    'digest-deliveries': DigestDeliveriesSelect<false> | DigestDeliveriesSelect<true>
+    'newsletter-subscribers': NewsletterSubscribersSelect<false> | NewsletterSubscribersSelect<true>
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>
     'payload-locked-documents':
       | PayloadLockedDocumentsSelect<false>
@@ -227,6 +235,10 @@ export interface Utilisateur {
   emailDigestOptIn?: boolean | null
   acceptedCguVersion?: string | null
   acceptedConfidentialiteVersion?: string | null
+  /**
+   * Story 5.6 — date du dernier dismiss du prompt iOS (cooldown 14 j).
+   */
+  iosInstallDismissedAt?: string | null
   archived?: boolean | null
   archivedAt?: string | null
   updatedAt: string
@@ -453,6 +465,10 @@ export interface VieParoisse {
    * Générés automatiquement par les validations du système.
    */
   commentairesInternes?: string | null
+  /**
+   * Idempotence — posé par le dispatcher.
+   */
+  notifDispatchedAt?: string | null
   updatedAt: string
   createdAt: string
 }
@@ -509,6 +525,10 @@ export interface Annonce {
    * Assigné automatiquement au créateur.
    */
   auteur?: (number | null) | Utilisateur
+  /**
+   * Idempotence — posé par le dispatcher.
+   */
+  notifDispatchedAt?: string | null
   updatedAt: string
   createdAt: string
   _status?: ('draft' | 'published') | null
@@ -622,6 +642,10 @@ export interface Homelie {
     }
     [k: string]: unknown
   } | null
+  /**
+   * Idempotence — posé par le dispatcher.
+   */
+  notifDispatchedAt?: string | null
   updatedAt: string
   createdAt: string
 }
@@ -641,6 +665,10 @@ export interface IntentionsPriere {
    * Coché automatiquement si des mots inappropriés sont détectés lors de la soumission.
    */
   flaggedForModeration?: boolean | null
+  /**
+   * Idempotence — posé par le dispatcher.
+   */
+  notifDispatchedAt?: string | null
   updatedAt: string
   createdAt: string
 }
@@ -704,6 +732,22 @@ export interface Evenement {
   wpSynced?: boolean | null
   wpPostId?: number | null
   statut?: ('draft' | 'published' | 'annule') | null
+  /**
+   * Idempotence — posé par le dispatcher après envoi notification publication.
+   */
+  notifDispatchedAt?: string | null
+  /**
+   * Idempotence rappels — { J7?: ISO, J1?: ISO }
+   */
+  remindersSent?:
+    | {
+        [k: string]: unknown
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null
   updatedAt: string
   createdAt: string
   _status?: ('draft' | 'published') | null
@@ -869,6 +913,10 @@ export interface Mission {
    * Flag interne — empêche les doubles envois de notification push.
    */
   notifPushEnvoyee?: boolean | null
+  /**
+   * Idempotence dispatcher (story 5.8).
+   */
+  notifDispatchedAt?: string | null
   updatedAt: string
   createdAt: string
   _status?: ('draft' | 'published') | null
@@ -931,6 +979,219 @@ export interface PetitesAnnonce {
    * Auto-détecté : true si des mots interdits ont été trouvés dans le contenu.
    */
   badwordDetected?: boolean | null
+  updatedAt: string
+  createdAt: string
+}
+/**
+ * Notifications in-app des utilisateurs. Créées uniquement par le système.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications".
+ */
+export interface Notification {
+  id: number
+  /**
+   * Destinataire de la notification.
+   */
+  user: number | Utilisateur
+  type:
+    | 'annonce'
+    | 'homelie'
+    | 'evenement'
+    | 'mission'
+    | 'intention'
+    | 'commentaire'
+    | 'message'
+    | 'vie-paroisse'
+    | 'moderation'
+    | 'systeme'
+  /**
+   * Titre court (≤ 80 car).
+   */
+  title: string
+  /**
+   * Corps optionnel (≤ 200 car).
+   */
+  body?: string | null
+  /**
+   * Chemin relatif (ex: /annonces/slug).
+   */
+  url: string
+  /**
+   * URL image optionnelle.
+   */
+  imageUrl?: string | null
+  /**
+   * Lu par le destinataire ?
+   */
+  read?: boolean | null
+  readAt?: string | null
+  /**
+   * Clé de groupage UI calculée automatiquement.
+   */
+  groupKey?: string | null
+  /**
+   * Métadonnées (refId, paroisseSlug, auteurId…).
+   */
+  meta?:
+    | {
+        [k: string]: unknown
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null
+  /**
+   * Canaux de livraison { push, email }.
+   */
+  deliveredVia?:
+    | {
+        [k: string]: unknown
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null
+  updatedAt: string
+  createdAt: string
+}
+/**
+ * Runs hebdomadaires du digest email : composition, validation et suivi d’envoi.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "digest-runs".
+ */
+export interface DigestRun {
+  id: number
+  /**
+   * Semaine ISO du digest, par exemple 2026-W19.
+   */
+  weekISO: string
+  composedAt: string
+  validatedAt?: string | null
+  sentAt?: string | null
+  status:
+    | 'composing'
+    | 'awaiting_validation'
+    | 'validated'
+    | 'sending'
+    | 'sent'
+    | 'cancelled'
+    | 'error'
+  validatedBy?: (number | null) | Utilisateur
+  cancelledBy?: (number | null) | Utilisateur
+  cancelledReason?: string | null
+  recipientsCount: number
+  errorCount: number
+  successCount: number
+  previewSnapshot?:
+    | {
+        [k: string]: unknown
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null
+  /**
+   * Top 10 des raisons d'erreur lors de l'envoi (reason → count).
+   */
+  errorSummary?:
+    | {
+        [k: string]: unknown
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null
+  pilotRecipientIds?:
+    | {
+        userId: number
+        id?: string | null
+      }[]
+    | null
+  updatedAt: string
+  createdAt: string
+}
+/**
+ * Tracking individuel des envois email du digest hebdomadaire.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "digest-deliveries".
+ */
+export interface DigestDelivery {
+  id: number
+  run: number | DigestRun
+  user: number | Utilisateur
+  /**
+   * ID Resend retourné lors de l'envoi.
+   */
+  messageId: string
+  status: 'sent' | 'delivered' | 'opened' | 'clicked' | 'bounced' | 'complained' | 'failed'
+  sentAt: string
+  deliveredAt?: string | null
+  openedAt?: string | null
+  clickedAt?: string | null
+  bouncedAt?: string | null
+  complainedAt?: string | null
+  updatedAt: string
+  createdAt: string
+}
+/**
+ * Abonnés à la newsletter publique (double opt-in RGPD).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter-subscribers".
+ */
+export interface NewsletterSubscriber {
+  id: number
+  /**
+   * Email (index unique case-insensitive via migration).
+   */
+  email: string
+  /**
+   * Prénom (optionnel, pour personnalisation).
+   */
+  prenom?: string | null
+  /**
+   * Paroisse préférée (optionnel).
+   */
+  paroissePrincipale?: (number | null) | Paroisse
+  /**
+   * Statut de l'abonnement.
+   */
+  status: 'pending_confirmation' | 'confirmed' | 'unsubscribed' | 'bounced'
+  /**
+   * Token HMAC 24 char utilisé pour valider opt-in et désabonner.
+   */
+  confirmationToken?: string | null
+  /**
+   * Source d'acquisition (analytics).
+   */
+  source:
+    | 'iOS install prompt'
+    | 'page newsletter'
+    | 'footer signup'
+    | 'inscription compte'
+    | 'admin'
+  /**
+   * Version du texte de consentement RGPD au moment de l'opt-in.
+   */
+  consentVersion?: string | null
+  /**
+   * Hash (sel + IP) au moment de l'opt-in — trace RGPD, jamais l'IP brute.
+   */
+  ipHash?: string | null
+  subscribedAt: string
+  confirmedAt?: string | null
+  unsubscribedAt?: string | null
+  bouncedAt?: string | null
+  lastEmailSentAt?: string | null
+  lastEmailOpenedAt?: string | null
+  lastEmailBouncedAt?: string | null
   updatedAt: string
   createdAt: string
 }
@@ -1018,6 +1279,22 @@ export interface PayloadLockedDocument {
         relationTo: 'petites-annonces'
         value: number | PetitesAnnonce
       } | null)
+    | ({
+        relationTo: 'notifications'
+        value: number | Notification
+      } | null)
+    | ({
+        relationTo: 'digest-runs'
+        value: number | DigestRun
+      } | null)
+    | ({
+        relationTo: 'digest-deliveries'
+        value: number | DigestDelivery
+      } | null)
+    | ({
+        relationTo: 'newsletter-subscribers'
+        value: number | NewsletterSubscriber
+      } | null)
   globalSlug?: string | null
   user: {
     relationTo: 'utilisateurs'
@@ -1081,6 +1358,7 @@ export interface UtilisateursSelect<T extends boolean = true> {
   emailDigestOptIn?: T
   acceptedCguVersion?: T
   acceptedConfidentialiteVersion?: T
+  iosInstallDismissedAt?: T
   archived?: T
   archivedAt?: T
   updatedAt?: T
@@ -1212,6 +1490,7 @@ export interface VieParoisseSelect<T extends boolean = true> {
   consentementPhoto?: T
   consentementPublication?: T
   commentairesInternes?: T
+  notifDispatchedAt?: T
   updatedAt?: T
   createdAt?: T
 }
@@ -1233,6 +1512,7 @@ export interface AnnoncesSelect<T extends boolean = true> {
   lienExterne?: T
   dateExpiration?: T
   auteur?: T
+  notifDispatchedAt?: T
   updatedAt?: T
   createdAt?: T
   _status?: T
@@ -1288,6 +1568,7 @@ export interface HomeliesSelect<T extends boolean = true> {
   date?: T
   audio?: T
   transcript?: T
+  notifDispatchedAt?: T
   updatedAt?: T
   createdAt?: T
 }
@@ -1301,6 +1582,7 @@ export interface IntentionsPriereSelect<T extends boolean = true> {
   prenom?: T
   statut?: T
   flaggedForModeration?: T
+  notifDispatchedAt?: T
   updatedAt?: T
   createdAt?: T
 }
@@ -1331,6 +1613,8 @@ export interface EvenementsSelect<T extends boolean = true> {
   wpSynced?: T
   wpPostId?: T
   statut?: T
+  notifDispatchedAt?: T
+  remindersSent?: T
   updatedAt?: T
   createdAt?: T
   _status?: T
@@ -1405,6 +1689,7 @@ export interface MissionsSelect<T extends boolean = true> {
   volontaires?: T
   contactNom?: T
   notifPushEnvoyee?: T
+  notifDispatchedAt?: T
   updatedAt?: T
   createdAt?: T
   _status?: T
@@ -1429,6 +1714,92 @@ export interface PetitesAnnoncesSelect<T extends boolean = true> {
   nbSignalements?: T
   premiereAnnonce?: T
   badwordDetected?: T
+  updatedAt?: T
+  createdAt?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications_select".
+ */
+export interface NotificationsSelect<T extends boolean = true> {
+  user?: T
+  type?: T
+  title?: T
+  body?: T
+  url?: T
+  imageUrl?: T
+  read?: T
+  readAt?: T
+  groupKey?: T
+  meta?: T
+  deliveredVia?: T
+  updatedAt?: T
+  createdAt?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "digest-runs_select".
+ */
+export interface DigestRunsSelect<T extends boolean = true> {
+  weekISO?: T
+  composedAt?: T
+  validatedAt?: T
+  sentAt?: T
+  status?: T
+  validatedBy?: T
+  cancelledReason?: T
+  recipientsCount?: T
+  errorCount?: T
+  successCount?: T
+  previewSnapshot?: T
+  errorSummary?: T
+  pilotRecipientIds?:
+    | T
+    | {
+        userId?: T
+        id?: T
+      }
+  updatedAt?: T
+  createdAt?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "digest-deliveries_select".
+ */
+export interface DigestDeliveriesSelect<T extends boolean = true> {
+  run?: T
+  user?: T
+  messageId?: T
+  status?: T
+  sentAt?: T
+  deliveredAt?: T
+  openedAt?: T
+  clickedAt?: T
+  bouncedAt?: T
+  complainedAt?: T
+  updatedAt?: T
+  createdAt?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsletter-subscribers_select".
+ */
+export interface NewsletterSubscribersSelect<T extends boolean = true> {
+  email?: T
+  prenom?: T
+  paroissePrincipale?: T
+  status?: T
+  confirmationToken?: T
+  source?: T
+  consentVersion?: T
+  ipHash?: T
+  subscribedAt?: T
+  confirmedAt?: T
+  unsubscribedAt?: T
+  bouncedAt?: T
+  lastEmailSentAt?: T
+  lastEmailOpenedAt?: T
+  lastEmailBouncedAt?: T
   updatedAt?: T
   createdAt?: T
 }
@@ -1507,6 +1878,19 @@ export interface Setting {
     }
     [k: string]: unknown
   } | null
+  /**
+   * Emails additionnels recevant la version pilote du digest (max 10 au total avec super-admins et prêtres).
+   */
+  digestPilotEmails?:
+    | {
+        email: string
+        id?: string | null
+      }[]
+    | null
+  /**
+   * Si > 0, le digest passe automatiquement en "validated" après N heures sans validation manuelle. Laisser à 0 pour exiger une validation humaine.
+   */
+  digestAutoValidateAfterHours?: number | null
   updatedAt?: string | null
   createdAt?: string | null
 }
@@ -1644,6 +2028,13 @@ export interface SettingsSelect<T extends boolean = true> {
   aelfFallbackUrl?: T
   enableMaintenance?: T
   maintenanceMessage?: T
+  digestPilotEmails?:
+    | T
+    | {
+        email?: T
+        id?: T
+      }
+  digestAutoValidateAfterHours?: T
   updatedAt?: T
   createdAt?: T
   globalType?: T

@@ -1,6 +1,6 @@
 # Story 5.10 : Cron mercredi 21h — envoi digest final si validé (fan-out + tracking + retry)
 
-Status: backlog
+Status: done
 
 ## Story
 

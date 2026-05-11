@@ -1,6 +1,6 @@
 # Story 5.5 : Email digest hebdomadaire Resend (composition + template + queue)
 
-Status: backlog
+Status: done
 
 ## Story
 

@@ -1,5 +1,5 @@
 # generated: 2026-05-07
-# last_updated: '2026-05-11'
+# last_updated: '2026-05-11 (epic-5 retro + story 5-A)'
 # project: DIOCESE_NIMES_SO_PLATEFORME
 # project_key: NOKEY
 # tracking_system: file-system
@@ -113,7 +113,7 @@ development_status:
   # ─────────────────────────────────────────────────────────────
   # EPIC 5 : Notifications
   # ─────────────────────────────────────────────────────────────
-  epic-5: in-progress
+  epic-5: done
   5-1-subscription-web-push-storage: done
   5-2-web-push-send-retry-cleanup: done
   5-3-centre-notifications-in-app-grouped: done
@@ -123,8 +123,9 @@ development_status:
   5-7-newsletter-publique-opt-in-fideles: done
   5-8-hooks-payload-afterchange-debounce-groupage: done
   5-9-cron-mercredi-18h-compose-pilote: done
-  5-10-cron-mercredi-21h-envoi-final: review
-  epic-5-retrospective: optional
+  5-10-cron-mercredi-21h-envoi-final: done
+  5-A-appendice-cloture-epic5: done
+  epic-5-retrospective: done
 
   # ─────────────────────────────────────────────────────────────
   # EPIC 6 : Profil, Paramètres & Modération

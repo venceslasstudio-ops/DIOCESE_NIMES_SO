@@ -1,6 +1,6 @@
 # Story 5.3 : Centre de notifications in-app (groupé par type, badge compteur)
 
-Status: backlog
+Status: done
 
 ## Story
 

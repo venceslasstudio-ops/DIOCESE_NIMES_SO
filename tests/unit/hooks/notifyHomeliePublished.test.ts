@@ -4,10 +4,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { PayloadRequest } from 'payload'
 
 // ── Mocks (vi.hoisted) ───────────────────────────────────────────────────────
-const mockEnqueueNotification = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
+const mockDispatch = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
 
-vi.mock('../../../lib/notifications/notification-queue', () => ({
-  enqueueNotification: mockEnqueueNotification,
+vi.mock('../../../lib/notifications/dispatcher', () => ({
+  dispatch: mockDispatch,
 }))
 
 vi.mock('../../../lib/logger', () => ({
@@ -74,66 +74,44 @@ function makeArgs({
 // ── Tests ─────────────────────────────────────────────────────────────────────
 describe('notifyHomeliePublished hook', () => {
   beforeEach(() => {
-    mockEnqueueNotification.mockClear()
+    mockDispatch.mockClear()
   })
 
-  it("ne déclenche pas enqueueNotification si l'opération n'est pas create", async () => {
+  it("ne déclenche pas dispatch si l'opération n'est pas create", async () => {
     const doc = makeHomelie()
     const args = makeArgs({ doc, operation: 'update' })
 
-    await notifyHomeliePublished(args as any)
+    notifyHomeliePublished(args as any)
     await new Promise((r) => setTimeout(r, 10))
 
-    expect(mockEnqueueNotification).not.toHaveBeenCalled()
+    expect(mockDispatch).not.toHaveBeenCalled()
   })
 
-  it('appelle enqueueNotification avec le payload exact quand relation est ID (AC-4, AC-5)', async () => {
+  it('appelle dispatch avec collection homelies à la création', async () => {
     const doc = makeHomelie()
     const payloadMock = makePayload()
     const args = makeArgs({ doc, operation: 'create', payload: payloadMock })
 
-    await notifyHomeliePublished(args as any)
-    await new Promise((r) => setTimeout(r, 10)) // Wait for fire-and-forget
+    notifyHomeliePublished(args as any)
+    await new Promise((r) => setTimeout(r, 10))
 
-    expect(payloadMock.findByID).toHaveBeenCalledWith({
-      collection: 'paroisses',
-      id: 1,
-      depth: 0,
-    })
-
-    expect(mockEnqueueNotification).toHaveBeenCalledOnce()
-    expect(mockEnqueueNotification).toHaveBeenCalledWith({
-      type: 'homelie',
-      title: 'Nouvelle homélie',
-      body: "L'homélie est disponible.",
-      url: '/prier/homelies/homelie-du-dimanche',
-      targetParoisses: ['bethleem'],
-    })
+    expect(mockDispatch).toHaveBeenCalledOnce()
+    expect(mockDispatch).toHaveBeenCalledWith(
+      payloadMock,
+      expect.objectContaining({ collection: 'homelies', operation: 'create' }),
+    )
   })
 
-  it('appelle enqueueNotification sans findByID si paroisse est peuplée', async () => {
+  it('appelle dispatch même si paroisse est peuplée', async () => {
     const doc = makeHomelie({
-      paroisse: {
-        id: 1,
-        slug: 'bethleem',
-        nom: 'Bethléem',
-        // autres champs de Paroiss
-      } as any,
+      paroisse: { id: 1, slug: 'bethleem', nom: 'Bethléem' } as any,
     })
     const payloadMock = makePayload()
     const args = makeArgs({ doc, operation: 'create', payload: payloadMock })
 
-    await notifyHomeliePublished(args as any)
-    await new Promise((r) => setTimeout(r, 10)) // Wait for fire-and-forget
+    notifyHomeliePublished(args as any)
+    await new Promise((r) => setTimeout(r, 10))
 
-    expect(payloadMock.findByID).not.toHaveBeenCalled()
-    expect(mockEnqueueNotification).toHaveBeenCalledOnce()
-    expect(mockEnqueueNotification).toHaveBeenCalledWith({
-      type: 'homelie',
-      title: 'Nouvelle homélie',
-      body: "L'homélie est disponible.",
-      url: '/prier/homelies/homelie-du-dimanche',
-      targetParoisses: ['bethleem'],
-    })
+    expect(mockDispatch).toHaveBeenCalledOnce()
   })
 })

@@ -1,26 +1,34 @@
 /**
- * STUB — File de digest email hebdomadaire.
- * L'implémentation réelle est dans Epic 5 (story 5.5 — email-digest-weekly-resend-validation).
- * Ne pas modifier les signatures de fonction sans mettre à jour Epic 5.
+ * File de digest email hebdomadaire.
+ *
+ * ADR (story 5.8) : le digest story 5.5 lit directement les collections sur la fenêtre 7j.
+ * Cette fonction est donc un no-op : elle sert de point d'extension pour une queue persistante
+ * future (ex: Cloudflare Queue) si le volume le justifie.
+ *
+ * Signature élargie en story 5.8 pour accepter n'importe quel NotificationIntent.
  */
 
 import { logger } from '@/lib/logger'
-import type { Annonce } from './pending-payload-types'
+import type { NotificationIntent } from './dispatcher-types'
 
-// TODO Epic 5 (story 5.5): brancher sur Resend digest + table digest_queue
-export async function addToDigestQueue(annonce: Annonce): Promise<void> {
-  const paroisseId = typeof annonce.paroisse === 'number' ? annonce.paroisse : annonce.paroisse.id
+export interface DigestQueueInput {
+  userId: number
+  paroisseSlug: string
+  intent: NotificationIntent
+}
 
-  logger.info(
+/**
+ * @deprecated backward-compat uniquement — la composition digest lit les collections directement.
+ */
+export async function addToDigestQueue(input: DigestQueueInput): Promise<void> {
+  logger.debug(
     {
-      stub_invoked: true,
-      stubName: 'addToDigestQueue',
-      payloadType: 'annonce',
-      paroisses: [String(paroisseId)],
-      targetCount: 0,
+      op: 'digest.queue.noop',
+      userId: input.userId,
+      paroisseSlug: input.paroisseSlug,
+      intentType: input.intent.type,
     },
-    '[STUB] addToDigestQueue — Epic 5 branchera ici',
+    'addToDigestQueue: no-op (digest consommateur direct)',
   )
-  // { queued: false, reason: 'stub — Epic 5 not implemented' }
   await Promise.resolve()
 }

@@ -1,6 +1,6 @@
 # Story 5.2 : Envoi Web Push (`/api/push/send`) + retry exponentiel + dead subscription cleanup
 
-Status: backlog
+Status: done
 
 ## Story
 

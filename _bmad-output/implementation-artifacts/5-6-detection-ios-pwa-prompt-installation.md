@@ -1,6 +1,6 @@
 # Story 5.6 : Détection iOS non-installé + prompt installation persistant + opt-in email digest
 
-Status: backlog
+Status: done
 
 ## Story
 

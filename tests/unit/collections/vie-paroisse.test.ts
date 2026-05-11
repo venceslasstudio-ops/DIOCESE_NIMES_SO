@@ -35,12 +35,10 @@ vi.mock('@/lib/logger', () => ({
   getLogger: vi.fn(() => ({ info: vi.fn(), error: vi.fn() })),
 }))
 
-vi.mock('@/lib/notifications/notification-stub', () => ({
-  sendVieParoisseNotification: vi.fn().mockResolvedValue(undefined),
-  sendAnnonceNotification: vi.fn().mockResolvedValue(undefined),
+// Dispatcher mocké — le hook délègue toute la notif au dispatcher (story 5.8)
+vi.mock('@/lib/notifications/dispatcher', () => ({
+  dispatch: vi.fn().mockResolvedValue(undefined),
 }))
-
-vi.mock('@/lib/notifications/pending-payload-types', () => ({}))
 
 // ─── Imports ──────────────────────────────────────────────────────────────────
 

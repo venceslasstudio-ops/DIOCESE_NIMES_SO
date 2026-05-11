@@ -1,6 +1,6 @@
 # Story 5.7 : Newsletter publique (opt-in fidèles diocèse, page d'inscription)
 
-Status: backlog
+Status: done
 
 ## Story
 

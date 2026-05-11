@@ -1,7 +1,7 @@
 import { type CollectionAfterChangeHook } from 'payload'
 import { logger } from '../lib/logger'
 import { sendEmail } from '../lib/email/resend'
-import { sendAnnonceNotification } from '../lib/notifications/notification-stub'
+import { dispatch } from '../lib/notifications/dispatcher'
 
 type DocRecord = Record<string, unknown>
 
@@ -9,8 +9,13 @@ export const notifyModerationWorkflow: CollectionAfterChangeHook = async ({
   doc,
   previousDoc,
   operation,
-  req: { payload },
+  req,
 }) => {
+  const { payload } = req
+  // Anti-boucle : skipNotificationHook posé par le dispatcher
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+  if (req?.context?.skipNotificationHook) return
+
   const d = doc as DocRecord
   const prev = previousDoc as DocRecord
 
@@ -68,15 +73,15 @@ export const notifyModerationWorkflow: CollectionAfterChangeHook = async ({
     }
   }
 
+  // Notification push + in-app via dispatcher (story 5.8)
   if (operation === 'update' && d.statut === 'published' && prev.statut !== 'published') {
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-      await sendAnnonceNotification(doc)
-    } catch (err: unknown) {
-      logger.error({ err, annonceId: d.id }, 'Erreur envoi notification annonce')
-    }
+    void dispatch(payload, {
+      collection: 'annonces',
+      operation: 'update',
+      doc,
+      previousDoc,
+    }).catch((err: unknown) => {
+      logger.error({ err, annonceId: d.id }, 'Erreur dispatch annonce notification')
+    })
   }
-
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-  return doc
 }

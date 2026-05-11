@@ -1,15 +1,16 @@
 /**
- * Types forward-compatibles pour les collections Annonces et VieParoisse.
- * Ces types seront remplacés par les imports depuis payload-types.ts
- * dès que les stories 2.2 (Annonces) et 2.10 (VieParoisse) seront implémentées
- * et que `pnpm payload:generate:types` aura été exécuté.
+ * Types fixtures *loose* pour les tests dispatcher/hooks notifications.
  *
- * NE PAS modifier ces interfaces sans mettre à jour Epic 5 en conséquence.
+ * Les vrais types `Annonce` et `VieParoisse` (générés depuis Payload) vivent
+ * dans `payload-types.ts` et sont stricts (contenu Lexical obligatoire,
+ * dateEvenement non-null, etc.). Ces fixtures relâchent les contraintes pour
+ * permettre la construction de mocks compacts dans les tests unitaires de
+ * hooks. Ne pas utiliser en code de production — importer depuis
+ * `@/payload-types` à la place.
  */
 
 import type { Paroisse, Utilisateur } from '@/payload-types'
 
-// TODO story 2.2: remplacer par `export type { Annonce } from '@/payload-types'`
 export interface Annonce {
   id: number
   titre: string
@@ -30,7 +31,6 @@ export interface Annonce {
   createdAt: string
 }
 
-// TODO story 2.10: remplacer par `export type { VieParoisse } from '@/payload-types'`
 export interface VieParoisse {
   id: number
   type: 'deces' | 'mariage' | 'bapteme'

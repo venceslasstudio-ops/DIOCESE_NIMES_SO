@@ -1,6 +1,6 @@
 # Story 5.4 : Préférences granulaires de notifications (par type, par paroisse, par canal)
 
-Status: backlog
+Status: done
 
 ## Story
 

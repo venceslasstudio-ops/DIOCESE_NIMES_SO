@@ -1,6 +1,6 @@
 # Story 5.1 : Subscription Web Push (`/api/push/subscribe`) + storage `pushSubscription` user
 
-Status: backlog
+Status: done
 
 ## Story
 

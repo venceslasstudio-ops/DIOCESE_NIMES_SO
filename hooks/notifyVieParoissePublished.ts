@@ -1,23 +1,28 @@
-/**
- * Hook afterChange sur la collection VieParoisse.
- * Appelle sendVieParoisseNotification quand statut passe à 'published'.
- * L'implémentation réelle du push/email est dans Epic 5 (stories 5.1-5.8).
- */
-
 import type { CollectionAfterChangeHook } from 'payload'
 
 import { logger } from '@/lib/logger'
-import { sendVieParoisseNotification } from '@/lib/notifications/notification-stub'
-import type { VieParoisse } from '@/lib/notifications/pending-payload-types'
+import { dispatch } from '@/lib/notifications/dispatcher'
 
-export const notifyVieParoissePublished: CollectionAfterChangeHook = ({ doc, previousDoc }) => {
-  const statut = (doc as VieParoisse).statut
-  const previousStatut = (previousDoc as Partial<VieParoisse>).statut
+export const notifyVieParoissePublished: CollectionAfterChangeHook = ({
+  doc,
+  previousDoc,
+  req,
+}) => {
+  // Anti-boucle
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+  if (req?.context?.skipNotificationHook) return
+
+  const statut = (doc as Record<string, unknown>).statut
+  const previousStatut = (previousDoc as Record<string, unknown>).statut
 
   if (statut === 'published' && previousStatut !== 'published') {
-    // Fire-and-forget : void évite no-floating-promises ESLint
-    void sendVieParoisseNotification(doc as VieParoisse).catch((err: unknown) => {
-      logger.error({ err }, '[STUB] sendVieParoisseNotification inattendu')
+    void dispatch(req.payload, {
+      collection: 'vie-paroisse',
+      operation: 'update',
+      doc,
+      previousDoc,
+    }).catch((err: unknown) => {
+      logger.error({ err }, 'Erreur dispatch vie-paroisse notification')
     })
   }
 }

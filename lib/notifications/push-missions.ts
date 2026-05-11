@@ -2,6 +2,8 @@ import type { BasePayload } from 'payload'
 import type { Mission } from '@/payload-types'
 import { sendPush } from '@/lib/push/send-push'
 import { logger } from '@/lib/logger'
+import { safeMigratePrefs } from './migrate-prefs'
+import { isInQuietHours } from './should-notify'
 
 const PAROISSE_NOMS: Record<string, string> = {
   bethleem: 'Bethléem',
@@ -15,23 +17,19 @@ const BATCH_SIZE = 50
 
 export async function pushMissionNotification(mission: Mission, payload: BasePayload) {
   const paroisseObj =
-    mission.paroisse && typeof mission.paroisse === 'object'
-      ? mission.paroisse
-      : null
+    mission.paroisse && typeof mission.paroisse === 'object' ? mission.paroisse : null
   const paroisseSlug = paroisseObj ? paroisseObj.slug : ''
   const paroisseNom = PAROISSE_NOMS[paroisseSlug] ?? 'votre paroisse'
 
   // Requête destinataires : paroisse match (via Payload).
   //
-  // NOTE — pourquoi `notifPrefs.benevolat` n'est PAS filtré côté Payload :
+  // NOTE — pourquoi `notifPrefs` n'est PAS filtré côté Payload :
   // `notifPrefs` est un champ `json` (colonne `notif_prefs jsonb` côté
   // Postgres). L'adaptateur SQL de Payload v3 ne traduit pas les chemins
-  // pointés (`'notifPrefs.benevolat'`) en opérateurs `jsonb_path_query` —
-  // ce type de where est silencieusement ignoré ou ne retourne aucune
-  // ligne, ce qui faisait que la notification ciblait 0 utilisateur en
-  // production. Idem pour `pushSubscription` (json). On filtre donc en
+  // pointés en opérateurs `jsonb_path_query` — ce type de where est
+  // silencieusement ignoré ou ne retourne aucune ligne. On filtre donc en
   // mémoire après fetch, ce qui est trivial vu le plafond de 200
-  // destinataires par paroisse.
+  // destinataires par paroisse (story 5.4).
   const { docs: utilisateurs } = await payload.find({
     collection: 'utilisateurs',
     where: {
@@ -45,13 +43,29 @@ export async function pushMissionNotification(mission: Mission, payload: BasePay
       ],
     },
     limit: 200,
-    select: { pushSubscription: true, notifPrefs: true },
+    select: { pushSubscription: true, notifPrefs: true, paroisse: true },
     depth: 0,
   })
 
+  const now = new Date()
+
   const withSubscription = utilisateurs.filter((u) => {
-    const prefs = u.notifPrefs as { benevolat?: unknown } | null | undefined
-    if (prefs?.benevolat !== true) return false
+    const prefs = safeMigratePrefs(u.notifPrefs, u.id, paroisseSlug)
+
+    // Type filter (missions)
+    if (!prefs.byType.missions.push) return false
+
+    // Paroisse filter
+    if (paroisseSlug && prefs.byParoisse[paroisseSlug]?.enabled === false) return false
+
+    // Quiet hours filter
+    if (
+      prefs.quietHours.enabled &&
+      isInQuietHours(now, prefs.quietHours.start, prefs.quietHours.end, prefs.quietHours.tz)
+    ) {
+      return false
+    }
+
     return (
       typeof u.pushSubscription === 'object' &&
       u.pushSubscription !== null &&

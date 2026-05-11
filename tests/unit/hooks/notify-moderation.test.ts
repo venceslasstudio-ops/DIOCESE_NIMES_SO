@@ -5,14 +5,14 @@ import type { PayloadRequest } from 'payload'
 // ── Mocks (vi.hoisted pour éviter le problème de hoisting de vi.mock) ────────
 
 const mockEmailSend = vi.hoisted(() => vi.fn().mockResolvedValue({ id: 'test-email-id' }))
-const mockSendAnnonceNotification = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
+const mockDispatch = vi.hoisted(() => vi.fn().mockResolvedValue(undefined))
 
 vi.mock('../../../lib/email/resend', () => ({
   sendEmail: mockEmailSend,
 }))
 
-vi.mock('../../../lib/notifications/notification-stub', () => ({
-  sendAnnonceNotification: mockSendAnnonceNotification,
+vi.mock('../../../lib/notifications/dispatcher', () => ({
+  dispatch: mockDispatch,
 }))
 
 vi.mock('../../../lib/env', () => ({
@@ -183,7 +183,7 @@ describe('notifyModerationWorkflow — refus (statut draft depuis review) (AC-6)
     expect(mockEmailSend).not.toHaveBeenCalled()
   })
 
-  it("fonctionne même sans commentaireModeration", async () => {
+  it('fonctionne même sans commentaireModeration', async () => {
     const doc = makeAnnonce({
       statut: 'draft',
       auteur: 7,
@@ -214,29 +214,33 @@ describe('notifyModerationWorkflow — refus (statut draft depuis review) (AC-6)
 
 describe('notifyModerationWorkflow — publication (AC-4)', () => {
   beforeEach(() => {
-    mockSendAnnonceNotification.mockClear()
+    mockDispatch.mockClear()
     mockEmailSend.mockClear()
   })
 
-  it('appelle sendAnnonceNotification quand statut passe à published', async () => {
+  it('appelle dispatch quand statut passe à published', async () => {
     const doc = makeAnnonce({ statut: 'published' })
     const previousDoc: Partial<Annonce> = { statut: 'review' }
+    const payload = makePayload()
 
-    notifyModerationWorkflow(makeArgs({ doc, previousDoc }) as any)
+    notifyModerationWorkflow(makeArgs({ doc, previousDoc, payload }) as any)
     await new Promise((r) => setTimeout(r, 10))
 
-    expect(mockSendAnnonceNotification).toHaveBeenCalledOnce()
-    expect(mockSendAnnonceNotification).toHaveBeenCalledWith(doc)
+    expect(mockDispatch).toHaveBeenCalledOnce()
+    expect(mockDispatch).toHaveBeenCalledWith(
+      payload,
+      expect.objectContaining({ collection: 'annonces', operation: 'update' }),
+    )
   })
 
-  it("ne rappelle pas sendAnnonceNotification si déjà published", async () => {
+  it('ne dispatch pas si déjà published', async () => {
     const doc = makeAnnonce({ statut: 'published' })
     const previousDoc: Partial<Annonce> = { statut: 'published' }
 
     notifyModerationWorkflow(makeArgs({ doc, previousDoc }) as any)
     await new Promise((r) => setTimeout(r, 10))
 
-    expect(mockSendAnnonceNotification).not.toHaveBeenCalled()
+    expect(mockDispatch).not.toHaveBeenCalled()
   })
 })
 

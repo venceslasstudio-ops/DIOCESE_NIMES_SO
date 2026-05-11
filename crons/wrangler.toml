@@ -19,6 +19,10 @@ crons = [
   "0 21 * * 3",
   # Daily 03:00 UTC : cleanup dead push subscriptions — story 5.2
   "0 3 * * *",
+  # Daily 04:00 UTC : cleanup notifications expirées (read >30j, unread >90j) — story 5.3 / 5-A
+  "0 4 * * *",
+  # Daily 09:00 UTC : rappels événements J-7 et J-1 (push) — story 5.8 / 5-A
+  "0 9 * * *",
 ]
 
 # Vars (non secrètes) — l'URL du site, pour pinger les endpoints internes.

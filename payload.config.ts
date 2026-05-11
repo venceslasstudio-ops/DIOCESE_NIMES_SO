@@ -22,6 +22,10 @@ import { IntentionsPriere } from './collections/IntentionsPriere'
 import { Groupes } from './collections/Groupes'
 import { Missions } from './collections/Missions'
 import { PetitesAnnonces } from './collections/PetitesAnnonces'
+import { Notifications } from './collections/Notifications'
+import { DigestRuns } from './collections/DigestRuns'
+import { DigestDeliveries } from './collections/DigestDeliveries'
+import { NewsletterSubscribers } from './collections/NewsletterSubscribers'
 import { Branding } from './globals/Branding'
 import { LegalTexts } from './globals/LegalTexts'
 import { Settings } from './globals/Settings'
@@ -65,6 +69,10 @@ export default buildConfig({
     Groupes,
     Missions,
     PetitesAnnonces,
+    Notifications,
+    DigestRuns,
+    DigestDeliveries,
+    NewsletterSubscribers,
   ],
   globals: [Settings, Branding, LegalTexts, BadwordList],
 

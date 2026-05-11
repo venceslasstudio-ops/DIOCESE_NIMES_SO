@@ -42,6 +42,16 @@ const JOBS: ReadonlyArray<CronJob> = [
     description: 'Daily 03:00 — cleanup dead push subscriptions (story 5.2)',
   },
   {
+    cron: '0 4 * * *',
+    endpoint: '/api/cron/notifications-cleanup',
+    description: 'Daily 04:00 — purge notifications (read >30j, unread >90j) (story 5.3 / 5-A)',
+  },
+  {
+    cron: '0 9 * * *',
+    endpoint: '/api/cron/event-reminders',
+    description: 'Daily 09:00 — push rappels événements J-7 / J-1 (story 5.8 / 5-A)',
+  },
+  {
     cron: '0 18 * * 3',
     endpoint: '/api/cron/newsletter-compose',
     description: 'Wednesday 18:00 — compose newsletter digest pilote (story 5.9)',
