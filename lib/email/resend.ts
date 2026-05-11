@@ -20,6 +20,7 @@ export type SendEmailOptions = {
   to: string | string[]
   subject: string
   replyTo?: string
+  headers?: Record<string, string>
 } & (
   | { react: ReactElement; html?: never; text?: never }
   | { html: string; react?: never; text?: never }
@@ -38,6 +39,7 @@ export async function sendEmail(options: SendEmailOptions): Promise<{ id: string
     to: options.to,
     subject: options.subject,
     replyTo: options.replyTo ?? env.RESEND_REPLY_TO,
+    ...(options.headers ? { headers: options.headers } : {}),
   }
 
   let payload: Parameters<typeof client.emails.send>[0]

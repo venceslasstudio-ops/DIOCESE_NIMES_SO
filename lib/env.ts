@@ -13,6 +13,8 @@ const envSchema = z.object({
     .string()
     .min(32, 'PAYLOAD_SECRET doit contenir au moins 32 caractères (openssl rand -hex 32)'),
   NEXT_PUBLIC_SITE_URL: z.url('NEXT_PUBLIC_SITE_URL doit être une URL valide'),
+  // URL interne serveur (hooks, crons, queue). Fallback sur NEXT_PUBLIC_SITE_URL si absent.
+  SITE_URL: z.url('SITE_URL doit être une URL valide').optional(),
   // Supabase Auth + storage. Nouveau format : sb_publishable_* (client),
   // sb_secret_* (server only — JAMAIS exposée au bundle client).
   // Les anciens noms anon / service_role restent acceptés en fallback.
@@ -65,6 +67,23 @@ const envSchema = z.object({
   RESEND_PLAN: z.enum(['trial', 'free', 'pro', 'premium']).default('trial'),
   RESEND_FROM_EMAIL: z.email().default('noreply@nimes-sud.catholique.fr'),
   RESEND_REPLY_TO: z.email().default('contact@nimes-sud.catholique.fr'),
+  DIGEST_UNSUBSCRIBE_SECRET: z
+    .string()
+    .min(
+      32,
+      'DIGEST_UNSUBSCRIBE_SECRET doit contenir au moins 32 caractères (openssl rand -hex 32)',
+    )
+    .default('dev-digest-unsubscribe-secret-change-me'),
+  // ─── Newsletter (double opt-in) ───────────────────────────
+  NEWSLETTER_TOKEN_SECRET: z
+    .string()
+    .min(32, 'NEWSLETTER_TOKEN_SECRET doit contenir au moins 32 caractères (openssl rand -hex 32)')
+    .default('dev-newsletter-token-secret-change-me-in-production'),
+  NEWSLETTER_IP_SALT: z
+    .string()
+    .min(16, 'NEWSLETTER_IP_SALT doit contenir au moins 16 caractères')
+    .default('dev-newsletter-ip-salt-change-me'),
+  RESEND_WEBHOOK_SECRET: z.string().min(1).optional(),
   // ─── JWT annulation inscription ───────────────────────────
   INSCRIPTION_CANCEL_SECRET: z
     .string()
@@ -88,6 +107,24 @@ const envSchema = z.object({
     .string()
     .min(32, 'CRON_SECRET doit contenir au moins 32 caractères (openssl rand -hex 32)')
     .optional(),
+  // ─── Cron internal token (auth endpoints /api/cron/* et /api/push/send) ───
+  CRON_INTERNAL_TOKEN: z
+    .string()
+    .min(32, 'CRON_INTERNAL_TOKEN doit contenir au moins 32 caractères (openssl rand -hex 32)')
+    .optional(),
+  // ─── Digest validation token (HMAC liens 1-click validate/cancel, story 5.9) ─
+  DIGEST_VALIDATION_TOKEN_SECRET: z
+    .string()
+    .min(
+      32,
+      'DIGEST_VALIDATION_TOKEN_SECRET doit contenir au moins 32 caractères (openssl rand -hex 32)',
+    )
+    .default('dev-digest-validation-secret-change-me-in-production'),
+  // ─── Désactiver l'envoi pilote en dev (DISABLE_PILOT_SEND=true) ─────────
+  DISABLE_PILOT_SEND: z.string().optional(),
+  // ─── Digest fan-out (story 5.10) — configurables selon le tier Resend ───
+  RESEND_BATCH_SIZE: z.coerce.number().int().positive().default(50),
+  RESEND_BATCH_PAUSE_MS: z.coerce.number().int().nonnegative().default(500),
 })
 
 export type Env = z.infer<typeof envSchema>

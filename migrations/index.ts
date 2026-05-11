@@ -15,6 +15,18 @@ import * as migration_20260508_145925_paroisses_nom_court from './20260508_14592
 import * as migration_20260508_232839_evenements_collection from './20260508_232839_evenements_collection'
 import * as migration_20260509_002721_inscriptions_collection from './20260509_002721_inscriptions_collection'
 import * as migration_20260510_120000_inscriptions_capacity_trigger from './20260510_120000_inscriptions_capacity_trigger'
+import * as migration_20260511_075000_notifications_collection from './20260511_075000_notifications_collection'
+import * as migration_20260511_075100_idx_notifications_composite from './20260511_075100_idx_notifications_composite'
+import * as migration_20260511_075200_notifications_realtime from './20260511_075200_notifications_realtime'
+import * as migration_20260511_093000_digest_runs_collection from './20260511_093000_digest_runs_collection'
+import * as migration_20260511_120000_newsletter_subscribers from './20260511_120000_newsletter_subscribers'
+import * as migration_20260511_140000_utilisateurs_ios_install_dismissed from './20260511_140000_utilisateurs_ios_install_dismissed'
+import * as migration_20260511_160000_settings_digest_pilot from './20260511_160000_settings_digest_pilot'
+import * as migration_20260511_170000_notif_dispatched_at_columns from './20260511_170000_notif_dispatched_at_columns'
+import * as migration_20260511_170100_evenements_reminders_sent from './20260511_170100_evenements_reminders_sent'
+import * as migration_20260511_180000_digest_deliveries from './20260511_180000_digest_deliveries'
+import * as migration_20260511_180100_digest_deliveries_complained_at from './20260511_180100_digest_deliveries_complained_at'
+import * as migration_20260511_200000_digest_runs_cancelled_by from './20260511_200000_digest_runs_cancelled_by'
 
 export const migrations = [
   {
@@ -101,5 +113,65 @@ export const migrations = [
     up: migration_20260510_120000_inscriptions_capacity_trigger.up,
     down: migration_20260510_120000_inscriptions_capacity_trigger.down,
     name: '20260510_120000_inscriptions_capacity_trigger',
+  },
+  {
+    up: migration_20260511_075000_notifications_collection.up,
+    down: migration_20260511_075000_notifications_collection.down,
+    name: '20260511_075000_notifications_collection',
+  },
+  {
+    up: migration_20260511_075100_idx_notifications_composite.up,
+    down: migration_20260511_075100_idx_notifications_composite.down,
+    name: '20260511_075100_idx_notifications_composite',
+  },
+  {
+    up: migration_20260511_075200_notifications_realtime.up,
+    down: migration_20260511_075200_notifications_realtime.down,
+    name: '20260511_075200_notifications_realtime',
+  },
+  {
+    up: migration_20260511_093000_digest_runs_collection.up,
+    down: migration_20260511_093000_digest_runs_collection.down,
+    name: '20260511_093000_digest_runs_collection',
+  },
+  {
+    up: migration_20260511_120000_newsletter_subscribers.up,
+    down: migration_20260511_120000_newsletter_subscribers.down,
+    name: '20260511_120000_newsletter_subscribers',
+  },
+  {
+    up: migration_20260511_140000_utilisateurs_ios_install_dismissed.up,
+    down: migration_20260511_140000_utilisateurs_ios_install_dismissed.down,
+    name: '20260511_140000_utilisateurs_ios_install_dismissed',
+  },
+  {
+    up: migration_20260511_160000_settings_digest_pilot.up,
+    down: migration_20260511_160000_settings_digest_pilot.down,
+    name: '20260511_160000_settings_digest_pilot',
+  },
+  {
+    up: migration_20260511_170000_notif_dispatched_at_columns.up,
+    down: migration_20260511_170000_notif_dispatched_at_columns.down,
+    name: '20260511_170000_notif_dispatched_at_columns',
+  },
+  {
+    up: migration_20260511_170100_evenements_reminders_sent.up,
+    down: migration_20260511_170100_evenements_reminders_sent.down,
+    name: '20260511_170100_evenements_reminders_sent',
+  },
+  {
+    up: migration_20260511_180000_digest_deliveries.up,
+    down: migration_20260511_180000_digest_deliveries.down,
+    name: '20260511_180000_digest_deliveries',
+  },
+  {
+    up: migration_20260511_180100_digest_deliveries_complained_at.up,
+    down: migration_20260511_180100_digest_deliveries_complained_at.down,
+    name: '20260511_180100_digest_deliveries_complained_at',
+  },
+  {
+    up: migration_20260511_200000_digest_runs_cancelled_by.up,
+    down: migration_20260511_200000_digest_runs_cancelled_by.down,
+    name: '20260511_200000_digest_runs_cancelled_by',
   },
 ]

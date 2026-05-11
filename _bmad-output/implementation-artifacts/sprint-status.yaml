@@ -1,5 +1,5 @@
 # generated: 2026-05-07
-# last_updated: '$(date +%Y-%m-%d)'
+# last_updated: '2026-05-11'
 # project: DIOCESE_NIMES_SO_PLATEFORME
 # project_key: NOKEY
 # tracking_system: file-system
@@ -24,7 +24,7 @@
 #   - done: Retrospective has been completed
 
 generated: 2026-05-07
-last_updated: '$(date +%Y-%m-%d)'
+last_updated: '2026-05-11'
 project: DIOCESE_NIMES_SO_PLATEFORME
 project_key: NOKEY
 tracking_system: file-system
@@ -108,22 +108,22 @@ development_status:
   4-9-petites-annonces-paroissiens-moderation-renforcee: done
   4-10-messagerie-privee-async-realtime: done
   4-11-moderation-messagerie-block-report: done
-  epic-4-retrospective: optional
+  epic-4-retrospective: done
 
   # ─────────────────────────────────────────────────────────────
   # EPIC 5 : Notifications
   # ─────────────────────────────────────────────────────────────
-  epic-5: backlog
-  5-1-subscription-web-push-storage: backlog
-  5-2-web-push-send-retry-cleanup: backlog
-  5-3-centre-notifications-in-app-grouped: backlog
-  5-4-preferences-granulaires-notifications: backlog
-  5-5-email-digest-hebdo-resend: backlog
-  5-6-detection-ios-pwa-prompt-installation: backlog
-  5-7-newsletter-publique-opt-in-fideles: backlog
-  5-8-hooks-payload-afterchange-debounce-groupage: backlog
-  5-9-cron-mercredi-18h-compose-pilote: backlog
-  5-10-cron-mercredi-21h-envoi-final: backlog
+  epic-5: in-progress
+  5-1-subscription-web-push-storage: done
+  5-2-web-push-send-retry-cleanup: done
+  5-3-centre-notifications-in-app-grouped: done
+  5-4-preferences-granulaires-notifications: done
+  5-5-email-digest-hebdo-resend: done
+  5-6-detection-ios-pwa-prompt-installation: done
+  5-7-newsletter-publique-opt-in-fideles: done
+  5-8-hooks-payload-afterchange-debounce-groupage: done
+  5-9-cron-mercredi-18h-compose-pilote: done
+  5-10-cron-mercredi-21h-envoi-final: review
   epic-5-retrospective: optional
 
   # ─────────────────────────────────────────────────────────────
