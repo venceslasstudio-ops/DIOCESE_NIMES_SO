@@ -24,7 +24,7 @@
 #   - done: Retrospective has been completed
 
 generated: 2026-05-07
-last_updated: '2026-05-11'
+last_updated: '2026-05-11 (story 6.2 done — code review + corrections)'
 project: DIOCESE_NIMES_SO_PLATEFORME
 project_key: NOKEY
 tracking_system: file-system
@@ -130,17 +130,20 @@ development_status:
   # ─────────────────────────────────────────────────────────────
   # EPIC 6 : Profil, Paramètres & Modération
   # ─────────────────────────────────────────────────────────────
-  epic-6: backlog
-  6-1-profile-page-edit-name-parish-photo-bio: backlog
-  6-2-saint-avatar-gallery-public-domain: backlog
-  6-3-settings-notifications-granularity: backlog
-  6-4-settings-appearance-theme-text-size: backlog
-  6-5-settings-calendars-sync-ics: backlog
-  6-6-settings-privacy-profile-messaging: backlog
-  6-7-account-deletion-rgpd-export: backlog
-  6-8-moderation-dashboard-reports-comments: backlog
-  6-9-account-verification-workflow: backlog
-  6-10-qr-inauguration-auto-verification: backlog
+  # NOTE story 6.3 : la story initialement « Paramètres notifications »
+  # est REDONDANTE avec la 5.4 (déjà livrée). 6.3 a été ré-cadré comme
+  # « Hub /parametres (navigation centrale) » — voir story file + ADR-016.
+  epic-6: ready-for-dev
+  6-1-page-profil-utilisateur: ready-for-dev
+  6-2-galerie-avatars-saints: done
+  6-3-hub-parametres: ready-for-dev
+  6-4-parametres-apparence: ready-for-dev
+  6-5-parametres-calendriers: ready-for-dev
+  6-6-parametres-confidentialite: ready-for-dev
+  6-7-suppression-compte-export-rgpd: ready-for-dev
+  6-8-dashboard-moderation: ready-for-dev
+  6-9-verification-compte-workflow: ready-for-dev
+  6-10-qr-inauguration-verification-automatique: ready-for-dev
   epic-6-retrospective: optional
 
   # ─────────────────────────────────────────────────────────────
