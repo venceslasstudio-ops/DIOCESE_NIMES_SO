@@ -1,7 +1,6 @@
 import { type CollectionAfterChangeHook } from 'payload'
 import { logger } from '../lib/logger'
 import { sendEmail } from '../lib/email/resend'
-import { dispatch } from '../lib/notifications/dispatcher'
 
 type DocRecord = Record<string, unknown>
 
@@ -75,13 +74,17 @@ export const notifyModerationWorkflow: CollectionAfterChangeHook = async ({
 
   // Notification push + in-app via dispatcher (story 5.8)
   if (operation === 'update' && d.statut === 'published' && prev.statut !== 'published') {
-    void dispatch(payload, {
-      collection: 'annonces',
-      operation: 'update',
-      doc,
-      previousDoc,
-    }).catch((err: unknown) => {
-      logger.error({ err, annonceId: d.id }, 'Erreur dispatch annonce notification')
-    })
+    void import('../lib/notifications/dispatcher')
+      .then(({ dispatch }) =>
+        dispatch(payload, {
+          collection: 'annonces',
+          operation: 'update',
+          doc,
+          previousDoc,
+        }),
+      )
+      .catch((err: unknown) => {
+        logger.error({ err, annonceId: d.id }, 'Erreur dispatch annonce notification')
+      })
   }
 }

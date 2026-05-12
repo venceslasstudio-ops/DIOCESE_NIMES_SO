@@ -44,13 +44,13 @@ export const Settings: GlobalConfig = {
       required: false,
       admin: {
         description:
-          "Paroisse affichée par défaut aux visiteurs anonymes (par défaut : Bethléem une fois seedée).",
+          'Paroisse affichée par défaut aux visiteurs anonymes (par défaut : Bethléem une fois seedée).',
       },
     },
     {
       name: 'urgencyPhone',
       type: 'text',
-      label: "Numéro veille obsèques",
+      label: 'Numéro veille obsèques',
       defaultValue: '06 08 93 81 07',
     },
     {
@@ -87,6 +87,16 @@ export const Settings: GlobalConfig = {
       type: 'text',
       label: 'URL fallback AELF',
       defaultValue: 'https://www.aelf.org/office-messe',
+    },
+    {
+      name: 'qrInvitationsEnabled',
+      type: 'checkbox',
+      label: 'Activer les invitations QR',
+      defaultValue: false,
+      admin: {
+        description:
+          'Désactivé par défaut. Activez manuellement avant chaque événement physique (inauguration, portes ouvertes, etc.). Sécurité par défaut.',
+      },
     },
     {
       name: 'enableMaintenance',

@@ -120,6 +120,11 @@ const envSchema = z.object({
       'DIGEST_VALIDATION_TOKEN_SECRET doit contenir au moins 32 caractères (openssl rand -hex 32)',
     )
     .default('dev-digest-validation-secret-change-me-in-production'),
+  // ─── Cookie signing (story 6.4) — HMAC pour cookie aura_theme ──────────
+  COOKIE_SIGNING_SECRET: z
+    .string()
+    .min(32, 'COOKIE_SIGNING_SECRET doit contenir au moins 32 caractères (openssl rand -hex 32)')
+    .default('dev-cookie-signing-secret-change-me-in-production'),
   // ─── Désactiver l'envoi pilote en dev (DISABLE_PILOT_SEND=true) ─────────
   DISABLE_PILOT_SEND: z.string().optional(),
   // ─── Digest fan-out (story 5.10) — configurables selon le tier Resend ───

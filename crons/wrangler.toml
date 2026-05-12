@@ -17,12 +17,18 @@ crons = [
   "0 18 * * 3",
   # Wednesday 21:00 UTC : envoi newsletter final — story 5.10
   "0 21 * * 3",
-  # Daily 03:00 UTC : cleanup dead push subscriptions — story 5.2
+  # Daily 03:00 UTC : cleanup dead push subscriptions ET exécution suppression comptes J+30 — stories 5.2 / 6.7
   "0 3 * * *",
-  # Daily 04:00 UTC : cleanup notifications expirées (read >30j, unread >90j) — story 5.3 / 5-A
+  # Daily 04:00 UTC : cleanup notifications expirées + expiration demandes suppression — stories 5.3 / 5-A / 6.7
   "0 4 * * *",
+  # Daily 04:30 UTC : cleanup tokens calendrier révoqués > 30j — story 6.5
+  "30 4 * * *",
   # Daily 09:00 UTC : rappels événements J-7 et J-1 (push) — story 5.8 / 5-A
   "0 9 * * *",
+  # Every minute : traitement file d'attente des exports RGPD — story 6.7
+  "* * * * *",
+  # Monday 05:00 UTC : garbage collection avatars Supabase Storage orphelins — story 6.1
+  "0 5 * * 1",
 ]
 
 # Vars (non secrètes) — l'URL du site, pour pinger les endpoints internes.

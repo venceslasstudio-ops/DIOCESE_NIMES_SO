@@ -2,7 +2,6 @@ import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { NotifPrefsForm } from './notif-prefs-form'
-import type { Paroisse } from '@/payload-types'
 
 export const metadata = {
   title: 'Notifications — Paramètres',
@@ -14,7 +13,7 @@ export default async function NotificationsPreferencesPage() {
   if (!user) {
     return (
       <section className="mx-auto max-w-3xl px-4 py-8">
-        <h1 className="mb-6 font-display text-2xl font-semibold text-[var(--color-text-primary)]">
+        <h1 className="font-display mb-6 text-2xl font-semibold text-[var(--color-text-primary)]">
           Préférences de notification
         </h1>
         <p className="text-[var(--color-text-primary)]/80">
@@ -42,13 +41,10 @@ export default async function NotificationsPreferencesPage() {
 
   return (
     <section className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="mb-6 font-display text-2xl font-semibold text-[var(--color-text-primary)]">
+      <h1 className="font-display mb-6 text-2xl font-semibold text-[var(--color-text-primary)]">
         Préférences de notification
       </h1>
-      <NotifPrefsForm
-        initialPrefs={initialPrefs}
-        paroisses={paroisses as Paroisse[]}
-      />
+      <NotifPrefsForm initialPrefs={initialPrefs} paroisses={paroisses} />
     </section>
   )
 }

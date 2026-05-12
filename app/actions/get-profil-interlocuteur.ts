@@ -7,7 +7,9 @@ import { createServerClient } from '@/lib/supabase/server'
 
 export async function getProfilInterlocuteurs(
   uids: string[],
-): Promise<Record<string, { nom: string; photoUrl?: string | null }>> {
+): Promise<
+  Record<string, { nom: string; photoUrl?: string | null; photoSaintSlug?: string | null }>
+> {
   const supabase = await createServerClient()
   const {
     data: { user: currentUser },
@@ -23,13 +25,17 @@ export async function getProfilInterlocuteurs(
     overrideAccess: true,
   })
 
-  const result: Record<string, { nom: string; photoUrl?: string | null }> = {}
+  const result: Record<
+    string,
+    { nom: string; photoUrl?: string | null; photoSaintSlug?: string | null }
+  > = {}
   for (const doc of docs) {
     const uid = typeof doc.supabase_uid === 'string' ? doc.supabase_uid : ''
     if (uid) {
       result[uid] = {
         nom: doc.nom || 'Paroissien anonyme',
         photoUrl: doc.photoUrl ?? null,
+        photoSaintSlug: (doc as { photoSaintSlug?: string | null }).photoSaintSlug ?? null,
       }
     }
   }

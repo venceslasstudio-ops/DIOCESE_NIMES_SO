@@ -57,7 +57,9 @@ export async function POST(req: NextRequest) {
   // ─── Auto-validate si awaiting_validation ───────────────────────────────────
   if (run.status === 'awaiting_validation') {
     const settings = await payload.findGlobal({ slug: 'settings', depth: 0 })
-    const autoHours = settings.digestAutoValidateAfterHours ?? 0
+    const autoHours =
+      (settings as unknown as { digestAutoValidateAfterHours?: number })
+        .digestAutoValidateAfterHours ?? 0
 
     if (autoHours > 0 && run.composedAt) {
       const deadlineMs = new Date(run.composedAt).getTime() + autoHours * 3_600_000
@@ -71,12 +73,20 @@ export async function POST(req: NextRequest) {
         // Tombe dans le bloc validated ci-dessous
       } else {
         logger.error({ weekISO, runId: run.id }, 'digest.send.skipped_unvalidated')
-        await notifySuperAdmins(payload, `Digest non validé — envoi annulé (${weekISO})`, `/admin/collections/digest-runs/${run.id.toString()}`)
+        await notifySuperAdmins(
+          payload,
+          `Digest non validé — envoi annulé (${weekISO})`,
+          `/admin/collections/digest-runs/${run.id.toString()}`,
+        )
         return NextResponse.json({ ok: true, action: 'skipped_unvalidated' })
       }
     } else {
       logger.error({ weekISO, runId: run.id }, 'digest.send.skipped_unvalidated')
-      await notifySuperAdmins(payload, `Digest non validé — envoi annulé (${weekISO})`, `/admin/collections/digest-runs/${run.id.toString()}`)
+      await notifySuperAdmins(
+        payload,
+        `Digest non validé — envoi annulé (${weekISO})`,
+        `/admin/collections/digest-runs/${run.id.toString()}`,
+      )
       return NextResponse.json({ ok: true, action: 'skipped_unvalidated' })
     }
   }
@@ -116,7 +126,14 @@ export async function POST(req: NextRequest) {
     const { successCount, errorCount, errorSummary } = batchResult
 
     logger.info(
-      { runId: run.id, weekISO, total: recipients.length, success: successCount, failed: errorCount, durationMs },
+      {
+        runId: run.id,
+        weekISO,
+        total: recipients.length,
+        success: successCount,
+        failed: errorCount,
+        durationMs,
+      },
       'digest.send.done',
     )
 
@@ -127,7 +144,10 @@ export async function POST(req: NextRequest) {
     const errorSummaryTop10 = Object.entries(errorSummary)
       .sort(([, a], [, b]) => b - a)
       .slice(0, 10)
-      .reduce<Record<string, number>>((acc, [k, v]) => { acc[k] = v; return acc }, {})
+      .reduce<Record<string, number>>((acc, [k, v]) => {
+        acc[k] = v
+        return acc
+      }, {})
 
     await payload.update({
       collection: 'digest-runs',
@@ -144,7 +164,13 @@ export async function POST(req: NextRequest) {
     // ─── Notification super-admins ───────────────────────────────────────────
     if (finalStatus === 'error') {
       logger.error(
-        { runId: run.id, weekISO, errorRate: errorRate.toFixed(3), errorCount, recipientsCount: recipients.length },
+        {
+          runId: run.id,
+          weekISO,
+          errorRate: errorRate.toFixed(3),
+          errorCount,
+          recipientsCount: recipients.length,
+        },
         'digest.send.error',
       )
       await notifySuperAdmins(
@@ -181,7 +207,10 @@ export async function POST(req: NextRequest) {
       // best-effort
     }
     return NextResponse.json(
-      { error: "Erreur lors de l'envoi du digest", detail: err instanceof Error ? err.message : String(err) },
+      {
+        error: "Erreur lors de l'envoi du digest",
+        detail: err instanceof Error ? err.message : String(err),
+      },
       { status: 500 },
     )
   }
@@ -189,7 +218,9 @@ export async function POST(req: NextRequest) {
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
-async function getBlockedEmails(payload: Parameters<typeof getDigestRecipients>[0]): Promise<Set<string>> {
+async function getBlockedEmails(
+  payload: Parameters<typeof getDigestRecipients>[0],
+): Promise<Set<string>> {
   const { docs } = await payload.find({
     collection: 'newsletter-subscribers',
     where: { status: { in: ['bounced', 'unsubscribed'] } },
@@ -206,7 +237,9 @@ async function getBlockedEmails(payload: Parameters<typeof getDigestRecipients>[
 }
 
 async function notifySuperAdmins(
-  payload: { find(args: Record<string, unknown>): Promise<{ docs: unknown[] }> } & Parameters<typeof createNotification>[0],
+  payload: { find(args: Record<string, unknown>): Promise<{ docs: unknown[] }> } & Parameters<
+    typeof createNotification
+  >[0],
   title: string,
   url: string,
 ): Promise<void> {

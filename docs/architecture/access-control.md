@@ -144,3 +144,41 @@ access: {
   },
 }
 ```
+
+## Couche additionnelle : Privacy Preferences (story 6.6)
+
+L'access control Payload (RBAC + paroisse) est complété par une couche de **préférences utilisateur** qui filtre la visibilité et les interactions :
+
+| Couche             | Où ?                                                | Quoi ?                                         |
+| ------------------ | --------------------------------------------------- | ---------------------------------------------- |
+| **RBAC**           | `collections/*.ts` access                           | Qui peut lire/écrire la collection             |
+| **Multi-paroisse** | `collections/*.ts` access + `lib/payload/access.ts` | Restriction par champ `paroisse`               |
+| **Privacy**        | `lib/privacy/can-see-profile.ts`                    | Restriction par `profileVisibility`            |
+| **Block**          | `lib/blocked/is-blocked.ts`                         | Restriction symétrique entre deux utilisateurs |
+
+### Ordre de vérification
+
+Quand un serveur affiche un profil ou permet une interaction :
+
+1. **RBAC** : l'utilisateur est-il authentifié ? Rôle suffisant ?
+2. **Multi-paroisse** : le document appartient-il à une paroisse accessible ?
+3. **Privacy** : `canSeeProfile(viewer, target)` — la visibilité du profil le permet-elle ?
+4. **Block** : `isBlocked(viewer.id, target.id)` — y a-t-il un blocage actif ?
+
+Si une couche refuse, les couches suivantes ne sont pas évaluées (short-circuit).
+
+### Exemple : affichage d'un auteur dans un commentaire
+
+```ts
+// Server Component
+const canSee = canSeeProfile(currentUser, author)
+const blocked = await isBlocked(currentUser?.id, author.id)
+if (!canSee || blocked) {
+  return <span>Profil privé</span>
+}
+return <AuthorCard user={author} />
+```
+
+### Bypass
+
+Les **modérateurs** et **super-admins** bypassent les couches Privacy et Block (mais pas le RBAC de base). C'est nécessaire pour la modération : un modérateur doit pouvoir voir un profil privé ou lire un message entre deux utilisateurs bloqués.

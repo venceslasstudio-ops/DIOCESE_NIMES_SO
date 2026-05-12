@@ -86,6 +86,12 @@ export interface Config {
     'digest-runs': DigestRun
     'digest-deliveries': DigestDelivery
     'newsletter-subscribers': NewsletterSubscriber
+    'calendar-tokens': CalendarToken
+    'blocked-users': BlockedUser
+    'export-jobs': ExportJob
+    'invitation-qr-codes': InvitationQrCode
+    'qr-code-usages': QrCodeUsage
+    'verification-requests': VerificationRequest
     'payload-kv': PayloadKv
     'payload-locked-documents': PayloadLockedDocument
     'payload-preferences': PayloadPreference
@@ -112,6 +118,12 @@ export interface Config {
     'digest-runs': DigestRunsSelect<false> | DigestRunsSelect<true>
     'digest-deliveries': DigestDeliveriesSelect<false> | DigestDeliveriesSelect<true>
     'newsletter-subscribers': NewsletterSubscribersSelect<false> | NewsletterSubscribersSelect<true>
+    'calendar-tokens': CalendarTokensSelect<false> | CalendarTokensSelect<true>
+    'blocked-users': BlockedUsersSelect<false> | BlockedUsersSelect<true>
+    'export-jobs': ExportJobsSelect<false> | ExportJobsSelect<true>
+    'invitation-qr-codes': InvitationQrCodesSelect<false> | InvitationQrCodesSelect<true>
+    'qr-code-usages': QrCodeUsagesSelect<false> | QrCodeUsagesSelect<true>
+    'verification-requests': VerificationRequestsSelect<false> | VerificationRequestsSelect<true>
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>
     'payload-locked-documents':
       | PayloadLockedDocumentsSelect<false>
@@ -232,15 +244,53 @@ export interface Utilisateur {
     | number
     | boolean
     | null
+  /**
+   * Géré par l'API /api/preferences/appearance (story 6.4). Non affiché en admin.
+   */
+  appearancePrefs?:
+    | {
+        [k: string]: unknown
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null
+  /**
+   * Géré par l'API /api/preferences/privacy (story 6.6). Non affiché en admin.
+   */
+  privacyPrefs?:
+    | {
+        [k: string]: unknown
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null
+  warningsCount?: number | null
+  suspendedUntil?: string | null
   emailDigestOptIn?: boolean | null
   acceptedCguVersion?: string | null
   acceptedConfidentialiteVersion?: string | null
-  /**
-   * Story 5.6 — date du dernier dismiss du prompt iOS (cooldown 14 j).
-   */
-  iosInstallDismissedAt?: string | null
   archived?: boolean | null
   archivedAt?: string | null
+  /**
+   * Date de la demande de suppression (pour expiration 24h).
+   */
+  deletionRequestedAt?: string | null
+  /**
+   * Date de suppression prévue (now + 30j après confirmation).
+   */
+  pendingDeletionAt?: string | null
+  /**
+   * JWT signé mono-usage pour confirmation suppression (24h).
+   */
+  pendingDeletionToken?: string | null
+  /**
+   * Date de confirmation par lien magique (après quoi le délai de 30j s'applique).
+   */
+  deletionConfirmedAt?: string | null
   updatedAt: string
   createdAt: string
   collection: 'utilisateurs'
@@ -465,10 +515,6 @@ export interface VieParoisse {
    * Générés automatiquement par les validations du système.
    */
   commentairesInternes?: string | null
-  /**
-   * Idempotence — posé par le dispatcher.
-   */
-  notifDispatchedAt?: string | null
   updatedAt: string
   createdAt: string
 }
@@ -525,10 +571,6 @@ export interface Annonce {
    * Assigné automatiquement au créateur.
    */
   auteur?: (number | null) | Utilisateur
-  /**
-   * Idempotence — posé par le dispatcher.
-   */
-  notifDispatchedAt?: string | null
   updatedAt: string
   createdAt: string
   _status?: ('draft' | 'published') | null
@@ -642,10 +684,6 @@ export interface Homelie {
     }
     [k: string]: unknown
   } | null
-  /**
-   * Idempotence — posé par le dispatcher.
-   */
-  notifDispatchedAt?: string | null
   updatedAt: string
   createdAt: string
 }
@@ -665,10 +703,6 @@ export interface IntentionsPriere {
    * Coché automatiquement si des mots inappropriés sont détectés lors de la soumission.
    */
   flaggedForModeration?: boolean | null
-  /**
-   * Idempotence — posé par le dispatcher.
-   */
-  notifDispatchedAt?: string | null
   updatedAt: string
   createdAt: string
 }
@@ -732,22 +766,6 @@ export interface Evenement {
   wpSynced?: boolean | null
   wpPostId?: number | null
   statut?: ('draft' | 'published' | 'annule') | null
-  /**
-   * Idempotence — posé par le dispatcher après envoi notification publication.
-   */
-  notifDispatchedAt?: string | null
-  /**
-   * Idempotence rappels — { J7?: ISO, J1?: ISO }
-   */
-  remindersSent?:
-    | {
-        [k: string]: unknown
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null
   updatedAt: string
   createdAt: string
   _status?: ('draft' | 'published') | null
@@ -913,10 +931,6 @@ export interface Mission {
    * Flag interne — empêche les doubles envois de notification push.
    */
   notifPushEnvoyee?: boolean | null
-  /**
-   * Idempotence dispatcher (story 5.8).
-   */
-  notifDispatchedAt?: string | null
   updatedAt: string
   createdAt: string
   _status?: ('draft' | 'published') | null
@@ -1196,6 +1210,221 @@ export interface NewsletterSubscriber {
   createdAt: string
 }
 /**
+ * Tokens privés pour abonnement iCal personnalisé.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "calendar-tokens".
+ */
+export interface CalendarToken {
+  id: number
+  user: number | Utilisateur
+  /**
+   * Token url-safe 32 caractères (entropie 192 bits).
+   */
+  token: string
+  /**
+   * Ex: "Mon agenda paroissial"
+   */
+  label?: string | null
+  /**
+   * Configuration des sources (paroisses, types, liturgique, inscriptions).
+   */
+  sources?:
+    | {
+        [k: string]: unknown
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null
+  /**
+   * Dernier fetch du flux .ics (debounced 1h).
+   */
+  lastAccessedAt?: string | null
+  /**
+   * Révoqué ? Le token devient 404 immédiatement.
+   */
+  revoked?: boolean | null
+  /**
+   * Date de révocation (soft delete, cleanup après 30j).
+   */
+  revokedAt?: string | null
+  updatedAt: string
+  createdAt: string
+}
+/**
+ * Relations de blocage entre utilisateurs (symétrique en lecture).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blocked-users".
+ */
+export interface BlockedUser {
+  id: number
+  user: number | Utilisateur
+  blocked: number | Utilisateur
+  reason?: ('spam' | 'harcelement' | 'contenu_inapproprie' | 'autre') | null
+  note?: string | null
+  createdAt: string
+  updatedAt: string
+}
+/**
+ * Exports de données personnelles (RGPD article 15/20) — bucket privé, signed URL 24h.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "export-jobs".
+ */
+export interface ExportJob {
+  id: number
+  user: number | Utilisateur
+  status: 'queued' | 'running' | 'ready' | 'failed' | 'expired'
+  /**
+   * Path Supabase Storage du ZIP (bucket 'exports').
+   */
+  storageKey?: string | null
+  /**
+   * Signed URL temporaire (24h).
+   */
+  downloadUrl?: string | null
+  /**
+   * Taille du ZIP en octets.
+   */
+  sizeBytes?: number | null
+  createdAt: string
+  completedAt?: string | null
+  /**
+   * Date après laquelle le ZIP est supprimé (createdAt + 7j).
+   */
+  expiresAt?: string | null
+  /**
+   * Message en cas de status failed.
+   */
+  errorMessage?: string | null
+  updatedAt: string
+}
+/**
+ * QR codes éphémères pour événements physiques. Sécurité : fenêtre temporelle, max uses, révocation. Désactivé globalement via Settings → qrInvitationsEnabled.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "invitation-qr-codes".
+ */
+export interface InvitationQrCode {
+  id: number
+  /**
+   * Ex: "Inauguration NDE — 15 juin 2026"
+   */
+  label: string
+  /**
+   * Généré automatiquement (192 bits). Ne pas modifier.
+   */
+  code: string
+  paroisse: number | Paroisse
+  /**
+   * Optionnel — lien vers un événement Payload existant.
+   */
+  evenement?: (number | null) | Evenement
+  createdBy: number | Utilisateur
+  validFrom: string
+  validUntil: string
+  maxUses?: number | null
+  usedCount?: number | null
+  /**
+   * Si décoché : l'utilisateur est vérifié directement sans confirmation email.
+   */
+  requiresEmailVerification?: boolean | null
+  /**
+   * Si l'utilisateur n'a pas de paroisse principale, l'assigner à celle du QR.
+   */
+  autoFollowParoisse?: boolean | null
+  /**
+   * Affiché sur la page de scan (500 caractères max).
+   */
+  welcomeMessage?: string | null
+  /**
+   * Slug du saint (story 6.2) — affiché en illustration.
+   */
+  patronSaintSlug?: string | null
+  revoked?: boolean | null
+  revokedAt?: string | null
+  revokedReason?: string | null
+  updatedAt: string
+  createdAt: string
+}
+/**
+ * Audit trail des activations QR. Un utilisateur ne peut activer un QR qu'une seule fois (contrainte composite).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "qr-code-usages".
+ */
+export interface QrCodeUsage {
+  id: number
+  qrCode: number | InvitationQrCode
+  user: number | Utilisateur
+  /**
+   * Dernier octet masqué (/24).
+   */
+  ip?: string | null
+  /**
+   * Tronqué à 200 caractères.
+   */
+  userAgent?: string | null
+  usedAt?: string | null
+  /**
+   * False si rate-limited ou fraud détectée.
+   */
+  verificationGranted?: boolean | null
+  /**
+   * Explicatif (succès, replay, fraud, etc.).
+   */
+  verificationReason?: string | null
+  updatedAt: string
+  createdAt: string
+}
+/**
+ * Demandes de vérification de compte (workflow actif).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "verification-requests".
+ */
+export interface VerificationRequest {
+  id: number
+  /**
+   * 1 demande active par utilisateur.
+   */
+  user: number | Utilisateur
+  paroisseFrequentee: number | Paroisse
+  nomComplet: string
+  /**
+   * Optionnel. Aide le modérateur à identifier la personne.
+   */
+  commentOnMeConnait?: string | null
+  /**
+   * 'onboarding', 'profil', 'qr-inauguration'…
+   */
+  sources?:
+    | {
+        [k: string]: unknown
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null
+  status: 'en_attente' | 'en_traitement' | 'accepte' | 'refuse' | 'retire'
+  traitePar?: (number | null) | Utilisateur
+  motifRefus?: string | null
+  /**
+   * Visible modérateurs uniquement.
+   */
+  noteModerateur?: string | null
+  createdAt: string
+  /**
+   * Date d'acceptation ou de refus.
+   */
+  decidedAt?: string | null
+  updatedAt: string
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -1295,6 +1524,30 @@ export interface PayloadLockedDocument {
         relationTo: 'newsletter-subscribers'
         value: number | NewsletterSubscriber
       } | null)
+    | ({
+        relationTo: 'calendar-tokens'
+        value: number | CalendarToken
+      } | null)
+    | ({
+        relationTo: 'blocked-users'
+        value: number | BlockedUser
+      } | null)
+    | ({
+        relationTo: 'export-jobs'
+        value: number | ExportJob
+      } | null)
+    | ({
+        relationTo: 'invitation-qr-codes'
+        value: number | InvitationQrCode
+      } | null)
+    | ({
+        relationTo: 'qr-code-usages'
+        value: number | QrCodeUsage
+      } | null)
+    | ({
+        relationTo: 'verification-requests'
+        value: number | VerificationRequest
+      } | null)
   globalSlug?: string | null
   user: {
     relationTo: 'utilisateurs'
@@ -1355,12 +1608,19 @@ export interface UtilisateursSelect<T extends boolean = true> {
   verifie?: T
   pushSubscription?: T
   notifPrefs?: T
+  appearancePrefs?: T
+  privacyPrefs?: T
+  warningsCount?: T
+  suspendedUntil?: T
   emailDigestOptIn?: T
   acceptedCguVersion?: T
   acceptedConfidentialiteVersion?: T
-  iosInstallDismissedAt?: T
   archived?: T
   archivedAt?: T
+  deletionRequestedAt?: T
+  pendingDeletionAt?: T
+  pendingDeletionToken?: T
+  deletionConfirmedAt?: T
   updatedAt?: T
   createdAt?: T
 }
@@ -1490,7 +1750,6 @@ export interface VieParoisseSelect<T extends boolean = true> {
   consentementPhoto?: T
   consentementPublication?: T
   commentairesInternes?: T
-  notifDispatchedAt?: T
   updatedAt?: T
   createdAt?: T
 }
@@ -1512,7 +1771,6 @@ export interface AnnoncesSelect<T extends boolean = true> {
   lienExterne?: T
   dateExpiration?: T
   auteur?: T
-  notifDispatchedAt?: T
   updatedAt?: T
   createdAt?: T
   _status?: T
@@ -1568,7 +1826,6 @@ export interface HomeliesSelect<T extends boolean = true> {
   date?: T
   audio?: T
   transcript?: T
-  notifDispatchedAt?: T
   updatedAt?: T
   createdAt?: T
 }
@@ -1582,7 +1839,6 @@ export interface IntentionsPriereSelect<T extends boolean = true> {
   prenom?: T
   statut?: T
   flaggedForModeration?: T
-  notifDispatchedAt?: T
   updatedAt?: T
   createdAt?: T
 }
@@ -1613,8 +1869,6 @@ export interface EvenementsSelect<T extends boolean = true> {
   wpSynced?: T
   wpPostId?: T
   statut?: T
-  notifDispatchedAt?: T
-  remindersSent?: T
   updatedAt?: T
   createdAt?: T
   _status?: T
@@ -1689,7 +1943,6 @@ export interface MissionsSelect<T extends boolean = true> {
   volontaires?: T
   contactNom?: T
   notifPushEnvoyee?: T
-  notifDispatchedAt?: T
   updatedAt?: T
   createdAt?: T
   _status?: T
@@ -1747,6 +2000,7 @@ export interface DigestRunsSelect<T extends boolean = true> {
   sentAt?: T
   status?: T
   validatedBy?: T
+  cancelledBy?: T
   cancelledReason?: T
   recipientsCount?: T
   errorCount?: T
@@ -1802,6 +2056,106 @@ export interface NewsletterSubscribersSelect<T extends boolean = true> {
   lastEmailBouncedAt?: T
   updatedAt?: T
   createdAt?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "calendar-tokens_select".
+ */
+export interface CalendarTokensSelect<T extends boolean = true> {
+  user?: T
+  token?: T
+  label?: T
+  sources?: T
+  lastAccessedAt?: T
+  revoked?: T
+  revokedAt?: T
+  updatedAt?: T
+  createdAt?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blocked-users_select".
+ */
+export interface BlockedUsersSelect<T extends boolean = true> {
+  user?: T
+  blocked?: T
+  reason?: T
+  note?: T
+  createdAt?: T
+  updatedAt?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "export-jobs_select".
+ */
+export interface ExportJobsSelect<T extends boolean = true> {
+  user?: T
+  status?: T
+  storageKey?: T
+  downloadUrl?: T
+  sizeBytes?: T
+  createdAt?: T
+  completedAt?: T
+  expiresAt?: T
+  errorMessage?: T
+  updatedAt?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "invitation-qr-codes_select".
+ */
+export interface InvitationQrCodesSelect<T extends boolean = true> {
+  label?: T
+  code?: T
+  paroisse?: T
+  evenement?: T
+  createdBy?: T
+  validFrom?: T
+  validUntil?: T
+  maxUses?: T
+  usedCount?: T
+  requiresEmailVerification?: T
+  autoFollowParoisse?: T
+  welcomeMessage?: T
+  patronSaintSlug?: T
+  revoked?: T
+  revokedAt?: T
+  revokedReason?: T
+  updatedAt?: T
+  createdAt?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "qr-code-usages_select".
+ */
+export interface QrCodeUsagesSelect<T extends boolean = true> {
+  qrCode?: T
+  user?: T
+  ip?: T
+  userAgent?: T
+  usedAt?: T
+  verificationGranted?: T
+  verificationReason?: T
+  updatedAt?: T
+  createdAt?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "verification-requests_select".
+ */
+export interface VerificationRequestsSelect<T extends boolean = true> {
+  user?: T
+  paroisseFrequentee?: T
+  nomComplet?: T
+  commentOnMeConnait?: T
+  sources?: T
+  status?: T
+  traitePar?: T
+  motifRefus?: T
+  noteModerateur?: T
+  createdAt?: T
+  decidedAt?: T
+  updatedAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1862,6 +2216,10 @@ export interface Setting {
   wpDioceseUrl?: string | null
   messesInfoUrl?: string | null
   aelfFallbackUrl?: string | null
+  /**
+   * Désactivé par défaut. Activez manuellement avant chaque événement physique (inauguration, portes ouvertes, etc.). Sécurité par défaut.
+   */
+  qrInvitationsEnabled?: boolean | null
   enableMaintenance?: boolean | null
   maintenanceMessage?: {
     root: {
@@ -1878,19 +2236,6 @@ export interface Setting {
     }
     [k: string]: unknown
   } | null
-  /**
-   * Emails additionnels recevant la version pilote du digest (max 10 au total avec super-admins et prêtres).
-   */
-  digestPilotEmails?:
-    | {
-        email: string
-        id?: string | null
-      }[]
-    | null
-  /**
-   * Si > 0, le digest passe automatiquement en "validated" après N heures sans validation manuelle. Laisser à 0 pour exiger une validation humaine.
-   */
-  digestAutoValidateAfterHours?: number | null
   updatedAt?: string | null
   createdAt?: string | null
 }
@@ -2026,15 +2371,9 @@ export interface SettingsSelect<T extends boolean = true> {
   wpDioceseUrl?: T
   messesInfoUrl?: T
   aelfFallbackUrl?: T
+  qrInvitationsEnabled?: T
   enableMaintenance?: T
   maintenanceMessage?: T
-  digestPilotEmails?:
-    | T
-    | {
-        email?: T
-        id?: T
-      }
-  digestAutoValidateAfterHours?: T
   updatedAt?: T
   createdAt?: T
   globalType?: T

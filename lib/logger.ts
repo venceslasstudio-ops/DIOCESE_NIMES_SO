@@ -9,6 +9,7 @@ export interface LoggerContext {
   userId?: string
   paroisse?: string
   route?: string
+  [key: string]: unknown
 }
 
 // Mapping pino level numbers → Logtail level strings

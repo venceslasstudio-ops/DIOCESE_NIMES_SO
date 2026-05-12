@@ -18,7 +18,6 @@ import {
 } from '@payloadcms/richtext-lexical'
 import { autoSlugEvenement } from '../hooks/autoSlugEvenement'
 import { validateParoisseContrib } from '../hooks/validateParoisseContrib'
-import { enqueueNotification } from '../lib/notifications/notification-queue'
 import { validateRruleString } from '../lib/payload/validate-rrule'
 import { syncWordPress } from '../hooks/syncWordPress'
 import { logger } from '../lib/logger'
@@ -76,6 +75,8 @@ export const Evenements: CollectionConfig = {
                 const paroissesIds = typedDoc.paroisses.map((p) =>
                   typeof p === 'object' && p !== null && 'id' in p ? p.id : p,
                 ) as number[]
+                const { enqueueNotification } =
+                  await import('../lib/notifications/notification-queue')
                 await enqueueNotification({
                   type: 'événement',
                   targetParoisses: paroissesIds.map(String),

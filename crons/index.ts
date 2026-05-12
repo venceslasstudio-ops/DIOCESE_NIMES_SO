@@ -61,41 +61,71 @@ const JOBS: ReadonlyArray<CronJob> = [
     endpoint: '/api/cron/newsletter-send',
     description: 'Wednesday 21:00 — envoi newsletter final (story 5.10)',
   },
+  {
+    cron: '* * * * *',
+    endpoint: '/api/cron/export-run',
+    description: 'Every minute — traitement des exports RGPD en file (story 6.7)',
+  },
+  {
+    cron: '0 3 * * *',
+    endpoint: '/api/cron/account-deletion-execute',
+    description: 'Daily 03:00 — exécution suppression comptes confirmés J+30 (story 6.7)',
+  },
+  {
+    cron: '0 4 * * *',
+    endpoint: '/api/cron/account-deletion-expire-pending',
+    description: 'Daily 04:00 — expiration demandes suppression non-confirmées (story 6.7)',
+  },
+  {
+    cron: '30 4 * * *',
+    endpoint: '/api/cron/calendar-tokens-cleanup',
+    description:
+      'Daily 04:30 — cleanup tokens révoqués >30j + rotation forcée >1an inactif (story 6.5)',
+  },
+  {
+    cron: '0 5 * * 1',
+    endpoint: '/api/cron/medias-cleanup',
+    description: 'Monday 05:00 — garbage collection avatars Supabase Storage orphelins (story 6.1)',
+  },
 ]
 
 export default {
   async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
-    const job = JOBS.find((j) => j.cron === event.cron)
-    if (!job) {
+    // Plusieurs jobs peuvent partager la même expression cron (ex : 0 3 * * * →
+    // push-cleanup + account-deletion-execute). On exécute TOUS ceux qui matchent.
+    const jobs = JOBS.filter((j) => j.cron === event.cron)
+    if (jobs.length === 0) {
       console.warn(`Cron déclenché sans job correspondant : ${event.cron}`)
       return
     }
 
-    console.log(`▶︎ ${job.description}`)
+    for (const job of jobs) {
+      console.log(`▶︎ ${job.description}`)
 
-    const url = new URL(job.endpoint, env.SITE_URL).toString()
-    const promise = fetch(url, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.CRON_INTERNAL_TOKEN}`,
-        'Content-Type': 'application/json',
-        'X-Cron-Source': 'cloudflare-worker',
-      },
-      body: JSON.stringify({ cron: event.cron, scheduledTime: event.scheduledTime }),
-    })
-      .then(async (res) => {
-        const body = await res.text()
-        if (!res.ok) {
-          console.error(`Cron ${job.endpoint} a échoué : ${res.status} ${body.slice(0, 500)}`)
-        } else {
-          console.log(`✓ Cron ${job.endpoint} ok (${res.status})`)
-        }
+      const url = new URL(job.endpoint, env.SITE_URL).toString()
+      const promise = fetch(url, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${env.CRON_INTERNAL_TOKEN}`,
+          'Content-Type': 'application/json',
+          'X-Cron-Source': 'cloudflare-worker',
+        },
+        body: JSON.stringify({ cron: event.cron, scheduledTime: event.scheduledTime }),
       })
-      .catch((err: unknown) => {
-        console.error(`Cron ${job.endpoint} fetch error:`, err)
-      })
+        .then(async (res) => {
+          const body = await res.text()
+          if (!res.ok) {
+            console.error(`Cron ${job.endpoint} a échoué : ${res.status} ${body.slice(0, 500)}`)
+          } else {
+            console.log(`✓ Cron ${job.endpoint} ok (${res.status})`)
+          }
+        })
+        .catch((err: unknown) => {
+          console.error(`Cron ${job.endpoint} fetch error:`, err)
+        })
 
-    ctx.waitUntil(promise)
+      ctx.waitUntil(promise)
+    }
   },
 }
 

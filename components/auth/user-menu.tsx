@@ -4,13 +4,15 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { Button } from '@/components/ui/button'
+import { UserAvatar } from '@/components/user/user-avatar'
 
 interface UserMenuProps {
   nom: string
   email: string
+  photoUrl?: string | null
 }
 
-export function UserMenu({ nom, email }: UserMenuProps) {
+export function UserMenu({ nom, email, photoUrl }: UserMenuProps) {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
 
@@ -27,21 +29,9 @@ export function UserMenu({ nom, email }: UserMenuProps) {
     router.refresh()
   }
 
-  const initials = nom
-    .split(' ')
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase()
-
   return (
     <div className="flex items-center gap-4 rounded-xl border border-[var(--color-border)]/40 p-4">
-      <div
-        aria-hidden="true"
-        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)]/20 text-sm font-semibold text-[var(--color-primary)]"
-      >
-        {initials || '?'}
-      </div>
+      <UserAvatar user={{ nom, photoUrl: photoUrl ?? null }} size="md" />
 
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium text-[var(--color-text-primary)]">{nom}</p>

@@ -1,6 +1,15 @@
 import { NextResponse } from 'next/server'
 import { SAINTS_CATALOG } from '@/lib/avatars/saints-catalog'
 import { searchSaints } from '@/lib/avatars/search'
+import type { ParoisseSlug } from '@/lib/avatars/types'
+
+const PAROISSE_SLUGS: readonly ParoisseSlug[] = [
+  'bethleem',
+  'notre-dame-des-enfants',
+  'caissargues',
+  'saint-pierre',
+  'saint-cesaire',
+]
 
 /**
  * GET /api/avatars/saints?q=&categorie=&paroisse=
@@ -19,8 +28,8 @@ export function GET(request: Request) {
     saints = saints.filter((s) => s.categorie === categorie)
   }
 
-  if (paroisse) {
-    saints = saints.filter((s) => s.patronneParoisse.includes(paroisse as never))
+  if (paroisse && PAROISSE_SLUGS.includes(paroisse as ParoisseSlug)) {
+    saints = saints.filter((s) => s.patronneParoisse.includes(paroisse as ParoisseSlug))
   }
 
   if (q) {

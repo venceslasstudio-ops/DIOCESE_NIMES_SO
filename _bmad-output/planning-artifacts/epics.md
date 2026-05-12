@@ -160,16 +160,18 @@ Test Playwright "happy path" : ouvrir `/`, naviguer entre 5 onglets sans erreur,
 
 ## Epic 6 : Profil, Paramètres & Modération
 
-### Story 6.1 — Page profil utilisateur (édition nom, paroisse, photo, bio, champs custom)
-### Story 6.2 — Galerie avatars saints (curation domaine public) + initiales par défaut
-### Story 6.3 — Paramètres notifications (granularité par type)
-### Story 6.4 — Paramètres apparence (mode clair/sombre/auto, taille texte 16-22px)
-### Story 6.5 — Paramètres calendriers à synchroniser (sub-cals .ics)
-### Story 6.6 — Paramètres confidentialité (visibilité profil, recevoir messagerie)
-### Story 6.7 — Suppression de compte + export RGPD (JSON ZIP)
-### Story 6.8 — Dashboard modération `/admin/moderation` (signalements, comptes en attente, comments flaggés)
-### Story 6.9 — Vérification compte (utilisateur → utilisateur-vérifié) workflow
-### Story 6.10 — Code QR inauguration (vérification automatique) — option
+> **Re-cadrage Story 6.3** (2026-05-11) : la préférence notifications a été entièrement couverte par la story 5.4 (push/email/in-app/byType/byParoisse/quietHours). Pour ne pas dupliquer, la story 6.3 a été redéfinie comme **« Hub `/parametres` (navigation centrale) »** qui aggregue toutes les sous-pages Epic 6. Voir ADR-016.
+
+### Story 6.1 — Page profil utilisateur (édition nom, paroisse, photo perso, bio, champs custom)
+### Story 6.2 — Galerie avatars saints (curation domaine public) + fallback initiales
+### Story 6.3 — Hub `/parametres` (navigation centrale, sections, indicateurs d'état)
+### Story 6.4 — Paramètres apparence (thème clair/sombre/auto, taille texte 16-22px, densité, reduced-motion, palette liturgique opt)
+### Story 6.5 — Paramètres calendriers à synchroniser (sub-cals .ics + token privé révocable)
+### Story 6.6 — Paramètres confidentialité (visibilité profil, messagerie, bloqués, vie paroisse, cookies, consentements)
+### Story 6.7 — Suppression de compte + export RGPD complet (JSON ZIP) + délai grâce 30 j
+### Story 6.8 — Dashboard modération `/admin/moderation` (signalements, comptes à vérifier, commentaires flaggés, warnings/suspensions, audit, stats)
+### Story 6.9 — Vérification compte workflow (utilisateur → utilisateur-vérifié, demande explicite, modération 1-clic)
+### Story 6.10 — Code QR inauguration (vérification automatique fast-track lors d'événements physiques, toggle global, audit, anti-fraud)
 
 ---
 

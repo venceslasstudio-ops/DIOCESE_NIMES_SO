@@ -78,10 +78,11 @@ export async function middleware(request: NextRequest) {
 
   // Rate Limiting (Public APIs)
   if (pathname === '/api/intentions-priere' && request.method === 'POST') {
-    const ip = request.headers.get('x-forwarded-for') ?? request.headers.get('x-real-ip') ?? '127.0.0.1'
+    const ip =
+      request.headers.get('x-forwarded-for') ?? request.headers.get('x-real-ip') ?? '127.0.0.1'
     const identifier = `rl_intentions_${ip}`
     const { success, limit, reset, remaining } = await publicApiRatelimit.limit(identifier)
-    
+
     if (!success) {
       return NextResponse.json(
         { error: 'Trop de requêtes. Veuillez réessayer plus tard.' },
@@ -93,7 +94,7 @@ export async function middleware(request: NextRequest) {
             'X-RateLimit-Reset': reset.toString(),
             'Retry-After': Math.ceil((reset - Date.now()) / 1000).toString(),
           },
-        }
+        },
       )
     }
   }
@@ -146,9 +147,35 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  // Headers QR scan pages (no-cache + noindex)
+  if (pathname.startsWith('/i/')) {
+    response.headers.set('Cache-Control', 'no-store')
+    response.headers.set('X-Robots-Tag', 'noindex')
+    // Cookie anti-link-sharing : timestamp du scan lié au code QR (10 min)
+    const qrMatch = /^\/i\/([^/]+)$/.exec(pathname)
+    if (qrMatch) {
+      response.cookies.set('qr_last_scan', `${qrMatch[1] ?? ''}:${Date.now().toString()}`, {
+        maxAge: 600,
+        path: '/',
+        sameSite: 'lax',
+      })
+    }
+  }
+
   response.headers.set(REQUEST_ID_HEADER, requestId)
   // Propagation vers les Server Components via headers() (mécanisme Next.js x-middleware-request-*)
   response.headers.set(`x-middleware-request-${REQUEST_ID_HEADER}`, requestId)
+
+  // Security headers de base (l'audit CSP/HSTS complet vit dans story 9.4).
+  // Posés ici par défaut pour ne pas attendre Epic 9 sur des bonnes pratiques cheap.
+  response.headers.set('X-Content-Type-Options', 'nosniff')
+  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
+  response.headers.set('X-Frame-Options', 'SAMEORIGIN')
+  response.headers.set(
+    'Permissions-Policy',
+    'camera=(), microphone=(self), geolocation=(self), payment=()',
+  )
+
   return response
 }
 

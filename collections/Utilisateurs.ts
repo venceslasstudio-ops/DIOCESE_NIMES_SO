@@ -121,17 +121,42 @@ export const Utilisateurs: CollectionConfig = {
       },
     ],
     afterChange: [
-      ({ doc, previousDoc, req }) => {
+      async ({ doc, previousDoc, req }) => {
         if (
           previousDoc &&
           (previousDoc as Record<string, unknown>).verifie !== true &&
           (doc as Record<string, unknown>).verifie === true
         ) {
-          // Stub story 5.x : à brancher sur la queue notifications.
+          const userId = (doc as Record<string, unknown>).id as number
+          const userEmail = (doc as Record<string, unknown>).email as string | undefined
+
           req.payload.logger.info(
-            // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-            `[Utilisateurs] welcome-verified pour user id=${(doc as Record<string, unknown>).id} (email=${(doc as Record<string, unknown>).email})`,
+            { userId, email: userEmail, op: 'verification.welcome' },
+            'verification.welcome',
           )
+
+          // Notification in-app
+          try {
+            const { createNotification } = await import('../lib/notifications/create-notification')
+            await createNotification(req.payload, {
+              userId,
+              type: 'moderation',
+              title: 'Bienvenue dans la communauté vérifiée !',
+              body: "Tu peux maintenant commenter, réagir, t'inscrire aux événements...",
+              url: '/parametres/verification',
+              groupKey: `verification-welcome-${userId.toString()}`,
+            })
+          } catch (err) {
+            req.payload.logger.warn({ err, userId }, 'verification.welcome-notification.failed')
+          }
+
+          // Revalidation cache parametres-summary
+          try {
+            const { revalidateTag } = await import('next/cache')
+            revalidateTag(`parametres-summary:${userId.toString()}`)
+          } catch (err) {
+            req.payload.logger.warn({ err, userId }, 'verification.revalidate-tag.failed')
+          }
         }
       },
     ],
@@ -248,6 +273,57 @@ export const Utilisateurs: CollectionConfig = {
       },
     },
     {
+      name: 'appearancePrefs',
+      type: 'json',
+      label: "Préférences d'apparence",
+      defaultValue: {
+        version: 1,
+        theme: 'auto',
+        textSize: 16,
+        density: 'comfortable',
+        reducedMotion: 'auto',
+        liturgicalPaletteOpt: true,
+      },
+      admin: {
+        hidden: true,
+        description:
+          "Géré par l'API /api/preferences/appearance (story 6.4). Non affiché en admin.",
+      },
+    },
+    {
+      name: 'privacyPrefs',
+      type: 'json',
+      label: 'Préférences confidentialité',
+      defaultValue: {
+        version: 1,
+        profileVisibility: 'paroisse',
+        messageFromWhom: 'paroisse',
+        vieParoisseDisplay: 'initial',
+        searchableInDirectory: false,
+        showInBenevolatBoard: true,
+        allowComments: true,
+        cookies: { analytics: true, preferences: true },
+      },
+      admin: {
+        hidden: true,
+        description: "Géré par l'API /api/preferences/privacy (story 6.6). Non affiché en admin.",
+      },
+    },
+    {
+      name: 'warningsCount',
+      type: 'number',
+      defaultValue: 0,
+      label: 'Nombre de warnings',
+      access: { read: fieldSuperAdminOrModerateur, update: fieldSuperAdminOrModerateur },
+    },
+    {
+      name: 'suspendedUntil',
+      type: 'date',
+      label: 'Suspendu jusqu\u2019à',
+      access: { read: fieldSuperAdminOrModerateur, update: fieldSuperAdminOrModerateur },
+      admin: { date: { pickerAppearance: 'dayAndTime' } },
+    },
+    {
       name: 'emailDigestOptIn',
       type: 'checkbox',
       defaultValue: false,
@@ -275,6 +351,43 @@ export const Utilisateurs: CollectionConfig = {
       type: 'date',
       access: { update: fieldSuperAdminOnly },
       admin: { date: { pickerAppearance: 'dayAndTime' } },
+    },
+    {
+      name: 'deletionRequestedAt',
+      type: 'date',
+      access: { update: fieldSuperAdminOnly },
+      admin: {
+        date: { pickerAppearance: 'dayAndTime' },
+        description: 'Date de la demande de suppression (pour expiration 24h).',
+      },
+    },
+    {
+      name: 'pendingDeletionAt',
+      type: 'date',
+      access: { update: fieldSuperAdminOnly },
+      admin: {
+        date: { pickerAppearance: 'dayAndTime' },
+        description: 'Date de suppression prévue (now + 30j après confirmation).',
+      },
+    },
+    {
+      name: 'pendingDeletionToken',
+      type: 'text',
+      access: { update: fieldSuperAdminOnly },
+      admin: {
+        readOnly: true,
+        description: 'JWT signé mono-usage pour confirmation suppression (24h).',
+      },
+    },
+    {
+      name: 'deletionConfirmedAt',
+      type: 'date',
+      access: { update: fieldSuperAdminOnly },
+      admin: {
+        date: { pickerAppearance: 'dayAndTime' },
+        description:
+          "Date de confirmation par lien magique (après quoi le délai de 30j s'applique).",
+      },
     },
   ],
 }

@@ -1,11 +1,11 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
 import { formatDistanceToNow } from 'date-fns'
 import { fr } from 'date-fns/locale'
 
 import { Badge } from '@/components/ui/badge'
+import { UserAvatar } from '@/components/user/user-avatar'
 
 interface ConversationItemProps {
   conversation: {
@@ -18,7 +18,7 @@ interface ConversationItemProps {
     unread_count_2: number
   }
   currentUserId: string
-  interlocuteur?: { nom: string; photoUrl?: string | null }
+  interlocuteur?: { nom: string; photoUrl?: string | null; photoSaintSlug?: string | null }
 }
 
 export function ConversationItem({
@@ -29,33 +29,20 @@ export function ConversationItem({
   const isParticipant1 = conversation.participant_1_id === currentUserId
   const unreadCount = isParticipant1 ? conversation.unread_count_1 : conversation.unread_count_2
   const interlocuteurName = interlocuteur?.nom ?? 'Paroissien anonyme'
-  const initials = interlocuteurName
-    .split(' ')
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase()
 
   return (
     <Link
       href={`/messagerie/${conversation.id}`}
       className="hover:bg-muted/50 flex items-center gap-3 border-b px-4 py-3 transition-colors"
     >
-      {interlocuteur?.photoUrl ? (
-        <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full">
-          <Image
-            src={interlocuteur.photoUrl}
-            alt={interlocuteurName}
-            fill
-            className="object-cover"
-            sizes="40px"
-          />
-        </div>
-      ) : (
-        <div className="bg-primary/10 text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold">
-          {initials || 'P'}
-        </div>
-      )}
+      <UserAvatar
+        user={{
+          nom: interlocuteurName,
+          photoUrl: interlocuteur?.photoUrl ?? null,
+          photoSaintSlug: interlocuteur?.photoSaintSlug ?? null,
+        }}
+        size="sm"
+      />
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">

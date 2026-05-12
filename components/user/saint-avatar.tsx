@@ -1,6 +1,3 @@
-'use client'
-
-import React, { memo } from 'react'
 import Image from 'next/image'
 import { SAINTS_BY_SLUG } from '@/lib/avatars/saints-catalog'
 import { getInitials, getInitialsBgColor } from '@/lib/avatars/initials'
@@ -21,7 +18,7 @@ const SIZE_MAP: Record<AvatarSize, number> = {
   xl: 96,
 }
 
-function SaintAvatarImpl({
+export function SaintAvatar({
   slug,
   size = 'md',
   priority = false,
@@ -78,5 +75,3 @@ function SaintAvatarImpl({
     </span>
   )
 }
-
-export const SaintAvatar = memo(SaintAvatarImpl)

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 
-import configPromise from '@/payload.config'
+import configPromise from '@payload-config'
 import { createServerClient } from '@/lib/supabase/server'
 import { getLogger } from '@/lib/logger'
 import { isModerateur, isSuperAdmin, isPretre } from '@/lib/payload/access'
@@ -36,8 +36,10 @@ export async function GET(_request: Request) {
 
     // Récupérer les commentaires flaggés (is_flagged = true AND deleted_at IS NULL)
     const { data: commentaires, error } = await supabase
-      .from('commentaires')
-      .select('*, auteur:auteur_id(nom, prenom, email), annonce:annonce_id(titre)')
+      .from('annonce_commentaires')
+      .select(
+        'id, contenu, created_at, is_flagged, deleted_at, annonce_id, user_id, public_profiles(nom)',
+      )
       .eq('is_flagged', true)
       .is('deleted_at', null)
       .order('created_at', { ascending: false })

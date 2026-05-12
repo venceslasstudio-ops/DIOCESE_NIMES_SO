@@ -1,7 +1,6 @@
 import type { CollectionAfterChangeHook } from 'payload'
 import { logger } from '@/lib/logger'
 import type { Mission } from '@/payload-types'
-import { dispatch } from '@/lib/notifications/dispatcher'
 
 export const notifyMissionPublished: CollectionAfterChangeHook = ({
   doc,
@@ -24,12 +23,16 @@ export const notifyMissionPublished: CollectionAfterChangeHook = ({
 
   if (!isPremierePublication) return
 
-  void dispatch(req.payload, {
-    collection: 'missions',
-    operation: 'update',
-    doc,
-    previousDoc,
-  }).catch((err: unknown) => {
-    logger.error({ err, missionId: mission.id }, 'Erreur dispatch mission notification')
-  })
+  void import('@/lib/notifications/dispatcher')
+    .then(({ dispatch }) =>
+      dispatch(req.payload, {
+        collection: 'missions',
+        operation: 'update',
+        doc,
+        previousDoc,
+      }),
+    )
+    .catch((err: unknown) => {
+      logger.error({ err, missionId: mission.id }, 'Erreur dispatch mission notification')
+    })
 }

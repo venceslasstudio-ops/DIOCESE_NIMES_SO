@@ -26,6 +26,12 @@ import { Notifications } from './collections/Notifications'
 import { DigestRuns } from './collections/DigestRuns'
 import { DigestDeliveries } from './collections/DigestDeliveries'
 import { NewsletterSubscribers } from './collections/NewsletterSubscribers'
+import { CalendarTokens } from './collections/CalendarTokens'
+import { BlockedUsers } from './collections/BlockedUsers'
+import { ExportJobs } from './collections/ExportJobs'
+import { InvitationQrCodes } from './collections/InvitationQrCodes'
+import { QrCodeUsages } from './collections/QrCodeUsages'
+import { VerificationRequests } from './collections/VerificationRequests'
 import { Branding } from './globals/Branding'
 import { LegalTexts } from './globals/LegalTexts'
 import { Settings } from './globals/Settings'
@@ -73,6 +79,12 @@ export default buildConfig({
     DigestRuns,
     DigestDeliveries,
     NewsletterSubscribers,
+    CalendarTokens,
+    BlockedUsers,
+    ExportJobs,
+    InvitationQrCodes,
+    QrCodeUsages,
+    VerificationRequests,
   ],
   globals: [Settings, Branding, LegalTexts, BadwordList],
 

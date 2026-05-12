@@ -230,6 +230,107 @@ h4 {
 }
 
 /* ─────────────────────────────────────────────────────────────
+   LITURGICAL SEASON PALETTE (story 6.4 / 3.3)
+   Applied via <html data-liturgical-season="..."> from layout SSR.
+   Surcharge --color-primary selon le temps liturgique courant.
+   ───────────────────────────────────────────────────────────── */
+[data-liturgical-season='avent'],
+[data-liturgical-season='careme'] {
+  --color-primary: #7b5ea7;
+  --color-accent: #7b5ea7;
+}
+[data-liturgical-season='noel'],
+[data-liturgical-season='paques'] {
+  --color-primary: #c9a84c;
+  --color-accent: #c9a84c;
+}
+[data-liturgical-season='pentecote'] {
+  --color-primary: #c0392b;
+  --color-accent: #c0392b;
+}
+[data-liturgical-season='temps-ordinaire'] {
+  --color-primary: #7a9e7e;
+  --color-accent: #7a9e7e;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   TEXT SIZE TOKENS (story 6.4)
+   Applied via <html data-text-size="XX"> from AppearanceProvider.
+   Intentionally targets text nodes only — does NOT change rem baseline.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --text-base: 16px;
+}
+[data-text-size='16'] {
+  --text-base: 16px;
+}
+[data-text-size='18'] {
+  --text-base: 18px;
+}
+[data-text-size='20'] {
+  --text-base: 20px;
+}
+[data-text-size='22'] {
+  --text-base: 22px;
+}
+
+p,
+span,
+li,
+dd,
+article,
+.text-base-size {
+  font-size: var(--text-base);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   DENSITY TOKENS (story 6.4)
+   Applied via <html data-density="comfortable|compact">.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --density-card-padding: 16px;
+  --density-item-height: 56px;
+  --density-gap: 12px;
+}
+[data-density='comfortable'] {
+  --density-card-padding: 16px;
+  --density-item-height: 56px;
+  --density-gap: 12px;
+}
+[data-density='compact'] {
+  --density-card-padding: 8px;
+  --density-item-height: 44px;
+  --density-gap: 8px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   REDUCED MOTION OVERRIDE (story 6.4)
+   'auto'  → OS preference wins (via existing @media rule above).
+   'always' → force-disable animations regardless of OS.
+   'never'  → ignore OS request, let animations run.
+   ───────────────────────────────────────────────────────────── */
+[data-reduced-motion='always'] *,
+[data-reduced-motion='always'] *::before,
+[data-reduced-motion='always'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* 'never': cancel the global @media (prefers-reduced-motion) override. */
+@media (prefers-reduced-motion: reduce) {
+  [data-reduced-motion='never'] *,
+  [data-reduced-motion='never'] *::before,
+  [data-reduced-motion='never'] *::after {
+    animation-duration: revert !important;
+    animation-iteration-count: revert !important;
+    transition-duration: revert !important;
+    scroll-behavior: revert !important;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
    VIEW TRANSITIONS API (story 1.11)
    ───────────────────────────────────────────────────────────── */
 @view-transition {

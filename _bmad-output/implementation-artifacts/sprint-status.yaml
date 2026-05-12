@@ -24,7 +24,7 @@
 #   - done: Retrospective has been completed
 
 generated: 2026-05-07
-last_updated: '2026-05-11 (story 6.2 done — code review + corrections)'
+last_updated: '2026-05-12 (Epic 7 — 10 stories rédigées en mode ready-for-dev)'
 project: DIOCESE_NIMES_SO_PLATEFORME
 project_key: NOKEY
 tracking_system: file-system
@@ -134,32 +134,32 @@ development_status:
   # est REDONDANTE avec la 5.4 (déjà livrée). 6.3 a été ré-cadré comme
   # « Hub /parametres (navigation centrale) » — voir story file + ADR-016.
   epic-6: ready-for-dev
-  6-1-page-profil-utilisateur: ready-for-dev
+  6-1-page-profil-utilisateur: done
   6-2-galerie-avatars-saints: done
-  6-3-hub-parametres: ready-for-dev
-  6-4-parametres-apparence: ready-for-dev
-  6-5-parametres-calendriers: ready-for-dev
-  6-6-parametres-confidentialite: ready-for-dev
-  6-7-suppression-compte-export-rgpd: ready-for-dev
-  6-8-dashboard-moderation: ready-for-dev
-  6-9-verification-compte-workflow: ready-for-dev
-  6-10-qr-inauguration-verification-automatique: ready-for-dev
-  epic-6-retrospective: optional
+  6-3-hub-parametres: done
+  6-4-parametres-apparence: done
+  6-5-parametres-calendriers: done
+  6-6-parametres-confidentialite: done
+  6-7-suppression-compte-export-rgpd: done
+  6-8-dashboard-moderation: done
+  6-9-verification-compte-workflow: done
+  6-10-qr-inauguration-verification-automatique: done
+  epic-6-retrospective: done
 
   # ─────────────────────────────────────────────────────────────
   # EPIC 7 : Accueil, Onboarding, SEO & Démarches
   # ─────────────────────────────────────────────────────────────
-  epic-7: backlog
-  7-1-home-orchestrated-selector-feed-mixed: backlog
-  7-2-next-mass-countdown-special-detection: backlog
-  7-3-onboarding-pwa-4-screens-skippable: backlog
-  7-4-sitemap-xml-robots-txt: backlog
-  7-5-schema-org-og-twitter-cards: backlog
-  7-6-seo-pages-per-paroisse: backlog
-  7-7-demarches-catholiques-hub: backlog
-  7-8-demarches-detail-pages-cta: backlog
-  7-9-pretres-eap-public-profiles-bio: backlog
-  7-10-equipe-trombinoscope-page: backlog
+  epic-7: ready-for-dev
+  7-1-home-orchestrated-selector-feed-mixed: ready-for-dev
+  7-2-next-mass-countdown-special-detection: ready-for-dev
+  7-3-onboarding-pwa-4-screens-skippable: ready-for-dev
+  7-4-sitemap-xml-robots-txt: ready-for-dev
+  7-5-schema-org-og-twitter-cards: ready-for-dev
+  7-6-seo-pages-per-paroisse: ready-for-dev
+  7-7-demarches-catholiques-hub: ready-for-dev
+  7-8-demarches-detail-pages-cta: ready-for-dev
+  7-9-pretres-eap-public-profiles-bio: ready-for-dev
+  7-10-equipe-trombinoscope-page: ready-for-dev
   epic-7-retrospective: optional
 
   # ─────────────────────────────────────────────────────────────

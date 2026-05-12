@@ -27,6 +27,12 @@ import * as migration_20260511_170100_evenements_reminders_sent from './20260511
 import * as migration_20260511_180000_digest_deliveries from './20260511_180000_digest_deliveries'
 import * as migration_20260511_180100_digest_deliveries_complained_at from './20260511_180100_digest_deliveries_complained_at'
 import * as migration_20260511_200000_digest_runs_cancelled_by from './20260511_200000_digest_runs_cancelled_by'
+import * as migration_20260511_210000_utilisateurs_appearance_prefs from './20260511_210000_utilisateurs_appearance_prefs'
+import * as migration_20260511_220000_utilisateurs_privacy_prefs from './20260511_220000_utilisateurs_privacy_prefs'
+import * as migration_20260511_220000_qr_invitations from './20260511_220000_qr_invitations'
+import * as migration_20260511_220100_blocked_users from './20260511_220100_blocked_users'
+import * as migration_20260511_230000_export_jobs from './20260511_230000_export_jobs'
+import * as migration_20260511_230100_utilisateurs_deletion_fields from './20260511_230100_utilisateurs_deletion_fields'
 
 export const migrations = [
   {
@@ -173,5 +179,35 @@ export const migrations = [
     up: migration_20260511_200000_digest_runs_cancelled_by.up,
     down: migration_20260511_200000_digest_runs_cancelled_by.down,
     name: '20260511_200000_digest_runs_cancelled_by',
+  },
+  {
+    up: migration_20260511_210000_utilisateurs_appearance_prefs.up,
+    down: migration_20260511_210000_utilisateurs_appearance_prefs.down,
+    name: '20260511_210000_utilisateurs_appearance_prefs',
+  },
+  {
+    up: migration_20260511_220000_utilisateurs_privacy_prefs.up,
+    down: migration_20260511_220000_utilisateurs_privacy_prefs.down,
+    name: '20260511_220000_utilisateurs_privacy_prefs',
+  },
+  {
+    up: migration_20260511_220000_qr_invitations.up,
+    down: migration_20260511_220000_qr_invitations.down,
+    name: '20260511_220000_qr_invitations',
+  },
+  {
+    up: migration_20260511_220100_blocked_users.up,
+    down: migration_20260511_220100_blocked_users.down,
+    name: '20260511_220100_blocked_users',
+  },
+  {
+    up: migration_20260511_230000_export_jobs.up,
+    down: migration_20260511_230000_export_jobs.down,
+    name: '20260511_230000_export_jobs',
+  },
+  {
+    up: migration_20260511_230100_utilisateurs_deletion_fields.up,
+    down: migration_20260511_230100_utilisateurs_deletion_fields.down,
+    name: '20260511_230100_utilisateurs_deletion_fields',
   },
 ]

@@ -39,7 +39,12 @@ export async function POST(req: NextRequest) {
   const user = await getCurrentUser()
 
   if (user) {
-    const rl = await checkKVRateLimit(String(user.id), RATE_LIMIT.limit, RATE_LIMIT.windowSeconds, RATE_LIMIT.prefix)
+    const rl = await checkKVRateLimit(
+      String(user.id),
+      RATE_LIMIT.limit,
+      RATE_LIMIT.windowSeconds,
+      RATE_LIMIT.prefix,
+    )
     if (!rl.allowed) {
       return NextResponse.json(
         { error: 'Trop de requêtes' },
@@ -52,7 +57,7 @@ export async function POST(req: NextRequest) {
       await payload.update({
         collection: 'utilisateurs',
         id: user.id,
-        data: { iosInstallDismissedAt: nowIso },
+        data: { iosInstallDismissedAt: nowIso } as unknown as never,
         overrideAccess: true,
       })
       logger.info({ userId: user.id, op: 'install.prompt.dismissed' }, 'Install prompt dismissed')

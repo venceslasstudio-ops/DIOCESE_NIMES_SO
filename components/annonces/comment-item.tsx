@@ -19,20 +19,11 @@ import { editComment, softDeleteComment } from '@/app/actions/commentaires'
 import { trackEvent } from '@/lib/analytics/plausible'
 import type { CommentWithAuthor } from '@/lib/comments/types'
 import { SignalementModal } from '@/components/moderation/signalement-modal'
+import { UserAvatar } from '@/components/user/user-avatar'
 
 interface Props {
   comment: CommentWithAuthor
   currentUserId: string | null
-}
-
-function getInitials(nom: string | null): string {
-  if (!nom) return '?'
-  return nom
-    .split(' ')
-    .slice(0, 2)
-    .map((n) => n[0]?.toUpperCase() ?? '')
-    .join('')
-    .slice(0, 2)
 }
 
 function isWithin5Min(createdAt: string, now: number): boolean {
@@ -49,8 +40,12 @@ export function CommentItem({ comment, currentUserId }: Props) {
 
   // Re-evaluate 5-min window every 10 s so the Modifier button auto-hides
   useEffect(() => {
-    const id = setInterval(() => { setNow(Date.now()) }, 10_000)
-    return () => { clearInterval(id) }
+    const id = setInterval(() => {
+      setNow(Date.now())
+    }, 10_000)
+    return () => {
+      clearInterval(id)
+    }
   }, [])
 
   const isOwnComment = currentUserId !== null && currentUserId === comment.user_id
@@ -94,20 +89,15 @@ export function CommentItem({ comment, currentUserId }: Props) {
   return (
     <li className="flex gap-3">
       {/* Avatar */}
-      <div
-        aria-hidden="true"
-        className="bg-primary/10 text-primary mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold"
-      >
-        {comment.author_photo !== null ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={comment.author_photo}
-            alt=""
-            className="h-full w-full rounded-full object-cover"
-          />
-        ) : (
-          getInitials(comment.author_nom)
-        )}
+      <div className="mt-0.5 flex-shrink-0">
+        <UserAvatar
+          user={{
+            nom: comment.author_nom ?? 'Utilisateur',
+            photoUrl: comment.author_photo,
+            photoSaintSlug: null,
+          }}
+          size="xs"
+        />
       </div>
 
       {/* Main content */}
@@ -134,7 +124,9 @@ export function CommentItem({ comment, currentUserId }: Props) {
             <textarea
               id={`edit-${comment.id}`}
               value={editText}
-              onChange={(e) => { setEditText(e.target.value) }}
+              onChange={(e) => {
+                setEditText(e.target.value)
+              }}
               maxLength={500}
               rows={3}
               className="border-input bg-background focus-visible:ring-ring w-full resize-none rounded-lg border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
@@ -170,7 +162,7 @@ export function CommentItem({ comment, currentUserId }: Props) {
             </div>
           </div>
         ) : (
-          <p className="mt-1 break-words text-sm">{comment.contenu}</p>
+          <p className="mt-1 text-sm break-words">{comment.contenu}</p>
         )}
 
         {/* Action buttons */}
@@ -179,7 +171,9 @@ export function CommentItem({ comment, currentUserId }: Props) {
             {editable ? (
               <button
                 type="button"
-                onClick={() => { setEditing(true) }}
+                onClick={() => {
+                  setEditing(true)
+                }}
                 className="text-muted-foreground hover:text-foreground text-xs underline-offset-2 hover:underline"
                 aria-label={`Modifier le commentaire de ${authorName}`}
               >
@@ -189,7 +183,9 @@ export function CommentItem({ comment, currentUserId }: Props) {
             {isOwnComment ? (
               <button
                 type="button"
-                onClick={() => { setShowDeleteDialog(true) }}
+                onClick={() => {
+                  setShowDeleteDialog(true)
+                }}
                 className="text-muted-foreground hover:text-destructive text-xs underline-offset-2 hover:underline"
                 aria-label={`Supprimer le commentaire de ${authorName}`}
               >
@@ -201,7 +197,9 @@ export function CommentItem({ comment, currentUserId }: Props) {
               <>
                 <button
                   type="button"
-                  onClick={() => { setIsReportModalOpen(true); }}
+                  onClick={() => {
+                    setIsReportModalOpen(true)
+                  }}
                   className="text-muted-foreground hover:text-foreground text-xs underline-offset-2 hover:underline"
                   aria-label="Signaler ce commentaire"
                 >
@@ -209,7 +207,9 @@ export function CommentItem({ comment, currentUserId }: Props) {
                 </button>
                 <SignalementModal
                   isOpen={isReportModalOpen}
-                  onClose={() => { setIsReportModalOpen(false); }}
+                  onClose={() => {
+                    setIsReportModalOpen(false)
+                  }}
                   targetId={comment.id}
                   type="commentaire"
                 />

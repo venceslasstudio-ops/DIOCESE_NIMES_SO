@@ -1,7 +1,6 @@
 import type { CollectionAfterChangeHook } from 'payload'
 
 import { logger } from '@/lib/logger'
-import { dispatch } from '@/lib/notifications/dispatcher'
 
 export const notifyVieParoissePublished: CollectionAfterChangeHook = ({
   doc,
@@ -16,13 +15,17 @@ export const notifyVieParoissePublished: CollectionAfterChangeHook = ({
   const previousStatut = (previousDoc as Record<string, unknown>).statut
 
   if (statut === 'published' && previousStatut !== 'published') {
-    void dispatch(req.payload, {
-      collection: 'vie-paroisse',
-      operation: 'update',
-      doc,
-      previousDoc,
-    }).catch((err: unknown) => {
-      logger.error({ err }, 'Erreur dispatch vie-paroisse notification')
-    })
+    void import('@/lib/notifications/dispatcher')
+      .then(({ dispatch }) =>
+        dispatch(req.payload, {
+          collection: 'vie-paroisse',
+          operation: 'update',
+          doc,
+          previousDoc,
+        }),
+      )
+      .catch((err: unknown) => {
+        logger.error({ err }, 'Erreur dispatch vie-paroisse notification')
+      })
   }
 }

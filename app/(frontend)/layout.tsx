@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from 'next'
 import { Geist, Playfair_Display } from 'next/font/google'
-import { headers } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import Script from 'next/script'
 import type { ReactNode } from 'react'
 
 export const dynamic = 'force-dynamic'
 
+import { AppearanceProvider } from '../../components/appearance/appearance-provider'
 import { GlobalErrorListener } from '../../components/global-error-listener'
 import { NavbarShell } from '../../components/navbar/navbar-shell'
 import { ParishSelector } from '../../components/parish-selector/parish-selector'
@@ -13,12 +14,16 @@ import { OfflineBanner } from '../../components/pwa/offline-banner'
 import { ServiceWorkerRegister } from '../../components/pwa/sw-register'
 import { UpdateBanner } from '../../components/pwa/update-banner'
 import { Toaster } from '../../components/ui/sonner'
+import { APPEARANCE_DEFAULTS } from '../../lib/appearance/schema'
+import type { AppearancePrefs } from '../../lib/appearance/schema'
+import { getCurrentSeason } from '../../lib/liturgique/get-current-season'
 import { getEnv } from '../../lib/env'
 import { ParishProvider } from '../../lib/parish-context'
 import { getBranding } from '../../lib/payload/getBranding'
 import { getAllParoisses } from '../../lib/payload/getParoisses'
 import { getSetting } from '../../lib/payload/getSettings'
 import { appleSplashScreens } from '../../lib/pwa/apple-splash-screens'
+import { verifyCookieValue } from '../../lib/security/sign-cookie'
 import '../globals.css'
 
 const playfair = Playfair_Display({
@@ -83,6 +88,24 @@ export default async function FrontendLayout({ children }: { children: ReactNode
     getAllParoisses().catch(() => [] as Awaited<ReturnType<typeof getAllParoisses>>),
     getSetting().catch(() => null),
   ])
+  const liturgicalSeason = getCurrentSeason()
+
+  // ─── Appearance prefs SSR (cookie uniquement, sans DB) ───────────────
+  // La page /parametres/apparence a son propre AppearanceProvider avec les prefs DB.
+  // Le layout lit seulement le cookie aura_theme pour initialiser le thème anti-flash.
+  const cookieStore = await cookies()
+  const rawThemeCookie = cookieStore.get('aura_theme')?.value ?? null
+
+  let appearancePrefs = { ...APPEARANCE_DEFAULTS }
+  if (rawThemeCookie) {
+    const verified = verifyCookieValue(rawThemeCookie)
+    if (verified && ['light', 'dark', 'auto'].includes(verified)) {
+      appearancePrefs = {
+        ...APPEARANCE_DEFAULTS,
+        theme: verified as AppearancePrefs['theme'],
+      }
+    }
+  }
 
   const defaultParishRel = settings?.defaultParish
   const defaultParishSlug =
@@ -106,23 +129,35 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         }}`
       : null
 
+  // Dataset HTML initiaux pour SSR anti-flash
+  const htmlDataset: Record<string, string> = {
+    theme: appearancePrefs.theme,
+    'text-size': String(appearancePrefs.textSize),
+    density: appearancePrefs.density,
+    'reduced-motion': appearancePrefs.reducedMotion,
+  }
+
   return (
-    <html lang="fr" suppressHydrationWarning className={`${playfair.variable} ${geist.variable}`}>
+    <html
+      lang="fr"
+      suppressHydrationWarning
+      className={`${playfair.variable} ${geist.variable}`}
+      data-theme={htmlDataset.theme}
+      data-text-size={htmlDataset['text-size']}
+      data-density={htmlDataset.density}
+      data-reduced-motion={htmlDataset['reduced-motion']}
+      {...(liturgicalSeason ? { 'data-liturgical-season': liturgicalSeason } : {})}
+    >
       <head>
         <meta name="x-request-id" content={pageRequestId} />
+        {/* Anti-flash script — exécuté de façon synchrone avant hydratation.
+            Lit le cookie aura_theme (non-HttpOnly) et applique la classe dark.
+            Pour 'auto': détecte le mediaQuery système.
+            Maintenu < 200 chars (script inline ne requiert pas de nonce si hash SHA-256 dans CSP). */}
         <script
           suppressHydrationWarning
           dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                var stored = null;
-                try { stored = localStorage.getItem('theme'); } catch (e) {}
-                var prefersDark = false;
-                try { prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
-                var theme = stored || (prefersDark ? 'dark' : 'light');
-                document.documentElement.setAttribute('data-theme', theme);
-              } catch (e) {}
-            `,
+            __html: `(function(){var c=document.cookie.match(/aura_theme=([^;.]+)/),v=c?c[1]:'auto';if(v==='auto')v=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';var h=document.documentElement;h.dataset.theme=v;h.classList.toggle('dark',v==='dark')})()`,
           }}
         />
         {overrideCss ? <style dangerouslySetInnerHTML={{ __html: overrideCss }} /> : null}
@@ -130,17 +165,19 @@ export default async function FrontendLayout({ children }: { children: ReactNode
       <body className="antialiased">
         <OfflineBanner />
         <UpdateBanner />
-        <ParishProvider paroisses={paroisses} defaultParish={defaultParishSlug}>
-          <ParishSelector />
-          <main
-            id="main-content"
-            tabIndex={-1}
-            className="min-h-screen pb-[calc(72px+env(safe-area-inset-bottom))] focus:outline-none md:pb-[calc(88px+env(safe-area-inset-bottom))]"
-            style={{ viewTransitionName: 'page-content' }}
-          >
-            {children}
-          </main>
-        </ParishProvider>
+        <AppearanceProvider initialPrefs={appearancePrefs}>
+          <ParishProvider paroisses={paroisses} defaultParish={defaultParishSlug}>
+            <ParishSelector />
+            <main
+              id="main-content"
+              tabIndex={-1}
+              className="min-h-screen pb-[calc(72px+env(safe-area-inset-bottom))] focus:outline-none md:pb-[calc(88px+env(safe-area-inset-bottom))]"
+              style={{ viewTransitionName: 'page-content' }}
+            >
+              {children}
+            </main>
+          </ParishProvider>
+        </AppearanceProvider>
         <NavbarShell />
         <ServiceWorkerRegister />
         <GlobalErrorListener />

@@ -1,7 +1,6 @@
 import type { CollectionAfterChangeHook } from 'payload'
 
 import { logger } from '@/lib/logger'
-import { dispatch } from '@/lib/notifications/dispatcher'
 
 export const notifyHomeliePublished: CollectionAfterChangeHook = ({
   doc,
@@ -15,12 +14,16 @@ export const notifyHomeliePublished: CollectionAfterChangeHook = ({
 
   if (operation !== 'create') return
 
-  void dispatch(req.payload, {
-    collection: 'homelies',
-    operation: 'create',
-    doc,
-    previousDoc,
-  }).catch((err: unknown) => {
-    logger.error({ err }, 'Erreur dispatch homélie notification')
-  })
+  void import('@/lib/notifications/dispatcher')
+    .then(({ dispatch }) =>
+      dispatch(req.payload, {
+        collection: 'homelies',
+        operation: 'create',
+        doc,
+        previousDoc,
+      }),
+    )
+    .catch((err: unknown) => {
+      logger.error({ err }, 'Erreur dispatch homélie notification')
+    })
 }

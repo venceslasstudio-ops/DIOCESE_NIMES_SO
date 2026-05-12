@@ -88,6 +88,7 @@
     "file-type": "^22.0.1",
     "jose": "^6.2.3",
     "jsdom": "^29.1.1",
+    "jszip": "^3.10.1",
     "lru-cache": "^11.3.6",
     "lucide-react": "^1.14.0",
     "marked": "^18.0.3",
@@ -111,6 +112,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "adm-zip": "^0.5.16",
     "@axe-core/playwright": "^4.11.3",
     "@cloudflare/next-on-pages": "^1.13.16",
     "@eslint/eslintrc": "^3",

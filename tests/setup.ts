@@ -5,10 +5,10 @@ expect.extend(matchers)
 // server-only throws when imported outside a React Server Component context.
 // Mock it so lib/ files that guard themselves with this import work in tests.
 vi.mock('server-only', () => ({}))
+vi.mock('@cloudflare/next-on-pages', () => ({}))
 
 // React cache → identity in tests (no per-request memoisation needed)
 vi.mock('react', async (importOriginal) => {
-  // eslint-disable-next-line @typescript-eslint/consistent-type-imports
   const actual = await importOriginal<typeof import('react')>()
   return { ...actual, cache: <T>(fn: T) => fn }
 })

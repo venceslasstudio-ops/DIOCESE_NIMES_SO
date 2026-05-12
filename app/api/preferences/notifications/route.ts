@@ -26,7 +26,7 @@ function deepMergePrefs(existing: NotifPrefs, partial: unknown): NotifPrefs {
     const byTypePartial = p.byType as Record<string, unknown>
     for (const key of Object.keys(byTypePartial)) {
       const typedKey = key as keyof NotifPrefs['byType']
-      if (existing.byType[typedKey] && typeof byTypePartial[key] === 'object' && byTypePartial[key] !== null) {
+      if (typeof byTypePartial[key] === 'object' && byTypePartial[key] !== null) {
         merged.byType[typedKey] = {
           ...existing.byType[typedKey],
           ...(byTypePartial[key] as Record<string, boolean>),
@@ -52,14 +52,14 @@ function deepMergePrefs(existing: NotifPrefs, partial: unknown): NotifPrefs {
     merged.digestEmail = {
       ...existing.digestEmail,
       ...(p.digestEmail as Record<string, unknown>),
-    } as NotifPrefs['digestEmail']
+    }
   }
 
   if (p.quietHours && typeof p.quietHours === 'object') {
     merged.quietHours = {
       ...existing.quietHours,
       ...(p.quietHours as Record<string, unknown>),
-    } as NotifPrefs['quietHours']
+    }
   }
 
   return merged
@@ -159,7 +159,11 @@ export async function PATCH(req: NextRequest) {
       }
     } catch (err) {
       logger.error(
-        { op: 'prefs.patch', userId: user.id, err: err instanceof Error ? err.message : String(err) },
+        {
+          op: 'prefs.patch',
+          userId: user.id,
+          err: err instanceof Error ? err.message : String(err),
+        },
         'prefs.patch: erreur validation paroisses',
       )
       return NextResponse.json(
@@ -188,11 +192,7 @@ export async function PATCH(req: NextRequest) {
       )
     }
 
-    const currentPrefs = safeMigratePrefs(
-      existingDoc.notifPrefs,
-      user.id,
-      undefined,
-    ) as NotifPrefs
+    const currentPrefs = safeMigratePrefs(existingDoc.notifPrefs, user.id, undefined)
 
     const merged = deepMergePrefs(currentPrefs, partial)
 

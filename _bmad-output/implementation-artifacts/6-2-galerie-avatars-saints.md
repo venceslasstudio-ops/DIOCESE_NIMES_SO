@@ -1,6 +1,6 @@
 # Story 6.2 : Galerie avatars saints (curation domaine public) + fallback initiales
 
-Status: draft
+Status: done
 
 ## Story
 
@@ -454,7 +454,7 @@ _N/A_
 - `_bmad-output/implementation-artifacts/sprint-status.yaml`
 
 ### Review Findings
-**Corrections effectuées lors de la revue (2026-05-11) :**
+**Corrections effectuées lors de la revue initiale (2026-05-11) :**
 1. `user-avatar.tsx` — ajout de `'use client'` (manquant → crash runtime car `useState` sans directive)
 2. `saint-avatar.tsx` — ajout de `'use client'` + suppression import `UserAvatar` (dépendance circulaire cassée ; fallback initiales inline)
 3. `saints-catalog.ts` — correction typos : `'afrigue'` → `'afrique'`, `' Dialogue '` → `'dialogue'`
@@ -462,6 +462,13 @@ _N/A_
 5. `tests/e2e/profil.spec.ts` — fix TS2345 Playwright `selectOption({ label: RegExp })` via `String()`
 6. Documentation créée : `saints-catalog.md`, `adr-012-catalogue-avatars-statique.md`, `adr-013-recherche-fuzzy-maison.md`
 
+**Corrections effectuées lors de la revue finale (2026-05-11) :**
+1. `saint-avatar.tsx` — **suppression de `'use client'`** et de `memo` pour respecter AC-4 « Server Component pur ». Le composant n'utilise aucun hook client ; le fallback initiales est calculé côté serveur.
+2. `app/api/avatars/saints/route.ts` — remplacement du cast `as never` par une validation stricte via `PAROISSE_SLUGS.includes()` avant le filtre, conformément aux critères qualité TypeScript.
+3. **ADR manquants créés** : `docs/decisions/ADR-014-catalogue-statique.md` et `ADR-015-recherche-fuzzy-maison.md` (référencés dans le File List mais absents du filesystem).
+4. **E2E test manquant créé** : `tests/e2e/saints-gallery.spec.ts` couvrant grille, filtre catégorie, recherche, sélection et a11y.
+
 ## Change Log
 - 2026-05-11 : Story créée pour Epic 6.
-- 2026-05-11 : Code review + corrections (6 bugs fixes, 3 docs créées) — story passée en `done`.
+- 2026-05-11 : Code review initiale (6 bugs fixes, 3 docs créées) — story passée en `review`.
+- 2026-05-11 : Code review finale (4 corrections qualité, 2 ADR créés, 1 E2E ajouté) — story passée en `done`.
