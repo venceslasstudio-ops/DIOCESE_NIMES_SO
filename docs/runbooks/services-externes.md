@@ -148,6 +148,7 @@ Les champs suivants sont automatiquement masqués dans les logs prod :
 
 - **Logs pas dans Better Stack** : vérifier `LOGTAIL_TOKEN` et `LOGTAIL_HOST`
 - **pino-pretty manquant en dev** : `pnpm add -D pino-pretty`
+- **`uncaughtException: Cannot find module '.next/server/vendor-chunks/lib/worker.js'`** / `Error: the worker has exited` au premier `logger.*` en dev : vérifier que `pino`, `pino-pretty`, `pino-worker` et `thread-stream` sont bien listés dans `serverExternalPackages` de `next.config.ts` (cf. ADR-034). Si l'erreur persiste après ajout, supprimer `.next/` et relancer `pnpm dev`.
 - **CloudFlare Workers** : AsyncLocalStorage nécessite le flag `nodejs_compat` dans `wrangler.toml`
 
 ---

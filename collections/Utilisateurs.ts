@@ -330,6 +330,17 @@ export const Utilisateurs: CollectionConfig = {
       label: 'Recevoir le digest hebdomadaire',
     },
     {
+      name: 'iosInstallDismissedAt',
+      type: 'date',
+      label: 'Installation iOS — dismiss',
+      admin: {
+        hidden: true,
+        description:
+          'Géré par /api/install-prompt/dismiss (story 7.3). Horodatage du dernier refus de la mini-fiche d’installation iOS PWA.',
+        date: { pickerAppearance: 'dayAndTime' },
+      },
+    },
+    {
       name: 'acceptedCguVersion',
       type: 'text',
       access: { update: fieldSuperAdminOnly },

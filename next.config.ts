@@ -19,6 +19,12 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  // pino & pino-pretty must not be bundled by Next — pino-pretty spawns a
+  // worker_thread and Next's bundling rewrites pino's require paths, which
+  // breaks worker module resolution (`Cannot find module '.next/server/
+  // vendor-chunks/lib/worker.js'`). Excluding them keeps require() resolving
+  // against the real node_modules tree.
+  serverExternalPackages: ['pino', 'pino-pretty', 'pino-worker', 'thread-stream'],
   experimental: {
     reactCompiler: false,
     viewTransition: true,

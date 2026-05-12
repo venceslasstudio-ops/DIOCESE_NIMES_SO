@@ -96,9 +96,12 @@ export async function POST(req: NextRequest) {
 
     // ─── Groupe pilote ───────────────────────────────────────────────────────
     const settings = await payload.findGlobal({ slug: 'settings', depth: 0 })
-    const digestPilotRaw =
-      (settings as unknown as { digestPilotEmails?: { email: string }[] }).digestPilotEmails ?? []
-    const pilotEmails: string[] = digestPilotRaw.map((e) => e.email).filter(Boolean)
+    const digestPilotRaw = Array.isArray(settings.digestPilotEmails)
+      ? (settings.digestPilotEmails as { email?: string }[])
+      : []
+    const pilotEmails: string[] = digestPilotRaw
+      .map((e) => e.email)
+      .filter((email): email is string => Boolean(email))
 
     const { docs: adminDocs } = await payload.find({
       collection: 'utilisateurs',

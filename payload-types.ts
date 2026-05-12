@@ -271,6 +271,10 @@ export interface Utilisateur {
   warningsCount?: number | null
   suspendedUntil?: string | null
   emailDigestOptIn?: boolean | null
+  /**
+   * Géré par /api/install-prompt/dismiss (story 7.3). Horodatage du dernier refus de la mini-fiche d’installation iOS PWA.
+   */
+  iosInstallDismissedAt?: string | null
   acceptedCguVersion?: string | null
   acceptedConfidentialiteVersion?: string | null
   archived?: boolean | null
@@ -1613,6 +1617,7 @@ export interface UtilisateursSelect<T extends boolean = true> {
   warningsCount?: T
   suspendedUntil?: T
   emailDigestOptIn?: T
+  iosInstallDismissedAt?: T
   acceptedCguVersion?: T
   acceptedConfidentialiteVersion?: T
   archived?: T
@@ -2220,6 +2225,22 @@ export interface Setting {
    * Désactivé par défaut. Activez manuellement avant chaque événement physique (inauguration, portes ouvertes, etc.). Sécurité par défaut.
    */
   qrInvitationsEnabled?: boolean | null
+  /**
+   * Destinataires additionnels (hors super-admins/prêtres) du digest hebdomadaire en phase pilote (story 5.7). Tableau JSON : `[{"email": "x@y.fr"}]`. Utilisé par /api/cron/newsletter-compose.
+   */
+  digestPilotEmails?:
+    | {
+        [k: string]: unknown
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null
+  /**
+   * Si > 0, un digest composé reste en attente_validation pendant N heures puis est auto-validé avant envoi (story 5.7). 0 = pas d’auto-validation.
+   */
+  digestAutoValidateAfterHours?: number | null
   enableMaintenance?: boolean | null
   maintenanceMessage?: {
     root: {
@@ -2372,6 +2393,8 @@ export interface SettingsSelect<T extends boolean = true> {
   messesInfoUrl?: T
   aelfFallbackUrl?: T
   qrInvitationsEnabled?: T
+  digestPilotEmails?: T
+  digestAutoValidateAfterHours?: T
   enableMaintenance?: T
   maintenanceMessage?: T
   updatedAt?: T

@@ -66,3 +66,9 @@ _bmad/scripts/
 
 # Service worker (généré, ne pas committer)
 public/sw.js
+
+# pnpm store local (cache packages)
+.pnpm-store/
+
+# Claude Code internals (locks ScheduleWakeup, etc.)
+.claude/scheduled_tasks.lock

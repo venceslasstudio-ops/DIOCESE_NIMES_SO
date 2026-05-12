@@ -99,6 +99,26 @@ export const Settings: GlobalConfig = {
       },
     },
     {
+      name: 'digestPilotEmails',
+      type: 'json',
+      label: 'Emails du groupe pilote (digest hebdomadaire)',
+      admin: {
+        description:
+          'Destinataires additionnels (hors super-admins/prêtres) du digest hebdomadaire en phase pilote (story 5.7). Tableau JSON : `[{"email": "x@y.fr"}]`. Utilisé par /api/cron/newsletter-compose.',
+      },
+    },
+    {
+      name: 'digestAutoValidateAfterHours',
+      type: 'number',
+      label: 'Auto-validation du digest après (heures)',
+      defaultValue: 0,
+      min: 0,
+      admin: {
+        description:
+          'Si > 0, un digest composé reste en attente_validation pendant N heures puis est auto-validé avant envoi (story 5.7). 0 = pas d’auto-validation.',
+      },
+    },
+    {
       name: 'enableMaintenance',
       type: 'checkbox',
       label: 'Activer le mode maintenance',

@@ -96,6 +96,7 @@ export default buildConfig({
       max: env.NODE_ENV === 'production' ? 1 : 10,
     },
     migrationDir: path.resolve(dirname, 'migrations'),
+    push: false,
   }),
 
   sharp,

@@ -123,6 +123,7 @@ public/
 - Clés API : nouveau format Supabase — `SUPABASE_PUBLISHABLE_KEY` (client, ex-anon) et `SUPABASE_SECRET_KEY` (serveur uniquement, ex-service_role). L'ancien format `SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY` est encore accepté par `lib/env.ts` en fallback.
 - Toutes les variables Supabase sont validées par Zod dans `lib/env.ts`. Ne jamais lire `process.env.*` ailleurs — passer par `getEnv()`.
 - Avant tout schéma : créer une migration Payload (`pnpm payload:migrate:create`), la commit, puis l'appliquer avec `pnpm payload:migrate`. Ne jamais modifier le schéma Postgres à la main via le SQL Editor Supabase.
+- Le schema push automatique de Payload est **désactivé** (`db.push: false` dans `payload.config.ts`, cf. ADR-034). En cas de drift TS/DB, le `pnpm dev` ne corrige plus rien tout seul : il faut soit une migration de drop, soit restaurer le field dans la collection/global Payload. Vérifier `pnpm payload:migrate:status` après chaque pull qui touche aux collections.
 
 ### Payload CMS
 

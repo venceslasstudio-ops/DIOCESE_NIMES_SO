@@ -57,9 +57,7 @@ export async function POST(req: NextRequest) {
   // ─── Auto-validate si awaiting_validation ───────────────────────────────────
   if (run.status === 'awaiting_validation') {
     const settings = await payload.findGlobal({ slug: 'settings', depth: 0 })
-    const autoHours =
-      (settings as unknown as { digestAutoValidateAfterHours?: number })
-        .digestAutoValidateAfterHours ?? 0
+    const autoHours = settings.digestAutoValidateAfterHours ?? 0
 
     if (autoHours > 0 && run.composedAt) {
       const deadlineMs = new Date(run.composedAt).getTime() + autoHours * 3_600_000
