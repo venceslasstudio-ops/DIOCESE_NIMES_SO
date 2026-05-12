@@ -16,7 +16,8 @@ import { JsonLd } from '../../../../../components/seo/json-ld'
 export const revalidate = 3600
 export const dynamicParams = true
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://nimes-sud.catholique.fr'
+import { getEnv } from '../../../../../lib/env'
+const APP_URL = getEnv().NEXT_PUBLIC_SITE_URL
 
 interface Props {
   params: Promise<{ slug: string }>

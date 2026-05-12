@@ -58,6 +58,23 @@ describe('getNextMass', () => {
     expect(result).toBeNull()
   })
 
+  it('ne lève pas si horairesHiver est une string malformée (safeParse fallback)', async () => {
+    vi.setSystemTime(new Date('2026-05-09T18:00:00Z'))
+    const paroisse = makeParoisse({
+      id: 1,
+      slug: 'bethleem',
+      nom: 'Bethléem',
+      horairesHiver: 'not-json' as unknown as Paroisse['horairesHiver'],
+      horairesActifs: 'hiver',
+    })
+    mockPayload.find.mockImplementation(async (opts: { collection: string }) => {
+      if (opts.collection === 'paroisses') return { docs: [paroisse] }
+      return { docs: [] }
+    })
+    // Aucune messe parseable → null, mais pas d'exception
+    await expect(getNextMass({ paroisseSlug: 'bethleem' })).resolves.toBeNull()
+  })
+
   it('renvoie la messe dominicale quand now=samedi 18h', async () => {
     // 2026-05-09 18:00 UTC = samedi soir
     vi.setSystemTime(new Date('2026-05-09T18:00:00Z'))

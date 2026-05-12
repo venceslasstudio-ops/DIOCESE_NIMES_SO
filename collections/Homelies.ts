@@ -5,6 +5,10 @@ import { homelieCreate, homelieRead, homelieUpdateDelete } from '../lib/payload/
 import { validateParoisseContrib } from '../hooks/validateParoisseContrib'
 import { autoSlugHomelie } from '../hooks/autoSlugHomelie'
 import { notifyHomeliePublished } from '../hooks/notifyHomeliePublished'
+import {
+  makeRevalidateAfterChange,
+  makeRevalidateAfterDelete,
+} from '../hooks/revalidateContentCache'
 
 export const Homelies: CollectionConfig = {
   slug: 'homelies',
@@ -28,6 +32,11 @@ export const Homelies: CollectionConfig = {
     beforeChange: [validateParoisseContrib],
     afterChange: [
       notifyHomeliePublished,
+      makeRevalidateAfterChange({
+        kind: 'homelies',
+        globalTags: ['sitemap:homelies'],
+        paroisseScopedPrefixes: ['homelies:recent'],
+      }),
       ({ req, doc, operation }) => {
         if (operation === 'create') {
           const typedDoc = doc as Record<string, unknown>
@@ -39,6 +48,13 @@ export const Homelies: CollectionConfig = {
           req.payload.logger.info(`[homelies] Nouvelle homélie créée : ${titre} (${id})`)
         }
       },
+    ],
+    afterDelete: [
+      makeRevalidateAfterDelete({
+        kind: 'homelies',
+        globalTags: ['sitemap:homelies'],
+        paroisseScopedPrefixes: ['homelies:recent'],
+      }),
     ],
   },
   fields: [

@@ -1,15 +1,14 @@
 import type { CollectionConfig } from 'payload'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 
-import {
-  groupeCreate,
-  groupeDelete,
-  groupeRead,
-  groupeUpdate,
-} from '../lib/payload/access-groupes'
+import { groupeCreate, groupeDelete, groupeRead, groupeUpdate } from '../lib/payload/access-groupes'
 import { groupeFeatures } from '../lib/payload/lexical-features'
 import { autoSlugGroupe } from '../hooks/autoSlugGroupe'
 import { validateParoisseContrib } from '../hooks/validateParoisseContrib'
+import {
+  makeRevalidateAfterChange,
+  makeRevalidateAfterDelete,
+} from '../hooks/revalidateContentCache'
 const PHONE_REGEX = /^\+?[\d\s\-\.]{8,15}$/
 
 export const Groupes: CollectionConfig = {
@@ -33,6 +32,18 @@ export const Groupes: CollectionConfig = {
   hooks: {
     beforeValidate: [autoSlugGroupe],
     beforeChange: [validateParoisseContrib],
+    afterChange: [
+      makeRevalidateAfterChange({
+        kind: 'groupes',
+        globalTags: ['sitemap:groupes'],
+      }),
+    ],
+    afterDelete: [
+      makeRevalidateAfterDelete({
+        kind: 'groupes',
+        globalTags: ['sitemap:groupes'],
+      }),
+    ],
   },
   fields: [
     {
@@ -158,7 +169,7 @@ export const Groupes: CollectionConfig = {
       defaultValue: true,
       admin: {
         position: 'sidebar',
-        description: 'Les groupes inactifs n\'apparaissent pas dans l\'annuaire public.',
+        description: "Les groupes inactifs n'apparaissent pas dans l'annuaire public.",
       },
     },
     {
@@ -168,7 +179,7 @@ export const Groupes: CollectionConfig = {
       defaultValue: 0,
       admin: {
         position: 'sidebar',
-        description: 'Ordre d\'affichage dans l\'annuaire (0 = premier).',
+        description: "Ordre d'affichage dans l'annuaire (0 = premier).",
       },
     },
     {

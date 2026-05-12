@@ -15,11 +15,12 @@ import { buildPageMetadata } from '../../../../lib/seo/build-page-metadata'
 import { buildArticle } from '../../../../lib/seo/schema/build-article'
 import { buildBreadcrumb } from '../../../../lib/seo/schema/build-breadcrumb'
 import { JsonLd } from '../../../../components/seo/json-ld'
+import { getEnv } from '../../../../lib/env'
 
 export const revalidate = 3600
 export const dynamicParams = true
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://nimes-sud.catholique.fr'
+const APP_URL = getEnv().NEXT_PUBLIC_SITE_URL
 
 interface Props {
   params: Promise<{ slug: string }>

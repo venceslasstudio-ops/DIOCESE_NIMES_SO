@@ -16,7 +16,8 @@ import { JsonLd } from '@/components/seo/json-ld'
 export const runtime = 'edge'
 export const revalidate = 900 // 15 min
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://nimes-sud.catholique.fr'
+import { getEnv } from '@/lib/env'
+const APP_URL = getEnv().NEXT_PUBLIC_SITE_URL
 
 export function generateMetadata(): Metadata {
   return buildPageMetadata({

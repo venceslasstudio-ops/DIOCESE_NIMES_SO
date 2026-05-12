@@ -20,6 +20,10 @@ import { autoSlugEvenement } from '../hooks/autoSlugEvenement'
 import { validateParoisseContrib } from '../hooks/validateParoisseContrib'
 import { validateRruleString } from '../lib/payload/validate-rrule'
 import { syncWordPress } from '../hooks/syncWordPress'
+import {
+  makeRevalidateAfterChange,
+  makeRevalidateAfterDelete,
+} from '../hooks/revalidateContentCache'
 import { logger } from '../lib/logger'
 import type { Evenement } from '../payload-types'
 
@@ -91,6 +95,18 @@ export const Evenements: CollectionConfig = {
             )
         }
       },
+      makeRevalidateAfterChange({
+        kind: 'evenements',
+        globalTags: ['sitemap:evenements'],
+        paroisseScopedPrefixes: ['evenements:upcoming', 'evenements:paroisse'],
+      }),
+    ],
+    afterDelete: [
+      makeRevalidateAfterDelete({
+        kind: 'evenements',
+        globalTags: ['sitemap:evenements'],
+        paroisseScopedPrefixes: ['evenements:upcoming', 'evenements:paroisse'],
+      }),
     ],
   },
   fields: [

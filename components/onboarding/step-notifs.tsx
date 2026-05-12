@@ -49,12 +49,18 @@ export function OnboardingStepNotifs({
       trackEvent('Onboarding Notifications Enabled')
       // Subscribe push + set default prefs
       try {
+        const vapidRes = await fetch('/api/push/vapid-public-key')
+        if (!vapidRes.ok) {
+          return
+        }
+        const { publicKey } = (await vapidRes.json()) as { publicKey: string }
+        if (!publicKey) {
+          return
+        }
         const reg = await navigator.serviceWorker.ready
         const sub = await reg.pushManager.subscribe({
           userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(
-            process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? '',
-          ) as BufferSource,
+          applicationServerKey: urlBase64ToUint8Array(publicKey) as BufferSource,
         })
         await fetch('/api/push/subscribe', {
           method: 'POST',

@@ -24,7 +24,7 @@
 #   - done: Retrospective has been completed
 
 generated: 2026-05-07
-last_updated: '2026-05-13 (story 7-2 done)'
+last_updated: '2026-05-12 (epic-7 retrospective + story 7-11 done)'
 project: DIOCESE_NIMES_SO_PLATEFORME
 project_key: NOKEY
 tracking_system: file-system
@@ -154,13 +154,14 @@ development_status:
   7-2-next-mass-countdown-special-detection: done
   7-3-onboarding-pwa-4-screens-skippable: done
   7-4-sitemap-xml-robots-txt: done
-  7-5-schema-org-og-twitter-cards: review
-  7-6-seo-pages-per-paroisse: review
-  7-7-demarches-catholiques-hub: review
-  7-8-demarches-detail-pages-cta: review
-  7-9-pretres-eap-public-profiles-bio: review
-  7-10-equipe-trombinoscope-page: review
-  epic-7-retrospective: optional
+  7-5-schema-org-og-twitter-cards: done
+  7-6-seo-pages-per-paroisse: done
+  7-7-demarches-catholiques-hub: done
+  7-8-demarches-detail-pages-cta: done
+  7-9-pretres-eap-public-profiles-bio: done
+  7-10-equipe-trombinoscope-page: done
+  7-11-appendice-cloture-epic7: done
+  epic-7-retrospective: done
 
   # ─────────────────────────────────────────────────────────────
   # EPIC 8 : Feuille paroissiale, Sync WP, Donations & Search

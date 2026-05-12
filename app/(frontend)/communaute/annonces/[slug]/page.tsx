@@ -14,7 +14,8 @@ import type { Paroisse, PetitesAnnonce } from '../../../../../payload-types'
 export const revalidate = 60
 export const dynamicParams = true
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://nimes-sud.catholique.fr'
+import { getEnv } from '../../../../../lib/env'
+const APP_URL = getEnv().NEXT_PUBLIC_SITE_URL
 
 interface Props {
   params: Promise<{ slug: string }>

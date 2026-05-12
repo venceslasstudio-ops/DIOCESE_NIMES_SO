@@ -1,5 +1,10 @@
 import type { Homelie } from '../../../../../payload-types'
 import { beforeAll, expect, test, describe, vi } from 'vitest'
+
+vi.mock('../../../../../lib/env', () => ({
+  getEnv: () => ({ NEXT_PUBLIC_SITE_URL: 'https://nimes-sud-ouest.catholique.fr' }),
+}))
+
 import { generateMetadata } from '../../../../../app/(frontend)/prier/homelies/[slug]/page'
 import * as homeliesApi from '../../../../../lib/feed/homelies'
 

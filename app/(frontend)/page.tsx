@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { headers } from 'next/headers'
 
+import { getEnv } from '../../lib/env'
 import { getCurrentUser } from '../../lib/auth/getCurrentUser'
 import { getAllParoisses } from '../../lib/payload/getParoisses'
 import { getSetting } from '../../lib/payload/getSettings'
@@ -62,7 +63,9 @@ export async function generateMetadata({ searchParams }: HomePageProps): Promise
 
   const title = `Paroisse ${paroisseName} — actualités, messes et vie communautaire`
   const description = `Vie de la paroisse ${paroisseName} à Nîmes : prochaines messes, annonces, événements, intentions de prière.`
-  const canonical = paroisseSlug === 'toutes' ? '/' : `/?paroisse=${paroisseSlug}`
+  // Canonical stable sur "/" : le paramètre ?paroisse est un filtre client, pas
+  // une variante de page. Eviter le duplicate-content entre /, /?paroisse=bethleem, etc.
+  const canonical = '/'
 
   return buildPageMetadata({
     title,
@@ -178,7 +181,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   const notifCount = user ? 0 : 0 // Fetched client-side by NotifBanner
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://nimes-sud.catholique.fr'
+  const siteUrl = getEnv().NEXT_PUBLIC_SITE_URL
 
   const organizationLd = buildOrganization({
     name: branding?.appName ?? 'Paroisses Nîmes Sud-Ouest',

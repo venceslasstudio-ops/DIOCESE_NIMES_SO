@@ -71,15 +71,23 @@ export const Utilisateurs: CollectionConfig = {
        * du profil public. Le slug est verrouillé ensuite.
        */
       async ({ data, originalDoc, req, operation }) => {
-        if (operation !== 'update' || !originalDoc) return data
+        const isCreate = operation === 'create'
+        const isUpdate = operation === 'update'
+        if (!isCreate && (!isUpdate || !originalDoc)) return data
 
-        const goingPublic =
-          data.publicProfile === true &&
-          (originalDoc as Record<string, unknown>).publicProfile !== true
-        const hasSlug = !!(data.slug ?? (originalDoc as Record<string, unknown>).slug)
+        const goingPublic = isCreate
+          ? data.publicProfile === true
+          : data.publicProfile === true &&
+            (originalDoc as Record<string, unknown>).publicProfile !== true
+
+        const hasSlug = isCreate
+          ? !!data.slug
+          : !!(data.slug ?? (originalDoc as Record<string, unknown>).slug)
 
         if (goingPublic && !hasSlug) {
-          const nom: unknown = data.nom ?? (originalDoc as Record<string, unknown>).nom
+          const nom: unknown = isCreate
+            ? data.nom
+            : (data.nom ?? (originalDoc as Record<string, unknown>).nom)
           if (typeof nom === 'string') {
             const base = slugify(nom, { lower: true, strict: true, trim: true })
             let slug = base
@@ -201,7 +209,7 @@ export const Utilisateurs: CollectionConfig = {
         }
       },
       async ({ doc, previousDoc, req }) => {
-        const EQUPIE_FIELDS = new Set([
+        const EQUIPE_FIELDS = new Set([
           'publicProfile',
           'archived',
           'suspendedUntil',
@@ -216,18 +224,21 @@ export const Utilisateurs: CollectionConfig = {
           'paroissesAffichagePublic',
         ])
 
+        const prev = previousDoc as Record<string, unknown> | undefined
+        const curr = doc as Record<string, unknown>
+
         const changed =
-          !previousDoc ||
-          Array.from(EQUPIE_FIELDS).some(
-            (field) =>
-              JSON.stringify((previousDoc as Record<string, unknown>)[field]) !==
-              JSON.stringify((doc as Record<string, unknown>)[field]),
+          !prev ||
+          Array.from(EQUIPE_FIELDS).some(
+            (field) => JSON.stringify(prev[field]) !== JSON.stringify(curr[field]),
           )
 
         if (changed) {
           try {
             const { revalidateTag } = await import('next/cache')
             revalidateTag('equipe:all')
+            revalidateTag('sitemap:equipe')
+            revalidateTag('utilisateurs')
             req.payload.logger.debug({ op: 'equipe.revalidate' }, 'equipe.cache.invalidated')
           } catch (err) {
             req.payload.logger.warn({ err }, 'equipe.revalidate-tag.failed')

@@ -16,7 +16,17 @@ interface Props {
   params: Promise<{ slug: string }>
 }
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://nimes-sud.catholique.fr'
+import { getEnv } from '../../../../../lib/env'
+const APP_URL = getEnv().NEXT_PUBLIC_SITE_URL
+
+function formatDuration(seconds?: number | null): string | undefined {
+  if (!seconds || seconds <= 0) return undefined
+  const m = Math.floor(seconds / 60)
+  const s = Math.round(seconds % 60)
+  if (m === 0) return `PT${String(s)}S`
+  if (s === 0) return `PT${String(m)}M`
+  return `PT${String(m)}M${String(s)}S`
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
@@ -66,6 +76,8 @@ export default async function HomelieDetailPage({ params }: Props) {
   const audioUrl = audioMedia?.url ?? ''
   const canonicalUrl = `${APP_URL}/prier/homelies/${slug}`
 
+  const durationIso = formatDuration(audioMedia?.duration)
+
   const blogLd = buildBlogPosting({
     headline: homelie.titre,
     description: null,
@@ -78,7 +90,7 @@ export default async function HomelieDetailPage({ params }: Props) {
       ? {
           contentUrl: audioUrl,
           encodingFormat: 'audio/mpeg',
-          duration: audioMedia?.duration ? `PT${String(audioMedia.duration)}M` : undefined,
+          duration: durationIso,
         }
       : null,
   })

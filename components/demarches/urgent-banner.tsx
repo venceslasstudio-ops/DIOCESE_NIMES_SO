@@ -4,10 +4,11 @@ import { trackEvent } from '../../lib/analytics/plausible'
 
 interface UrgentBannerProps {
   slug: string
+  /** Numéro injecté depuis Settings.urgencyPhone (fallback hardcodé pour compat). */
+  tel?: string
 }
 
-export function UrgentBanner({ slug }: UrgentBannerProps) {
-  const tel = '06 08 93 81 07'
+export function UrgentBanner({ slug, tel = '06 08 93 81 07' }: UrgentBannerProps) {
   const href = `tel:${tel.replace(/\s/g, '')}`
 
   return (
