@@ -25,10 +25,13 @@ describe('ParishStaticMap', () => {
     expect(links[0]).toHaveAttribute('target', '_blank')
   })
 
-  it('renders nothing if GPS coordinates are missing (handled by parent)', () => {
-    // Parent component should not render ParishStaticMap when GPS is missing
-    // This test verifies the component still works with zero coords
-    render(<ParishStaticMap lat={0} lng={0} nom="Test" />)
-    expect(screen.getByAltText(/Carte d'accès/i)).toBeInTheDocument()
+  it('renders fallback when image errors', async () => {
+    render(<ParishStaticMap lat={43.8367} lng={4.3601} nom="Bethléem" />)
+
+    const img = screen.getByAltText("Carte d'accès à la paroisse Bethléem")
+    // Simulate error
+    img.dispatchEvent(new Event('error'))
+
+    expect(await screen.findByText('Carte indisponible')).toBeInTheDocument()
   })
 })

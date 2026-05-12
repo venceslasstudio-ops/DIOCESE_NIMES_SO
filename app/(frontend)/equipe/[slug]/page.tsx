@@ -16,6 +16,7 @@ import { EapBioRenderer } from '@/components/equipe/eap-bio-renderer'
 import { EapPublicContact } from '@/components/equipe/eap-public-contact'
 import { EapRecentHomelies } from '@/components/equipe/eap-recent-homelies'
 import { EapRecentAnnonces } from '@/components/equipe/eap-recent-annonces'
+import { EquipeProfileTracker } from '@/components/equipe/equipe-profile-tracker'
 
 export const revalidate = 3600
 
@@ -72,9 +73,7 @@ export default async function EquipeSlugPage({ params }: Props) {
   const siteUrl = getEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')
 
   const [homelies, annonces] = await Promise.all([
-    user.role === 'pretre' || user.categoriePastorale === 'pretre'
-      ? getHomeliesByAuthor(user.nom)
-      : Promise.resolve([]),
+    user.role === 'pretre' ? getHomeliesByAuthor(user.nom) : Promise.resolve([]),
     ['pretre', 'contributeur', 'super-admin', 'moderateur'].includes(user.role)
       ? getAnnoncesByAuthor(user.id)
       : Promise.resolve([]),
@@ -103,6 +102,7 @@ export default async function EquipeSlugPage({ params }: Props) {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 md:py-12">
+      <EquipeProfileTracker slug={slug} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }}

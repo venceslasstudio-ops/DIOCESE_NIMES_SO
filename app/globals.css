@@ -1,5 +1,12 @@
 @import 'tailwindcss';
 
+/* font-display utility — uses the CSS var set by Next.js font system */
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display), serif;
+  }
+}
+
 /* ─────────────────────────────────────────────────────────────
    DARK MODE (default)
    Aura design system: dark-first

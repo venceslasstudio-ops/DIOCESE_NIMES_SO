@@ -11,7 +11,7 @@ import {
 } from '../../../lib/vie-paroisse/get-vie-paroisse'
 import { getNomAffiche } from '../../../lib/vie-paroisse/nom-affiche'
 import { buildPageMetadata } from '../../../lib/seo/build-page-metadata'
-import { stringifyJsonLd } from '../../../lib/seo/stringify-json-ld'
+import { JsonLd } from '../../../components/seo/json-ld'
 
 const typeSchema = z.enum(['deces', 'mariage', 'bapteme']).optional()
 const paroisseSchema = z
@@ -61,10 +61,7 @@ export default async function VieParoissePage({ searchParams }: PageProps) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
 
       <section className="mx-auto max-w-3xl px-4 py-8">
         <h1 className="font-display mb-6 text-2xl font-semibold text-[var(--color-text-primary)]">

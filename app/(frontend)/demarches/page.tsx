@@ -2,10 +2,11 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { SiteFooter } from '../../../components/footer/site-footer'
-import { DemarcheCard } from '../../../components/demarches/demarche-card'
+import { HubPlausibleTracker } from '../../../components/demarches/hub-plausible-tracker'
 import { NotSureBlock } from '../../../components/demarches/not-sure-block'
 import { OrientationQuickPicker } from '../../../components/demarches/orientation-quick-picker'
-import { FaqAccordion } from '../../../components/ui/faq-accordion'
+import { TrackedDemarcheCard } from '../../../components/demarches/tracked-demarche-card'
+import { TrackedFaqAccordion } from '../../../components/demarches/tracked-faq-accordion'
 import { JsonLd } from '../../../components/seo/json-ld'
 
 import { DEMARCHES } from '../../../lib/demarches/catalog'
@@ -18,7 +19,6 @@ import { getEnv } from '../../../lib/env'
 import { logger } from '../../../lib/logger'
 import { getAllParoisses } from '../../../lib/payload/getParoisses'
 import { getSetting } from '../../../lib/payload/getSettings'
-import { buildCanonical } from '../../../lib/seo/build-canonical'
 import { buildPageMetadata } from '../../../lib/seo/build-page-metadata'
 import { buildBreadcrumb, buildFaqPage } from '../../../lib/seo/schema'
 
@@ -113,8 +113,8 @@ export async function generateMetadata({ searchParams }: DemarchesPageProps): Pr
   const description =
     "Baptême, première communion, mariage, obsèques, confession, première fois à l'église : voici comment commencer une démarche dans nos 5 paroisses du Nîmes Sud-Ouest."
   return buildPageMetadata({
-    title: title.slice(0, 80),
-    description: description.slice(0, 200),
+    title: title.slice(0, 60),
+    description: description.slice(0, 160),
     canonical: safeParoisse ? `${canonical}?paroisse=${safeParoisse}` : canonical,
     type: 'website',
   })
@@ -133,9 +133,6 @@ export default async function DemarchesHubPage({ searchParams }: DemarchesPagePr
   }
 
   const siteUrl = getEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')
-  const canonicalUrl = buildCanonical(
-    safeParoisseSlug ? `/demarches?paroisse=${safeParoisseSlug}` : '/demarches',
-  )
 
   logger.debug(
     { paroisseSlug: safeParoisseSlug, durationMs: Date.now() - startMs },
@@ -218,8 +215,8 @@ export default async function DemarchesHubPage({ searchParams }: DemarchesPagePr
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-16">
+      <HubPlausibleTracker paroisseSlug={safeParoisseSlug} />
       <JsonLd data={jsonLd} />
-      <link rel="canonical" href={canonicalUrl} />
 
       {/* Hero */}
       <header className="pt-8 md:pt-12">
@@ -276,7 +273,7 @@ export default async function DemarchesHubPage({ searchParams }: DemarchesPagePr
               <ul className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {grouped[group].map((d) => (
                   <li key={d.slug} data-demarche-card>
-                    <DemarcheCard
+                    <TrackedDemarcheCard
                       demarche={d}
                       paroisseSlug={safeParoisseSlug}
                       urgencyPhone={urgencyPhone}
@@ -306,7 +303,7 @@ export default async function DemarchesHubPage({ searchParams }: DemarchesPagePr
           Les réponses aux questions qui reviennent le plus souvent.
         </p>
         <div className="mt-5">
-          <FaqAccordion
+          <TrackedFaqAccordion
             items={HUB_FAQ.map((it) => ({
               question: stripNbsp(it.question),
               reponse: stripNbsp(it.reponse),

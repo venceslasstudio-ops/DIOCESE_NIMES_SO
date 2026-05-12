@@ -4,6 +4,7 @@ import { Suspense } from 'react'
 import { getAllTeamMembers } from '@/lib/equipe/get-all-team-members'
 import { groupByParoisse } from '@/lib/equipe/group-by-paroisse'
 import { getAllParoisses } from '@/lib/payload/getParoisses'
+import { getBranding } from '@/lib/payload/getBranding'
 import { buildPageMetadata } from '@/lib/seo/build-page-metadata'
 import { buildBreadcrumb } from '@/lib/seo/schema'
 import { stringifyJsonLd } from '@/lib/seo/stringify-json-ld'
@@ -16,13 +17,15 @@ import { EquipeGroupSection } from '@/components/equipe/equipe-group-section'
 
 export const revalidate = 1800
 
-export function generateMetadata(): Metadata {
+export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = getEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')
+  const branding = await getBranding().catch(() => null)
   return buildPageMetadata({
     title: 'Notre équipe — Prêtres, diacres, responsables EAP — Nîmes Sud-Ouest',
     description:
       "Découvrez l'équipe pastorale des 5 paroisses du pôle Nîmes Sud-Ouest : prêtres, diacres, religieux et responsables EAP au service de la communauté.",
     canonical: `${siteUrl}/equipe`,
+    image: branding?.ogDefaultImageUrl ?? null,
   })
 }
 

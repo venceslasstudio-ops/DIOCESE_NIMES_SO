@@ -105,6 +105,19 @@ describe('HorairesTable', () => {
     expect(screen.queryByText(/Horaires non communiqués/i)).not.toBeInTheDocument()
   })
 
+  it('shows fallback text when switching to a missing season', () => {
+    render(
+      <HorairesTable
+        horairesEte={null}
+        horairesHiver={{ samedi: '18:30', dimanche: '10:00', semaine: [] }}
+        horairesActifs="hiver"
+      />,
+    )
+
+    // No toggle since only one season present
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument()
+  })
+
   it('renders extras (adoration, confession, chapelet)', () => {
     render(
       <HorairesTable

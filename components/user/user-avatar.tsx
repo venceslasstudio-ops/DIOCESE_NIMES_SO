@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { getInitials, getInitialsBgColor } from '@/lib/avatars/initials'
 import { SaintAvatar } from './saint-avatar'
 
-export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
+export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl'
 
 const SIZE_MAP: Record<AvatarSize, number> = {
   xs: 24,
@@ -13,6 +13,7 @@ const SIZE_MAP: Record<AvatarSize, number> = {
   md: 40,
   lg: 64,
   xl: 96,
+  xxl: 160,
 }
 
 interface UserAvatarProps {

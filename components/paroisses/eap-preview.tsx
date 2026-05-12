@@ -40,14 +40,16 @@ export function EapPreview({ membres, paroisseSlug }: EapPreviewProps) {
         ))}
       </div>
 
-      <div className="mt-4">
-        <Link
-          href={`/equipe?paroisse=${paroisseSlug}`}
-          className="text-primary inline-flex items-center text-sm font-medium underline-offset-2 hover:underline"
-        >
-          Voir toute l&apos;équipe →
-        </Link>
-      </div>
+      {membres.length > 3 ? (
+        <div className="mt-4">
+          <Link
+            href={`/equipe?paroisse=${paroisseSlug}`}
+            className="text-primary inline-flex items-center text-sm font-medium underline-offset-2 hover:underline"
+          >
+            Voir toute l&apos;équipe →
+          </Link>
+        </div>
+      ) : null}
     </section>
   )
 }

@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import Link from 'next/link'
 
 import { UserAvatar } from '@/components/user/user-avatar'
@@ -51,31 +50,7 @@ export function EapHero({ user }: EapHeroProps) {
           <UserAvatar user={user} size="xl" />
         </div>
         <div className="hidden md:block">
-          <div className="relative h-[160px] w-[160px] overflow-hidden rounded-full">
-            {user.photoUrl ? (
-              <Image
-                src={user.photoUrl}
-                alt={`Photo de ${user.nom}`}
-                fill
-                className="object-cover"
-                priority
-                sizes="160px"
-                unoptimized
-              />
-            ) : user.photoSaintSlug ? (
-              <Image
-                src={`/avatars/saints/${user.photoSaintSlug}.png`}
-                alt={`Avatar de ${user.photoSaintSlug}`}
-                fill
-                className="object-cover"
-                priority
-                sizes="160px"
-                unoptimized
-              />
-            ) : (
-              <UserAvatar user={user} size="xl" />
-            )}
-          </div>
+          <UserAvatar user={user} size="xxl" />
         </div>
       </div>
 

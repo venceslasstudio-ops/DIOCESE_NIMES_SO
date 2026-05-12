@@ -71,12 +71,12 @@ describe('getRecentAnnoncesByParoisse', () => {
 
   it('respects the limit', async () => {
     const annonces = Array.from({ length: 10 }, (_, i) => makeAnnonce({ id: i + 1 }))
-    mockFind.mockResolvedValue({ docs: annonces })
+    mockFind.mockResolvedValue({ docs: annonces.slice(0, 3) })
 
     const result = await getRecentAnnoncesByParoisse({ paroisseSlug: 'bethleem', limit: 3 })
 
     expect(mockFind).toHaveBeenCalledWith(expect.objectContaining({ limit: 3 }))
-    expect(result).toHaveLength(10) // unstable_cache wrapper returns raw docs
+    expect(result).toHaveLength(3)
   })
 
   it('filters by paroisse slug and published status', async () => {

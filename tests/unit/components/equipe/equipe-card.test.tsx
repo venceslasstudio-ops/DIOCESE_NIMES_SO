@@ -74,9 +74,14 @@ describe('EquipeCard', () => {
   })
 
   it('parish chip click stops propagation', () => {
-    render(<EquipeCard member={buildMember()} />)
+    const parentClick = vi.fn()
+    render(
+      <button type="button" onClick={parentClick} data-testid="parent">
+        <EquipeCard member={buildMember()} />
+      </button>,
+    )
     const chip = screen.getByLabelText(/Voir la paroisse/i)
-    const clickEvent = fireEvent.click(chip)
-    expect(clickEvent).toBe(true)
+    fireEvent.click(chip)
+    expect(parentClick).not.toHaveBeenCalled()
   })
 })

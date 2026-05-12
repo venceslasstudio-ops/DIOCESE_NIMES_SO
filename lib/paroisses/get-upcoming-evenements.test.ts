@@ -72,11 +72,16 @@ describe('getUpcomingEvenementsByParoisse', () => {
 
   it('respects the limit', async () => {
     const events = Array.from({ length: 10 }, (_, i) => makeEvenement({ id: i + 1 }))
-    mockFind.mockResolvedValue({ docs: events })
+    mockFind.mockResolvedValue({ docs: events.slice(0, 4) })
 
-    await getUpcomingEvenementsByParoisse({ paroisseSlug: 'bethleem', limit: 4, days: 30 })
+    const result = await getUpcomingEvenementsByParoisse({
+      paroisseSlug: 'bethleem',
+      limit: 4,
+      days: 30,
+    })
 
     expect(mockFind).toHaveBeenCalledWith(expect.objectContaining({ limit: 4 }))
+    expect(result).toHaveLength(4)
   })
 
   it('filters by paroisse slug, published status, and date range', async () => {

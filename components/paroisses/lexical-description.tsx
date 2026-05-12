@@ -5,7 +5,7 @@ import { LexicalRenderer } from '../cms/lexical-renderer'
 import type { LexicalRoot } from '../../lib/payload/lexical'
 
 interface LexicalDescriptionProps {
-  content: NonNullable<LexicalRoot>
+  content: LexicalRoot
   nom: string
 }
 
@@ -20,7 +20,10 @@ export function LexicalDescription({ content, nom }: LexicalDescriptionProps) {
     }
   }, [content])
 
-  if (!content.root.children || content.root.children.length === 0) {
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+  const hasContent = content?.root?.children && content.root.children.length > 0
+
+  if (!hasContent) {
     return (
       <p className="text-muted-foreground text-sm italic">
         {nom} appartient à l&apos;ensemble pastoral Nîmes Sud-Ouest.

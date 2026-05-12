@@ -29,7 +29,7 @@ describe('EapPublicContact', () => {
     })
     render(<EapPublicContact user={user} />)
 
-    expect(screen.getByText('Joindre Père via sa paroisse')).toBeInTheDocument()
+    expect(screen.getByText('Joindre Jean via sa paroisse')).toBeInTheDocument()
     const mailLink = screen.getByRole('link', { name: /Joindre/i })
     expect(mailLink).toHaveAttribute('href', 'mailto:bethleem@paroisse.fr')
 

@@ -55,7 +55,9 @@ const nextConfig: NextConfig = {
       config.resolve.fallback = {
         ...config.resolve.fallback,
         fs: false,
+        'fs/promises': false,
         stream: false,
+        crypto: false,
         path: false,
       }
     }

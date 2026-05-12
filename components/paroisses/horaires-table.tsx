@@ -73,17 +73,22 @@ export function HorairesTable({
   const hasEte = isHoraires(horairesEte)
   const hasHiver = isHoraires(horairesHiver)
 
-  const [season, setSeason] = useState<'ete' | 'hiver'>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('paroisse_horaires_season') as 'ete' | 'hiver' | null
-      if (saved) return saved
-    }
-    return horairesActifs ?? 'hiver'
-  })
+  const [season, setSeason] = useState<'ete' | 'hiver'>(horairesActifs ?? 'hiver')
+  const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
-    localStorage.setItem('paroisse_horaires_season', season)
-  }, [season])
+    setHydrated(true)
+    const saved = localStorage.getItem('paroisse_horaires_season') as 'ete' | 'hiver' | null
+    if (saved === 'ete' || saved === 'hiver') {
+      setSeason(saved)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (hydrated) {
+      localStorage.setItem('paroisse_horaires_season', season)
+    }
+  }, [season, hydrated])
 
   const currentHoraires = season === 'ete' ? horairesEte : horairesHiver
   const hasCurrent = isHoraires(currentHoraires)
@@ -159,14 +164,14 @@ export function HorairesTable({
 
         {/* Extras */}
         {extras.length > 0 ? (
-          <div className="border-border mt-4 space-y-2 border-t pt-4">
+          <dl className="border-border mt-4 space-y-2 border-t pt-4">
             {extras.map((extra) => (
               <div key={extra.label} className="flex items-baseline justify-between gap-4 text-sm">
                 <dt className="text-muted-foreground">{extra.label}</dt>
                 <dd className="font-medium">{extra.value}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         ) : null}
       </div>
     </section>

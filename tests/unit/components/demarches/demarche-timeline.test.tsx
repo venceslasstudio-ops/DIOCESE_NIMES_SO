@@ -14,7 +14,6 @@ describe('<DemarcheTimeline>', () => {
 
   it('rend toutes les étapes', () => {
     render(<DemarcheTimeline parcours={parcours} />)
-    expect(screen.getByRole('heading', { name: 'Le parcours pas à pas' })).toBeInTheDocument()
     for (const step of parcours) {
       expect(screen.getByRole('heading', { name: step.etape })).toBeInTheDocument()
       expect(screen.getByText(step.description)).toBeInTheDocument()

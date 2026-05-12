@@ -11,7 +11,7 @@ export function ParishHero({ nom, adresse, photoCouvUrl, couleur }: ParishHeroPr
   const hasImage = !!photoCouvUrl
 
   return (
-    <header className="relative mx-auto max-w-6xl overflow-hidden rounded-2xl">
+    <header className="relative overflow-hidden rounded-2xl">
       <div className="relative h-[220px] md:h-[360px]">
         {hasImage ? (
           <Image

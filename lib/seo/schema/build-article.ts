@@ -21,13 +21,14 @@ export function buildArticle(input: ArticleInput): Record<string, unknown> {
   if (input.dateModified) obj.dateModified = input.dateModified
   if (input.author) obj.author = { '@type': 'Person', name: input.author.name }
   if (input.publisher) {
-    obj.publisher = {
+    const publisher: Record<string, unknown> = {
       '@type': 'Organization',
       name: input.publisher.name,
-      logo: input.publisher.logo
-        ? { '@type': 'ImageObject', url: input.publisher.logo }
-        : undefined,
     }
+    if (input.publisher.logo) {
+      publisher.logo = { '@type': 'ImageObject', url: input.publisher.logo }
+    }
+    obj.publisher = publisher
   }
   if (input.image) obj.image = input.image
   if (input.mainEntityOfPage) obj.mainEntityOfPage = input.mainEntityOfPage

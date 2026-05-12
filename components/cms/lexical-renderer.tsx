@@ -50,7 +50,7 @@ function renderChildren(nodes: LexicalNode[] | undefined): React.ReactNode {
           <a
             key={i}
             href={href}
-            rel="noopener noreferrer"
+            rel="noopener noreferrer ugc"
             className="text-primary underline underline-offset-2 hover:no-underline"
           >
             {renderChildren(child.children)}
@@ -79,16 +79,18 @@ function renderChildren(nodes: LexicalNode[] | undefined): React.ReactNode {
         )
       }
       default:
-        return <React.Fragment key={i}>{renderChildren(child.children)}</React.Fragment>
+        // Nœuds inconnus ignorés pour la sécurité (anti-XSS)
+        return null
     }
   })
 }
 
 interface LexicalRendererProps {
-  content: NonNullable<LexicalRoot>
+  content: LexicalRoot
 }
 
 export function LexicalRenderer({ content }: LexicalRendererProps): React.ReactNode {
-  if (!content.root.children) return null
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+  if (!content?.root?.children) return null
   return <>{renderChildren(content.root.children)}</>
 }

@@ -58,10 +58,7 @@ function EquipeFilterBarImpl({ activeParoisse, activeCategorie }: EquipeFilterBa
   ]
 
   return (
-    <div
-      className="sticky top-[64px] z-40 w-full border-b border-[var(--color-border)]/20 bg-[var(--color-background)]/90 backdrop-blur supports-[padding:env(safe-area-inset-top)]:pt-[env(safe-area-inset-top)]"
-      style={{ paddingTop: 'max(0px, env(safe-area-inset-top))' }}
-    >
+    <div className="sticky top-[64px] z-40 w-full border-b border-[var(--color-border)]/20 bg-[var(--color-background)]/90 backdrop-blur supports-[padding:env(safe-area-inset-top)]:pt-[env(safe-area-inset-top)]">
       <div className="mx-auto max-w-5xl px-4 py-3">
         <fieldset className="flex flex-col gap-3 md:flex-row md:items-center md:gap-6">
           <legend className="sr-only">Filtres de l&apos;équipe</legend>
@@ -76,11 +73,13 @@ function EquipeFilterBarImpl({ activeParoisse, activeCategorie }: EquipeFilterBa
               className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {paroisseItems.map((item) => (
-                <FilterChip
+                <FilterRadio
                   key={item.slug}
+                  name="paroisse"
+                  value={item.slug}
                   label={item.label}
                   isActive={activeParoisse === item.slug}
-                  onClick={() => {
+                  onChange={() => {
                     setFilter('paroisse', item.slug)
                   }}
                 />
@@ -103,11 +102,13 @@ function EquipeFilterBarImpl({ activeParoisse, activeCategorie }: EquipeFilterBa
               className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {CATEGORIE_VALUES.map((value) => (
-                <FilterChip
+                <FilterRadio
                   key={value}
+                  name="categorie"
+                  value={value}
                   label={CATEGORIE_LABELS[value]}
                   isActive={activeCategorie === value}
-                  onClick={() => {
+                  onChange={() => {
                     setFilter('categorie', value)
                   }}
                 />
@@ -120,29 +121,35 @@ function EquipeFilterBarImpl({ activeParoisse, activeCategorie }: EquipeFilterBa
   )
 }
 
-interface FilterChipProps {
+interface FilterRadioProps {
+  name: string
+  value: string
   label: string
   isActive: boolean
-  onClick: () => void
+  onChange: () => void
 }
 
-function FilterChip({ label, isActive, onClick }: FilterChipProps) {
+function FilterRadio({ name, value, label, isActive, onChange }: FilterRadioProps) {
   return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={isActive}
-      onClick={onClick}
+    <label
       className={[
-        'inline-flex shrink-0 items-center rounded-full border px-3 py-1 text-sm font-medium transition-all duration-150',
-        'focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]',
+        'inline-flex shrink-0 cursor-pointer items-center rounded-full border px-3 py-1 text-sm font-medium transition-all duration-150',
+        'focus-within:ring-2 focus-within:ring-[var(--focus-ring)] focus-within:outline-none',
         isActive
           ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
           : 'border-[var(--color-border)]/40 text-[var(--color-text-primary)]/80 hover:bg-[var(--color-surface)]/10',
       ].join(' ')}
     >
-      {label}
-    </button>
+      <input
+        type="radio"
+        name={name}
+        value={value}
+        checked={isActive}
+        onChange={onChange}
+        className="sr-only"
+      />
+      <span>{label}</span>
+    </label>
   )
 }
 

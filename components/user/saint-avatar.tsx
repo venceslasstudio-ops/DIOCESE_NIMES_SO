@@ -16,6 +16,7 @@ const SIZE_MAP: Record<AvatarSize, number> = {
   md: 40,
   lg: 64,
   xl: 96,
+  xxl: 160,
 }
 
 export function SaintAvatar({

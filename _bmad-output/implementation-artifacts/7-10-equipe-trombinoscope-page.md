@@ -1,6 +1,6 @@
 # Story 7.10 : Page « Notre équipe » (trombinoscope avec 10 personnes du context)
 
-Status: review
+Status: done
 
 ## Story
 

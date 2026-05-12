@@ -1,6 +1,7 @@
 'use client'
 
 import React, { memo } from 'react'
+import { Search } from 'lucide-react'
 
 export interface EquipeEmptyStateProps {
   onClear: () => void
@@ -9,9 +10,7 @@ export interface EquipeEmptyStateProps {
 function EquipeEmptyStateImpl({ onClear }: EquipeEmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center py-16 text-center">
-      <div className="mb-4 text-4xl" aria-hidden="true">
-        🔍
-      </div>
+      <Search className="mb-4 h-10 w-10 text-[var(--color-text-primary)]/30" aria-hidden="true" />
       <h2 className="mb-2 text-lg font-semibold text-[var(--color-text-primary)]">
         Aucun membre ne correspond à vos critères
       </h2>

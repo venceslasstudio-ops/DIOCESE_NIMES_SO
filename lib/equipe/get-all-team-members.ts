@@ -45,6 +45,8 @@ async function _fetchTeamMembers(): Promise<TeamMember[]> {
     overrideAccess: true,
   })
 
+  // Garde-fou côté JS : le WHERE Payload filtre déjà suspendedUntil,
+  // mais un décalage horaire serveur/DB peut fausser la comparaison SQL.
   const now = new Date()
 
   return docs

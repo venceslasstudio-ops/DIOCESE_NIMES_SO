@@ -1,6 +1,17 @@
 import { test, expect } from '@playwright/test'
 
-const PUBLIC_ROUTES = ['/', '/communaute/calendrier', '/vie-paroisse', '/prier', '/annonces']
+const PUBLIC_ROUTES = [
+  '/',
+  '/communaute/calendrier',
+  '/vie-paroisse',
+  '/prier',
+  '/annonces',
+  '/prier/homelies',
+  '/communaute',
+  '/demarches',
+  '/paroisses/bethleem',
+  '/equipe',
+]
 
 test.describe('SEO crawl', () => {
   for (const route of PUBLIC_ROUTES) {

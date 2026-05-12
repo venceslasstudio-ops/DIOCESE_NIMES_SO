@@ -7,10 +7,7 @@ interface DemarcheTimelineProps {
 export function DemarcheTimeline({ parcours }: DemarcheTimelineProps) {
   return (
     <div className="mx-auto max-w-[600px]">
-      <h2 className="font-display text-xl font-semibold text-[var(--color-text-primary)] md:text-2xl">
-        Le parcours pas à pas
-      </h2>
-      <ol className="relative mt-5 list-none border-l-2 border-[var(--color-primary)]/20 pl-0">
+      <ol className="relative mt-2 list-none border-l-2 border-[var(--color-primary)]/20 pl-0">
         {parcours.map((step, index) => {
           const number = index + 1
           return (

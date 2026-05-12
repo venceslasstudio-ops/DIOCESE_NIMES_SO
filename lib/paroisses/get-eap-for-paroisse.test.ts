@@ -41,12 +41,12 @@ describe('getEapForParoisse', () => {
     mockFind.mockReset()
   })
 
-  it('returns prêtres for the given paroisse', async () => {
-    const pretres = [
+  it('returns prêtres and contributeurs for the given paroisse', async () => {
+    const membres = [
       makePretre({ id: 1, nom: 'Père Jean' }),
-      makePretre({ id: 2, nom: 'Père Paul' }),
+      makePretre({ id: 2, nom: 'Père Paul', role: 'contributeur' }),
     ]
-    mockFind.mockResolvedValue({ docs: pretres })
+    mockFind.mockResolvedValue({ docs: membres })
 
     const result = await getEapForParoisse({ paroisseId: 1, limit: 3 })
 
@@ -54,7 +54,12 @@ describe('getEapForParoisse', () => {
     expect(mockFind).toHaveBeenCalledWith(
       expect.objectContaining({
         where: {
-          and: [{ role: { equals: 'pretre' } }, { paroisse: { equals: 1 } }],
+          and: [
+            { role: { in: ['pretre', 'contributeur'] } },
+            {
+              or: [{ paroisse: { equals: 1 } }, { paroissesContrib: { contains: 1 } }],
+            },
+          ],
         },
         limit: 3,
       }),

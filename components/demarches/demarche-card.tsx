@@ -4,7 +4,7 @@ import type { Demarche, DemarcheAudience } from '../../lib/demarches/schema'
 
 import { DemarcheIcon } from './demarche-icon'
 
-interface DemarcheCardProps {
+export interface DemarcheCardProps {
   demarche: Pick<
     Demarche,
     'slug' | 'titre' | 'sousTitre' | 'icone' | 'audience' | 'urgence' | 'delaiTypique'

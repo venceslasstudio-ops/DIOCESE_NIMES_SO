@@ -8,7 +8,7 @@ const SLUGS = DEMARCHES.map((d) => d.slug)
 // le rendu des pages détail. Ils ne font pas de vrai HTTP (pas de serveur
 // démarré) — c'est un test "data / static contract".
 
-describe('demarches detail page static contract', () => {
+describe('demarches catalog contract', () => {
   it('toutes les démarches ont un slug unique', () => {
     const slugs = DEMARCHES.map((d) => d.slug)
     expect(new Set(slugs).size).toBe(slugs.length)

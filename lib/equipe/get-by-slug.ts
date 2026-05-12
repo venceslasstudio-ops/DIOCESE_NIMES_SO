@@ -14,6 +14,12 @@ export async function getAllPublicSlugs(): Promise<string[]> {
         { publicProfile: { equals: true } },
         { slug: { exists: true } },
         { archived: { not_equals: true } },
+        {
+          or: [
+            { suspendedUntil: { exists: false } },
+            { suspendedUntil: { less_than_equal: new Date().toISOString() } },
+          ],
+        },
       ],
     },
     limit: 500,

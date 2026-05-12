@@ -13,12 +13,20 @@ export interface GetEapForParoisseParams {
 const _fetchEap = async (paroisseId: number, limit: number): Promise<Utilisateur[]> => {
   const payload = await getPayload()
 
-  // Story 7.9 n'a pas encore créé publicProfile / jobTitle.
-  // Fallback : uniquement les prêtres rattachés à cette paroisse.
+  // AC-6 : role IN ('pretre','contributeur') ayant cette paroisse
+  // dans `paroisse` ou `paroissesContrib`.
   const res = await payload.find({
     collection: 'utilisateurs',
     where: {
-      and: [{ role: { equals: 'pretre' } }, { paroisse: { equals: paroisseId } }],
+      and: [
+        { role: { in: ['pretre', 'contributeur'] } },
+        {
+          or: [
+            { paroisse: { equals: paroisseId } },
+            { paroissesContrib: { contains: paroisseId } },
+          ],
+        },
+      ],
     },
     limit,
     overrideAccess: false,
@@ -27,12 +35,14 @@ const _fetchEap = async (paroisseId: number, limit: number): Promise<Utilisateur
   return res.docs
 }
 
-const fetchEap = unstable_cache(_fetchEap, ['eap-by-paroisse'], { tags: ['utilisateurs'] })
-
 export async function getEapForParoisse(params: GetEapForParoisseParams): Promise<Utilisateur[]> {
   const { paroisseId, limit = 3 } = params
   try {
-    return await fetchEap(paroisseId, limit)
+    return await unstable_cache(
+      async () => _fetchEap(paroisseId, limit),
+      ['eap-by-paroisse', String(paroisseId)],
+      { tags: ['utilisateurs'] },
+    )()
   } catch (err) {
     logger.warn(
       {

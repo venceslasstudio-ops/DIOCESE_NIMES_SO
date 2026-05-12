@@ -24,7 +24,7 @@
 #   - done: Retrospective has been completed
 
 generated: 2026-05-07
-last_updated: '2026-05-12 (epic-7 retrospective + story 7-11 done)'
+last_updated: '2026-05-12 (epic-8 stories 8.1–8.10 rédigées ready-for-dev)'
 project: DIOCESE_NIMES_SO_PLATEFORME
 project_key: NOKEY
 tracking_system: file-system
@@ -166,17 +166,17 @@ development_status:
   # ─────────────────────────────────────────────────────────────
   # EPIC 8 : Feuille paroissiale, Sync WP, Donations & Search
   # ─────────────────────────────────────────────────────────────
-  epic-8: backlog
-  8-1-feuille-paroissiale-pdf-generator-da: backlog
-  8-2-feuille-hook-after-change-regeneration: backlog
-  8-3-feuille-endpoint-etag-cdn-cache: backlog
-  8-4-sync-wordpress-stub-flag-interface: backlog
-  8-5-dons-page-missions-redirect: backlog
-  8-6-dons-pull-campagnes-dynamic: backlog
-  8-7-meilisearch-self-hosted-abstraction: backlog
-  8-8-search-indexation-collections-hooks: backlog
-  8-9-search-bar-shortcut-fuzzy-filters: backlog
-  8-10-search-voice-web-speech: backlog
+  epic-8: ready-for-dev
+  8-1-feuille-paroissiale-pdf-generator-da: ready-for-dev
+  8-2-feuille-hook-after-change-regeneration: ready-for-dev
+  8-3-feuille-endpoint-etag-cdn-cache: ready-for-dev
+  8-4-sync-wordpress-stub-flag-interface: ready-for-dev
+  8-5-dons-page-missions-redirect: ready-for-dev
+  8-6-dons-pull-campagnes-dynamic: ready-for-dev
+  8-7-meilisearch-self-hosted-abstraction: ready-for-dev
+  8-8-search-indexation-collections-hooks: ready-for-dev
+  8-9-search-bar-shortcut-fuzzy-filters: ready-for-dev
+  8-10-search-voice-web-speech: ready-for-dev
   epic-8-retrospective: optional
 
   # ─────────────────────────────────────────────────────────────

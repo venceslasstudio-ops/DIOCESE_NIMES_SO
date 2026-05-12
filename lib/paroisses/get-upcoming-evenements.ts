@@ -44,18 +44,16 @@ const _fetchUpcomingEvenements = async (
   return res.docs
 }
 
-const fetchUpcomingEvenements = unstable_cache(
-  _fetchUpcomingEvenements,
-  ['upcoming-evenements-by-paroisse'],
-  { tags: ['evenements:upcoming'] },
-)
-
 export async function getUpcomingEvenementsByParoisse(
   params: GetUpcomingEvenementsParams,
 ): Promise<Evenement[]> {
   const { paroisseSlug, limit = 6, days = 30 } = params
   try {
-    return await fetchUpcomingEvenements(paroisseSlug, limit, days)
+    return await unstable_cache(
+      async () => _fetchUpcomingEvenements(paroisseSlug, limit, days),
+      ['upcoming-evenements-by-paroisse', paroisseSlug],
+      { tags: [`evenements:paroisse:${paroisseSlug}`] },
+    )()
   } catch (err) {
     logger.warn(
       {

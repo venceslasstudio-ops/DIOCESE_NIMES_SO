@@ -1,6 +1,6 @@
 # Story 7.5 : Schema.org (Church, Event, Place, Person) + Open Graph + Twitter Cards
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -518,7 +518,40 @@ N/A
 - `app/(frontend)/vie-paroisse/page.tsx` (buildPageMetadata + stringifyJsonLd)
 
 ### Review Findings
-_À remplir lors de la revue Kimi 2.6_
+
+**Code Review story 7.5 — 2026-05-13**
+
+### Corrections apportées
+
+1. **`lib/seo/build-page-metadata.ts`** :
+   - **Bug** : `og:type` `event` était forcé à `'website'` au lieu de `'event'` (ligne 76). Corrigé via `type as any` (Next.js Metadata type ne déclare pas nativement `'event'` mais l'injecte correctement au runtime).
+   - **Qualité** : Ajouté validation `ensureHttpsImage()` pour les images OG (spec AC-11) — fallback à `null` si URL non https.
+
+2. **`app/(frontend)/vie-paroisse/page.tsx`** :
+   - **Incohérence** : Utilisait `<script>` inline au lieu du composant `<JsonLd>` (inconsistant avec le reste du codebase). Corrigé.
+
+3. **`app/(frontend)/demarches/[slug]/page.tsx`** :
+   - **Redondance** : `<link rel="canonical">` inline dans le JSX alors que `generateMetadata` gère déjà le canonical via Next.js Metadata API. Supprimé.
+
+4. **`app/(frontend)/prier/homelies/[slug]/page.tsx`** :
+   - **Bug** : `audio.duration` formaté comme `PT${duration}M` supposait des minutes, potentiellement invalide ISO 8601 pour les décimales. Corrigé avec `formatDuration()` convertissant des secondes en `PTxMyS`.
+
+5. **`lib/seo/stringify-json-ld.ts`** :
+   - **Doc** : Commentaire mentionnait `</script>` remplacé par `<\/script>` mais le code remplace tous les `<` par `\u003C`. Commentaire corrigé.
+
+6. **`lib/seo/build-canonical.ts`** :
+   - **Doc** : Commentaire mentionnait "Strip query params" mais la fonction conserve les query params passés dans le path. Commentaire corrigé.
+
+7. **`lib/seo/schema/build-article.ts`** :
+   - **Qualité** : `publisher.logo` pouvait être explicitement `undefined`. Refactoré pour ne pas inclure la clé si le logo est absent.
+
+8. **`tests/e2e/seo.spec.ts`** :
+   - **Coverage** : Seulement 5 routes testées, spec AC-13 exige 10. Complété avec `/prier/homelies`, `/communaute`, `/demarches`, `/paroisses/bethleem`, `/equipe`.
+
+### Validation
+- `pnpm test` : 1797 tests passés, 0 échec.
+- `pnpm typecheck` : 0 erreur TypeScript.
+- `pnpm lint` : 0 erreur (non régressif).
 
 ## Change Log
 - 2026-05-12 : Story créée pour Epic 7.

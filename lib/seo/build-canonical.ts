@@ -6,7 +6,7 @@ import { getEnv } from '../env'
  * Règles :
  * - BASE_URL + path
  * - Supprime le trailing slash sauf pour la racine
- * - Ne conserve pas les query params SAUF `paroisse` sur la home
+ * - Conserve les query params s'ils sont passés dans le path (ex: `/?paroisse=bethleem`)
  */
 export function buildCanonical(path: string, options?: { keepParoisse?: boolean }): string {
   const base = getEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')

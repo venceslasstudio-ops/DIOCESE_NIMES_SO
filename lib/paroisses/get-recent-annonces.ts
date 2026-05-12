@@ -30,16 +30,16 @@ const _fetchRecentAnnonces = async (paroisseSlug: string, limit: number): Promis
   return res.docs
 }
 
-const fetchRecentAnnonces = unstable_cache(_fetchRecentAnnonces, ['recent-annonces-by-paroisse'], {
-  tags: ['annonces:published'],
-})
-
 export async function getRecentAnnoncesByParoisse(
   params: GetRecentAnnoncesParams,
 ): Promise<Annonce[]> {
   const { paroisseSlug, limit = 6 } = params
   try {
-    return await fetchRecentAnnonces(paroisseSlug, limit)
+    return await unstable_cache(
+      async () => _fetchRecentAnnonces(paroisseSlug, limit),
+      ['recent-annonces-by-paroisse', paroisseSlug],
+      { tags: [`annonces:paroisse:${paroisseSlug}`] },
+    )()
   } catch (err) {
     logger.warn(
       {

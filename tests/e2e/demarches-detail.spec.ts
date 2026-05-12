@@ -13,9 +13,7 @@ const DEMARCHE_SLUGS = [
 ]
 
 async function runAxe(page: Page) {
-  return new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag2aaa', 'wcag21aaa'])
-    .analyze()
+  return new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
 }
 
 for (const slug of DEMARCHE_SLUGS) {
@@ -76,10 +74,25 @@ for (const slug of DEMARCHE_SLUGS) {
       // Certaines démarches n'ont pas de FAQ ; on vérifie conditionnellement
     })
 
-    test('paroisse=bethleem pre-selects paroisse in selector', async ({ page }) => {
+    test('paroisse=bethleem pre-selects paroisse in selector and populates CTA', async ({
+      page,
+    }) => {
       await page.goto(`/demarches/${slug}?paroisse=bethleem`)
       const select = page.locator('#parish-select-mini')
       await expect(select).toHaveValue('bethleem')
+      // Vérifie que le CTA contient le nom de la paroisse (si la démarche a un contact paroisse)
+      const ctaSection = page
+        .locator('aside')
+        .filter({ has: page.getByRole('heading', { name: /Prendre contact/i }) })
+      await expect(ctaSection).toBeVisible()
+      const hasParoisseLink = await ctaSection.locator('a').count()
+      if (hasParoisseLink > 0) {
+        const firstLink = ctaSection.locator('a').first()
+        const href = await firstLink.getAttribute('href')
+        expect((href?.startsWith('mailto:') ?? false) || (href?.startsWith('tel:') ?? false)).toBe(
+          true,
+        )
+      }
     })
 
     test('related demarches are displayed (if any)', async ({ page }) => {
@@ -127,7 +140,38 @@ for (const slug of DEMARCHE_SLUGS) {
       await page.goto(`/demarches/${slug}`)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     })
+
+    test('mailto CTA triggers client mail window', async ({ page }) => {
+      await page.goto(`/demarches/${slug}?paroisse=bethleem`)
+      const ctaSection = page
+        .locator('aside')
+        .filter({ has: page.getByRole('heading', { name: /Prendre contact/i }) })
+      const mailtoLink = ctaSection.locator('a[href^="mailto:"]').first()
+      if ((await mailtoLink.count()) > 0) {
+        // On vérifie que le lien a un href mailto valide (on ne clique pas car cela ouvrirait le client mail)
+        const href = await mailtoLink.getAttribute('href')
+        expect(href).toMatch(/^mailto:/)
+        expect(href).toContain('subject=')
+        expect(href).not.toContain(' ')
+      }
+    })
   })
+}
+
+// Parametric viewport tests for all demarches
+for (const slug of DEMARCHE_SLUGS) {
+  for (const viewport of ['desktop', 'mobile'] as const) {
+    const size = viewport === 'desktop' ? { width: 1280, height: 720 } : { width: 375, height: 667 }
+    test(`/demarches/${slug} ${viewport} — axe pass`, async ({ page }) => {
+      await page.setViewportSize(size)
+      await page.goto(`/demarches/${slug}`)
+      const results = await runAxe(page)
+      const critical = results.violations.filter(
+        (v) => v.impact === 'critical' || v.impact === 'serious',
+      )
+      expect(critical).toHaveLength(0)
+    })
+  }
 }
 
 test.describe('/demarches/inconnu', () => {

@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 
@@ -10,6 +11,7 @@ import { buildPageMetadata } from '../../../../lib/seo/build-page-metadata'
 import { buildChurch, buildBreadcrumb } from '../../../../lib/seo/schema'
 import { getEnv } from '../../../../lib/env'
 import { logger } from '../../../../lib/logger'
+import { HorairesSchema } from '../../../../lib/validation/horaires'
 
 import { ParishHero } from '../../../../components/paroisses/parish-hero'
 import { HorairesTable } from '../../../../components/paroisses/horaires-table'
@@ -68,46 +70,37 @@ interface Props {
   params: Promise<{ slug: string }>
 }
 
+const DAY_MAP: Record<string, string> = {
+  lundi: 'Monday',
+  mardi: 'Tuesday',
+  mercredi: 'Wednesday',
+  jeudi: 'Thursday',
+  vendredi: 'Friday',
+  samedi: 'Saturday',
+  dimanche: 'Sunday',
+}
+
 function buildOpeningHours(
   horaires: unknown,
 ): { dayOfWeek: string; opens: string; closes: string }[] {
-  if (!horaires || typeof horaires !== 'object' || Array.isArray(horaires)) return []
-  const h = horaires as Record<string, unknown>
+  const parsed = HorairesSchema.safeParse(horaires)
+  if (!parsed.success) return []
+
+  const h = parsed.data
   const out: { dayOfWeek: string; opens: string; closes: string }[] = []
 
-  if (typeof h.samedi === 'string') {
+  if (h.samedi) {
     out.push({ dayOfWeek: 'Saturday', opens: h.samedi, closes: addDuration(h.samedi, 90) })
   }
-  if (typeof h.dimanche === 'string') {
+  if (h.dimanche) {
     out.push({ dayOfWeek: 'Sunday', opens: h.dimanche, closes: addDuration(h.dimanche, 90) })
   }
-  if (Array.isArray(h.semaine)) {
-    const dayMap: Record<string, string> = {
-      lundi: 'Monday',
-      mardi: 'Tuesday',
-      mercredi: 'Wednesday',
-      jeudi: 'Thursday',
-      vendredi: 'Friday',
-      samedi: 'Saturday',
-      dimanche: 'Sunday',
-    }
-    for (const rawEntry of h.semaine as unknown[]) {
-      if (
-        rawEntry !== null &&
-        typeof rawEntry === 'object' &&
-        'jour' in rawEntry &&
-        'heure' in rawEntry &&
-        typeof (rawEntry as Record<string, unknown>).jour === 'string' &&
-        typeof (rawEntry as Record<string, unknown>).heure === 'string'
-      ) {
-        const entry = rawEntry as { jour: string; heure: string }
-        out.push({
-          dayOfWeek: dayMap[entry.jour] ?? entry.jour,
-          opens: entry.heure,
-          closes: addDuration(entry.heure, 60),
-        })
-      }
-    }
+  for (const entry of h.semaine) {
+    out.push({
+      dayOfWeek: DAY_MAP[entry.jour] ?? entry.jour,
+      opens: entry.heure,
+      closes: addDuration(entry.heure, 60),
+    })
   }
   return out
 }
@@ -188,7 +181,9 @@ export default async function ParoisseSlugPage({ params }: Props) {
     <main className="mx-auto max-w-6xl px-4 pb-12">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+        }}
       />
 
       <div className="pt-6 md:pt-10">
@@ -223,21 +218,7 @@ export default async function ParoisseSlugPage({ params }: Props) {
               Identité
             </h2>
             <div className="mt-4">
-              <LexicalDescription
-                content={
-                  paroisse.description ?? {
-                    root: {
-                      type: 'root',
-                      children: [],
-                      direction: 'ltr',
-                      format: '',
-                      indent: 0,
-                      version: 1,
-                    },
-                  }
-                }
-                nom={paroisse.nom}
-              />
+              <LexicalDescription content={paroisse.description} nom={paroisse.nom} />
             </div>
           </section>
 
@@ -272,22 +253,22 @@ export default async function ParoisseSlugPage({ params }: Props) {
                 {recentAnnonces.map((annonce) => (
                   <AnnonceCard key={annonce.id} annonce={annonce} showParoisse={false} />
                 ))}
-                <a
+                <Link
                   href={`/annonces?paroisse=${slug}`}
                   className="text-primary inline-block text-sm font-medium underline-offset-2 hover:underline"
                 >
                   Voir toutes les annonces →
-                </a>
+                </Link>
               </div>
             ) : (
               <div className="mt-4">
                 <p className="text-muted-foreground text-sm">Aucune annonce récente.</p>
-                <a
+                <Link
                   href={`/annonces?paroisse=${slug}`}
                   className="text-primary mt-1 inline-block text-sm font-medium underline-offset-2 hover:underline"
                 >
                   Voir le feed d&apos;annonces →
-                </a>
+                </Link>
               </div>
             )}
           </section>
@@ -302,22 +283,22 @@ export default async function ParoisseSlugPage({ params }: Props) {
                 {upcomingEvenements.map((event) => (
                   <EventTeaserCard key={event.id} event={event} />
                 ))}
-                <a
+                <Link
                   href={`/communaute/calendrier?paroisse=${slug}`}
                   className="text-primary inline-block text-sm font-medium underline-offset-2 hover:underline"
                 >
                   Voir tous les événements →
-                </a>
+                </Link>
               </div>
             ) : (
               <div className="mt-4">
                 <p className="text-muted-foreground text-sm">Aucun événement à venir.</p>
-                <a
+                <Link
                   href={`/communaute/calendrier?paroisse=${slug}`}
                   className="text-primary mt-1 inline-block text-sm font-medium underline-offset-2 hover:underline"
                 >
                   Voir le calendrier →
-                </a>
+                </Link>
               </div>
             )}
           </section>

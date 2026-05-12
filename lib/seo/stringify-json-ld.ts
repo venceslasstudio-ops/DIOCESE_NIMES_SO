@@ -3,8 +3,8 @@
  *
  * Règles appliquées :
  * 1. JSON.stringify classique
- * 2. Remplace </script> par <\/script>  (évite la fermeture prématurée du tag script)
- * 3. Remplace <!-- par <\!--          (évite les commentaires HTML)
+ * 2. Remplace < par \\u003C et > par \\u003E  (évite la fermeture prématurée du tag script)
+ * 3. Échappe <!-- et --> de la même manière
  * 4. Supprime les caractères LS / PS  (U+2028 / U+2029 qui cassent certains parsers)
  * 5. Minifie (pas d'espaces superflus)
  *

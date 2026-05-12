@@ -33,6 +33,10 @@ import * as migration_20260511_220000_qr_invitations from './20260511_220000_qr_
 import * as migration_20260511_220100_blocked_users from './20260511_220100_blocked_users'
 import * as migration_20260511_230000_export_jobs from './20260511_230000_export_jobs'
 import * as migration_20260511_230100_utilisateurs_deletion_fields from './20260511_230100_utilisateurs_deletion_fields'
+import * as migration_20260511_233000_verification_requests from './20260511_233000_verification_requests'
+import * as migration_20260511_234200_utilisateurs_warnings_suspended from './20260511_234200_utilisateurs_warnings_suspended'
+import * as migration_20260512_120000_add_public_profile_fields from './20260512_120000_add_public_profile_fields'
+import * as migration_20260512_200000_evenements_categorie_enums from './20260512_200000_evenements_categorie_enums'
 
 export const migrations = [
   {
@@ -209,5 +213,25 @@ export const migrations = [
     up: migration_20260511_230100_utilisateurs_deletion_fields.up,
     down: migration_20260511_230100_utilisateurs_deletion_fields.down,
     name: '20260511_230100_utilisateurs_deletion_fields',
+  },
+  {
+    up: migration_20260511_233000_verification_requests.up,
+    down: migration_20260511_233000_verification_requests.down,
+    name: '20260511_233000_verification_requests',
+  },
+  {
+    up: migration_20260511_234200_utilisateurs_warnings_suspended.up,
+    down: migration_20260511_234200_utilisateurs_warnings_suspended.down,
+    name: '20260511_234200_utilisateurs_warnings_suspended',
+  },
+  {
+    up: migration_20260512_120000_add_public_profile_fields.up,
+    down: migration_20260512_120000_add_public_profile_fields.down,
+    name: '20260512_120000_add_public_profile_fields',
+  },
+  {
+    up: migration_20260512_200000_evenements_categorie_enums.up,
+    down: migration_20260512_200000_evenements_categorie_enums.down,
+    name: '20260512_200000_evenements_categorie_enums',
   },
 ]

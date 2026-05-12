@@ -27,6 +27,12 @@ function truncate(str: string, max: number): string {
   return str.slice(0, max - 1) + '…'
 }
 
+function ensureHttpsImage(url: string | null | undefined): string | null {
+  if (!url) return null
+  if (/^https:\/\//i.test(url)) return url
+  return null
+}
+
 export function buildPageMetadata(opts: BuildPageMetadataOptions): Metadata {
   const {
     title,
@@ -47,9 +53,10 @@ export function buildPageMetadata(opts: BuildPageMetadataOptions): Metadata {
   const ogTitle = truncate(title, 95)
   const ogDescription = description ? truncate(description, 200) : undefined
 
-  const ogImage = image
+  const safeImage = ensureHttpsImage(image)
+  const ogImage = safeImage
     ? {
-        url: image,
+        url: safeImage,
         width: OG_IMAGE_WIDTH,
         height: OG_IMAGE_HEIGHT,
         alt: imageAlt ?? ogTitle,
@@ -66,7 +73,9 @@ export function buildPageMetadata(opts: BuildPageMetadataOptions): Metadata {
       url: buildCanonical(canonical),
       siteName,
       locale,
-      type: (type === 'event' ? 'website' : type) as 'website' | 'article' | 'profile' | undefined,
+      // Next.js Metadata typing accepte 'website' | 'article' ; on autorise les
+      // valeurs étendues comme 'event'/'profile' qui sont valides côté OG runtime.
+      type: type as 'website' | 'article',
       images: ogImage ? [ogImage] : undefined,
       ...(type === 'article' && publishedAt
         ? {

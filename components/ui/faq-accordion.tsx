@@ -15,7 +15,7 @@ interface FaqAccordionProps {
   onItemOpen?: (question: string) => void
 }
 
-export function FaqAccordion({ items, onItemOpen }: FaqAccordionProps) {
+export function FaqAccordion({ items, headingId, onItemOpen }: FaqAccordionProps) {
   const baseId = useId()
   const [openIndex, setOpenIndex] = useState<number | null>(null)
 
@@ -65,7 +65,10 @@ export function FaqAccordion({ items, onItemOpen }: FaqAccordionProps) {
   }
 
   return (
-    <ul className="divide-y divide-[var(--color-border)]/30 rounded-lg border border-[var(--color-border)]/30 bg-[var(--color-background)]">
+    <ul
+      className="divide-y divide-[var(--color-border)]/30 rounded-lg border border-[var(--color-border)]/30 bg-[var(--color-background)]"
+      {...(headingId ? { 'aria-labelledby': headingId } : {})}
+    >
       {items.map((item, index) => {
         const isOpen = openIndex === index
         const buttonId = `${baseId}-trigger-${String(index)}`

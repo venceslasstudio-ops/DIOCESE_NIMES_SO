@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 
@@ -10,6 +10,7 @@ import {
   type ProfileMe,
 } from '@/lib/profile/profile-schema'
 import { useAutoSave } from '@/lib/forms/use-auto-save'
+import { trackEvent } from '@/lib/analytics/plausible'
 import { SaveIndicator } from './save-indicator'
 import { PhotoUploader } from './photo-uploader'
 import { BioEditor } from './bio-editor'
@@ -65,6 +66,32 @@ export function ProfileForm({ initialProfile, paroisses }: ProfileFormProps) {
   })
 
   const currentParoisseId = watch('paroisse')
+  const publicProfileValue = watch('publicProfile') ?? false
+  const [confirmPublicOpen, setConfirmPublicOpen] = useState(false)
+
+  const handlePublicProfileToggle = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const next = e.target.checked
+      if (next) {
+        setConfirmPublicOpen(true)
+        return
+      }
+      // Désactivation sans confirmation
+      setValue('publicProfile', false, { shouldDirty: true })
+      trackEvent('Equipe Profile Public Toggled', { newValue: false })
+    },
+    [setValue],
+  )
+
+  const confirmPublicProfile = useCallback(() => {
+    setValue('publicProfile', true, { shouldDirty: true })
+    trackEvent('Equipe Profile Public Toggled', { newValue: true })
+    setConfirmPublicOpen(false)
+  }, [setValue])
+
+  const cancelPublicProfile = useCallback(() => {
+    setConfirmPublicOpen(false)
+  }, [])
 
   return (
     <form
@@ -128,7 +155,8 @@ export function ProfileForm({ initialProfile, paroisses }: ProfileFormProps) {
             <input
               id="publicProfile"
               type="checkbox"
-              {...register('publicProfile')}
+              checked={publicProfileValue}
+              onChange={handlePublicProfileToggle}
               className="h-4 w-4 rounded border-[var(--color-border)] text-[var(--color-primary)] focus-visible:ring-[var(--focus-ring)]"
             />
             <label
@@ -138,6 +166,30 @@ export function ProfileForm({ initialProfile, paroisses }: ProfileFormProps) {
               Rendre mon profil public sur /equipe
             </label>
           </div>
+
+          {confirmPublicOpen ? (
+            <div className="rounded-lg border border-[var(--color-border)]/40 bg-[var(--color-surface)] p-4">
+              <p className="text-sm text-[var(--color-text-primary)]">
+                Votre profil deviendra visible publiquement sur /equipe. Confirmer ?
+              </p>
+              <div className="mt-3 flex gap-2">
+                <button
+                  type="button"
+                  onClick={confirmPublicProfile}
+                  className="rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-sm font-medium text-white hover:bg-[var(--color-primary)]/90"
+                >
+                  Confirmer
+                </button>
+                <button
+                  type="button"
+                  onClick={cancelPublicProfile}
+                  className="rounded-lg border border-[var(--color-border)]/40 px-3 py-1.5 text-sm font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-border)]/20"
+                >
+                  Annuler
+                </button>
+              </div>
+            </div>
+          ) : null}
 
           <div>
             <label

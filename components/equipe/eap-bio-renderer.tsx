@@ -1,5 +1,6 @@
 import { filterPublicCustom } from '@/lib/profile/public-custom-fields'
 import { formatCustomLabel } from '@/lib/profile/custom-field-labels'
+import { sanitizeBioHtml } from '@/lib/profile/sanitize-bio'
 import type { PublicProfileUser } from '@/lib/equipe/get-by-slug'
 
 interface EapBioRendererProps {
@@ -7,7 +8,8 @@ interface EapBioRendererProps {
 }
 
 export function EapBioRenderer({ user }: EapBioRendererProps) {
-  const bioHtml = user.bioPublique ?? user.bio ?? null
+  const rawBio = user.bioPublique ?? user.bio ?? null
+  const bioHtml = rawBio ? sanitizeBioHtml(rawBio) : null
   const publicCustom = filterPublicCustom(
     user.champsCustom as Record<string, string> | null | undefined,
   )

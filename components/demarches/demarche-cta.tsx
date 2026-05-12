@@ -1,7 +1,7 @@
 'use client'
 
-import type { DemarcheQuiContacter } from '../../lib/demarches/schema'
-import { trackEvent } from '../../lib/analytics/plausible'
+import type { DemarcheQuiContacter } from '@/lib/demarches/schema'
+import { trackEvent } from '@/lib/analytics/plausible'
 
 interface ParoisseInfo {
   nom: string
@@ -14,6 +14,8 @@ interface DemarcheCtaProps {
   demarcheTitre: string
   quiContacter: DemarcheQuiContacter
   paroisse: ParoisseInfo | null
+  /** Numéro de téléphone d'urgence obsèques (fallback si non fourni par settings). */
+  urgencyPhone?: string
 }
 
 function MailtoButton({
@@ -182,8 +184,12 @@ function PermanenceCta({ demarcheSlug, paroisse }: DemarcheCtaProps) {
   )
 }
 
-function UrgenceObsequesCta({ demarcheSlug, paroisse }: DemarcheCtaProps) {
-  const tel = '06 08 93 81 07'
+function UrgenceObsequesCta({
+  demarcheSlug,
+  paroisse,
+  urgencyPhone = '06 08 93 81 07',
+}: DemarcheCtaProps) {
+  const tel = urgencyPhone
   const paroisseNom = paroisse?.nom ?? ''
 
   return (
@@ -198,10 +204,10 @@ function UrgenceObsequesCta({ demarcheSlug, paroisse }: DemarcheCtaProps) {
       <p className="text-sm text-[var(--color-text-primary)]/80">
         Disponible 24h/24. Tu peux aussi joindre ta paroisse en heures ouvrées.
       </p>
-      {paroisse ? (
+      {paroisse?.telephone ? (
         <div className="pt-1">
           <TelButton
-            tel={paroisse.telephone ?? tel}
+            tel={paroisse.telephone}
             label={`Joindre ${paroisse.nom}`}
             slug={demarcheSlug}
             paroisseNom={paroisse.nom}

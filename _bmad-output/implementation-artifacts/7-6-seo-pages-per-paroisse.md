@@ -393,7 +393,25 @@ N/A — pas de blocage majeur
 - `_bmad-output/implementation-artifacts/sprint-status.yaml`
 
 ### Review Findings
-_À remplir lors de la revue Kimi 2.6_
+
+**Corrections effectuées (Code Review autonome):**
+
+1. **Cache tags par paroisse** (`lib/paroisses/get-recent-annonces.ts`, `get-upcoming-evenements.ts`) : les tags `unstable_cache` étaient trop larges (`annonces:published`, `evenements:upcoming`). Corrigés en `annonces:paroisse:<slug>` et `evenements:paroisse:<slug>` via closure par slug.
+2. **Filtre équipe paroisse** (`get-eap-for-paroisse.ts`) : ne récupérait que les `pretre` via `paroisse`. Corrigé pour inclure `contributeur` et `paroissesContrib` selon AC-6.
+3. **Navigation client-side** (`page.tsx`) : liens internes (`/annonces`, `/communaute/calendrier`) utilisaient `<a>` natifs. Remplacés par `<Link>` Next.js.
+4. **Sécurité JSON-LD** (`page.tsx`) : `dangerouslySetInnerHTML` avec `JSON.stringify` non échappé. Ajout de `.replace(/</g, '\\u003c')` pour prévenir les injections.
+5. **LexicalRenderer anti-XSS** (`components/cms/lexical-renderer.tsx`) : le `default` case rendait les enfants de nœuds inconnus → risque. Changé en `return null`. `rel` des liens passé à `noopener noreferrer ugc`.
+6. **HTML sémantique** (`horaires-table.tsx`) : les extras (adoration, confession, chapelet) utilisaient `<dt>/<dd>` hors `<dl>`. Corrigé en wrappant dans `<dl>`.
+7. **Hydration mismatch** (`horaires-table.tsx`) : `localStorage` lu dans `useState` initializer causait un mismatch SSR/hydratation. Corrigé avec `useEffect` + flag `hydrated`.
+8. **EapPreview CTA** (`eap-preview.tsx`) : affichait toujours "Voir toute l'équipe". Corrigé pour n'afficher que si `membres.length > 3`.
+9. **Icône manquante** (`demarches-cta.tsx`) : ajout d'une icône croix stylisée inline SVG.
+10. **ParishHero double max-w** (`parish-hero.tsx`) : retiré le `mx-auto max-w-6xl` dupliqué (déjà sur le parent).
+11. **Zod validation** (`page.tsx`) : `buildOpeningHours` utilisait des guards manuels fragiles. Corrigé pour utiliser `HorairesSchema.safeParse()`.
+12. **Tests unitaires** : corrigés les tests "respects the limit" qui mockaient incorrectement. Ajout tests fallback image static map, contributeurs/paroissesContrib.
+13. **Tests e2e** : ajout AxeBuilder réel avec `wcag2aaa`, viewports Mobile (375×667) + Desktop (1280×800), test 404 avec `getByText`.
+14. **LexicalDescription nullable** : accepte maintenant `LexicalRoot | null | undefined` au lieu de forcer un faux objet Lexical vide.
+
+**Résultat :** `pnpm vitest run` 24/24 tests passent. `pnpm typecheck` 0 erreur.
 
 ## Change Log
 - 2026-05-12 : Story créée pour Epic 7.

@@ -10,6 +10,32 @@ const BIO_ALLOWED_ATTRIBUTES: sanitizeHtml.IOptions['allowedAttributes'] = {
  * Accepte du HTML léger ou du markdown minimal.
  * Retourne du HTML safe.
  */
+export function sanitizeBioHtml(input: string | null | undefined): string | null {
+  if (!input || typeof input !== 'string') return null
+  const trimmed = input.trim()
+  if (!trimmed) return null
+
+  const sanitized = sanitizeHtml(trimmed, {
+    allowedTags: BIO_ALLOWED_TAGS,
+    allowedAttributes: BIO_ALLOWED_ATTRIBUTES,
+    transformTags: {
+      a: (tagName, attribs) => {
+        const href = attribs.href ?? ''
+        return {
+          tagName,
+          attribs: {
+            href,
+            rel: 'noopener noreferrer ugc',
+            target: '_blank',
+          },
+        }
+      },
+    },
+  })
+
+  return sanitized || null
+}
+
 export function sanitizeBio(input: string | null | undefined): string | null {
   if (!input || typeof input !== 'string') return null
 

@@ -1,3 +1,6 @@
+'use client'
+
+import { trackEvent } from '../../lib/analytics/plausible'
 import type { DemarcheContact } from '../../lib/demarches/get-contact-for-paroisse'
 
 interface NotSureBlockProps {
@@ -31,6 +34,9 @@ export function NotSureBlock({ contact, paroisseSlug }: NotSureBlockProps) {
             href={`mailto:${contact.email}`}
             className="inline-flex items-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2"
             data-cta="not-sure-mail"
+            onClick={() => {
+              trackEvent('Demarche Contact Click', { method: 'mail', paroisse: contact.label })
+            }}
           >
             <span aria-hidden="true">✉</span>
             Écrire au prêtre
@@ -41,6 +47,9 @@ export function NotSureBlock({ contact, paroisseSlug }: NotSureBlockProps) {
             href={`tel:${contact.tel.replace(/\s+/g, '')}`}
             className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-primary)] transition-colors hover:bg-[var(--color-primary)]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2"
             data-cta="not-sure-tel"
+            onClick={() => {
+              trackEvent('Demarche Contact Click', { method: 'tel', paroisse: contact.label })
+            }}
           >
             <span aria-hidden="true">📞</span>
             Appeler {contact.label}
