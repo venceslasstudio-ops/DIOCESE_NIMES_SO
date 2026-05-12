@@ -1,7 +1,9 @@
 import type { CollectionConfig } from 'payload'
+import slugify from 'slugify'
 
 import { supabaseAuthStrategy } from '../lib/auth/supabaseStrategy'
 import {
+  fieldSelfOrSuperAdmin,
   fieldSuperAdminOnly,
   fieldSuperAdminOrModerateur,
   isModerateur,
@@ -64,6 +66,45 @@ export const Utilisateurs: CollectionConfig = {
   },
   hooks: {
     beforeChange: [
+      /**
+       * Génération automatique du slug lors de la première activation
+       * du profil public. Le slug est verrouillé ensuite.
+       */
+      async ({ data, originalDoc, req, operation }) => {
+        if (operation !== 'update' || !originalDoc) return data
+
+        const goingPublic =
+          data.publicProfile === true &&
+          (originalDoc as Record<string, unknown>).publicProfile !== true
+        const hasSlug = !!(data.slug ?? (originalDoc as Record<string, unknown>).slug)
+
+        if (goingPublic && !hasSlug) {
+          const nom: unknown = data.nom ?? (originalDoc as Record<string, unknown>).nom
+          if (typeof nom === 'string') {
+            const base = slugify(nom, { lower: true, strict: true, trim: true })
+            let slug = base
+            let counter = 1
+            const MAX = 20
+            while (counter <= MAX) {
+              const existing = await req.payload.find({
+                collection: 'utilisateurs',
+                where: { slug: { equals: slug } },
+                limit: 1,
+                depth: 0,
+                overrideAccess: true,
+              })
+              if (existing.totalDocs === 0) break
+              counter += 1
+              slug = `${base}-${String(counter)}`
+            }
+            if (counter > MAX) {
+              slug = `${base}-${Date.now().toString(36)}`
+            }
+            return { ...data, slug }
+          }
+        }
+        return data
+      },
       ({ data, originalDoc, req, operation }) => {
         if (operation !== 'update' || !originalDoc) return data
         const callingUser = req.user
@@ -159,6 +200,40 @@ export const Utilisateurs: CollectionConfig = {
           }
         }
       },
+      async ({ doc, previousDoc, req }) => {
+        const EQUPIE_FIELDS = new Set([
+          'publicProfile',
+          'archived',
+          'suspendedUntil',
+          'nom',
+          'slug',
+          'jobTitle',
+          'photoUrl',
+          'photoSaintSlug',
+          'categoriePastorale',
+          'ordreAffichage',
+          'paroisse',
+          'paroissesAffichagePublic',
+        ])
+
+        const changed =
+          !previousDoc ||
+          Array.from(EQUPIE_FIELDS).some(
+            (field) =>
+              JSON.stringify((previousDoc as Record<string, unknown>)[field]) !==
+              JSON.stringify((doc as Record<string, unknown>)[field]),
+          )
+
+        if (changed) {
+          try {
+            const { revalidateTag } = await import('next/cache')
+            revalidateTag('equipe:all')
+            req.payload.logger.debug({ op: 'equipe.revalidate' }, 'equipe.cache.invalidated')
+          } catch (err) {
+            req.payload.logger.warn({ err }, 'equipe.revalidate-tag.failed')
+          }
+        }
+      },
     ],
   },
   fields: [
@@ -238,6 +313,89 @@ export const Utilisateurs: CollectionConfig = {
       type: 'textarea',
       maxLength: 500,
       label: 'Bio (≤ 500 caractères)',
+    },
+    {
+      name: 'publicProfile',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Profil public',
+      access: { update: fieldSuperAdminOrModerateur },
+      admin: {
+        description:
+          'Si activé, le profil est visible sur /equipe/[slug]. Les prêtres sont activés par défaut (seed).',
+      },
+    },
+    {
+      name: 'jobTitle',
+      type: 'text',
+      maxLength: 80,
+      label: 'Fonction / Titre',
+      access: { update: fieldSelfOrSuperAdmin },
+      admin: {
+        description: 'Ex. « Curé de Bethléem », « Responsable catéchèse EAP NDE ».',
+      },
+    },
+    {
+      name: 'slug',
+      type: 'text',
+      unique: true,
+      index: true,
+      label: 'Slug public (URL)',
+      access: { update: fieldSuperAdminOnly },
+      admin: {
+        readOnly: true,
+        description:
+          'Généré automatiquement à la première activation du profil public. Verrouillé.',
+      },
+    },
+    {
+      name: 'ordreAffichage',
+      type: 'number',
+      defaultValue: 100,
+      label: "Ordre d'affichage",
+      access: { update: fieldSuperAdminOrModerateur },
+      admin: { description: 'Pour le tri sur le trombinoscope (/equipe).' },
+    },
+    {
+      name: 'categoriePastorale',
+      type: 'select',
+      label: 'Catégorie pastorale',
+      options: [
+        { label: 'Prêtre', value: 'pretre' },
+        { label: 'Diacre', value: 'diacre' },
+        { label: 'Religieux / Religieuse', value: 'religieux' },
+        { label: 'Équipe Animation Pastorale', value: 'eap' },
+        { label: 'Laïc engagé', value: 'laic' },
+      ],
+    },
+    {
+      name: 'bioPublique',
+      type: 'textarea',
+      maxLength: 2000,
+      label: 'Biographie publique',
+      admin: {
+        description:
+          'Biographie visible sur le profil public. HTML léger autorisé (même sanitize que Bio).',
+      },
+    },
+    {
+      name: 'dateOrdination',
+      type: 'date',
+      label: "Date d'ordination / de mission",
+      admin: {
+        date: { pickerAppearance: 'dayOnly' },
+        description: 'Optionnel. Affiché discrètement sur le profil public.',
+      },
+    },
+    {
+      name: 'paroissesAffichagePublic',
+      type: 'relationship',
+      relationTo: 'paroisses',
+      hasMany: true,
+      label: 'Paroisses affichées sur le profil public',
+      admin: {
+        description: 'Si vide, utilise la paroisse principale + paroissesContrib comme fallback.',
+      },
     },
     {
       name: 'champsCustom',

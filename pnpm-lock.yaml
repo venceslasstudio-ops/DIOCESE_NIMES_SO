@@ -267,6 +267,9 @@ importers:
       pwa-asset-generator:
         specifier: ^6.4.0
         version: 6.4.0
+      schema-dts:
+        specifier: ^1.1.2
+        version: 1.1.5
       supabase:
         specifier: ^2.98.2
         version: 2.98.2
@@ -6769,6 +6772,9 @@ packages:
 
   scheduler@0.26.0:
     resolution: {integrity: sha512-NlHwttCI/l5gCPR3D1nNXtWABUmBwvZpEQiD4IXSbIDq8BzLIK/7Ir5gTFSGZDUu37K5cMNp0hFtzO38sC7gWA==}
+
+  schema-dts@1.1.5:
+    resolution: {integrity: sha512-RJr9EaCmsLzBX2NDiO5Z3ux2BVosNZN5jo0gWgsyKvxKIUL5R3swNvoorulAeL9kLB0iTSX7V6aokhla2m7xbg==}
 
   secure-json-parse@4.1.0:
     resolution: {integrity: sha512-l4KnYfEyqYJxDwlNVyRfO2E4NTHfMKAWdUuA8J0yve2Dz/E/PdBepY03RvyJpssIpRFwJoCD55wA+mEDs6ByWA==}
@@ -14710,6 +14716,8 @@ snapshots:
   scheduler@0.25.0: {}
 
   scheduler@0.26.0: {}
+
+  schema-dts@1.1.5: {}
 
   secure-json-parse@4.1.0: {}
 

@@ -31,6 +31,9 @@ export function ProfileForm({ initialProfile, paroisses }: ProfileFormProps) {
     defaultValues: {
       nom: initialProfile.nom,
       bio: initialProfile.bio,
+      bioPublique: initialProfile.bioPublique,
+      jobTitle: initialProfile.jobTitle,
+      publicProfile: initialProfile.publicProfile,
       paroisse: initialProfile.paroisse?.id ?? null,
       photoUrl: initialProfile.photoUrl,
       photoSaintSlug: initialProfile.photoSaintSlug,
@@ -114,6 +117,55 @@ export function ProfileForm({ initialProfile, paroisses }: ProfileFormProps) {
           }}
         />
       </section>
+
+      {/* ── Profil public (staff uniquement) ── */}
+      {['super-admin', 'pretre', 'contributeur', 'moderateur'].includes(initialProfile.role) ? (
+        <section className="space-y-4">
+          <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">Profil public</h2>
+          <div className="h-px bg-[var(--color-border)]/40" />
+
+          <div className="flex items-center gap-3">
+            <input
+              id="publicProfile"
+              type="checkbox"
+              {...register('publicProfile')}
+              className="h-4 w-4 rounded border-[var(--color-border)] text-[var(--color-primary)] focus-visible:ring-[var(--focus-ring)]"
+            />
+            <label
+              htmlFor="publicProfile"
+              className="text-sm font-medium text-[var(--color-text-primary)]"
+            >
+              Rendre mon profil public sur /equipe
+            </label>
+          </div>
+
+          <div>
+            <label
+              htmlFor="jobTitle"
+              className="mb-1 block text-sm font-medium text-[var(--color-text-primary)]"
+            >
+              Fonction / Titre
+            </label>
+            <input
+              id="jobTitle"
+              {...register('jobTitle')}
+              placeholder="Ex. Curé de Bethléem, Responsable catéchèse..."
+              maxLength={80}
+              className="w-full rounded-lg border border-[var(--color-border)]/40 bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+            />
+            {errors.jobTitle ? (
+              <p className="mt-1 text-xs text-red-500">{errors.jobTitle.message}</p>
+            ) : null}
+          </div>
+
+          <BioEditor
+            value={watch('bioPublique') ?? ''}
+            onChange={(v: string | null) => {
+              setValue('bioPublique', v, { shouldDirty: true })
+            }}
+          />
+        </section>
+      ) : null}
 
       {/* ── Paroisse ── */}
       <section className="space-y-4">

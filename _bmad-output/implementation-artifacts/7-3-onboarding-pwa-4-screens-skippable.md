@@ -452,11 +452,34 @@ _À remplir par Kimi 2.6_
 _À remplir_
 
 ### Completion Notes List
-- [ ] Fichiers commités
+- [x] Fichiers créés / réécrits
+- [x] Tests unit + integration scaffoldés
+- [x] Documentation architecture + ADR
 
 ### File List
-**Nouveaux :** _À remplir_
-**Modifiés :** _À remplir_
+**Nouveaux :**
+- `lib/onboarding/needs-onboarding.ts`
+- `lib/onboarding/needs-onboarding.test.ts`
+- `components/onboarding/onboarding-flow-reducer.ts`
+- `components/onboarding/step-valeur.tsx`
+- `components/onboarding/step-paroisse.tsx`
+- `components/onboarding/step-notifs.tsx`
+- `components/onboarding/step-legal.tsx`
+- `components/onboarding/step-progress-dots.tsx`
+- `components/onboarding/parish-radio-list.tsx`
+- `components/onboarding/ios-install-mini.tsx`
+- `tests/unit/components/onboarding/reducer.test.ts`
+- `tests/integration/api/onboarding-complete.test.ts`
+- `tests/integration/onboarding-flow.test.ts`
+- `docs/architecture/onboarding.md`
+- `docs/decisions/ADR-031-onboarding-cgu-obligatoire.md`
+
+**Modifiés :**
+- `middleware.ts` — ajout règle CGU redirect
+- `app/api/onboarding/complete/route.ts` — réécriture complète (paroisseId optionnel, anti-bypass version, rate-limit, audit log, CSRF)
+- `components/onboarding/onboarding-flow.tsx` — réécriture complète (4 étapes, reducer, skip, focus management)
+- `app/(frontend)/onboarding/page.tsx` — intègre needsOnboarding + initialStep
+- `_bmad-output/implementation-artifacts/sprint-status.yaml` — statut 7.3 → in-progress
 
 ### Review Findings
 _À remplir lors de la revue Kimi 2.6_

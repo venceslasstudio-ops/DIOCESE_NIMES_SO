@@ -1,6 +1,7 @@
 'use client'
 
 import React, { memo, useCallback, useMemo, useRef, type KeyboardEvent } from 'react'
+import { usePathname } from 'next/navigation'
 
 void React
 
@@ -13,7 +14,12 @@ interface PillItem {
   color: string | null
 }
 
-function ParishSelectorImpl() {
+interface ParishSelectorProps {
+  mode?: 'default' | 'hero'
+}
+
+function ParishSelectorImpl({ mode = 'default' }: ParishSelectorProps) {
+  const pathname = usePathname()
   const { selectedParish, setSelectedParish, paroisses } = useParish()
   const buttonsRef = useRef<(HTMLButtonElement | null)[]>([])
 
@@ -21,9 +27,6 @@ function ParishSelectorImpl() {
     () => [
       { slug: ALL_PAROISSES, label: 'Toutes', color: null },
       ...paroisses.map((p) => {
-        // Le schéma Paroisses ne contient pas (encore) `nomCourt` ; AC-3 prévoit
-        // le fallback sur `nom`. Type guard pour rester compatible si le champ
-        // est ajouté plus tard.
         const maybeNomCourt = (p as { nomCourt?: unknown }).nomCourt
         const label =
           typeof maybeNomCourt === 'string' && maybeNomCourt.length > 0 ? maybeNomCourt : p.nom
@@ -80,11 +83,18 @@ function ParishSelectorImpl() {
     [focusIndex, items, selectedParish, setSelectedParish],
   )
 
+  // Éviter la duplication visuelle sur la home : le layout masque son sélecteur
+  // quand la home affiche celui du hero.
+  if (mode === 'default' && pathname === '/') return null
+
+  const isHero = mode === 'hero'
+
   return (
     <div
       className={[
-        'bg-background/85 sticky top-0 z-30 w-full backdrop-blur',
-        'border-border/40 border-b',
+        isHero
+          ? 'relative w-full md:w-auto'
+          : 'bg-background/85 border-border/40 sticky top-0 z-30 w-full border-b backdrop-blur',
         'before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:z-10 before:w-6',
         'before:from-background before:bg-gradient-to-r before:to-transparent md:before:hidden',
         'after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:z-10 after:w-6',
@@ -96,8 +106,8 @@ function ParishSelectorImpl() {
         role="tablist"
         aria-label="Sélecteur de paroisse"
         className={[
-          'flex items-center gap-2 overflow-x-auto px-4 py-2 md:justify-center md:overflow-visible',
-          '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          'flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          isHero ? 'px-0 py-1 md:justify-start' : 'px-4 py-2 md:justify-center md:overflow-visible',
         ].join(' ')}
       >
         {items.map((item, idx) => (

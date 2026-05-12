@@ -133,6 +133,18 @@ export async function PATCH(request: NextRequest) {
         { status: 422, headers: { 'Cache-Control': 'private, no-store' } },
       )
     }
+
+    // Champs publics réservés aux rôles staff
+    const staffRoles = new Set(['super-admin', 'pretre', 'contributeur', 'moderateur'])
+    const isStaff = staffRoles.has(user.role)
+    const publicFields = ['publicProfile', 'bioPublique', 'jobTitle']
+    const attemptedPublic = publicFields.filter((k) => k in body)
+    if (attemptedPublic.length > 0 && !isStaff) {
+      return NextResponse.json(
+        { error: 'Champs réservés aux équipes pastorales' },
+        { status: 403, headers: { 'Cache-Control': 'private, no-store' } },
+      )
+    }
   }
 
   // ─── Zod validation ───────────────────────────────────────────────
@@ -203,6 +215,11 @@ export async function PATCH(request: NextRequest) {
     sanitizedBio = sanitizeBio(data.bio)
   }
 
+  let sanitizedBioPublique: string | null | undefined = data.bioPublique
+  if (data.bioPublique !== undefined) {
+    sanitizedBioPublique = sanitizeBio(data.bioPublique)
+  }
+
   // ─── champsCustom validation ───────────────────────────────────────
   if (data.champsCustom !== undefined && data.champsCustom !== null) {
     const customCheck = validateCustomFields(data.champsCustom)
@@ -234,6 +251,9 @@ export async function PATCH(request: NextRequest) {
   const patchPayload: Record<string, unknown> = {}
   if (data.nom !== undefined) patchPayload.nom = data.nom
   if (sanitizedBio !== undefined) patchPayload.bio = sanitizedBio
+  if (sanitizedBioPublique !== undefined) patchPayload.bioPublique = sanitizedBioPublique
+  if (data.jobTitle !== undefined) patchPayload.jobTitle = data.jobTitle
+  if (data.publicProfile !== undefined) patchPayload.publicProfile = data.publicProfile
   if (data.paroisse !== undefined) patchPayload.paroisse = data.paroisse
   if (data.photoSaintSlug !== undefined) patchPayload.photoSaintSlug = data.photoSaintSlug
   if (data.photoUrl !== undefined) patchPayload.photoUrl = data.photoUrl
@@ -293,6 +313,24 @@ export async function PATCH(request: NextRequest) {
       ip: anonymizeIP(ip),
       userAgent,
     })
+
+    // Audit log dédié pour le toggle publicProfile
+    if (reallyChanged.publicProfile !== undefined) {
+      await writeAuditLog({
+        actorId: user.id,
+        action: 'profile.public_toggle',
+        resourceType: 'utilisateurs',
+        resourceId: user.id,
+        diff: {
+          publicProfile: {
+            old: (user as unknown as Record<string, unknown>).publicProfile,
+            new: reallyChanged.publicProfile,
+          },
+        },
+        ip: anonymizeIP(ip),
+        userAgent,
+      })
+    }
 
     const profile = serializeProfile(updated)
     return NextResponse.json(profile, { headers: { 'Cache-Control': 'private, no-store' } })

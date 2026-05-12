@@ -1,6 +1,6 @@
 # Story 7.2 : Bloc « Prochain horaire » avec countdown et détection messe spéciale
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 

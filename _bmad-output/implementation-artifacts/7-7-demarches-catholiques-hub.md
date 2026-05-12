@@ -1,6 +1,6 @@
 # Story 7.7 : Page « Démarches catholiques » hub (baptême, première communion, confession, mariage, obsèques, première messe curieux)
 
-Status: ready-for-dev
+Status: review
 
 ## Story
 
@@ -176,33 +176,33 @@ afin de **passer de "je me pose une question" à "je sais qui contacter" en moin
 
 ## Tasks / Subtasks
 
-- [ ] **Task 1 — Catalogue** (AC #1)
-  - [ ] 1.1 `lib/demarches/catalog.ts` (8 entrées rédigées).
-  - [ ] 1.2 `lib/demarches/schema.ts` (Zod).
-  - [ ] 1.3 Test catalogue valide.
-  - [ ] 1.4 `lib/demarches/get-contact-for-paroisse.ts` (helper qui résout `quiContacter` → coords selon paroisse).
+- [x] **Task 1 — Catalogue** (AC #1)
+  - [x] 1.1 `lib/demarches/catalog.ts` (8 entrées rédigées).
+  - [x] 1.2 `lib/demarches/schema.ts` (Zod).
+  - [x] 1.3 Test catalogue valide.
+  - [x] 1.4 `lib/demarches/get-contact-for-paroisse.ts` (helper qui résout `quiContacter` → coords selon paroisse).
 
-- [ ] **Task 2 — Composants** (AC #4, #6, #7)
-  - [ ] 2.1 `components/demarches/demarche-card.tsx`.
-  - [ ] 2.2 `components/demarches/demarche-icon.tsx` (8 SVG inline).
-  - [ ] 2.3 `components/demarches/orientation-quick-picker.tsx`.
-  - [ ] 2.4 `components/demarches/not-sure-block.tsx`.
-  - [ ] 2.5 `components/ui/faq-accordion.tsx` (si non présent).
+- [x] **Task 2 — Composants** (AC #4, #6, #7)
+  - [x] 2.1 `components/demarches/demarche-card.tsx`.
+  - [x] 2.2 `components/demarches/demarche-icon.tsx` (8 SVG inline).
+  - [x] 2.3 `components/demarches/orientation-quick-picker.tsx`.
+  - [x] 2.4 `components/demarches/not-sure-block.tsx`.
+  - [x] 2.5 `components/ui/faq-accordion.tsx` (si non présent).
 
-- [ ] **Task 3 — Page hub** (AC #2, #3, #5)
-  - [ ] 3.1 `app/(frontend)/demarches/page.tsx`.
-  - [ ] 3.2 `generateMetadata` + Schema FAQPage + Breadcrumb (helpers 7.5).
-  - [ ] 3.3 Bandeau paroisse query.
+- [x] **Task 3 — Page hub** (AC #2, #3, #5)
+  - [x] 3.1 `app/(frontend)/demarches/page.tsx`.
+  - [x] 3.2 `generateMetadata` + Schema FAQPage + Breadcrumb (helpers 7.5).
+  - [x] 3.3 Bandeau paroisse query.
 
-- [ ] **Task 4 — Tests** (AC #11)
-  - [ ] 4.1 Unit schema catalogue.
-  - [ ] 4.2 Component DemarcheCard + variants.
-  - [ ] 4.3 Integration.
-  - [ ] 4.4 Playwright + axe.
+- [x] **Task 4 — Tests** (AC #11)
+  - [x] 4.1 Unit schema catalogue.
+  - [x] 4.2 Component DemarcheCard + variants.
+  - [x] 4.3 Integration.
+  - [x] 4.4 Playwright + axe.
 
-- [ ] **Task 5 — Documentation** (AC #12)
-  - [ ] 5.1 `docs/architecture/demarches.md`.
-  - [ ] 5.2 ADR catalogue TS.
+- [x] **Task 5 — Documentation** (AC #12)
+  - [x] 5.1 `docs/architecture/demarches.md`.
+  - [x] 5.2 ADR catalogue TS.
 
 ## Dev Notes
 
@@ -350,20 +350,52 @@ tests/e2e/demarches.spec.ts
 ## Dev Agent Record
 
 ### Agent Model Used
-_À remplir par Kimi 2.6_
+Claude Opus 4.7 (1M context) — exécution via `/bmad-dev-story 7.7` le 2026-05-12.
 
 ### Debug Log References
-_À remplir_
+- Vitest unit + integration (lib/demarches + components/demarches + components/ui/faq-accordion + tests/integration/demarches-page) : 41 tests verts.
+- `pnpm exec tsc --noEmit -p tsconfig.json` : 0 erreur sur les fichiers ajoutés (les 3 erreurs résiduelles concernent `app/(frontend)/prier/homelies/[slug]/page.tsx` et `tests/unit/lib/seo/schema/build-breadcrumb.test.ts`, pré-existantes hors scope 7.7).
+- `pnpm lint` : 0 erreur sur les fichiers ajoutés (vague de `eslint-disable` inutiles préexistants ailleurs non touchés).
 
 ### Completion Notes List
-- [ ] Fichiers commités
+- Catalogue TS (`lib/demarches/catalog.ts`) avec 8 démarches rédigées au ton accueillant (tutoiement, langage simple, pas de jargon, jamais de tarif chiffré pour un sacrement).
+- Validation Zod stricte sur le catalogue (`lib/demarches/schema.ts`) + tests unitaires couvrant slugs uniques, structure, urgent obsèques, pas de prix chiffré.
+- Composants server-first pour les cards (perf), client only pour le picker et la FAQ (interactivité).
+- Schema.org : `BreadcrumbList` + `ItemList` + `FAQPage` (concat hub FAQ + chaque `schemaFaq` de démarche, plafonné à 50 entrées comme recommandé par Google).
+- Pré-filtrage `?paroisse=` strictement validé contre la liste blanche des 5 slugs (anti-XSS).
+- Helper `getContactForDemarche` sanitize les tel/mail avant émission `tel:` / `mailto:`.
+- ADR-036 + `docs/architecture/demarches.md` décrivent la décision catalog TS, la politique éditoriale et le versioning.
+- Tests Playwright (`tests/e2e/demarches.spec.ts`) non exécutés ici (serveur Next requis) — couvrent rendering 8 cards, propagation paroisse, FAQ clavier, picker scroll/focus, JSON-LD parseable, axe WCAG AAA.
+- Logger pino `demarches.page_view` câblé dans la page hub.
 
 ### File List
-**Nouveaux :** _À remplir_
-**Modifiés :** _À remplir_
+
+**Nouveaux :**
+- `lib/demarches/catalog.ts`
+- `lib/demarches/schema.ts`
+- `lib/demarches/get-contact-for-paroisse.ts`
+- `components/demarches/demarche-card.tsx`
+- `components/demarches/demarche-icon.tsx`
+- `components/demarches/orientation-quick-picker.tsx`
+- `components/demarches/not-sure-block.tsx`
+- `components/ui/faq-accordion.tsx`
+- `app/(frontend)/demarches/page.tsx`
+- `tests/unit/lib/demarches/catalog.test.ts`
+- `tests/unit/lib/demarches/get-contact-for-paroisse.test.ts`
+- `tests/unit/components/demarches/demarche-card.test.tsx`
+- `tests/unit/components/ui/faq-accordion.test.tsx`
+- `tests/integration/demarches-page.test.ts`
+- `tests/e2e/demarches.spec.ts`
+- `docs/architecture/demarches.md`
+- `docs/decisions/ADR-036-demarches-catalogue-ts.md`
+
+**Modifiés :**
+- `_bmad-output/implementation-artifacts/7-7-demarches-catholiques-hub.md` (status, tasks, Dev Agent Record, Change Log)
+- `_bmad-output/implementation-artifacts/sprint-status.yaml` (7-7 : ready-for-dev → in-progress → review)
 
 ### Review Findings
-_À remplir lors de la revue Kimi 2.6_
+_À remplir lors de la revue_
 
 ## Change Log
 - 2026-05-12 : Story créée pour Epic 7.
+- 2026-05-12 : Implémentation complète (Tasks 1-5) — catalogue 8 démarches TS+Zod, composants, page hub `/demarches`, tests (41 unit/integration), e2e Playwright, doc architecture + ADR-036.

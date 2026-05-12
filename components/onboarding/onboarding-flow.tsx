@@ -1,42 +1,90 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
-import { Button } from '@/components/ui/button'
-import { CguAcceptance } from './cgu-acceptance'
-import { ParishCard } from './parish-card'
-
-interface Paroisse {
-  slug: string
-  nom: string
-}
+import { cn } from '@/lib/utils/cn'
+import { trackEvent } from '@/lib/analytics/plausible'
+import { OnboardingStepValeur } from './step-valeur'
+import { OnboardingStepParoisse } from './step-paroisse'
+import { OnboardingStepNotifs } from './step-notifs'
+import { OnboardingStepLegal } from './step-legal'
+import { StepProgressDots } from './step-progress-dots'
+import { onboardingReducer, getInitialState, type OnboardingStep } from './onboarding-flow-reducer'
+import type { ParishRadioItem } from './parish-radio-list'
 
 interface OnboardingFlowProps {
-  paroisses: Paroisse[]
-  next: string
+  userId: string
+  paroisses: ParishRadioItem[]
+  initialStep: OnboardingStep
   cguVersion: string
   confidentialiteVersion: string
+  next: string
 }
 
 export function OnboardingFlow({
+  userId,
   paroisses,
-  next,
+  initialStep,
   cguVersion,
   confidentialiteVersion,
+  next,
 }: OnboardingFlowProps) {
   const router = useRouter()
-  const [step, setStep] = useState<1 | 2>(1)
-  const [selectedSlug, setSelectedSlug] = useState<string | null>(null)
-  const [cguAccepted, setCguAccepted] = useState(false)
+  const [state, dispatch] = useReducer(onboardingReducer, getInitialState(initialStep))
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const startedTracked = useRef(false)
+  const prefersReducedMotion =
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-  const canContinueStep1 = selectedSlug !== null
-  const canContinueStep2 = cguAccepted
+  const showSkip = state.step <= 3
 
-  async function handleSubmit() {
-    if (!selectedSlug || !cguAccepted) return
+  useEffect(() => {
+    if (!startedTracked.current) {
+      startedTracked.current = true
+      trackEvent('Onboarding Started')
+    }
+    trackEvent('Onboarding Step Reached', { step: state.step })
+  }, [state.step])
+
+  const focusHeading = useCallback(() => {
+    const el = document.getElementById(`onboarding-step-${String(state.step)}-heading`)
+    if (el) {
+      el.tabIndex = -1
+      el.focus()
+    }
+  }, [state.step])
+
+  const handleNext = useCallback(() => {
+    dispatch({ type: 'NEXT' })
+    if (!prefersReducedMotion) {
+      setTimeout(focusHeading, 300)
+    } else {
+      focusHeading()
+    }
+  }, [prefersReducedMotion, focusHeading])
+
+  const handlePrev = useCallback(() => {
+    dispatch({ type: 'PREV' })
+    if (!prefersReducedMotion) {
+      setTimeout(focusHeading, 300)
+    } else {
+      focusHeading()
+    }
+  }, [prefersReducedMotion, focusHeading])
+
+  const handleSkip = useCallback(() => {
+    try {
+      localStorage.setItem('onboardingSkipped', userId)
+    } catch {
+      // ignore
+    }
+    trackEvent('Onboarding Skipped', { atStep: state.step })
+    router.replace(next)
+  }, [router, next, state.step, userId])
+
+  const handleComplete = useCallback(async () => {
     setLoading(true)
     setError(null)
     try {
@@ -44,119 +92,148 @@ export function OnboardingFlow({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          paroisseSlug: selectedSlug,
+          paroisseId: state.paroisseId,
           cguVersion,
           confidentialiteVersion,
+          next,
         }),
       })
+      const body = (await res.json().catch(() => ({}))) as {
+        error?: string
+        ok?: boolean
+        redirectTo?: string
+      }
       if (!res.ok) {
-        const body = (await res.json().catch(() => ({}))) as { error?: string }
         throw new Error(body.error ?? "Erreur lors de l'enregistrement.")
       }
-      router.replace(next)
+      try {
+        localStorage.setItem('welcomeShown', userId)
+      } catch {
+        // ignore
+      }
+      trackEvent('Onboarding Completed', {
+        paroisseChosen: state.paroisseId !== null,
+        notifsEnabled: state.notifPermission === 'granted',
+      })
+      router.replace(body.redirectTo ?? next)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Une erreur est survenue.')
       setLoading(false)
     }
+  }, [
+    state.paroisseId,
+    state.notifPermission,
+    cguVersion,
+    confidentialiteVersion,
+    next,
+    router,
+    userId,
+  ])
+
+  const stepTitles: Record<OnboardingStep, string> = {
+    1: 'Valeur',
+    2: 'Paroisse',
+    3: 'Notifications',
+    4: 'CGU & Confidentialité',
   }
 
   return (
-    <div className="space-y-6">
-      {/* Indicateur d'étapes */}
-      <div className="flex items-center gap-2" aria-label={`Étape ${String(step)} sur 2`}>
-        <div
-          className={`h-1.5 flex-1 rounded-full transition-colors ${step >= 1 ? 'bg-[var(--color-primary)]' : 'bg-[var(--color-border)]/40'}`}
-        />
-        <div
-          className={`h-1.5 flex-1 rounded-full transition-colors ${step >= 2 ? 'bg-[var(--color-primary)]' : 'bg-[var(--color-border)]/40'}`}
-        />
+    <div className="space-y-5">
+      {/* Header : progress + skip */}
+      <div className="flex items-center justify-between">
+        <StepProgressDots current={state.step} />
+        {showSkip ? (
+          <button
+            type="button"
+            onClick={handleSkip}
+            aria-label="Passer cette étape et continuer plus tard"
+            className="text-xs font-medium text-[var(--color-text-primary)]/60 underline-offset-2 hover:text-[var(--color-primary)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+          >
+            Passer
+          </button>
+        ) : (
+          <span className="invisible text-xs">Passer</span>
+        )}
       </div>
 
-      {step === 1 ? (
-        <div className="space-y-4">
-          <div>
-            <h2 className="font-display text-lg font-semibold text-[var(--color-text-primary)]">
-              Quelle est votre paroisse ?
-            </h2>
-            <p className="mt-1 text-sm text-[var(--color-text-primary)]/60">
-              Vous pourrez en changer dans vos paramètres.
-            </p>
-          </div>
+      <h1 className="sr-only">
+        Onboarding — étape {state.step}/4 : {stepTitles[state.step]}
+      </h1>
 
-          <div
-            role="radiogroup"
-            aria-label="Sélectionner votre paroisse principale"
-            className="space-y-2"
-          >
-            {paroisses.map((p) => (
-              <ParishCard
-                key={p.slug}
-                slug={p.slug}
-                nom={p.nom}
-                selected={selectedSlug === p.slug}
-                onSelect={setSelectedSlug}
-              />
-            ))}
-          </div>
-
-          <Button
-            type="button"
-            className="h-12 w-full bg-[var(--color-primary)] text-[var(--color-background)] hover:bg-[var(--color-primary)]/90"
-            disabled={!canContinueStep1}
-            onClick={() => {
-              setStep(2)
-            }}
-            aria-disabled={!canContinueStep1}
-          >
-            Continuer
-          </Button>
-        </div>
-      ) : null}
-
-      {step === 2 ? (
-        <div className="space-y-5">
-          <div>
-            <h2 className="font-display text-lg font-semibold text-[var(--color-text-primary)]">
-              Dernière étape
-            </h2>
-            <p className="mt-1 text-sm text-[var(--color-text-primary)]/60">
-              Veuillez accepter les conditions avant de continuer.
-            </p>
-          </div>
-
-          <CguAcceptance checked={cguAccepted} onChange={setCguAccepted} />
-
-          {error !== null ? (
-            <p role="alert" className="text-sm text-red-400">
-              {error}
-            </p>
-          ) : null}
-
-          <div className="flex gap-3">
-            <Button
-              type="button"
-              variant="ghost"
-              className="h-12 flex-1"
-              onClick={() => {
-                setStep(1)
-              }}
-              disabled={loading}
+      <div className="relative overflow-hidden">
+        <div
+          className={cn(
+            'flex w-full',
+            prefersReducedMotion ? '' : 'transition-transform duration-[280ms]',
+          )}
+          style={{
+            transform: `translateX(-${String((state.step - 1) * 100)}%)`,
+            transitionTimingFunction: prefersReducedMotion
+              ? undefined
+              : 'cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+        >
+          {[1, 2, 3, 4].map((n) => (
+            <div
+              key={n}
+              className="min-w-full"
+              role="group"
+              aria-labelledby={`onboarding-step-${String(n)}-heading`}
+              aria-hidden={state.step !== n}
+              inert={state.step !== n}
             >
-              Retour
-            </Button>
-            <Button
-              type="button"
-              className="h-12 flex-1 bg-[var(--color-primary)] text-[var(--color-background)] hover:bg-[var(--color-primary)]/90"
-              disabled={!canContinueStep2 || loading}
-              onClick={() => {
-                void handleSubmit()
-              }}
-              aria-disabled={!canContinueStep2 || loading}
-            >
-              {loading ? 'Enregistrement…' : 'Continuer'}
-            </Button>
-          </div>
+              <h2 id={`onboarding-step-${String(n)}-heading`} className="sr-only">
+                {stepTitles[n as OnboardingStep]}
+              </h2>
+              {n === 1 ? (
+                <OnboardingStepValeur onNext={handleNext} />
+              ) : n === 2 ? (
+                <OnboardingStepParoisse
+                  items={paroisses}
+                  selectedId={state.paroisseId}
+                  onSelect={(id) => {
+                    dispatch({ type: 'SET_PAROISSE', id })
+                  }}
+                  onNext={handleNext}
+                  onPrev={handlePrev}
+                />
+              ) : n === 3 ? (
+                <OnboardingStepNotifs
+                  permission={state.notifPermission}
+                  onSetPermission={(s) => {
+                    dispatch({ type: 'SET_NOTIF_PERMISSION', state: s })
+                  }}
+                  onNext={handleNext}
+                  onPrev={handlePrev}
+                />
+              ) : (
+                <OnboardingStepLegal
+                  cguVersion={cguVersion}
+                  confidentialiteVersion={confidentialiteVersion}
+                  cguChecked={state.cguChecked}
+                  confChecked={state.confChecked}
+                  onSetCgu={(v) => {
+                    dispatch({ type: 'SET_CGU', checked: v })
+                  }}
+                  onSetConf={(v) => {
+                    dispatch({ type: 'SET_CONF', checked: v })
+                  }}
+                  onComplete={() => {
+                    void handleComplete()
+                  }}
+                  onPrev={handlePrev}
+                  loading={loading}
+                />
+              )}
+            </div>
+          ))}
         </div>
+      </div>
+
+      {error !== null ? (
+        <p role="alert" className="text-center text-sm text-red-400">
+          {error}
+        </p>
       ) : null}
     </div>
   )

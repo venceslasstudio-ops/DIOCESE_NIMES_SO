@@ -107,3 +107,13 @@ export const fieldSuperAdminOrModerateur: FieldAccess = ({ req: { user } }) => {
   const u = user as MaybeUser
   return isSuperAdmin(u) || isModerateur(u)
 }
+
+/**
+ * fieldAccess : super-admin OU l'utilisateur lui-même.
+ * Typiquement pour `jobTitle` sur le profil public.
+ */
+export const fieldSelfOrSuperAdmin: FieldAccess = ({ req: { user }, id }) => {
+  if (!user) return false
+  if (isSuperAdmin(user)) return true
+  return id !== undefined && String(id) === String(user.id)
+}

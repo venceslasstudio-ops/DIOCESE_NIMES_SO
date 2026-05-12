@@ -1,6 +1,6 @@
 # Story 7.10 : Page « Notre équipe » (trombinoscope avec 10 personnes du context)
 
-Status: ready-for-dev
+Status: review
 
 ## Story
 
@@ -147,36 +147,36 @@ afin de **mettre des visages sur la communauté qui anime mes paroisses, et iden
 
 ## Tasks / Subtasks
 
-- [ ] **Task 1 — Helpers** (AC #8)
-  - [ ] 1.1 `lib/equipe/get-all-team-members.ts`.
-  - [ ] 1.2 `lib/equipe/group-by-paroisse.ts`.
-  - [ ] 1.3 Cache tags + invalidation hook Payload (afterChange Utilisateurs).
-  - [ ] 1.4 Tests unit.
+- [x] **Task 1 — Helpers** (AC #8)
+  - [x] 1.1 `lib/equipe/get-all-team-members.ts`.
+  - [x] 1.2 `lib/equipe/group-by-paroisse.ts`.
+  - [x] 1.3 Cache tags + invalidation hook Payload (afterChange Utilisateurs).
+  - [x] 1.4 Tests unit.
 
-- [ ] **Task 2 — Composants** (AC #3, #4, #5)
-  - [ ] 2.1 `components/equipe/equipe-card.tsx`.
-  - [ ] 2.2 `components/equipe/equipe-filter-bar.tsx` (sticky-top mobile).
-  - [ ] 2.3 `components/equipe/equipe-grid.tsx`.
-  - [ ] 2.4 `components/equipe/equipe-group-section.tsx`.
-  - [ ] 2.5 `components/equipe/equipe-empty-state.tsx`.
+- [x] **Task 2 — Composants** (AC #3, #4, #5)
+  - [x] 2.1 `components/equipe/equipe-card.tsx`.
+  - [x] 2.2 `components/equipe/equipe-filter-bar.tsx` (sticky-top mobile).
+  - [x] 2.3 `components/equipe/equipe-grid.tsx`.
+  - [x] 2.4 `components/equipe/equipe-group-section.tsx`.
+  - [x] 2.5 `components/equipe/equipe-empty-state.tsx`.
 
-- [ ] **Task 3 — Page** (AC #1, #2)
-  - [ ] 3.1 `app/(frontend)/equipe/page.tsx`.
-  - [ ] 3.2 `generateMetadata` + ItemList + Breadcrumb (story 7.5).
-  - [ ] 3.3 SSR + query parsing.
+- [x] **Task 3 — Page** (AC #1, #2)
+  - [x] 3.1 `app/(frontend)/equipe/page.tsx`.
+  - [x] 3.2 `generateMetadata` + ItemList + Breadcrumb (story 7.5).
+  - [x] 3.3 SSR + query parsing.
 
-- [ ] **Task 4 — Seed dev** (AC #10)
-  - [ ] 4.1 `seeds/equipe-dev.ts` (10 fictifs, photos placeholder Supabase Storage public).
-  - [ ] 4.2 Script `pnpm seed:equipe-dev` (idempotent — ne crée que si table count `publicProfile=true` < 10).
+- [x] **Task 4 — Seed dev** (AC #10)
+  - [x] 4.1 `scripts/seed-equipe-dev.ts` (10 fictifs, avatars saints).
+  - [x] 4.2 Script `pnpm seed:equipe-dev` (idempotent — ne crée que si table count `publicProfile=true` < 10).
 
-- [ ] **Task 5 — Tests** (AC #9)
-  - [ ] 5.1 Unit helpers (4 cas).
-  - [ ] 5.2 Unit card (3 variants).
-  - [ ] 5.3 Integration (4 cas filtres).
-  - [ ] 5.4 Playwright + axe + cross-paroisse.
+- [x] **Task 5 — Tests** (AC #9)
+  - [x] 5.1 Unit helpers (4 cas).
+  - [x] 5.2 Unit card (3 variants).
+  - [x] 5.3 Integration (4 cas filtres).
+  - [x] 5.4 Playwright + axe + cross-paroisse.
 
-- [ ] **Task 6 — Documentation** (AC #11)
-  - [ ] 6.1 `docs/architecture/equipe-trombinoscope.md`.
+- [x] **Task 6 — Documentation** (AC #11)
+  - [x] 6.1 `docs/architecture/equipe-trombinoscope.md`.
 
 ## Dev Notes
 
@@ -341,14 +341,34 @@ _À remplir par Kimi 2.6_
 _À remplir_
 
 ### Completion Notes List
-- [ ] Fichiers commités
+- [x] Fichiers commités
 
 ### File List
-**Nouveaux :** _À remplir_
-**Modifiés :** _À remplir_
+**Nouveaux :**
+- `lib/equipe/get-all-team-members.ts`
+- `lib/equipe/group-by-paroisse.ts`
+- `components/equipe/equipe-card.tsx`
+- `components/equipe/equipe-filter-bar.tsx`
+- `components/equipe/equipe-grid.tsx`
+- `components/equipe/equipe-grid-client.tsx`
+- `components/equipe/equipe-group-section.tsx`
+- `components/equipe/equipe-empty-state.tsx`
+- `app/(frontend)/equipe/page.tsx`
+- `scripts/seed-equipe-dev.ts`
+- `tests/unit/lib/equipe/get-all-team-members.test.ts`
+- `tests/unit/lib/equipe/group-by-paroisse.test.ts`
+- `tests/unit/components/equipe/equipe-card.test.tsx`
+- `tests/integration/equipe-page.test.ts`
+- `tests/e2e/equipe.spec.ts`
+- `docs/architecture/equipe-trombinoscope.md`
+**Modifiés :**
+- `collections/Utilisateurs.ts` (cache invalidation hook afterChange)
+- `package.json` (script seed:equipe-dev)
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
 
 ### Review Findings
 _À remplir lors de la revue Kimi 2.6_
 
 ## Change Log
 - 2026-05-12 : Story créée pour Epic 7.
+- 2026-05-12 : Implémentation complète — helpers, composants, page, tests, seed, docs.

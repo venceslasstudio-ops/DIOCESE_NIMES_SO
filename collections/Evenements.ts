@@ -154,6 +154,8 @@ export const Evenements: CollectionConfig = {
       required: true,
       options: [
         { label: 'Messe', value: 'messe' },
+        { label: 'Messe spéciale', value: 'messe-speciale' },
+        { label: 'Annulation messe', value: 'annulation-messe' },
         { label: 'Catéchèse', value: 'catechese' },
         { label: 'Réunion', value: 'reunion' },
         { label: 'Kermesse', value: 'kermesse' },

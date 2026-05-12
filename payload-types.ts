@@ -213,6 +213,35 @@ export interface Utilisateur {
    */
   paroissesContrib?: (number | Paroisse)[] | null
   bio?: string | null
+  /**
+   * Si activé, le profil est visible sur /equipe/[slug]. Les prêtres sont activés par défaut (seed).
+   */
+  publicProfile?: boolean | null
+  /**
+   * Ex. « Curé de Bethléem », « Responsable catéchèse EAP NDE ».
+   */
+  jobTitle?: string | null
+  /**
+   * Généré automatiquement à la première activation du profil public. Verrouillé.
+   */
+  slug?: string | null
+  /**
+   * Pour le tri sur le trombinoscope (/equipe).
+   */
+  ordreAffichage?: number | null
+  categoriePastorale?: ('pretre' | 'diacre' | 'religieux' | 'eap' | 'laic') | null
+  /**
+   * Biographie visible sur le profil public. HTML léger autorisé (même sanitize que Bio).
+   */
+  bioPublique?: string | null
+  /**
+   * Optionnel. Affiché discrètement sur le profil public.
+   */
+  dateOrdination?: string | null
+  /**
+   * Si vide, utilise la paroisse principale + paroissesContrib comme fallback.
+   */
+  paroissesAffichagePublic?: (number | Paroisse)[] | null
   champsCustom?:
     | {
         [k: string]: unknown
@@ -749,6 +778,8 @@ export interface Evenement {
   inscriptionActive?: boolean | null
   categorie:
     | 'messe'
+    | 'messe-speciale'
+    | 'annulation-messe'
     | 'catechese'
     | 'reunion'
     | 'kermesse'
@@ -1608,6 +1639,14 @@ export interface UtilisateursSelect<T extends boolean = true> {
   role?: T
   paroissesContrib?: T
   bio?: T
+  publicProfile?: T
+  jobTitle?: T
+  slug?: T
+  ordreAffichage?: T
+  categoriePastorale?: T
+  bioPublique?: T
+  dateOrdination?: T
+  paroissesAffichagePublic?: T
   champsCustom?: T
   verifie?: T
   pushSubscription?: T

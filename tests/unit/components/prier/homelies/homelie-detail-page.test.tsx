@@ -1,5 +1,5 @@
 import type { Homelie } from '../../../../../payload-types'
-import { expect, test, describe, vi } from 'vitest'
+import { beforeAll, expect, test, describe, vi } from 'vitest'
 import { generateMetadata } from '../../../../../app/(frontend)/prier/homelies/[slug]/page'
 import * as homeliesApi from '../../../../../lib/feed/homelies'
 
@@ -8,6 +8,13 @@ vi.mock('../../../../../lib/feed/homelies', () => ({
 }))
 
 describe('HomelieDetailPage SEO Metadata', () => {
+  beforeAll(() => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://nimes-sud-ouest.catholique.fr')
+    vi.stubEnv('DATABASE_URL', 'postgresql://test:test@localhost/test')
+    vi.stubEnv('PAYLOAD_SECRET', 'test-secret-32-chars-minimum-ok!')
+    vi.stubEnv('SUPABASE_URL', 'https://test.supabase.co')
+    vi.stubEnv('SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test_key')
+  })
   test('génère le bon titre et la bonne description', async () => {
     vi.mocked(homeliesApi.getHomelieBySlug).mockResolvedValue({
       id: 1,

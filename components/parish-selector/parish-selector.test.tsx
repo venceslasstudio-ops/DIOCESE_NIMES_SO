@@ -36,6 +36,7 @@ const ls: Storage = window.localStorage
 // React doit être importé pour le runtime JSX classique utilisé par esbuild/vitest ici.
 void React
 
+import { usePathname } from 'next/navigation'
 import type { Paroisse } from '../../payload-types'
 import { ParishProvider, PARISH_STORAGE_KEY } from '../../lib/parish-context'
 import { ParishSelector } from './parish-selector'
@@ -100,6 +101,7 @@ function renderWith({
 
 describe('<ParishSelector />', () => {
   beforeEach(() => {
+    vi.mocked(usePathname).mockReturnValue('/communaute')
     try {
       ls.removeItem(PARISH_STORAGE_KEY)
     } catch {

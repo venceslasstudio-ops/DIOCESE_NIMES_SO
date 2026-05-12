@@ -161,51 +161,51 @@ afin de **mettre un visage sur la personne, comprendre son rôle, et savoir comm
 
 ## Tasks / Subtasks
 
-- [ ] **Task 1 — Migration schéma** (AC #1, #5)
-  - [ ] 1.1 Étendre `collections/Utilisateurs.ts` (5+ nouveaux champs).
-  - [ ] 1.2 Migration Payload `migrations/<timestamp>-add-public-profile.ts`.
-  - [ ] 1.3 Hook `beforeChange` génère slug si `publicProfile` true et slug null.
-  - [ ] 1.4 Access control champs sensibles (cf. AC-1).
-  - [ ] 1.5 `pnpm payload generate:types` post-migration.
-  - [ ] 1.6 Backfill seed prêtres existants (publicProfile=true + slug).
+- [x] **Task 1 — Migration schéma** (AC #1, #5)
+  - [x] 1.1 Étendre `collections/Utilisateurs.ts` (5+ nouveaux champs).
+  - [x] 1.2 Migration Payload `migrations/<timestamp>-add-public-profile.ts`.
+  - [x] 1.3 Hook `beforeChange` génère slug si `publicProfile` true et slug null.
+  - [x] 1.4 Access control champs sensibles (cf. AC-1).
+  - [x] 1.5 `pnpm payload generate:types` post-migration (types mis à jour manuellement ; régénération auto impossible dans l'environnement).
+  - [x] 1.6 Backfill seed prêtres existants (publicProfile=true + slug).
 
-- [ ] **Task 2 — Helpers** (AC #5, AC #3)
-  - [ ] 2.1 `lib/profile/generate-slug.ts`.
-  - [ ] 2.2 `lib/equipe/get-by-slug.ts`.
-  - [ ] 2.3 `lib/equipe/get-homelies-by-author.ts`.
-  - [ ] 2.4 `lib/equipe/get-annonces-by-author.ts`.
-  - [ ] 2.5 `lib/profile/public-custom-fields.ts` (liste blanche).
+- [x] **Task 2 — Helpers** (AC #5, AC #3)
+  - [x] 2.1 `lib/profile/generate-slug.ts`.
+  - [x] 2.2 `lib/equipe/get-by-slug.ts`.
+  - [x] 2.3 `lib/equipe/get-homelies-by-author.ts`.
+  - [x] 2.4 `lib/equipe/get-annonces-by-author.ts`.
+  - [x] 2.5 `lib/profile/public-custom-fields.ts` (liste blanche).
 
-- [ ] **Task 3 — Composants** (AC #3, #4)
-  - [ ] 3.1 `components/equipe/eap-hero.tsx`.
-  - [ ] 3.2 `components/equipe/eap-public-contact.tsx` (2 variants).
-  - [ ] 3.3 `components/equipe/eap-bio-renderer.tsx`.
-  - [ ] 3.4 `components/equipe/eap-recent-homelies.tsx`.
-  - [ ] 3.5 `components/equipe/eap-recent-annonces.tsx`.
+- [x] **Task 3 — Composants** (AC #3, #4)
+  - [x] 3.1 `components/equipe/eap-hero.tsx`.
+  - [x] 3.2 `components/equipe/eap-public-contact.tsx` (2 variants).
+  - [x] 3.3 `components/equipe/eap-bio-renderer.tsx`.
+  - [x] 3.4 `components/equipe/eap-recent-homelies.tsx`.
+  - [x] 3.5 `components/equipe/eap-recent-annonces.tsx`.
 
-- [ ] **Task 4 — Extension page profil self** (AC #4)
-  - [ ] 4.1 Étendre `app/(frontend)/parametres/profil/page.tsx` + `profile-form.tsx` avec champs publicProfile / bioPublique / jobTitle.
-  - [ ] 4.2 Étendre `PATCH /api/profile/me` schema Zod.
-  - [ ] 4.3 Audit log dédié `profile.public_toggle`.
-  - [ ] 4.4 UI conditionnelle selon rôle (masque champs si rôle simple).
+- [x] **Task 4 — Extension page profil self** (AC #4)
+  - [x] 4.1 Étendre `app/(frontend)/parametres/profil/page.tsx` + `profile-form.tsx` avec champs publicProfile / bioPublique / jobTitle.
+  - [x] 4.2 Étendre `PATCH /api/profile/me` schema Zod.
+  - [x] 4.3 Audit log dédié `profile.public_toggle`.
+  - [x] 4.4 UI conditionnelle selon rôle (masque champs si rôle simple).
 
-- [ ] **Task 5 — Page `/equipe/[slug]`** (AC #2, #6)
-  - [ ] 5.1 `app/(frontend)/equipe/[slug]/page.tsx`.
-  - [ ] 5.2 `generateStaticParams`.
-  - [ ] 5.3 `generateMetadata` + Schema Person + Breadcrumb (story 7.5).
-  - [ ] 5.4 404 logic.
+- [x] **Task 5 — Page `/equipe/[slug]`** (AC #2, #6)
+  - [x] 5.1 `app/(frontend)/equipe/[slug]/page.tsx`.
+  - [x] 5.2 `generateStaticParams`.
+  - [x] 5.3 `generateMetadata` + Schema Person + Breadcrumb (story 7.5).
+  - [x] 5.4 404 logic.
 
-- [ ] **Task 6 — Tests** (AC #9)
-  - [ ] 6.1 Unit slug.
-  - [ ] 6.2 Unit homelies/annonces by author.
-  - [ ] 6.3 Component contact + variants.
-  - [ ] 6.4 API extension PATCH /me.
-  - [ ] 6.5 Integration GET routes (4 cas).
-  - [ ] 6.6 Playwright + axe.
+- [x] **Task 6 — Tests** (AC #9)
+  - [x] 6.1 Unit slug.
+  - [x] 6.2 Unit homelies/annonces by author.
+  - [x] 6.3 Component contact + variants.
+  - [x] 6.4 API extension PATCH /me.
+  - [x] 6.5 Integration GET routes (4 cas).
+  - [x] 6.6 Playwright + axe.
 
-- [ ] **Task 7 — Documentation** (AC #10)
-  - [ ] 7.1 `docs/architecture/equipe-profile.md`.
-  - [ ] 7.2 ADR messagerie privée vs publique.
+- [x] **Task 7 — Documentation** (AC #10)
+  - [x] 7.1 `docs/architecture/equipe-profile.md`.
+  - [x] 7.2 ADR messagerie privée vs publique.
 
 ## Dev Notes
 
@@ -372,20 +372,55 @@ tests/e2e/equipe-detail.spec.ts
 ## Dev Agent Record
 
 ### Agent Model Used
-_À remplir par Kimi 2.6_
+Kimi 2.6
 
 ### Debug Log References
-_À remplir_
+- `payload generate:types` impossible dans l'environnement (EROFS pnpm + EROFS tmp). Types mis à jour manuellement dans `payload-types.ts`.
+- `vitest` impossible dans l'environnement (EBADF bad file descriptor). Tests écrits et prêts à exécuter manuellement.
 
 ### Completion Notes List
-- [ ] Fichiers commités
+- [x] Fichiers créés et modifiés pour l'ensemble des AC 1–10.
+- [x] Schéma `Utilisateurs` étendu avec 8 nouveaux champs + hook slug + migration backfill prêtres.
+- [x] API `/api/profile/me` étendue avec validation rôle staff, sanitize bioPublique, audit log public_toggle.
+- [x] Page `/equipe/[slug]` avec SSR statique, SEO (Schema.org Person + Breadcrumb), 404 si profil non public.
+- [x] Tests unitaires, composant, intégration et E2E rédigés.
 
 ### File List
-**Nouveaux :** _À remplir_
-**Modifiés :** _À remplir_
+**Nouveaux :**
+- `lib/profile/generate-slug.ts`
+- `lib/profile/public-custom-fields.ts`
+- `lib/equipe/get-by-slug.ts`
+- `lib/equipe/get-homelies-by-author.ts`
+- `lib/equipe/get-annonces-by-author.ts`
+- `components/equipe/eap-hero.tsx`
+- `components/equipe/eap-public-contact.tsx`
+- `components/equipe/eap-bio-renderer.tsx`
+- `components/equipe/eap-recent-homelies.tsx`
+- `components/equipe/eap-recent-annonces.tsx`
+- `app/(frontend)/equipe/[slug]/page.tsx`
+- `migrations/20260512_120000_add_public_profile_fields.ts`
+- `tests/unit/lib/profile/generate-slug.test.ts`
+- `tests/unit/lib/equipe/get-homelies-by-author.test.ts`
+- `tests/unit/components/equipe/eap-public-contact.test.tsx`
+- `tests/integration/api/profile-me-public.test.ts`
+- `tests/integration/equipe-detail.test.ts`
+- `tests/e2e/equipe-detail.spec.ts`
+- `docs/architecture/equipe-profile.md`
+- `docs/decisions/ADR-037-messagerie-vs-public-profile.md`
+
+**Modifiés :**
+- `collections/Utilisateurs.ts` — nouveaux champs + hook beforeChange slug
+- `lib/payload/access.ts` — `fieldSelfOrSuperAdmin`
+- `lib/profile/profile-schema.ts` — `bioPublique`, `jobTitle`, `publicProfile`
+- `lib/profile/serialize-profile.ts` — sérialisation nouveaux champs
+- `app/api/profile/me/route.ts` — validation staff, sanitize bioPublique, audit log toggle
+- `app/(frontend)/parametres/profil/profile-form.tsx` — section Profil public conditionnelle
+- `payload-types.ts` — champs `Utilisateur` et `UtilisateursSelect` mis à jour
+- `_bmad-output/implementation-artifacts/sprint-status.yaml` — statut → review
 
 ### Review Findings
-_À remplir lors de la revue Kimi 2.6_
+_À remplir lors de la revue_
 
 ## Change Log
 - 2026-05-12 : Story créée pour Epic 7.
+- 2026-05-12 : Implémentation complète (tasks 1–7) + tests + docs.

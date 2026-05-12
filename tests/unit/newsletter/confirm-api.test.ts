@@ -1,8 +1,7 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { type NextRequest } from 'next/server'
 
-const BASE_DATE = new Date('2026-05-11T10:00:00.000Z')
+const BASE_DATE = new Date(Date.now() - 6 * 3600 * 1000) // 6h ago, within 24h window
 const VALID_TOKEN = '12345678901234567890abcd' // will be replaced by makeConfirmToken
 
 vi.mock('@/lib/env', () => ({
@@ -60,7 +59,9 @@ describe('GET /api/newsletter/confirm', () => {
 
   it('redirige vers deja-inscrit si status confirmed', async () => {
     mockFind.mockResolvedValue({
-      docs: [{ id: 1, email: 'c@test.com', status: 'confirmed', subscribedAt: BASE_DATE.toISOString() }],
+      docs: [
+        { id: 1, email: 'c@test.com', status: 'confirmed', subscribedAt: BASE_DATE.toISOString() },
+      ],
     })
     const { GET } = await import('@/app/api/newsletter/confirm/route')
     const req = makeConfirmRequest('anytoken', 'c@test.com')
@@ -73,7 +74,14 @@ describe('GET /api/newsletter/confirm', () => {
     const oldDate = new Date(Date.now() - 25 * 3600 * 1000)
     const token = makeConfirmToken('expired@test.com', oldDate)
     mockFind.mockResolvedValue({
-      docs: [{ id: 2, email: 'expired@test.com', status: 'pending_confirmation', subscribedAt: oldDate.toISOString() }],
+      docs: [
+        {
+          id: 2,
+          email: 'expired@test.com',
+          status: 'pending_confirmation',
+          subscribedAt: oldDate.toISOString(),
+        },
+      ],
     })
     const { GET } = await import('@/app/api/newsletter/confirm/route')
     const req = makeConfirmRequest(token, 'expired@test.com')
@@ -85,21 +93,37 @@ describe('GET /api/newsletter/confirm', () => {
   it('confirme et redirige vers confirmation-reussie avec un token valide', async () => {
     const token = makeConfirmToken('valid@test.com', BASE_DATE)
     mockFind.mockResolvedValue({
-      docs: [{ id: 3, email: 'valid@test.com', status: 'pending_confirmation', subscribedAt: BASE_DATE.toISOString() }],
+      docs: [
+        {
+          id: 3,
+          email: 'valid@test.com',
+          status: 'pending_confirmation',
+          subscribedAt: BASE_DATE.toISOString(),
+        },
+      ],
     })
     const { GET } = await import('@/app/api/newsletter/confirm/route')
     const req = makeConfirmRequest(token, 'valid@test.com')
     const res = await GET(req)
     expect(res.status).toBe(307)
     expect(res.headers.get('location')).toContain('/newsletter/confirmation-reussie')
-    expect(mockUpdate).toHaveBeenCalledWith(expect.objectContaining({
-      data: expect.objectContaining({ status: 'confirmed' }),
-    }))
+    expect(mockUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ status: 'confirmed' }),
+      }),
+    )
   })
 
   it('redirige vers lien-invalide si token invalide', async () => {
     mockFind.mockResolvedValue({
-      docs: [{ id: 4, email: 'test@test.com', status: 'pending_confirmation', subscribedAt: BASE_DATE.toISOString() }],
+      docs: [
+        {
+          id: 4,
+          email: 'test@test.com',
+          status: 'pending_confirmation',
+          subscribedAt: BASE_DATE.toISOString(),
+        },
+      ],
     })
     const { GET } = await import('@/app/api/newsletter/confirm/route')
     const req = makeConfirmRequest('wrongtoken12345678901234', 'test@test.com')

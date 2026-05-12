@@ -9,27 +9,25 @@ import { ParishSelector } from '@/components/parish-selector/parish-selector'
 import { VueToggle } from '@/components/communaute/calendrier/vue-toggle'
 import { OfflineBanner } from '@/components/communaute/calendrier/offline-banner'
 import { Suspense } from 'react'
+import { buildPageMetadata } from '@/lib/seo/build-page-metadata'
+import { buildBreadcrumb } from '@/lib/seo/schema/build-breadcrumb'
+import { JsonLd } from '@/components/seo/json-ld'
 
 export const runtime = 'edge'
 export const revalidate = 900 // 15 min
 
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://nimes-sud.catholique.fr'
+
 export function generateMetadata(): Metadata {
-  return {
+  return buildPageMetadata({
     title: 'Calendrier — Paroisses de Nîmes Sud-Ouest',
     description:
       'Consultez le calendrier de notre ensemble paroissial : messes, événements, réunions.',
-    alternates: {
-      canonical: '/communaute/calendrier',
-    },
-    openGraph: {
-      title: 'Calendrier — Paroisses de Nîmes Sud-Ouest',
-      description:
-        'Consultez le calendrier de notre ensemble paroissial : messes, événements, réunions.',
-      url: '/communaute/calendrier',
-      siteName: 'Paroisses de Nîmes Sud-Ouest',
-      type: 'website',
-    },
-  }
+    canonical: '/communaute/calendrier',
+    type: 'website',
+    siteName: 'Paroisses de Nîmes Sud-Ouest',
+    locale: 'fr_FR',
+  })
 }
 
 const paroisseSchema = z
@@ -97,8 +95,15 @@ export default async function CalendrierPage({
     )
   }
 
+  const breadcrumbLd = buildBreadcrumb([
+    { name: 'Accueil', item: APP_URL },
+    { name: 'Communauté', item: `${APP_URL}/communaute` },
+    { name: 'Calendrier', item: `${APP_URL}/communaute/calendrier` },
+  ])
+
   return (
     <>
+      <JsonLd data={breadcrumbLd} />
       <OfflineBanner />
       <div className="container mx-auto max-w-4xl space-y-6 py-8">
         <div>

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import Script from 'next/script'
 
 import { getAnnonceBySlug } from '../../../../lib/annonces/get-annonce'
 import { ShareButton } from '../../../../components/annonces/share-button'
@@ -12,6 +11,10 @@ import { SignalementWrapper } from '../../../../components/moderation/signalemen
 import { AnnonceCard } from '../../../../components/feed/annonce-card'
 import { LexicalContent } from '../../../../components/annonces/lexical-content'
 import type { Annonce, Media, Paroisse } from '../../../../payload-types'
+import { buildPageMetadata } from '../../../../lib/seo/build-page-metadata'
+import { buildArticle } from '../../../../lib/seo/schema/build-article'
+import { buildBreadcrumb } from '../../../../lib/seo/schema/build-breadcrumb'
+import { JsonLd } from '../../../../components/seo/json-ld'
 
 export const revalidate = 3600
 export const dynamicParams = true
@@ -31,34 +34,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const { annonce } = data
-  const titre = annonce.titre
-  const description = annonce.extrait ?? undefined
-
   const photo = typeof annonce.photo !== 'number' ? annonce.photo : null
   const ogImage = photo?.url ?? `${APP_URL}/og/annonce?slug=${encodeURIComponent(slug)}`
 
-  return {
-    title: `${titre} — Paroisses Nîmes Sud-Ouest`,
-    description,
-    alternates: {
-      canonical: `${APP_URL}/annonces/${slug}`,
-    },
-    openGraph: {
-      type: 'article',
-      title: titre,
-      description,
-      url: `${APP_URL}/annonces/${slug}`,
-      publishedTime: annonce.publishedAt ?? undefined,
-      images: [{ url: ogImage, width: 1200, height: 630, alt: titre }],
-      siteName: 'Paroisses Nîmes Sud-Ouest',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: titre,
-      description,
-      images: [ogImage],
-    },
-  }
+  return buildPageMetadata({
+    title: `${annonce.titre} — Paroisses Nîmes Sud-Ouest`,
+    description: annonce.extrait ?? null,
+    canonical: `/annonces/${slug}`,
+    image: ogImage,
+    imageAlt: annonce.titre,
+    type: 'article',
+    publishedAt: annonce.publishedAt ?? null,
+    author: "L'équipe paroissiale",
+    section: annonce.categorie,
+    siteName: 'Paroisses Nîmes Sud-Ouest',
+    locale: 'fr_FR',
+  })
 }
 
 function resolveParoisse(p: Annonce['paroisse']): Paroisse | null {
@@ -95,31 +86,22 @@ export default async function AnnonceDetailPage({ params }: Props) {
   const canonicalUrl = `${APP_URL}/annonces/${slug}`
   const paroisseSlug = paroisse?.slug ?? ''
 
-  // JSON-LD BreadcrumbList
-  const breadcrumbJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Accueil',
-        item: APP_URL,
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Annonces',
-        item: `${APP_URL}/annonces`,
-      },
-      {
-        '@type': 'ListItem',
-        position: 3,
-        name: annonce.titre.length > 60 ? `${annonce.titre.slice(0, 60)}…` : annonce.titre,
-        item: canonicalUrl,
-      },
-    ],
-  }
+  const articleLd = buildArticle({
+    headline: annonce.titre,
+    description: annonce.extrait ?? null,
+    datePublished: annonce.publishedAt ?? annonce.createdAt,
+    dateModified: annonce.updatedAt,
+    author: { name: "L'équipe paroissiale" },
+    publisher: { name: 'Paroisses Nîmes Sud-Ouest', logo: `${APP_URL}/og/default.png` },
+    image: photo?.url ?? null,
+    mainEntityOfPage: canonicalUrl,
+  })
+
+  const breadcrumbLd = buildBreadcrumb([
+    { name: 'Accueil', item: APP_URL },
+    { name: 'Annonces', item: `${APP_URL}/annonces` },
+    { name: annonce.titre, item: canonicalUrl },
+  ])
 
   // Validation lienExterne : https:// only (déjà validé par Payload regex, double-check serveur)
   const lienExterne =
@@ -129,11 +111,8 @@ export default async function AnnonceDetailPage({ params }: Props) {
 
   return (
     <>
-      <Script
-        id="breadcrumb-jsonld"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <JsonLd data={articleLd} />
+      <JsonLd data={breadcrumbLd} />
 
       <div className="mx-auto max-w-3xl px-4 py-6">
         {/* Breadcrumb */}

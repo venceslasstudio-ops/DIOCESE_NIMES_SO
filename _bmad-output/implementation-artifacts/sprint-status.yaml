@@ -1,5 +1,5 @@
 # generated: 2026-05-07
-# last_updated: '2026-05-11 (epic-5 retro + story 5-A)'
+# last_updated: '2026-05-12 (story 7-7 review)'
 # project: DIOCESE_NIMES_SO_PLATEFORME
 # project_key: NOKEY
 # tracking_system: file-system
@@ -24,7 +24,7 @@
 #   - done: Retrospective has been completed
 
 generated: 2026-05-07
-last_updated: '2026-05-12 (Epic 7 — 10 stories rédigées en mode ready-for-dev)'
+last_updated: '2026-05-13 (story 7-2 done)'
 project: DIOCESE_NIMES_SO_PLATEFORME
 project_key: NOKEY
 tracking_system: file-system
@@ -150,16 +150,16 @@ development_status:
   # EPIC 7 : Accueil, Onboarding, SEO & Démarches
   # ─────────────────────────────────────────────────────────────
   epic-7: ready-for-dev
-  7-1-home-orchestrated-selector-feed-mixed: ready-for-dev
-  7-2-next-mass-countdown-special-detection: ready-for-dev
-  7-3-onboarding-pwa-4-screens-skippable: ready-for-dev
-  7-4-sitemap-xml-robots-txt: ready-for-dev
-  7-5-schema-org-og-twitter-cards: ready-for-dev
-  7-6-seo-pages-per-paroisse: ready-for-dev
-  7-7-demarches-catholiques-hub: ready-for-dev
-  7-8-demarches-detail-pages-cta: ready-for-dev
-  7-9-pretres-eap-public-profiles-bio: ready-for-dev
-  7-10-equipe-trombinoscope-page: ready-for-dev
+  7-1-home-orchestrated-selector-feed-mixed: done
+  7-2-next-mass-countdown-special-detection: done
+  7-3-onboarding-pwa-4-screens-skippable: done
+  7-4-sitemap-xml-robots-txt: done
+  7-5-schema-org-og-twitter-cards: review
+  7-6-seo-pages-per-paroisse: review
+  7-7-demarches-catholiques-hub: review
+  7-8-demarches-detail-pages-cta: review
+  7-9-pretres-eap-public-profiles-bio: review
+  7-10-equipe-trombinoscope-page: review
   epic-7-retrospective: optional
 
   # ─────────────────────────────────────────────────────────────

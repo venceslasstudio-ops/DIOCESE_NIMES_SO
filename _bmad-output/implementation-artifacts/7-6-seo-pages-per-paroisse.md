@@ -1,6 +1,6 @@
 # Story 7.6 : Pages SEO par paroisse (`/paroisses/[slug]`) avec contenu unique + adresse + horaires
 
-Status: ready-for-dev
+Status: review
 
 ## Story
 
@@ -355,20 +355,46 @@ tests/e2e/paroisses-detail.spec.ts
 ## Dev Agent Record
 
 ### Agent Model Used
-_À remplir par Kimi 2.6_
+Claude Sonnet 4
 
 ### Debug Log References
-_À remplir_
+N/A — pas de blocage majeur
 
 ### Completion Notes List
-- [ ] Fichiers commités
+- [x] Task 1 — Helpers data (3 helpers + unit tests)
+- [x] Task 2 — Components (7 composants créés)
+- [x] Task 3 — Page réécrite avec generateStaticParams, generateMetadata, Schema.org
+- [x] Task 4 — Tests unit + component + integration + e2e
+- [x] Task 5 — Documentation `docs/architecture/paroisse-page.md`
 
 ### File List
-**Nouveaux :** _À remplir_
-**Modifiés :** _À remplir_
+**Nouveaux :**
+- `lib/paroisses/get-recent-annonces.ts`
+- `lib/paroisses/get-recent-annonces.test.ts`
+- `lib/paroisses/get-upcoming-evenements.ts`
+- `lib/paroisses/get-upcoming-evenements.test.ts`
+- `lib/paroisses/get-eap-for-paroisse.ts`
+- `lib/paroisses/get-eap-for-paroisse.test.ts`
+- `components/paroisses/parish-hero.tsx`
+- `components/paroisses/horaires-table.tsx`
+- `components/paroisses/horaires-table.test.tsx`
+- `components/paroisses/static-map.tsx`
+- `components/paroisses/static-map.test.tsx`
+- `components/paroisses/eap-preview.tsx`
+- `components/paroisses/demarches-cta.tsx`
+- `components/paroisses/lexical-description.tsx`
+- `components/cms/lexical-renderer.tsx`
+- `tests/integration/paroisses-page.test.ts`
+- `tests/e2e/paroisses-detail.spec.ts`
+- `docs/architecture/paroisse-page.md`
+
+**Modifiés :**
+- `app/(frontend)/paroisses/[slug]/page.tsx` (réécriture complète)
+- `_bmad-output/implementation-artifacts/sprint-status.yaml`
 
 ### Review Findings
 _À remplir lors de la revue Kimi 2.6_
 
 ## Change Log
 - 2026-05-12 : Story créée pour Epic 7.
+- 2026-05-12 : Implémentation complète — helpers, composants, page, tests, docs.

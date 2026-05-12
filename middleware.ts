@@ -14,6 +14,22 @@ const PROTECTED_PREFIXES = [
   '/onboarding',
 ]
 
+// Chemins exemptés du redirect onboarding (CGU non acceptées)
+const ONBOARDING_EXEMPT = [
+  '/onboarding',
+  '/connexion',
+  '/auth',
+  '/legal',
+  '/api',
+  '/admin',
+  '/_next',
+  '/icons',
+  '/favicon.ico',
+  '/manifest.json',
+  '/sw.js',
+  '/offline',
+]
+
 const REQUEST_ID_HEADER = 'x-request-id'
 
 // Chemins exclus du mode maintenance (admin + health + api interne)
@@ -144,6 +160,32 @@ export async function middleware(request: NextRequest) {
       home.pathname = '/'
       home.searchParams.set('error', 'forbidden')
       return NextResponse.redirect(home)
+    }
+  }
+
+  // Onboarding guard : utilisateur connecté sans CGU/Confidentialité acceptées
+  // → redirect onboarding. On se fie aux flags app_metadata du JWT (best-effort)
+  // car le middleware Edge ne peut pas charger Payload. La page /onboarding fait
+  // la vérification canonique côté serveur.
+  if (user) {
+    const meta = user.app_metadata as {
+      cguAccepted?: boolean
+      confAccepted?: boolean
+    } | null
+    const cguOk = meta?.cguAccepted ?? true
+    const confOk = meta?.confAccepted ?? true
+    const needsOnboardingRedirect = !cguOk || !confOk
+
+    const isExempt = ONBOARDING_EXEMPT.some((p) => pathname === p || pathname.startsWith(p + '/'))
+
+    if (needsOnboardingRedirect && !isExempt) {
+      const onboardUrl = request.nextUrl.clone()
+      onboardUrl.pathname = '/onboarding'
+      onboardUrl.search = ''
+      if (pathname !== '/') {
+        onboardUrl.searchParams.set('next', pathname)
+      }
+      return NextResponse.redirect(onboardUrl)
     }
   }
 

@@ -96,3 +96,51 @@ sequenceDiagram
     DB-->>P: Media record
     P-->>Admin: Média créé — URL disponible
 ```
+
+## Home page sources (story 7.1)
+
+La page `/` est un **Server Component** dynamique qui orchestre 5 sources en parallèle.
+
+```mermaid
+sequenceDiagram
+    participant U as Navigateur
+    participant W as Cloudflare Worker
+    participant Page as app/(frontend)/page.tsx
+    participant Auth as getCurrentUser
+    participant Paroisses as getAllParoisses
+    participant Settings as getSetting
+    participant Branding as getBranding
+    participant Feed as getHomeFeed
+    participant Intention as getIntentionDuJour
+    participant DB as Supabase PostgreSQL
+
+    U->>W: GET /?paroisse=bethleem
+    W->>Page: Render (force-dynamic)
+    Page->>Auth: Supabase session + Payload utilisateur
+    Page->>Paroisses: unstable_cache tag 'paroisses'
+    Page->>Settings: unstable_cache tag 'settings'
+    Page->>Branding: unstable_cache tag 'branding'
+    Auth-->>Page: user | null
+    Paroisses-->>Page: Paroisse[]
+    Settings-->>Page: defaultParish
+    Branding-->>Page: appName, ogDefaultImageUrl
+
+    Page->>Feed: paroisseSlug + type
+    Page->>Intention: —
+    Feed->>DB: 3× SELECT (annonces, événements, homélies)
+    Intention->>DB: SELECT intentions-priere (random approved)
+    Feed-->>Page: 12 items merged + cursor
+    Intention-->>Page: Intention du jour
+
+    Page-->>W: HTML + RSC payload
+    W-->>U: Response
+```
+
+**Cache & invalidation** :
+
+- `getAllParoisses()` : tag `paroisses` — invalidé par `afterChange` Paroisses.
+- `getSetting()` / `getBranding()` : tags `settings` / `branding` — invalidés par leurs hooks respectifs.
+- Feed : sous-requêtes cachées avec tags `annonces:published`, `evenements:upcoming`, `homelies:recent`.
+- Intention : pas de cache global (déjà géré par story 3.9).
+
+**Politique de dégradation** : si une source échoue, `logger.warn('home.fetch_fail')` + fallback `null` ou `[]`. La page rend toujours.

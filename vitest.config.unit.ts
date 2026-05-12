@@ -44,6 +44,7 @@ export default defineConfig({
       include: [
         'lib/**/*.ts',
         'lib/**/*.tsx',
+        'lib/seo/**/*.ts',
         'collections/VieParoisse.ts',
         'hooks/validateVieParoisse.ts',
         'collections/Annonces.ts',
@@ -122,6 +123,7 @@ export default defineConfig({
         'hooks/validateStatutTransition.ts': { lines: 90, functions: 90, branches: 90 },
         'lib/audit/log-transition.ts': { lines: 90, functions: 90, branches: 90 },
         'components/annonces/reactions-section.tsx': { lines: 85, functions: 85, branches: 85 },
+        'lib/seo/**': { lines: 90, functions: 90, branches: 90 },
         // components/** threshold: 60% — activé en story 2+ avec tests composants
         // 'components/**': { lines: 60, functions: 60, branches: 60 },
       },

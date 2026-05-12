@@ -59,6 +59,7 @@ const envSchema = z.object({
     .positive()
     .default(100 * 1024 * 1024),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  NEXT_PUBLIC_ENVIRONMENT: z.enum(['development', 'staging', 'production']).default('development'),
   // ─── Resend (email transactionnel + newsletter) ──────────
   RESEND_API_KEY: z.string().min(1).optional(),
   // Plan Resend actif — détermine la limite d'envoi quotidienne.

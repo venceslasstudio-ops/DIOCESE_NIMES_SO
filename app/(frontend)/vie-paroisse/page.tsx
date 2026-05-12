@@ -10,6 +10,8 @@ import {
   type VieParoisseItem,
 } from '../../../lib/vie-paroisse/get-vie-paroisse'
 import { getNomAffiche } from '../../../lib/vie-paroisse/nom-affiche'
+import { buildPageMetadata } from '../../../lib/seo/build-page-metadata'
+import { stringifyJsonLd } from '../../../lib/seo/stringify-json-ld'
 
 const typeSchema = z.enum(['deces', 'mariage', 'bapteme']).optional()
 const paroisseSchema = z
@@ -24,7 +26,14 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   const params = await searchParams
   const hasFilter = Boolean(params.type ?? params.paroisse)
   return {
-    title: 'Vie de la Paroisse — Nîmes Sud-Ouest',
+    ...buildPageMetadata({
+      title: 'Vie de la Paroisse — Nîmes Sud-Ouest',
+      description: 'Décès, mariages et baptêmes de nos paroisses.',
+      canonical: '/vie-paroisse',
+      type: 'website',
+      siteName: 'Paroisses Nîmes Sud-Ouest',
+      locale: 'fr_FR',
+    }),
     robots: hasFilter ? 'noindex, follow' : 'index, follow',
   }
 }
@@ -54,7 +63,7 @@ export default async function VieParoissePage({ searchParams }: PageProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }}
       />
 
       <section className="mx-auto max-w-3xl px-4 py-8">

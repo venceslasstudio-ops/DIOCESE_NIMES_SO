@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
-import Script from 'next/script'
 
 import { getGroupeBySlug } from '../../../../../lib/groupes/get-groupe'
 import { getCurrentUser } from '../../../../../lib/auth/getCurrentUser'
@@ -10,6 +9,9 @@ import { LexicalContent } from '../../../../../components/annonces/lexical-conte
 import { getPayload } from '../../../../../lib/payload/getPayloadHMR'
 import { RejoindreButton } from '../../../../../components/communaute/groupes/rejoindre-button'
 import type { Groupe, Media, Paroisse } from '../../../../../payload-types'
+import { buildPageMetadata } from '../../../../../lib/seo/build-page-metadata'
+import { buildBreadcrumb } from '../../../../../lib/seo/schema/build-breadcrumb'
+import { JsonLd } from '../../../../../components/seo/json-ld'
 
 export const revalidate = 3600
 export const dynamicParams = true
@@ -66,23 +68,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const paroisse = resolveParoisse(groupe.paroisse)
   const image = resolveMedia(groupe.image)
-  const ogImage = image?.url ?? `${APP_URL}/og/default.png`
+  const ogImage = image?.url ?? null
 
-  return {
+  return buildPageMetadata({
     title: `${groupe.nom} — Groupes & Mouvements`,
     description: `Découvrez ${groupe.nom}, un groupe de la paroisse ${paroisse?.nom ?? 'de Nîmes Sud-Ouest'}.`,
-    alternates: {
-      canonical: `${APP_URL}/communaute/groupes/${slug}`,
-    },
-    openGraph: {
-      type: 'article',
-      title: groupe.nom,
-      description: `Groupe ${CATEGORIE_LABELS[groupe.categorieGroupe] ?? groupe.categorieGroupe} de la paroisse ${paroisse?.nom ?? ''}.`,
-      url: `${APP_URL}/communaute/groupes/${slug}`,
-      images: [{ url: ogImage, width: 1200, height: 630, alt: groupe.nom }],
-      siteName: 'Paroisses Nîmes Sud-Ouest',
-    },
-  }
+    canonical: `/communaute/groupes/${slug}`,
+    image: ogImage,
+    imageAlt: groupe.nom,
+    type: 'article',
+    siteName: 'Paroisses Nîmes Sud-Ouest',
+    locale: 'fr_FR',
+  })
 }
 
 export default async function GroupeDetailPage({ params }: Props) {
@@ -103,44 +100,16 @@ export default async function GroupeDetailPage({ params }: Props) {
   const hasEmail = !!groupe.responsable.email
   const canonicalUrl = `${APP_URL}/communaute/groupes/${slug}`
 
-  const breadcrumbJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Accueil',
-        item: APP_URL,
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Communauté',
-        item: `${APP_URL}/communaute`,
-      },
-      {
-        '@type': 'ListItem',
-        position: 3,
-        name: 'Groupes & Mouvements',
-        item: `${APP_URL}/communaute/groupes`,
-      },
-      {
-        '@type': 'ListItem',
-        position: 4,
-        name: groupe.nom.length > 60 ? `${groupe.nom.slice(0, 60)}…` : groupe.nom,
-        item: canonicalUrl,
-      },
-    ],
-  }
+  const breadcrumbLd = buildBreadcrumb([
+    { name: 'Accueil', item: APP_URL },
+    { name: 'Communauté', item: `${APP_URL}/communaute` },
+    { name: 'Groupes & Mouvements', item: `${APP_URL}/communaute/groupes` },
+    { name: groupe.nom, item: canonicalUrl },
+  ])
 
   return (
     <>
-      <Script
-        id="breadcrumb-jsonld"
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <JsonLd data={breadcrumbLd} />
 
       <div className="mx-auto max-w-3xl px-4 py-6">
         {/* Breadcrumb */}
