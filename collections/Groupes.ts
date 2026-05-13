@@ -5,6 +5,7 @@ import { groupeCreate, groupeDelete, groupeRead, groupeUpdate } from '../lib/pay
 import { groupeFeatures } from '../lib/payload/lexical-features'
 import { autoSlugGroupe } from '../hooks/autoSlugGroupe'
 import { validateParoisseContrib } from '../hooks/validateParoisseContrib'
+import { searchIndexAfterChange, searchIndexAfterDelete } from '../hooks/search/index-after-change'
 import {
   makeRevalidateAfterChange,
   makeRevalidateAfterDelete,
@@ -33,12 +34,14 @@ export const Groupes: CollectionConfig = {
     beforeValidate: [autoSlugGroupe],
     beforeChange: [validateParoisseContrib],
     afterChange: [
+      searchIndexAfterChange,
       makeRevalidateAfterChange({
         kind: 'groupes',
         globalTags: ['sitemap:groupes'],
       }),
     ],
     afterDelete: [
+      searchIndexAfterDelete,
       makeRevalidateAfterDelete({
         kind: 'groupes',
         globalTags: ['sitemap:groupes'],

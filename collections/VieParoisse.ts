@@ -17,6 +17,7 @@ import {
 import { notifyVieParoissePublished } from '../hooks/notifyVieParoissePublished'
 import { validateParoisseContrib } from '../hooks/validateParoisseContrib'
 import { generateSlugVieParoisse, validateVieParoisse } from '../hooks/validateVieParoisse'
+import { feuilleHookVieParoisse } from '../hooks/feuille/vie-paroisse-after-change'
 
 type UserArg = Parameters<typeof isSuperAdmin>[0]
 
@@ -100,7 +101,7 @@ export const VieParoisse: CollectionConfig = {
   hooks: {
     beforeValidate: [generateSlugVieParoisse],
     beforeChange: [validateParoisseContrib, validateVieParoisse],
-    afterChange: [notifyVieParoissePublished],
+    afterChange: [feuilleHookVieParoisse, notifyVieParoissePublished],
     afterRead: [
       ({ doc, req }) => {
         interface DocShape {

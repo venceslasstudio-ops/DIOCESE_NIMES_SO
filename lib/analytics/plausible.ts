@@ -30,6 +30,9 @@ export const PlausibleGoal = {
   InscriptionEvenement: 'Inscription événement',
   DonClicked: 'Don clicked',
   NewsletterOptIn: 'Newsletter opt-in',
+  VoiceSearchTriggered: 'Voice Search Triggered',
+  VoiceSearchCompleted: 'Voice Search Completed',
+  VoiceSearchError: 'Voice Search Error',
 } as const
 
 export type PlausibleGoalName = (typeof PlausibleGoal)[keyof typeof PlausibleGoal]

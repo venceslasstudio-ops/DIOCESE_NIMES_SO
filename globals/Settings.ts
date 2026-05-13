@@ -119,6 +119,32 @@ export const Settings: GlobalConfig = {
       },
     },
     {
+      name: 'wpSyncEnabled',
+      type: 'checkbox',
+      label: 'Activer la synchronisation WordPress',
+      defaultValue: false,
+      admin: {
+        description:
+          'Désactivé par défaut (kill switch). Activez après coordination avec le diocèse et configuration des credentials WP.',
+      },
+    },
+    {
+      name: 'wpAuthMode',
+      type: 'select',
+      label: "Mode d'authentification WordPress",
+      defaultValue: 'application-password',
+      admin: {
+        description:
+          'Application Password (recommandé WP 5.6+), JWT (plugin tiers), ou Basic (dev uniquement).',
+        condition: (data) => data.wpSyncEnabled === true,
+      },
+      options: [
+        { label: 'Application Password (recommandé)', value: 'application-password' },
+        { label: 'JWT (plugin JWT Authentication)', value: 'jwt' },
+        { label: 'Basic (dev uniquement)', value: 'basic' },
+      ],
+    },
+    {
       name: 'enableMaintenance',
       type: 'checkbox',
       label: 'Activer le mode maintenance',

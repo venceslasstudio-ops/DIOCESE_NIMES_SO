@@ -1,7 +1,7 @@
 /**
  * @vitest-environment node
  */
-/* eslint-disable @typescript-eslint/require-await, @typescript-eslint/dot-notation, @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/dot-notation */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextRequest } from 'next/server'
 

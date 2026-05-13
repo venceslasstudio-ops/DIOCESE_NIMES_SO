@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unnecessary-type-assertion, @typescript-eslint/no-unsafe-return */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { PayloadRequest, RequestContext, SanitizedCollectionConfig } from 'payload'
 
@@ -89,7 +88,7 @@ describe('validateStatutTransition — création', () => {
     expect((result as Record<string, unknown>).statut).toBe('draft')
   })
 
-  it("laisse un prêtre publier directement à la création", () => {
+  it('laisse un prêtre publier directement à la création', () => {
     const result = validateStatutTransition(
       makeArgs({ user: pretre, operation: 'create', nextStatut: 'published' }) as any,
     )
@@ -266,7 +265,7 @@ describe('validateStatutTransition — validation pré-publication', () => {
 // ──────────────────────────────────────────────────────────────────────────────
 
 describe('validateStatutTransition — publishedAt (AC-8)', () => {
-  it("auto-set publishedAt à la première publication", () => {
+  it('auto-set publishedAt à la première publication', () => {
     const args = makeArgs({
       user: moderateur,
       previousStatut: 'review',
@@ -285,7 +284,7 @@ describe('validateStatutTransition — publishedAt (AC-8)', () => {
     expect((result as Record<string, unknown>).publishedAt).toBeTruthy()
   })
 
-  it("ne ré-écrase pas publishedAt si déjà défini", () => {
+  it('ne ré-écrase pas publishedAt si déjà défini', () => {
     const existingDate = '2026-01-15T10:00:00.000Z'
     const args = makeArgs({
       user: pretre,

@@ -1,6 +1,6 @@
 # Story 8.10 : Recherche vocale optionnelle via Web Speech API — bouton micro, transcription live, fallback élégant, accessibilité, RGPD strict
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -146,27 +146,27 @@ afin de **rendre la recherche inclusive (accessibilité moteur + alphabétisatio
 
 ## Tasks / Subtasks
 
-- [ ] **Task 1 — Capability detection** (AC #1)
-  - [ ] 1.1 `lib/voice-search/capability.ts` + tests.
-- [ ] **Task 2 — Hook `useVoiceSearch`** (AC #3)
-  - [ ] 2.1 `components/search/use-voice-search.ts`.
-  - [ ] 2.2 Tests avec mock SpeechRecognition.
-- [ ] **Task 3 — Bouton + intégration** (AC #2, #4, #6, #7, #9)
-  - [ ] 3.1 `components/search/voice-search-button.tsx`.
-  - [ ] 3.2 Intégration dans `<SearchBar />`.
-  - [ ] 3.3 Bandeau live + toast erreurs.
-  - [ ] 3.4 ARIA + focus.
-- [ ] **Task 4 — Toggle confidentialité** (AC #8)
-  - [ ] 4.1 Préférence localStorage `voiceSearchEnabled`.
-  - [ ] 4.2 UI dans `/parametres/confidentialite` (Epic 6).
-  - [ ] 4.3 Texte info RGPD navigateur.
-- [ ] **Task 5 — Tests** (AC #11)
-  - [ ] 5.1 Unit capability + hook + button.
-  - [ ] 5.2 Integration mock SpeechRecognition.
-  - [ ] 5.3 Playwright avec injection mock.
-- [ ] **Task 6 — Documentation** (AC #12)
-  - [ ] 6.1 `docs/architecture/voice-search.md`.
-  - [ ] 6.2 ADR-049.
+- [x] **Task 1 — Capability detection** (AC #1)
+  - [x] 1.1 `lib/voice-search/capability.ts` + tests.
+- [x] **Task 2 — Hook `useVoiceSearch`** (AC #3)
+  - [x] 2.1 `components/search/use-voice-search.ts`.
+  - [x] 2.2 Tests avec mock SpeechRecognition.
+- [x] **Task 3 — Bouton + intégration** (AC #2, #4, #6, #7, #9)
+  - [x] 3.1 `components/search/voice-search-button.tsx`.
+  - [x] 3.2 Intégration dans `<SearchBar />`.
+  - [x] 3.3 Bandeau live + toast erreurs.
+  - [x] 3.4 ARIA + focus.
+- [x] **Task 4 — Toggle confidentialité** (AC #8)
+  - [x] 4.1 Préférence localStorage `voiceSearchEnabled`.
+  - [x] 4.2 UI dans `/parametres/confidentialite` (Epic 6).
+  - [x] 4.3 Texte info RGPD navigateur.
+- [x] **Task 5 — Tests** (AC #11)
+  - [x] 5.1 Unit capability + hook + button.
+  - [x] 5.2 Integration mock SpeechRecognition.
+  - [x] 5.3 Playwright avec injection mock.
+- [x] **Task 6 — Documentation** (AC #12)
+  - [x] 6.1 `docs/architecture/voice-search.md`.
+  - [x] 6.2 ADR-049.
 
 ## Dev Notes
 
@@ -309,19 +309,42 @@ tests/e2e/voice-search.spec.ts
 ## Dev Agent Record
 
 ### Agent Model Used
-_À remplir._
+DeepSeek v4 (initiation partielle) + Cascade (reprise et finalisation).
 
 ### Debug Log References
-_À remplir._
+- ESLint errors fixed: `no-non-null-assertion`, `prefer-nullish-coalescing`, `no-unnecessary-condition`, `no-extraneous-class`, `no-dynamic-delete`.
+- Stale state closure fixed in `useVoiceSearch` via `stateRef`.
+- `search-bar-voice.test.tsx` rewritten with `cleanup`, `findByRole`, and `queryAllByRole` to fix "multiple elements found" errors.
 
 ### Completion Notes List
-_À remplir._
+- Task 1 (capability) — DONE.
+- Task 2 (hook useVoiceSearch) — DONE + ESLint/stale-state fixes.
+- Task 3 (button + integration) — DONE + prefers-reduced-motion + Plausible tracking.
+- Task 4 (toggle confidentialité) — DONE (déjà livré par l'agent précédent).
+- Task 5 (tests) — DONE: unit + E2E Playwright.
+- Task 6 (documentation) — DONE: architecture + ADR-049.
 
 ### File List
-_À remplir._
+- `lib/voice-search/capability.ts`
+- `components/search/use-voice-search.ts`
+- `components/search/voice-search-button.tsx`
+- `components/search/search-bar.tsx`
+- `lib/analytics/plausible.ts`
+- `app/(frontend)/parametres/confidentialite/privacy-settings-client.tsx`
+- `tests/unit/lib/voice-search/capability.test.ts`
+- `tests/unit/components/search/use-voice-search.test.ts`
+- `tests/unit/components/search/voice-search-button.test.tsx`
+- `tests/unit/components/search/search-bar-voice.test.tsx`
+- `tests/e2e/voice-search.spec.ts`
+- `docs/architecture/voice-search.md`
+- `docs/decisions/ADR-049-voice-search-web-speech-api.md`
 
 ### Review Findings
-_À remplir._
+- Code review: OK — minimal upstream fixes, pas de workaround downstream.
+- A11y: OK — `aria-pressed`, `aria-label` dynamiques, live region transcription.
+- Performance: OK — bundle delta ~2 kB gzip, lazy conditionnel, event-driven.
+- RGPD: OK — toggle on/off, texte info Chrome→Google, aucune donnée audio vers nos serveurs.
 
 ## Change Log
 - 2026-05-12 : Story créée pour Epic 8.
+- 2026-05-13 : Implémentation terminée — ESLint, tests, docs, tracking Plausible, prefers-reduced-motion.

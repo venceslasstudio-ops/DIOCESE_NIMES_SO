@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { checkBadwordsIntention } from '@/hooks/checkBadwordsIntention'
 
@@ -27,10 +26,10 @@ describe('checkBadwordsIntention', () => {
 
   it('should return data unmodified if global badword list is inactive', async () => {
     mockReq.payload.findGlobal.mockResolvedValueOnce({ actif: false, mots: [{ mot: 'merde' }] })
-    
+
     const data = { texte: 'Ceci est de la merde.', statut: 'approved' }
     const result = await checkBadwordsIntention({ data, req: mockReq } as any)
-    
+
     expect(result.statut).toBe('approved')
     expect(result.flaggedForModeration).toBeUndefined()
   })
@@ -38,7 +37,7 @@ describe('checkBadwordsIntention', () => {
   it('should flag the intention and set status to pending if badword is found', async () => {
     const data = { texte: 'Ceci est de la merde.', statut: 'approved' }
     const result = await checkBadwordsIntention({ data, req: mockReq } as any)
-    
+
     expect(result.statut).toBe('pending')
     expect(result.flaggedForModeration).toBe(true)
   })
@@ -46,7 +45,7 @@ describe('checkBadwordsIntention', () => {
   it('should not flag if the text is clean', async () => {
     const data = { texte: 'Une belle prière pour la paix.', statut: 'approved' }
     const result = await checkBadwordsIntention({ data, req: mockReq } as any)
-    
+
     expect(result.statut).toBe('approved')
     expect(result.flaggedForModeration).toBeUndefined()
   })
@@ -55,9 +54,9 @@ describe('checkBadwordsIntention', () => {
     // Generate text > 5000 chars
     const longText = 'a'.repeat(5001)
     const data = { texte: longText, statut: 'approved' }
-    
+
     const result = await checkBadwordsIntention({ data, req: mockReq } as any)
-    
+
     // Fallback to manual verification
     expect(result.statut).toBe('pending')
     expect(result.flaggedForModeration).toBe(true)

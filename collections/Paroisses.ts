@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { ValidationError } from 'payload'
 import { revalidatePath, revalidateTag } from 'next/cache'
 
+import { feuilleHookParoisses } from '../hooks/feuille/paroisses-after-change'
 import { isContributeur, isSuperAdmin, paroissesContribSlugs } from '../lib/payload/access'
 import { HorairesSchema } from '../lib/validation/horaires'
 
@@ -100,6 +101,7 @@ export const Paroisses: CollectionConfig = {
       },
     ],
     afterChange: [
+      feuilleHookParoisses,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ({ doc }: { doc: any }) => {
         // Hors contexte Next (CLI seed, scripts), revalidate* throw —

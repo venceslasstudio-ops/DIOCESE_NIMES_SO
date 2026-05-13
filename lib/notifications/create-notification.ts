@@ -3,7 +3,7 @@ import 'server-only'
 import type { BasePayload } from 'payload'
 
 import { logger } from '@/lib/logger'
-import type { Notification, Utilisateur } from '@/payload-types'
+import type { Notification } from '@/payload-types'
 import { shouldNotify } from './should-notify'
 import type { NotificationType as PrefsNotificationType } from './notif-prefs-schema'
 
@@ -99,10 +99,9 @@ export async function createNotification(
       limit: 1,
       depth: 0,
     })
-    const user = docs[0] as Utilisateur | undefined
+    const user = docs[0]
     if (user) {
-      const paroisseSlug =
-        input.meta?.paroisseSlug as string | undefined
+      const paroisseSlug = input.meta?.paroisseSlug as string | undefined
       const canNotify = shouldNotify(user, {
         type: prefsType,
         channel: 'inApp',
@@ -165,9 +164,11 @@ export async function upsertOrIncrementNotification(
   const groupKey = input.groupKey ?? computeGroupKey(input.type, input.meta)
 
   // Cherche une notif non-lue récente avec le même groupKey
-  const { docs: existing } = await (payload as unknown as {
-    find: (args: unknown) => Promise<{ docs: Notification[] }>
-  }).find({
+  const { docs: existing } = await (
+    payload as unknown as {
+      find: (args: unknown) => Promise<{ docs: Notification[] }>
+    }
+  ).find({
     collection: 'notifications',
     where: {
       and: [
@@ -183,14 +184,17 @@ export async function upsertOrIncrementNotification(
 
   const cur = existing[0]
   if (cur !== undefined) {
-    const currentMeta = (cur.meta && typeof cur.meta === 'object' && !Array.isArray(cur.meta))
-      ? cur.meta as Record<string, unknown>
-      : {}
+    const currentMeta =
+      cur.meta && typeof cur.meta === 'object' && !Array.isArray(cur.meta)
+        ? (cur.meta as Record<string, unknown>)
+        : {}
     const groupCount = ((currentMeta.groupCount as number | undefined) ?? 1) + 1
 
-    await (payload as unknown as {
-      update: (args: unknown) => Promise<unknown>
-    }).update({
+    await (
+      payload as unknown as {
+        update: (args: unknown) => Promise<unknown>
+      }
+    ).update({
       collection: 'notifications',
       id: cur.id,
       data: { meta: { ...currentMeta, groupCount } },

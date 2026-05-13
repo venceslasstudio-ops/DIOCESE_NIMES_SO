@@ -1,7 +1,7 @@
 /**
  * @vitest-environment node
  */
-/* eslint-disable @typescript-eslint/require-await, @typescript-eslint/no-unsafe-assignment */
+
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 // ─── Mocks ─────────────────────────────────────────────────────────────────
@@ -87,7 +87,10 @@ describe('POST /api/webhook/resend — digest delivery tracking', () => {
 
   it('updates digest delivery status to delivered', async () => {
     mockFind.mockResolvedValueOnce({ docs: [DELIVERY] })
-    const req = makeSignedRequest({ type: 'email.delivered', data: { email_id: 'msg-abc', to: ['u@test.com'] } })
+    const req = makeSignedRequest({
+      type: 'email.delivered',
+      data: { email_id: 'msg-abc', to: ['u@test.com'] },
+    })
     await POST(req)
     expect(mockUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -99,7 +102,10 @@ describe('POST /api/webhook/resend — digest delivery tracking', () => {
 
   it('updates digest delivery status to opened', async () => {
     mockFind.mockResolvedValueOnce({ docs: [DELIVERY] })
-    const req = makeSignedRequest({ type: 'email.opened', data: { email_id: 'msg-abc', to: ['u@test.com'] } })
+    const req = makeSignedRequest({
+      type: 'email.opened',
+      data: { email_id: 'msg-abc', to: ['u@test.com'] },
+    })
     await POST(req)
     expect(mockUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -112,7 +118,10 @@ describe('POST /api/webhook/resend — digest delivery tracking', () => {
   it('updates digest delivery status to bounced and checks bounce count', async () => {
     mockFind.mockResolvedValueOnce({ docs: [DELIVERY] })
     mockCount.mockResolvedValue({ totalDocs: 1 }) // Only 1 bounce → no disable
-    const req = makeSignedRequest({ type: 'email.bounced', data: { email_id: 'msg-abc', to: ['u@test.com'] } })
+    const req = makeSignedRequest({
+      type: 'email.bounced',
+      data: { email_id: 'msg-abc', to: ['u@test.com'] },
+    })
     await POST(req)
     expect(mockUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -129,7 +138,10 @@ describe('POST /api/webhook/resend — digest delivery tracking', () => {
   it('disables user digest on 2nd bounce within 30 days', async () => {
     mockFind.mockResolvedValueOnce({ docs: [DELIVERY] })
     mockCount.mockResolvedValue({ totalDocs: 2 }) // 2 bounces → disable
-    const req = makeSignedRequest({ type: 'email.bounced', data: { email_id: 'msg-abc', to: ['u@test.com'] } })
+    const req = makeSignedRequest({
+      type: 'email.bounced',
+      data: { email_id: 'msg-abc', to: ['u@test.com'] },
+    })
     await POST(req)
     expect(mockUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -142,7 +154,10 @@ describe('POST /api/webhook/resend — digest delivery tracking', () => {
 
   it('disables user immediately on complained event', async () => {
     mockFind.mockResolvedValueOnce({ docs: [DELIVERY] })
-    const req = makeSignedRequest({ type: 'email.complained', data: { email_id: 'msg-abc', to: ['u@test.com'] } })
+    const req = makeSignedRequest({
+      type: 'email.complained',
+      data: { email_id: 'msg-abc', to: ['u@test.com'] },
+    })
     await POST(req)
     expect(mockUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -157,7 +172,10 @@ describe('POST /api/webhook/resend — digest delivery tracking', () => {
     mockFind
       .mockResolvedValueOnce({ docs: [] }) // no digest delivery
       .mockResolvedValueOnce({ docs: [{ id: 20, status: 'confirmed' }] }) // newsletter subscriber
-    const req = makeSignedRequest({ type: 'email.bounced', data: { email_id: 'msg-xyz', to: ['sub@test.com'] } })
+    const req = makeSignedRequest({
+      type: 'email.bounced',
+      data: { email_id: 'msg-xyz', to: ['sub@test.com'] },
+    })
     await POST(req)
     expect(mockUpdate).toHaveBeenCalledWith(
       expect.objectContaining({ collection: 'newsletter-subscribers' }),

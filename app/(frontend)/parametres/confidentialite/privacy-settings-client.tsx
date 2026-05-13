@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 
 import type { PrivacyPrefs } from '@/lib/privacy/privacy-schema'
+import { isSpeechRecognitionSupported } from '@/lib/voice-search/capability'
 import {
   Eye,
   Lock,
@@ -14,6 +15,7 @@ import {
   ShieldCheck,
   ChevronRight,
   X,
+  Mic,
 } from 'lucide-react'
 
 interface BlockedItem {
@@ -189,6 +191,68 @@ function Avatar({
   return (
     <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-primary)]/10 text-sm font-medium text-[var(--color-primary)]">
       {name.charAt(0).toUpperCase()}
+    </div>
+  )
+}
+
+function VoiceSearchToggle() {
+  const [enabled, setEnabled] = useState(() => {
+    if (typeof window === 'undefined') return true
+    const stored = localStorage.getItem('voiceSearchEnabled')
+    return stored === null ? true : stored === 'true'
+  })
+  const [supported, setSupported] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    setSupported(isSpeechRecognitionSupported())
+  }, [])
+
+  const handleToggle = useCallback(() => {
+    if (!supported) return
+    const next = !enabled
+    setEnabled(next)
+    try {
+      localStorage.setItem('voiceSearchEnabled', String(next))
+    } catch {
+      /* ignore */
+    }
+  }, [enabled, supported])
+
+  const disabled = supported === false
+
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={disabled ? false : enabled}
+        aria-disabled={disabled}
+        aria-label={
+          disabled
+            ? 'Recherche vocale indisponible dans ce navigateur'
+            : 'Activer la recherche vocale'
+        }
+        onClick={handleToggle}
+        disabled={disabled}
+        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+          disabled
+            ? 'cursor-not-allowed bg-[var(--color-text-primary)]/10'
+            : enabled
+              ? 'bg-[var(--color-primary)]'
+              : 'bg-[var(--color-text-primary)]/20'
+        }`}
+      >
+        <span
+          className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+            !disabled && enabled ? 'translate-x-6' : 'translate-x-1'
+          }`}
+        />
+      </button>
+      {disabled ? (
+        <p className="max-w-[220px] text-right text-[11px] leading-tight text-[var(--color-text-primary)]/60">
+          Non disponible dans Firefox. Utilisez Chrome ou Safari pour la dictée.
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -659,6 +723,41 @@ export function PrivacySettingsClient({
               aria-disabled="true"
               className="h-5 w-5 accent-[var(--color-primary)]"
             />
+          </div>
+        </div>
+      </section>
+
+      {/* Section 6b : Recherche vocale */}
+      <section aria-labelledby="voice-search-heading">
+        <h2
+          id="voice-search-heading"
+          className="mb-3 flex items-center gap-2 text-lg font-semibold text-[var(--color-text-primary)]"
+        >
+          <Mic size={20} aria-hidden="true" />
+          Recherche vocale
+        </h2>
+        <div className="space-y-3">
+          <div className="flex items-center justify-between rounded-xl border border-[var(--color-border)]/20 bg-[var(--color-surface)]/30 p-4">
+            <div>
+              <p className="text-sm font-medium text-[var(--color-text-primary)]">
+                Activer la recherche vocale
+              </p>
+              <p className="text-xs text-[var(--color-text-primary)]/60">
+                Un bouton micro apparaîtra dans la barre de recherche.
+              </p>
+            </div>
+            <VoiceSearchToggle />
+          </div>
+
+          <div className="rounded-xl border border-[var(--color-border)]/20 bg-[var(--color-surface)]/30 p-4">
+            <p className="text-xs leading-relaxed text-[var(--color-text-primary)]/70">
+              La recherche vocale utilise l&apos;API standard de votre navigateur (Web Speech API).
+              Selon le navigateur, l&apos;audio peut être traité localement (Safari, Firefox) ou
+              envoyé temporairement aux serveurs du navigateur pour transcription (Chrome — serveurs
+              Google). Aucune donnée audio n&apos;est envoyée à nos serveurs Paroisse Nîmes
+              Sud-Ouest. Pour désactiver complètement, refusez l&apos;accès au micro ou utilisez
+              Safari/Firefox.
+            </p>
           </div>
         </div>
       </section>

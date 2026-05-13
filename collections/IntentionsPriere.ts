@@ -3,6 +3,7 @@ import sanitizeHtml from 'sanitize-html'
 
 import { checkBadwordsIntention } from '../hooks/checkBadwordsIntention'
 import { notifyIntentionWorkflow } from '../hooks/notifyIntentionWorkflow'
+import { feuilleHookIntentions } from '../hooks/feuille/intentions-priere-after-change'
 import {
   intentionCreate,
   intentionDelete,
@@ -36,7 +37,8 @@ export const IntentionsPriere: CollectionConfig = {
     useAsTitle: 'texte',
     defaultColumns: ['texte', 'statut', 'anonyme', 'prenom', 'createdAt'],
     group: 'Modération',
-    description: 'Intentions de prière soumises par la communauté. Validation requise avant affichage.',
+    description:
+      'Intentions de prière soumises par la communauté. Validation requise avant affichage.',
     listSearchableFields: ['texte', 'prenom'],
   },
   access: {
@@ -48,16 +50,14 @@ export const IntentionsPriere: CollectionConfig = {
   hooks: {
     beforeValidate: [checkBadwordsIntention],
     beforeChange: [sanitizeTexte],
-    afterChange: [notifyIntentionWorkflow],
+    afterChange: [feuilleHookIntentions, notifyIntentionWorkflow],
   },
-  indexes: [
-    { fields: ['statut', 'createdAt'] },
-  ],
+  indexes: [{ fields: ['statut', 'createdAt'] }],
   fields: [
     {
       name: 'texte',
       type: 'textarea',
-      label: 'Texte de l\'intention',
+      label: "Texte de l'intention",
       required: true,
       maxLength: 500,
     },
@@ -80,9 +80,12 @@ export const IntentionsPriere: CollectionConfig = {
         condition: (data) => !data.anonyme,
       },
       // Note: we'll enforce required via a custom validate function if it's not anonyme
-      validate: (val: string | null | undefined, { siblingData }: { siblingData: Record<string, unknown> }) => {
+      validate: (
+        val: string | null | undefined,
+        { siblingData }: { siblingData: Record<string, unknown> },
+      ) => {
         if (!siblingData.anonyme && !val) {
-          return 'Le prénom est requis si l\'intention n\'est pas anonyme.'
+          return "Le prénom est requis si l'intention n'est pas anonyme."
         }
         return true
       },
@@ -106,12 +109,13 @@ export const IntentionsPriere: CollectionConfig = {
     {
       name: 'flaggedForModeration',
       type: 'checkbox',
-      label: 'Signalé par l\'auto-modération',
+      label: "Signalé par l'auto-modération",
       defaultValue: false,
       admin: {
         position: 'sidebar',
         readOnly: true,
-        description: 'Coché automatiquement si des mots inappropriés sont détectés lors de la soumission.',
+        description:
+          'Coché automatiquement si des mots inappropriés sont détectés lors de la soumission.',
       },
     },
   ],

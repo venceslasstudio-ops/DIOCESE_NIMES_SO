@@ -30,3 +30,15 @@ name = "paroisse-nimes-sud-ouest"
 [env.production.vars]
 NODE_ENV = "production"
 NEXT_PUBLIC_SITE_URL = "https://nimes-sud.catholique.fr"
+
+# ─── Crons (story 8.7 + 8.2 + 8.8 + 8.6) ──────────────────────────────────
+[[triggers]]
+crons = [
+  "*/5 * * * *",   # healthcheck search (search-health)
+  "0 2 * * *",     # backup Meilisearch
+  "0 6 * * 1",     # feuille paroissiale — lundi 6h nouvelle semaine
+  "0 3 * * *",     # feuille paroissiale — quotidien 3h fallback
+  "30 3 * * *",    # search coherence drift detection (search-coherence)
+  "0 * * * *",     # wp-sync-retry — hourly retry failed syncs
+  "13 * * * *",    # campagnes donations sync — offset volontaire HH:13
+]

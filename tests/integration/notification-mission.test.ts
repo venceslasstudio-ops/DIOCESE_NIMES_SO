@@ -128,9 +128,8 @@ describe('pushMissionNotification — filtrage des destinataires', () => {
       expect.objectContaining({ endpoint: user.pushSubscription?.endpoint }),
 
       expect.objectContaining({
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         title: expect.stringContaining('mission'),
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+
         body: expect.stringContaining('Mission nettoyage'),
       }),
     )

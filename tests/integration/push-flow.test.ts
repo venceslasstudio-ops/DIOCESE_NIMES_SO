@@ -2,7 +2,6 @@
  * Story 5.1 — Integration : subscribe / unsubscribe flow avec Payload local
  */
 
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-assignment */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { getPayload } from 'payload'
 

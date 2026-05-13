@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-confusing-void-expression, @typescript-eslint/require-await */
+/* eslint-disable @typescript-eslint/no-confusing-void-expression */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
 import { usePushSubscription } from './use-push-subscription'
@@ -61,7 +61,9 @@ describe('usePushSubscription', () => {
     mockGetSubscription.mockResolvedValue(null)
     mockFetch.mockClear()
     mockFetch.mockResolvedValue(undefined)
-    ;(window as unknown as { matchMedia: unknown }).matchMedia = vi.fn().mockReturnValue({ matches: false })
+    ;(window as unknown as { matchMedia: unknown }).matchMedia = vi
+      .fn()
+      .mockReturnValue({ matches: false })
   })
 
   afterEach(() => {
@@ -134,9 +136,7 @@ describe('usePushSubscription', () => {
 
     const subResult = await result.current.subscribe()
     expect(subResult).toEqual({ ok: true })
-    expect(mockSubscribe).toHaveBeenCalledWith(
-      expect.objectContaining({ userVisibleOnly: true }),
-    )
+    expect(mockSubscribe).toHaveBeenCalledWith(expect.objectContaining({ userVisibleOnly: true }))
     await waitFor(() => expect(result.current.status).toBe('subscribed'))
     expect(mockTrackEvent).toHaveBeenCalledWith('Push Opt-In', { action: 'subscribe' })
   })
@@ -217,7 +217,9 @@ describe('usePushSubscription', () => {
 
     const subResult = await result.current.subscribe()
     expect(subResult.ok).toBe(false)
-    expect((subResult as { reason: string }).reason).toBe('Service push temporairement indisponible.')
+    expect((subResult as { reason: string }).reason).toBe(
+      'Service push temporairement indisponible.',
+    )
     await waitFor(() => expect(result.current.status).toBe('error'))
   })
 
@@ -276,11 +278,16 @@ describe('usePushSubscription', () => {
   })
 
   it('devrait ignorer la subscription existante si démonté avant résolution', async () => {
-    const resolver = { fn: (_value: unknown) => { /* no-op */ } }
+    const resolver = {
+      fn: (_value: unknown) => {
+        /* no-op */
+      },
+    }
     mockGetSubscription.mockImplementation(
-      () => new Promise((resolve) => {
-        resolver.fn = resolve
-      }),
+      () =>
+        new Promise((resolve) => {
+          resolver.fn = resolve
+        }),
     )
 
     const { unmount } = renderHook(() => usePushSubscription())
@@ -336,7 +343,9 @@ describe('usePushSubscription', () => {
 
     const unsubResult = await result.current.unsubscribe()
     expect(unsubResult.ok).toBe(false)
-    expect((unsubResult as { reason: string }).reason).toBe('Échec de la désinscription côté serveur.')
+    expect((unsubResult as { reason: string }).reason).toBe(
+      'Échec de la désinscription côté serveur.',
+    )
     await waitFor(() => expect(result.current.status).toBe('error'))
   })
 

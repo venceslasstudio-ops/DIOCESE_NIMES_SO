@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-base-to-string */
+/* eslint-disable @typescript-eslint/no-base-to-string */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { PayloadRequest } from 'payload'
 

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { POST } from '@/app/api/moderation/signaler/route'
 import { createServerClient } from '@/lib/supabase/server'
@@ -69,12 +68,10 @@ describe('POST /api/moderation/signaler', () => {
       from: vi.fn().mockReturnValue({
         select: vi.fn().mockReturnValue({
           eq: vi.fn().mockReturnValue({
-            single: vi
-              .fn()
-              .mockResolvedValue({
-                data: { id: 'comment-456', auteur_payload_id: '99' },
-                error: null,
-              }),
+            single: vi.fn().mockResolvedValue({
+              data: { id: 'comment-456', auteur_payload_id: '99' },
+              error: null,
+            }),
           }),
         }),
       }),

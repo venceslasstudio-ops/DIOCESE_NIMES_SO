@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 // Mock send-push
@@ -44,9 +43,24 @@ describe('sendPushWithRetry', () => {
 
   it('3 retries respected (max 4 total calls)', async () => {
     mockSendPush
-      .mockResolvedValueOnce({ ok: false, reason: 'server-error', statusCode: 500, retriable: true })
-      .mockResolvedValueOnce({ ok: false, reason: 'server-error', statusCode: 500, retriable: true })
-      .mockResolvedValueOnce({ ok: false, reason: 'server-error', statusCode: 500, retriable: true })
+      .mockResolvedValueOnce({
+        ok: false,
+        reason: 'server-error',
+        statusCode: 500,
+        retriable: true,
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        reason: 'server-error',
+        statusCode: 500,
+        retriable: true,
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        reason: 'server-error',
+        statusCode: 500,
+        retriable: true,
+      })
       .mockResolvedValueOnce({ ok: true, statusCode: 201 })
 
     const promise = sendPushWithRetry(subscription, payload)
@@ -57,14 +71,30 @@ describe('sendPushWithRetry', () => {
   })
 
   it('retriable: false → 0 retry', async () => {
-    mockSendPush.mockResolvedValue({ ok: false, reason: 'expired', statusCode: 410, retriable: false })
+    mockSendPush.mockResolvedValue({
+      ok: false,
+      reason: 'expired',
+      statusCode: 410,
+      retriable: false,
+    })
     const result = await sendPushWithRetry(subscription, payload)
-    expect(result).toEqual({ ok: false, reason: 'expired', statusCode: 410, retriable: false, retries: 0 })
+    expect(result).toEqual({
+      ok: false,
+      reason: 'expired',
+      statusCode: 410,
+      retriable: false,
+      retries: 0,
+    })
     expect(mockSendPush).toHaveBeenCalledTimes(1)
   })
 
   it('all retries exhausted → return last failure', async () => {
-    mockSendPush.mockResolvedValue({ ok: false, reason: 'server-error', statusCode: 500, retriable: true })
+    mockSendPush.mockResolvedValue({
+      ok: false,
+      reason: 'server-error',
+      statusCode: 500,
+      retriable: true,
+    })
     const promise = sendPushWithRetry(subscription, payload)
     await vi.advanceTimersByTimeAsync(30_000)
     const result = await promise
@@ -75,8 +105,18 @@ describe('sendPushWithRetry', () => {
   it('backoff increases with each retry', async () => {
     const delays: number[] = []
     mockSendPush
-      .mockResolvedValueOnce({ ok: false, reason: 'server-error', statusCode: 500, retriable: true })
-      .mockResolvedValueOnce({ ok: false, reason: 'server-error', statusCode: 500, retriable: true })
+      .mockResolvedValueOnce({
+        ok: false,
+        reason: 'server-error',
+        statusCode: 500,
+        retriable: true,
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        reason: 'server-error',
+        statusCode: 500,
+        retriable: true,
+      })
       .mockResolvedValueOnce({ ok: true, statusCode: 201 })
 
     // Spy on setTimeout to capture delays
@@ -103,7 +143,13 @@ describe('sendPushWithRetry', () => {
   it('respects Retry-After header (clamp max 60s)', async () => {
     const delays: number[] = []
     mockSendPush
-      .mockResolvedValueOnce({ ok: false, reason: 'rate-limited', statusCode: 429, retriable: true, retryAfter: 3 })
+      .mockResolvedValueOnce({
+        ok: false,
+        reason: 'rate-limited',
+        statusCode: 429,
+        retriable: true,
+        retryAfter: 3,
+      })
       .mockResolvedValueOnce({ ok: true, statusCode: 201 })
 
     const origSetTimeout = globalThis.setTimeout

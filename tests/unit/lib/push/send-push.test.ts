@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 // Mock web-push
@@ -65,13 +64,24 @@ describe('sendPush', () => {
   it('429 + Retry-After → reason "rate-limited", retriable: true, retryAfter: 5', async () => {
     mockSendNotification.mockRejectedValue({ statusCode: 429, headers: { 'retry-after': '5' } })
     const result = await sendPush(subscription, payload)
-    expect(result).toEqual({ ok: false, reason: 'rate-limited', statusCode: 429, retriable: true, retryAfter: 5 })
+    expect(result).toEqual({
+      ok: false,
+      reason: 'rate-limited',
+      statusCode: 429,
+      retriable: true,
+      retryAfter: 5,
+    })
   })
 
   it('413 payload too large → { ok: false, reason: "payload-too-large", retriable: false }', async () => {
     mockSendNotification.mockRejectedValue({ statusCode: 413 })
     const result = await sendPush(subscription, payload)
-    expect(result).toEqual({ ok: false, reason: 'payload-too-large', statusCode: 413, retriable: false })
+    expect(result).toEqual({
+      ok: false,
+      reason: 'payload-too-large',
+      statusCode: 413,
+      retriable: false,
+    })
   })
 
   it('500 → { ok: false, reason: "server-error", retriable: true }', async () => {
@@ -124,7 +134,12 @@ describe('sendPush', () => {
 
   it('timeout > 10 s → { ok: false, reason: "network", retriable: true }', async () => {
     vi.useFakeTimers()
-    mockSendNotification.mockImplementation(() => new Promise(() => { /* never resolves */ }))
+    mockSendNotification.mockImplementation(
+      () =>
+        new Promise(() => {
+          /* never resolves */
+        }),
+    )
     const promise = sendPush(subscription, payload)
     await vi.advanceTimersByTimeAsync(11_000)
     const result = await promise

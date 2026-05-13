@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mockSupabaseClient, mockSupabaseUser } from '@/tests/mocks/supabase'
 import { mockPayload, mockPaginatedResult } from '@/tests/mocks/payload'

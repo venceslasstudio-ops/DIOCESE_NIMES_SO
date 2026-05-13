@@ -139,6 +139,32 @@ Exécuter manuellement le `-- DOWN :` commenté dans chaque fichier de migration
 
 ---
 
+## Buckets Supabase Storage
+
+### `feuilles-paroissiales` (story 8.2)
+
+Création manuelle dans le dashboard Supabase :
+
+1. **Storage → Buckets → New bucket**
+   - Name : `feuilles-paroissiales`
+   - Public : **ON** (lecture publique, pas de signed URL)
+   - File size limit : 5 MB
+   - Allowed MIME types : `application/pdf`
+
+2. **Policies** (RLS) :
+   - `Allow public read access` : `SELECT` pour `anon` sur tout le bucket.
+   - `Allow service_role write` : `INSERT`, `UPDATE`, `DELETE` pour `service_role` uniquement.
+
+3. **Vérification** :
+   ```bash
+   curl -I "https://pwkguejpxaiilzdajlkk.supabase.co/storage/v1/object/public/feuilles-paroissiales/feuilles/bethleem/2024-W02.pdf"
+   # Doit retourner 200 (après première génération) ou 404 (avant première génération)
+   ```
+
+> **Ne PAS** rendre le bucket privé + signed URLs : cela casse le cache CDN et complexifie inutilement l'architecture.
+
+---
+
 ## Environnements CI / GitHub Actions
 
 Pour les pipelines CI qui nécessitent la DB :

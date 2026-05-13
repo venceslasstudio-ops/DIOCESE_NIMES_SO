@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/restrict-template-expressions, @typescript-eslint/no-non-null-assertion */
 import { describe, it, expect, vi } from 'vitest'
 
 const mockFind = vi.fn()
@@ -26,14 +25,27 @@ describe('resolveRecipients', () => {
       })
       .mockResolvedValueOnce({
         docs: [
-          { id: 1, pushSubscription: { endpoint: 'a', keys: { p256dh: 'x', auth: 'y' } }, notifPrefs: { annonces: true }, paroisse: { slug: 'bethleem' } },
-          { id: 2, pushSubscription: { endpoint: 'b', keys: { p256dh: 'x', auth: 'y' } }, notifPrefs: { annonces: true }, paroisse: { slug: 'caissargues' } },
+          {
+            id: 1,
+            pushSubscription: { endpoint: 'a', keys: { p256dh: 'x', auth: 'y' } },
+            notifPrefs: { annonces: true },
+            paroisse: { slug: 'bethleem' },
+          },
+          {
+            id: 2,
+            pushSubscription: { endpoint: 'b', keys: { p256dh: 'x', auth: 'y' } },
+            notifPrefs: { annonces: true },
+            paroisse: { slug: 'caissargues' },
+          },
         ],
       })
 
-    await resolveRecipients({ find: mockFind } as unknown as Parameters<typeof resolveRecipients>[0], {
-      paroisseSlugs: ['bethleem'],
-    })
+    await resolveRecipients(
+      { find: mockFind } as unknown as Parameters<typeof resolveRecipients>[0],
+      {
+        paroisseSlugs: ['bethleem'],
+      },
+    )
 
     // Premier appel : lookup paroisses par slug
     expect(mockFind.mock.calls[0]![0]).toMatchObject({
@@ -58,12 +70,25 @@ describe('resolveRecipients', () => {
   it('filtre archived=false par défaut', async () => {
     mockFind.mockResolvedValue({
       docs: [
-        { id: 1, pushSubscription: { endpoint: 'a', keys: { p256dh: 'x', auth: 'y' } }, notifPrefs: { annonces: true }, archived: false },
-        { id: 2, pushSubscription: { endpoint: 'b', keys: { p256dh: 'x', auth: 'y' } }, notifPrefs: { annonces: true }, archived: true },
+        {
+          id: 1,
+          pushSubscription: { endpoint: 'a', keys: { p256dh: 'x', auth: 'y' } },
+          notifPrefs: { annonces: true },
+          archived: false,
+        },
+        {
+          id: 2,
+          pushSubscription: { endpoint: 'b', keys: { p256dh: 'x', auth: 'y' } },
+          notifPrefs: { annonces: true },
+          archived: true,
+        },
       ],
     })
 
-    const result = await resolveRecipients({ find: mockFind } as unknown as Parameters<typeof resolveRecipients>[0], {})
+    const result = await resolveRecipients(
+      { find: mockFind } as unknown as Parameters<typeof resolveRecipients>[0],
+      {},
+    )
     // Both returned by mock, but the where clause includes archived:false
     // In real Payload this would filter; here we just verify the where was passed
     expect(mockFind).toHaveBeenCalledWith(
@@ -79,14 +104,25 @@ describe('resolveRecipients', () => {
   it('filtre par notifPref', async () => {
     mockFind.mockResolvedValue({
       docs: [
-        { id: 1, pushSubscription: { endpoint: 'a', keys: { p256dh: 'x', auth: 'y' } }, notifPrefs: { benevolat: true } },
-        { id: 2, pushSubscription: { endpoint: 'b', keys: { p256dh: 'x', auth: 'y' } }, notifPrefs: { benevolat: false } },
+        {
+          id: 1,
+          pushSubscription: { endpoint: 'a', keys: { p256dh: 'x', auth: 'y' } },
+          notifPrefs: { benevolat: true },
+        },
+        {
+          id: 2,
+          pushSubscription: { endpoint: 'b', keys: { p256dh: 'x', auth: 'y' } },
+          notifPrefs: { benevolat: false },
+        },
       ],
     })
 
-    const result = await resolveRecipients({ find: mockFind } as unknown as Parameters<typeof resolveRecipients>[0], {
-      notifPref: 'benevolat',
-    })
+    const result = await resolveRecipients(
+      { find: mockFind } as unknown as Parameters<typeof resolveRecipients>[0],
+      {
+        notifPref: 'benevolat',
+      },
+    )
 
     expect(result).toHaveLength(1)
     expect(result[0]!.id).toBe(1)
@@ -96,11 +132,18 @@ describe('resolveRecipients', () => {
     mockFind.mockResolvedValue({
       docs: [
         { id: 1, pushSubscription: null, notifPrefs: { annonces: true } },
-        { id: 2, pushSubscription: { endpoint: 'b', keys: { p256dh: 'x', auth: 'y' } }, notifPrefs: { annonces: true } },
+        {
+          id: 2,
+          pushSubscription: { endpoint: 'b', keys: { p256dh: 'x', auth: 'y' } },
+          notifPrefs: { annonces: true },
+        },
       ],
     })
 
-    const result = await resolveRecipients({ find: mockFind } as unknown as Parameters<typeof resolveRecipients>[0], {})
+    const result = await resolveRecipients(
+      { find: mockFind } as unknown as Parameters<typeof resolveRecipients>[0],
+      {},
+    )
 
     expect(result).toHaveLength(1)
     expect(result[0]!.id).toBe(2)
@@ -115,28 +158,35 @@ describe('resolveRecipients', () => {
     mockFind.mockResolvedValue({ docs })
 
     await expect(
-      resolveRecipients({ find: mockFind } as unknown as Parameters<typeof resolveRecipients>[0], {}),
+      resolveRecipients(
+        { find: mockFind } as unknown as Parameters<typeof resolveRecipients>[0],
+        {},
+      ),
     ).rejects.toBeInstanceOf(RecipientLimitExceeded)
   })
 
   it('filtre par userIds ignore paroisseSlugs', async () => {
     mockFind.mockResolvedValue({
       docs: [
-        { id: 42, pushSubscription: { endpoint: 'a', keys: { p256dh: 'x', auth: 'y' } }, notifPrefs: { annonces: true } },
+        {
+          id: 42,
+          pushSubscription: { endpoint: 'a', keys: { p256dh: 'x', auth: 'y' } },
+          notifPrefs: { annonces: true },
+        },
       ],
     })
 
-    await resolveRecipients({ find: mockFind } as unknown as Parameters<typeof resolveRecipients>[0], {
-      userIds: [42],
-      paroisseSlugs: ['bethleem'],
-    })
+    await resolveRecipients(
+      { find: mockFind } as unknown as Parameters<typeof resolveRecipients>[0],
+      {
+        userIds: [42],
+        paroisseSlugs: ['bethleem'],
+      },
+    )
 
     const where = mockFind.mock.calls[0]![0].where as { and: unknown[] }
     expect(where.and).toEqual(
-      expect.arrayContaining([
-        { archived: { equals: false } },
-        { id: { in: [42] } },
-      ]),
+      expect.arrayContaining([{ archived: { equals: false } }, { id: { in: [42] } }]),
     )
   })
 
@@ -186,9 +236,12 @@ describe('resolveRecipients', () => {
       ],
     })
 
-    const result = await resolveRecipients({ find: mockFind } as unknown as Parameters<typeof resolveRecipients>[0], {
-      notifType: 'annonces',
-    })
+    const result = await resolveRecipients(
+      { find: mockFind } as unknown as Parameters<typeof resolveRecipients>[0],
+      {
+        notifType: 'annonces',
+      },
+    )
 
     expect(result).toHaveLength(1)
     expect(result[0]!.id).toBe(1)
@@ -242,10 +295,13 @@ describe('resolveRecipients', () => {
       ],
     })
 
-    const result = await resolveRecipients({ find: mockFind } as unknown as Parameters<typeof resolveRecipients>[0], {
-      paroisseSlugs: ['bethleem'],
-      notifType: 'annonces',
-    })
+    const result = await resolveRecipients(
+      { find: mockFind } as unknown as Parameters<typeof resolveRecipients>[0],
+      {
+        paroisseSlugs: ['bethleem'],
+        notifType: 'annonces',
+      },
+    )
 
     expect(result).toHaveLength(1)
     expect(result[0]!.id).toBe(2)
@@ -280,10 +336,13 @@ describe('resolveRecipients', () => {
     // Force quiet hours by setting now to 23:00 Paris (22:00 UTC in winter)
     // Since isInQuietHours uses Intl.DateTimeFormat, we can't easily mock it.
     // Instead, use respectQuietHours=false to bypass.
-    const resultBypass = await resolveRecipients({ find: mockFind } as unknown as Parameters<typeof resolveRecipients>[0], {
-      notifType: 'annonces',
-      respectQuietHours: false,
-    })
+    const resultBypass = await resolveRecipients(
+      { find: mockFind } as unknown as Parameters<typeof resolveRecipients>[0],
+      {
+        notifType: 'annonces',
+        respectQuietHours: false,
+      },
+    )
 
     expect(resultBypass).toHaveLength(1)
   })

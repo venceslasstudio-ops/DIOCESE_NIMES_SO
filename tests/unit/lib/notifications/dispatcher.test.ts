@@ -180,7 +180,7 @@ describe('dispatch()', () => {
       expect.objectContaining({
         collection: 'annonces',
         id: 1,
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+
         data: expect.objectContaining({ notifDispatchedAt: expect.any(String) }),
         context: { skipNotificationHook: true },
       }),

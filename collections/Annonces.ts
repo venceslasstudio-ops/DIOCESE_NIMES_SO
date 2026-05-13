@@ -18,6 +18,10 @@ import { sanitizeTitre } from '../hooks/sanitizeTitre'
 import { validateParoisseContrib } from '../hooks/validateParoisseContrib'
 import { validateStatutTransition } from '../hooks/validateStatutTransition'
 import { checkBadwordsAnnonce } from '../hooks/checkBadwordsAnnonce'
+import { wpSyncedField } from '../lib/wp-sync/wp-synced-field'
+import { wpSyncAfterChange, wpSyncAfterDelete } from '../hooks/wp-sync/after-change-document'
+import { feuilleHookAnnonces } from '../hooks/feuille/annonces-after-change'
+import { searchIndexAfterChange, searchIndexAfterDelete } from '../hooks/search/index-after-change'
 import {
   makeRevalidateAfterChange,
   makeRevalidateAfterDelete,
@@ -63,7 +67,10 @@ export const Annonces: CollectionConfig = {
     // avec notre signature plus simple. La structure est correcte à l'exécution.
     beforeOperation: [filterDateExpiration as unknown as CollectionBeforeOperationHook],
     afterChange: [
+      wpSyncAfterChange,
+      feuilleHookAnnonces,
       notifyModerationWorkflow,
+      searchIndexAfterChange,
       makeRevalidateAfterChange({
         kind: 'annonces',
         globalTags: ['sitemap:annonces'],
@@ -71,6 +78,8 @@ export const Annonces: CollectionConfig = {
       }),
     ],
     afterDelete: [
+      wpSyncAfterDelete,
+      searchIndexAfterDelete,
       makeRevalidateAfterDelete({
         kind: 'annonces',
         globalTags: ['sitemap:annonces'],
@@ -238,6 +247,17 @@ export const Annonces: CollectionConfig = {
         position: 'sidebar',
         readOnly: true,
         description: 'Assigné automatiquement au créateur.',
+      },
+    },
+    wpSyncedField,
+    {
+      name: 'wpSyncActions',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        components: {
+          Field: '@/components/admin/wp-sync-sidebar-field',
+        },
       },
     },
   ],

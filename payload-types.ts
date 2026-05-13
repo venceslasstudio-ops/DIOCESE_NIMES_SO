@@ -92,6 +92,9 @@ export interface Config {
     'invitation-qr-codes': InvitationQrCode
     'qr-code-usages': QrCodeUsage
     'verification-requests': VerificationRequest
+    'feuilles-paroissiales': FeuillesParoissiale
+    'campagnes-donations-cache': CampagnesDonationsCache
+    'wp-sync-queue': WpSyncQueue
     'payload-kv': PayloadKv
     'payload-locked-documents': PayloadLockedDocument
     'payload-preferences': PayloadPreference
@@ -124,6 +127,11 @@ export interface Config {
     'invitation-qr-codes': InvitationQrCodesSelect<false> | InvitationQrCodesSelect<true>
     'qr-code-usages': QrCodeUsagesSelect<false> | QrCodeUsagesSelect<true>
     'verification-requests': VerificationRequestsSelect<false> | VerificationRequestsSelect<true>
+    'feuilles-paroissiales': FeuillesParoissialesSelect<false> | FeuillesParoissialesSelect<true>
+    'campagnes-donations-cache':
+      | CampagnesDonationsCacheSelect<false>
+      | CampagnesDonationsCacheSelect<true>
+    'wp-sync-queue': WpSyncQueueSelect<false> | WpSyncQueueSelect<true>
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>
     'payload-locked-documents':
       | PayloadLockedDocumentsSelect<false>
@@ -604,6 +612,15 @@ export interface Annonce {
    * Assigné automatiquement au créateur.
    */
   auteur?: (number | null) | Utilisateur
+  wpSynced?: {
+    status?: ('pending' | 'synced' | 'failed' | 'skipped' | 'disabled') | null
+    wpPostId?: string | null
+    wpUrl?: string | null
+    lastAttemptAt?: string | null
+    lastError?: string | null
+    attemptCount?: number | null
+    syncedAt?: string | null
+  }
   updatedAt: string
   createdAt: string
   _status?: ('draft' | 'published') | null
@@ -717,6 +734,15 @@ export interface Homelie {
     }
     [k: string]: unknown
   } | null
+  wpSynced?: {
+    status?: ('pending' | 'synced' | 'failed' | 'skipped' | 'disabled') | null
+    wpPostId?: string | null
+    wpUrl?: string | null
+    lastAttemptAt?: string | null
+    lastError?: string | null
+    attemptCount?: number | null
+    syncedAt?: string | null
+  }
   updatedAt: string
   createdAt: string
 }
@@ -798,8 +824,15 @@ export interface Evenement {
       )
     | null
   image?: (number | null) | Media
-  wpSynced?: boolean | null
-  wpPostId?: number | null
+  wpSynced?: {
+    status?: ('pending' | 'synced' | 'failed' | 'skipped' | 'disabled') | null
+    wpPostId?: string | null
+    wpUrl?: string | null
+    lastAttemptAt?: string | null
+    lastError?: string | null
+    attemptCount?: number | null
+    syncedAt?: string | null
+  }
   statut?: ('draft' | 'published' | 'annule') | null
   updatedAt: string
   createdAt: string
@@ -1460,6 +1493,160 @@ export interface VerificationRequest {
   updatedAt: string
 }
 /**
+ * Registre des feuilles PDF publiées. Régénéré automatiquement via hooks et cron. Pas de création manuelle.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "feuilles-paroissiales".
+ */
+export interface FeuillesParoissiale {
+  id: number
+  paroisseId: number | Paroisse
+  /**
+   * Lundi 00:00 Europe/Paris (format ISO date sans heure)
+   */
+  weekStart: string
+  /**
+   * Ex: 2026-W20. Unique combiné avec paroisseId.
+   */
+  weekIsoLabel: string
+  /**
+   * Clé Supabase Storage (ex: feuilles/bethleem/2026-W20.pdf)
+   */
+  storageKey: string
+  /**
+   * SHA-256 du PDF
+   */
+  contentHash: string
+  byteSize: number
+  generatedAt: string
+  generationDurationMs: number
+  /**
+   * Métadonnées des sections présentes dans la feuille
+   */
+  sections?:
+    | {
+        [k: string]: unknown
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null
+  triggerSource:
+    | 'manual'
+    | 'annonce'
+    | 'evenement'
+    | 'horaire'
+    | 'intention'
+    | 'vie-paroisse'
+    | 'cron-fallback'
+  /**
+   * ID du document ayant déclenché la régénération (optionnel)
+   */
+  triggerDocId?: string | null
+  /**
+   * Incrémenté à chaque régénération de la même semaine
+   */
+  version: number
+  updatedAt: string
+  createdAt: string
+}
+/**
+ * Cache des campagnes de donations synchronisées depuis la source diocésaine. Lecture publique, écriture système uniquement.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "campagnes-donations-cache".
+ */
+export interface CampagnesDonationsCache {
+  id: number
+  /**
+   * Clé naturelle de la source externe.
+   */
+  externalId: string
+  titre: string
+  /**
+   * Slug unique pour référence interne.
+   */
+  slug: string
+  resume: string
+  /**
+   * URL HTTPS vers l'image de la campagne (optionnel).
+   */
+  imageUrl?: string | null
+  /**
+   * Lien externe vers la page officielle de la campagne.
+   */
+  urlOfficielle: string
+  /**
+   * Objectif de collecte en euros.
+   */
+  montantCible?: number | null
+  /**
+   * Montant déjà collecté en euros.
+   */
+  montantCollecte?: number | null
+  dateDebut?: string | null
+  dateFin?: string | null
+  categorie: 'denier' | 'urgence' | 'mission' | 'projet' | 'autre'
+  /**
+   * Ordre de tri (0 = normal, plus haut = prioritaire).
+   */
+  priorite: number
+  statut: 'active' | 'terminee' | 'archivee'
+  lastFetchedAt: string
+  sourceMode: 'api' | 'scraping'
+  /**
+   * Données brutes de la source (debug). Purgé après 30 jours.
+   */
+  rawSnapshot?:
+    | {
+        [k: string]: unknown
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null
+  updatedAt: string
+  createdAt: string
+}
+/**
+ * Historique immuable des tentatives de synchronisation WordPress.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wp-sync-queue".
+ */
+export interface WpSyncQueue {
+  id: number
+  sourceCollection: 'annonces' | 'evenements' | 'homelies'
+  sourceDocId: string
+  attemptNumber: number
+  status: 'success' | 'failure' | 'skipped'
+  httpStatus?: number | null
+  requestPayload?:
+    | {
+        [k: string]: unknown
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null
+  responsePayload?:
+    | {
+        [k: string]: unknown
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null
+  errorMessage?: string | null
+  durationMs: number
+  updatedAt: string
+  createdAt: string
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -1582,6 +1769,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'verification-requests'
         value: number | VerificationRequest
+      } | null)
+    | ({
+        relationTo: 'feuilles-paroissiales'
+        value: number | FeuillesParoissiale
+      } | null)
+    | ({
+        relationTo: 'campagnes-donations-cache'
+        value: number | CampagnesDonationsCache
+      } | null)
+    | ({
+        relationTo: 'wp-sync-queue'
+        value: number | WpSyncQueue
       } | null)
   globalSlug?: string | null
   user: {
@@ -1815,6 +2014,17 @@ export interface AnnoncesSelect<T extends boolean = true> {
   lienExterne?: T
   dateExpiration?: T
   auteur?: T
+  wpSynced?:
+    | T
+    | {
+        status?: T
+        wpPostId?: T
+        wpUrl?: T
+        lastAttemptAt?: T
+        lastError?: T
+        attemptCount?: T
+        syncedAt?: T
+      }
   updatedAt?: T
   createdAt?: T
   _status?: T
@@ -1870,6 +2080,17 @@ export interface HomeliesSelect<T extends boolean = true> {
   date?: T
   audio?: T
   transcript?: T
+  wpSynced?:
+    | T
+    | {
+        status?: T
+        wpPostId?: T
+        wpUrl?: T
+        lastAttemptAt?: T
+        lastError?: T
+        attemptCount?: T
+        syncedAt?: T
+      }
   updatedAt?: T
   createdAt?: T
 }
@@ -1910,8 +2131,17 @@ export interface EvenementsSelect<T extends boolean = true> {
   categorie?: T
   categorieSpeciale?: T
   image?: T
-  wpSynced?: T
-  wpPostId?: T
+  wpSynced?:
+    | T
+    | {
+        status?: T
+        wpPostId?: T
+        wpUrl?: T
+        lastAttemptAt?: T
+        lastError?: T
+        attemptCount?: T
+        syncedAt?: T
+      }
   statut?: T
   updatedAt?: T
   createdAt?: T
@@ -2203,6 +2433,67 @@ export interface VerificationRequestsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "feuilles-paroissiales_select".
+ */
+export interface FeuillesParoissialesSelect<T extends boolean = true> {
+  paroisseId?: T
+  weekStart?: T
+  weekIsoLabel?: T
+  storageKey?: T
+  contentHash?: T
+  byteSize?: T
+  generatedAt?: T
+  generationDurationMs?: T
+  sections?: T
+  triggerSource?: T
+  triggerDocId?: T
+  version?: T
+  updatedAt?: T
+  createdAt?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "campagnes-donations-cache_select".
+ */
+export interface CampagnesDonationsCacheSelect<T extends boolean = true> {
+  externalId?: T
+  titre?: T
+  slug?: T
+  resume?: T
+  imageUrl?: T
+  urlOfficielle?: T
+  montantCible?: T
+  montantCollecte?: T
+  dateDebut?: T
+  dateFin?: T
+  categorie?: T
+  priorite?: T
+  statut?: T
+  lastFetchedAt?: T
+  sourceMode?: T
+  rawSnapshot?: T
+  updatedAt?: T
+  createdAt?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wp-sync-queue_select".
+ */
+export interface WpSyncQueueSelect<T extends boolean = true> {
+  sourceCollection?: T
+  sourceDocId?: T
+  attemptNumber?: T
+  status?: T
+  httpStatus?: T
+  requestPayload?: T
+  responsePayload?: T
+  errorMessage?: T
+  durationMs?: T
+  updatedAt?: T
+  createdAt?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -2280,6 +2571,14 @@ export interface Setting {
    * Si > 0, un digest composé reste en attente_validation pendant N heures puis est auto-validé avant envoi (story 5.7). 0 = pas d’auto-validation.
    */
   digestAutoValidateAfterHours?: number | null
+  /**
+   * Désactivé par défaut (kill switch). Activez après coordination avec le diocèse et configuration des credentials WP.
+   */
+  wpSyncEnabled?: boolean | null
+  /**
+   * Application Password (recommandé WP 5.6+), JWT (plugin tiers), ou Basic (dev uniquement).
+   */
+  wpAuthMode?: ('application-password' | 'jwt' | 'basic') | null
   enableMaintenance?: boolean | null
   maintenanceMessage?: {
     root: {
@@ -2434,6 +2733,8 @@ export interface SettingsSelect<T extends boolean = true> {
   qrInvitationsEnabled?: T
   digestPilotEmails?: T
   digestAutoValidateAfterHours?: T
+  wpSyncEnabled?: T
+  wpAuthMode?: T
   enableMaintenance?: T
   maintenanceMessage?: T
   updatedAt?: T

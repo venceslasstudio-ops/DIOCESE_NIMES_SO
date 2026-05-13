@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 /**
  * Test de concurrence (logique) : N=10 prises simultanées sur une mission à
  * 3 places → exactement 3 succès, 7 rejets.
@@ -26,20 +24,25 @@ vi.mock('next/headers', () => ({
 // Mutex per-missionId pour simuler pg_advisory_xact_lock
 const locks = new Map<number, Promise<void>>()
 vi.mock('@/lib/missions/with-mission-lock', () => ({
-  withMissionLock: vi.fn(async (_payload: unknown, missionId: number, fn: () => Promise<unknown>) => {
-    const previous = locks.get(missionId) ?? Promise.resolve()
-    let release!: () => void
-    const next = new Promise<void>((r) => {
-      release = r
-    })
-    locks.set(missionId, previous.then(() => next))
-    await previous
-    try {
-      return await fn()
-    } finally {
-      release()
-    }
-  }),
+  withMissionLock: vi.fn(
+    async (_payload: unknown, missionId: number, fn: () => Promise<unknown>) => {
+      const previous = locks.get(missionId) ?? Promise.resolve()
+      let release!: () => void
+      const next = new Promise<void>((r) => {
+        release = r
+      })
+      locks.set(
+        missionId,
+        previous.then(() => next),
+      )
+      await previous
+      try {
+        return await fn()
+      } finally {
+        release()
+      }
+    },
+  ),
 }))
 
 import { prendreMission } from '@/app/actions/prendre-mission'

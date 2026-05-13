@@ -68,6 +68,12 @@ const eslintConfig = [
     },
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
+      // Autorise number/boolean/null/undefined dans `${...}` — pattern courant
+      // pour les libellés "Il y a N j", "X items", logs structurés, etc.
+      '@typescript-eslint/restrict-template-expressions': [
+        'error',
+        { allowNumber: true, allowBoolean: true, allowNullish: true },
+      ],
       '@typescript-eslint/consistent-type-imports': [
         'error',
         { prefer: 'type-imports', fixStyle: 'inline-type-imports' },
@@ -81,6 +87,19 @@ const eslintConfig = [
         },
       ],
       'react/jsx-no-leaked-render': ['error', { validStrategies: ['ternary'] }],
+    },
+  },
+
+  // React PDF files — @ts-nocheck requis à cause des conflits de types JSX entre React 19 et @react-pdf/renderer
+  {
+    files: ['lib/feuille-paroissiale/**/*.{ts,tsx}', 'hooks/feuille/**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/ban-ts-comment': 'off',
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/no-unused-vars': 'off',
+      '@typescript-eslint/no-redundant-type-constituents': 'off',
+      '@typescript-eslint/prefer-nullish-coalescing': 'off',
     },
   },
 
@@ -102,6 +121,10 @@ const eslintConfig = [
       '@typescript-eslint/restrict-template-expressions': 'off',
       '@typescript-eslint/no-unnecessary-condition': 'off',
       '@typescript-eslint/no-unnecessary-type-assertion': 'off',
+      '@typescript-eslint/await-thenable': 'off',
+      '@typescript-eslint/restrict-plus-operands': 'off',
+      '@typescript-eslint/unbound-method': 'off',
+      '@typescript-eslint/no-redundant-type-constituents': 'off',
     },
   },
 ]

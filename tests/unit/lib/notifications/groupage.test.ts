@@ -86,7 +86,7 @@ describe('upsertOrIncrementNotification()', () => {
       expect.objectContaining({
         collection: 'notifications',
         id: 100,
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+
         data: { meta: expect.objectContaining({ groupCount: 2 }) },
       }),
     )
@@ -104,7 +104,6 @@ describe('upsertOrIncrementNotification()', () => {
 
     expect(updateFn).toHaveBeenCalledWith(
       expect.objectContaining({
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         data: { meta: expect.objectContaining({ groupCount: 3 }) },
       }),
     )

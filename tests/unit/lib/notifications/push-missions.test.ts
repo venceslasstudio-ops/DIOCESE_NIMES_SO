@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import type { BasePayload } from 'payload'
 
@@ -74,7 +72,10 @@ beforeEach(() => {
 describe('pushMissionNotification', () => {
   it('inclut utilisateur paroisse match + benevolat pref (AC-2)', async () => {
     const mission = makeMission()
-    const user = makeUser({ endpoint: 'https://push.example.com/1', keys: { p256dh: 'a', auth: 'b' } })
+    const user = makeUser({
+      endpoint: 'https://push.example.com/1',
+      keys: { p256dh: 'a', auth: 'b' },
+    })
     const payload = makePayload([user])
 
     await pushMissionNotification(mission, payload)
@@ -154,7 +155,10 @@ describe('pushMissionNotification', () => {
   it('batchise 120 abonnés en 3 lots de 50, 50, 20 (AC-2, AC-4)', async () => {
     const mission = makeMission()
     const users = Array.from({ length: 120 }, (_, i) =>
-      makeUser({ endpoint: `https://push.example.com/${String(i)}`, keys: { p256dh: `k${String(i)}`, auth: `a${String(i)}` } }),
+      makeUser({
+        endpoint: `https://push.example.com/${String(i)}`,
+        keys: { p256dh: `k${String(i)}`, auth: `a${String(i)}` },
+      }),
     )
     const payload = makePayload(users)
 
@@ -167,7 +171,7 @@ describe('pushMissionNotification', () => {
     )
   })
 
-  it("continue les autres envois si un abonné échoue (Promise.allSettled, AC-4)", async () => {
+  it('continue les autres envois si un abonné échoue (Promise.allSettled, AC-4)', async () => {
     const mission = makeMission()
     const users = [
       makeUser({ endpoint: 'https://push.example.com/1', keys: { p256dh: 'a', auth: 'b' } }),
@@ -188,7 +192,10 @@ describe('pushMissionNotification', () => {
   it("n'envoie pas plus de 200 destinataires (AC-2)", async () => {
     const mission = makeMission()
     const users = Array.from({ length: 250 }, (_, i) =>
-      makeUser({ endpoint: `https://push.example.com/${String(i)}`, keys: { p256dh: `k${String(i)}`, auth: `a${String(i)}` } }),
+      makeUser({
+        endpoint: `https://push.example.com/${String(i)}`,
+        keys: { p256dh: `k${String(i)}`, auth: `a${String(i)}` },
+      }),
     )
     const payload = makePayload(users)
 
@@ -196,9 +203,7 @@ describe('pushMissionNotification', () => {
 
     // payload.find limit: 200 — on simule que find retourne 250 mais la logique
     // devrait idéalement couper. Ici on vérifie que find a bien été appelé avec limit:200
-    expect(payload.find).toHaveBeenCalledWith(
-      expect.objectContaining({ limit: 200 }),
-    )
+    expect(payload.find).toHaveBeenCalledWith(expect.objectContaining({ limit: 200 }))
     // sendPush ne devrait pas dépasser 200 (mais le mock find retourne 250, c'est le test de la requête)
     expect(mockSendPush).toHaveBeenCalledTimes(250) // car notre mock retourne 250
   })

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { creerOuOuvrirConversation } from '@/app/actions/creer-ou-ouvrir-conversation'
 import { createServerClient } from '@/lib/supabase/server'

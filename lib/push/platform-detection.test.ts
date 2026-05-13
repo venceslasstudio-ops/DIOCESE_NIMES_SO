@@ -4,7 +4,7 @@ import { type PlatformInfo, detectPlatform } from './platform-detection'
 
 function assertPlatform(result: PlatformInfo | null): PlatformInfo {
   expect(result).not.toBeNull()
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+
   return result!
 }
 
@@ -84,12 +84,10 @@ const UA = {
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15',
   chromeAndroid:
     'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
-  firefoxAndroid:
-    'Mozilla/5.0 (Android 13; Mobile; rv:121.0) Gecko/121.0 Firefox/121.0',
+  firefoxAndroid: 'Mozilla/5.0 (Android 13; Mobile; rv:121.0) Gecko/121.0 Firefox/121.0',
   desktopChrome:
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-  desktopFirefox:
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/121.0 Firefox/121.0',
+  desktopFirefox: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/121.0 Firefox/121.0',
   desktopEdge:
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0',
   samsung:
@@ -117,9 +115,17 @@ describe('detectPlatform', () => {
 
   it('returns null on server (no window)', () => {
     const originalWindow = global.window
-    Object.defineProperty(global, 'window', { value: undefined, writable: true, configurable: true })
+    Object.defineProperty(global, 'window', {
+      value: undefined,
+      writable: true,
+      configurable: true,
+    })
     expect(detectPlatform()).toBeNull()
-    Object.defineProperty(global, 'window', { value: originalWindow, writable: true, configurable: true })
+    Object.defineProperty(global, 'window', {
+      value: originalWindow,
+      writable: true,
+      configurable: true,
+    })
   })
 
   it('iPhone iOS 17 Safari — isIos, not standalone, not IAB, no push support', () => {

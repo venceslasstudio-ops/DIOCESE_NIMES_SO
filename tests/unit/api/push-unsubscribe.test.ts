@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { POST } from '@/app/api/push/unsubscribe/route'
 
@@ -12,7 +11,9 @@ vi.mock('payload', () => ({
 }))
 
 vi.mock('@/lib/rate-limit/kv', () => ({
-  checkKVRateLimit: vi.fn().mockResolvedValue({ allowed: true, retryAfterSeconds: 0, remaining: 4 }),
+  checkKVRateLimit: vi
+    .fn()
+    .mockResolvedValue({ allowed: true, retryAfterSeconds: 0, remaining: 4 }),
 }))
 
 vi.mock('@/lib/logger', () => ({
@@ -129,7 +130,7 @@ describe('POST /api/push/unsubscribe', () => {
     expect(res.headers.get('Cache-Control')).toBe('no-store, private')
   })
 
-  it('devrait retourner 500 en cas d\'erreur serveur', async () => {
+  it("devrait retourner 500 en cas d'erreur serveur", async () => {
     vi.mocked(getPayload).mockRejectedValue(new Error('DB crash'))
 
     const res = await POST(makeReq() as any)

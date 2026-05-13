@@ -2,7 +2,6 @@
  * Story 5.2 — Integration : /api/cron/push-cleanup
  */
 
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextRequest } from 'next/server'
 

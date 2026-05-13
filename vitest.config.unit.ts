@@ -64,6 +64,8 @@ export default defineConfig({
         'lib/vie-paroisse/format-titre.ts',
         'lib/vie-paroisse/format-date.ts',
         'lib/vie-paroisse/nom-affiche.ts',
+        'lib/feuille-paroissiale/week.ts',
+        'lib/feuille-paroissiale/enqueue-regeneration.ts',
         'components/vie-paroisse/vie-paroisse-card.tsx',
         'components/vie-paroisse/vie-paroisse-visibility.tsx',
         'components/vie-paroisse/vie-paroisse-toggle.tsx',
@@ -74,6 +76,14 @@ export default defineConfig({
         'components/annonces/comment-item.tsx',
         'components/annonces/comment-form.tsx',
         'lib/comments/types.ts',
+        // Story 8.8 — indexation search
+        'lib/search/mappers/*.ts',
+        'lib/search/index-queue.ts',
+        'hooks/search/index-after-change.ts',
+        // Story 8.10 — recherche vocale
+        'lib/voice-search/*.ts',
+        'components/search/use-voice-search.ts',
+        'components/search/voice-search-button.tsx',
       ],
       exclude: [
         'node_modules/**',
@@ -124,6 +134,12 @@ export default defineConfig({
         'lib/audit/log-transition.ts': { lines: 90, functions: 90, branches: 90 },
         'components/annonces/reactions-section.tsx': { lines: 85, functions: 85, branches: 85 },
         'lib/seo/**': { lines: 90, functions: 90, branches: 90 },
+        'lib/search/mappers/*.ts': { lines: 88, functions: 88, branches: 88 },
+        'lib/search/index-queue.ts': { lines: 88, functions: 88, branches: 88 },
+        'hooks/search/index-after-change.ts': { lines: 88, functions: 88, branches: 88 },
+        'lib/voice-search/*.ts': { lines: 90, functions: 90, branches: 90 },
+        'components/search/use-voice-search.ts': { lines: 85, functions: 85, branches: 85 },
+        'components/search/voice-search-button.tsx': { lines: 85, functions: 85, branches: 85 },
         // components/** threshold: 60% — activé en story 2+ avec tests composants
         // 'components/**': { lines: 60, functions: 60, branches: 60 },
       },

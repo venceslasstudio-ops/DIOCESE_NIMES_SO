@@ -195,7 +195,7 @@ describe('inscrireEvenement', () => {
     expect(mockPayload.create).toHaveBeenCalledWith(
       expect.objectContaining({
         collection: 'inscriptions',
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+
         data: expect.objectContaining({ adultes: 1, enfants: 0 }),
       }),
     )

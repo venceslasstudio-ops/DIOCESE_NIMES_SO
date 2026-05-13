@@ -37,6 +37,8 @@ import * as migration_20260511_233000_verification_requests from './20260511_233
 import * as migration_20260511_234200_utilisateurs_warnings_suspended from './20260511_234200_utilisateurs_warnings_suspended'
 import * as migration_20260512_120000_add_public_profile_fields from './20260512_120000_add_public_profile_fields'
 import * as migration_20260512_200000_evenements_categorie_enums from './20260512_200000_evenements_categorie_enums'
+import * as migration_20260513_073000_feuilles_paroissiales from './20260513_073000_feuilles_paroissiales'
+import * as migration_20260513_080000_campagnes_donations_cache from './20260513_080000_campagnes_donations_cache'
 
 export const migrations = [
   {
@@ -233,5 +235,15 @@ export const migrations = [
     up: migration_20260512_200000_evenements_categorie_enums.up,
     down: migration_20260512_200000_evenements_categorie_enums.down,
     name: '20260512_200000_evenements_categorie_enums',
+  },
+  {
+    up: migration_20260513_073000_feuilles_paroissiales.up,
+    down: migration_20260513_073000_feuilles_paroissiales.down,
+    name: '20260513_073000_feuilles_paroissiales',
+  },
+  {
+    up: migration_20260513_080000_campagnes_donations_cache.up,
+    down: migration_20260513_080000_campagnes_donations_cache.down,
+    name: '20260513_080000_campagnes_donations_cache',
   },
 ]

@@ -5,6 +5,9 @@ import { homelieCreate, homelieRead, homelieUpdateDelete } from '../lib/payload/
 import { validateParoisseContrib } from '../hooks/validateParoisseContrib'
 import { autoSlugHomelie } from '../hooks/autoSlugHomelie'
 import { notifyHomeliePublished } from '../hooks/notifyHomeliePublished'
+import { wpSyncedField } from '../lib/wp-sync/wp-synced-field'
+import { wpSyncAfterChange, wpSyncAfterDelete } from '../hooks/wp-sync/after-change-document'
+import { searchIndexAfterChange, searchIndexAfterDelete } from '../hooks/search/index-after-change'
 import {
   makeRevalidateAfterChange,
   makeRevalidateAfterDelete,
@@ -31,7 +34,9 @@ export const Homelies: CollectionConfig = {
     beforeValidate: [autoSlugHomelie],
     beforeChange: [validateParoisseContrib],
     afterChange: [
+      wpSyncAfterChange,
       notifyHomeliePublished,
+      searchIndexAfterChange,
       makeRevalidateAfterChange({
         kind: 'homelies',
         globalTags: ['sitemap:homelies'],
@@ -50,6 +55,8 @@ export const Homelies: CollectionConfig = {
       },
     ],
     afterDelete: [
+      wpSyncAfterDelete,
+      searchIndexAfterDelete,
       makeRevalidateAfterDelete({
         kind: 'homelies',
         globalTags: ['sitemap:homelies'],
@@ -121,6 +128,17 @@ export const Homelies: CollectionConfig = {
       type: 'richText',
       label: 'Transcription (optionnelle)',
       editor: lexicalEditor({}),
+    },
+    wpSyncedField,
+    {
+      name: 'wpSyncActions',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        components: {
+          Field: '@/components/admin/wp-sync-sidebar-field',
+        },
+      },
     },
   ],
 }

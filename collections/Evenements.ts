@@ -6,7 +6,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unsafe-call */
-/* eslint-disable @typescript-eslint/restrict-template-expressions */
+
 import type { CollectionConfig } from 'payload'
 import {
   BoldFeature,
@@ -19,7 +19,10 @@ import {
 import { autoSlugEvenement } from '../hooks/autoSlugEvenement'
 import { validateParoisseContrib } from '../hooks/validateParoisseContrib'
 import { validateRruleString } from '../lib/payload/validate-rrule'
-import { syncWordPress } from '../hooks/syncWordPress'
+import { wpSyncedField } from '../lib/wp-sync/wp-synced-field'
+import { wpSyncAfterChange, wpSyncAfterDelete } from '../hooks/wp-sync/after-change-document'
+import { feuilleHookEvenements } from '../hooks/feuille/evenements-after-change'
+import { searchIndexAfterChange, searchIndexAfterDelete } from '../hooks/search/index-after-change'
 import {
   makeRevalidateAfterChange,
   makeRevalidateAfterDelete,
@@ -69,12 +72,14 @@ export const Evenements: CollectionConfig = {
     beforeValidate: [autoSlugEvenement],
     beforeChange: [validateParoisseContrib],
     afterChange: [
+      wpSyncAfterChange,
+      feuilleHookEvenements,
+      searchIndexAfterChange,
       ({ doc, operation }) => {
         const typedDoc = doc as unknown as Evenement
         if (typedDoc.statut === 'published' && operation === 'update') {
           void Promise.resolve()
             .then(async () => {
-              await syncWordPress(typedDoc)
               if (typedDoc.paroisses && Array.isArray(typedDoc.paroisses)) {
                 const paroissesIds = typedDoc.paroisses.map((p) =>
                   typeof p === 'object' && p !== null && 'id' in p ? p.id : p,
@@ -102,6 +107,8 @@ export const Evenements: CollectionConfig = {
       }),
     ],
     afterDelete: [
+      wpSyncAfterDelete,
+      searchIndexAfterDelete,
       makeRevalidateAfterDelete({
         kind: 'evenements',
         globalTags: ['sitemap:evenements'],
@@ -201,27 +208,15 @@ export const Evenements: CollectionConfig = {
         mimeType: { in: ['image/jpeg', 'image/png', 'image/webp'] },
       },
     },
+    wpSyncedField,
     {
-      name: 'wpSynced',
-      type: 'checkbox',
-      defaultValue: false,
-      access: {
-        update: ({ req: { user } }) =>
-          (user as unknown as { role?: string })?.role !== 'contributeur',
-      },
+      name: 'wpSyncActions',
+      type: 'ui',
       admin: {
-        condition: (_, { user }) => (user as unknown as { role?: string })?.role === 'super-admin',
-      },
-    },
-    {
-      name: 'wpPostId',
-      type: 'number',
-      access: {
-        update: ({ req: { user } }) =>
-          (user as unknown as { role?: string })?.role !== 'contributeur',
-      },
-      admin: {
-        condition: (_, { user }) => (user as unknown as { role?: string })?.role === 'super-admin',
+        position: 'sidebar',
+        components: {
+          Field: '@/components/admin/wp-sync-sidebar-field',
+        },
       },
     },
     {

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { type NextRequest } from 'next/server'
 import { createHmac } from 'crypto'
@@ -65,9 +64,11 @@ describe('POST /api/webhook/resend', () => {
     const res = await POST(req)
 
     expect(res.status).toBe(200)
-    expect(mockUpdate).toHaveBeenCalledWith(expect.objectContaining({
-      data: expect.objectContaining({ status: 'bounced' }),
-    }))
+    expect(mockUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ status: 'bounced' }),
+      }),
+    )
   })
 
   it('desabonne sur complained', async () => {
@@ -77,9 +78,11 @@ describe('POST /api/webhook/resend', () => {
     const req = makeWebhookRequest({ type: 'email.complained', data: { to: ['c@test.com'] } })
     await POST(req)
 
-    expect(mockUpdate).toHaveBeenCalledWith(expect.objectContaining({
-      data: expect.objectContaining({ status: 'unsubscribed' }),
-    }))
+    expect(mockUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ status: 'unsubscribed' }),
+      }),
+    )
   })
 
   it('ignore les events inconnus', async () => {

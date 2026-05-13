@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { POST } from '@/app/api/push/subscribe/route'
 
@@ -12,7 +11,9 @@ vi.mock('payload', () => ({
 }))
 
 vi.mock('@/lib/rate-limit/kv', () => ({
-  checkKVRateLimit: vi.fn().mockResolvedValue({ allowed: true, retryAfterSeconds: 0, remaining: 4 }),
+  checkKVRateLimit: vi
+    .fn()
+    .mockResolvedValue({ allowed: true, retryAfterSeconds: 0, remaining: 4 }),
 }))
 
 vi.mock('@/lib/logger', () => ({
@@ -40,7 +41,8 @@ const VALID_SUBSCRIPTION = {
   endpoint: 'https://fcm.googleapis.com/fcm/send/test-endpoint-123',
   keys: {
     // 87 chars base64url (valid p256dh)
-    p256dh: 'BLHxR2iQvYyq4z9K1FXGqPnTjLmVwXyZAbCdEfGhIjKlMnOpQrStUvWxYz1234567890abcdefABCDEabcdefgh',
+    p256dh:
+      'BLHxR2iQvYyq4z9K1FXGqPnTjLmVwXyZAbCdEfGhIjKlMnOpQrStUvWxYz1234567890abcdefABCDEabcdefgh',
     // 22 chars base64url (valid auth)
     auth: 'dGHY8k7X2Q5X5X5X5X5Xxx',
   },
@@ -180,7 +182,7 @@ describe('POST /api/push/subscribe', () => {
     expect(res.headers.get('Cache-Control')).toBe('no-store, private')
   })
 
-  it('devrait retourner 500 en cas d\'erreur serveur', async () => {
+  it("devrait retourner 500 en cas d'erreur serveur", async () => {
     vi.mocked(getPayload).mockRejectedValue(new Error('DB crash'))
 
     const res = await POST(makeReq({ subscription: VALID_SUBSCRIPTION }) as any)

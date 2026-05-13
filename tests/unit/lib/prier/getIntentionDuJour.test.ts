@@ -21,7 +21,6 @@ describe('fetchRandomIntention', () => {
       docs: [{ texte: 'Intention 2', anonyme: true, prenom: null }],
     })
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument
     vi.mocked(getPayload).mockResolvedValue({ count: mockCount, find: mockFind } as any)
 
     vi.spyOn(Math, 'random').mockReturnValue(0.99)
@@ -35,7 +34,6 @@ describe('fetchRandomIntention', () => {
       expect.objectContaining({ collection: 'intentions-priere', limit: 1, page: 2 }),
     )
 
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     expect(mockCount.mock.calls[0]![0] as unknown).toMatchObject({
       where: {
         and: [
@@ -54,7 +52,6 @@ describe('fetchRandomIntention', () => {
     const mockCount = vi.fn().mockResolvedValue({ totalDocs: 0 })
     const mockFind = vi.fn()
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument
     vi.mocked(getPayload).mockResolvedValue({ count: mockCount, find: mockFind } as any)
 
     const result = await fetchRandomIntention()

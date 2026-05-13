@@ -1,0 +1,37 @@
+[
+  {
+    "id": "camp-1",
+    "titre": "Collecte pour les séminaristes",
+    "slug": "collecte-seminaristes",
+    "resume": "Soutenez la formation des futurs prêtres de notre diocèse.",
+    "imageUrl": "https://donnons-gard-catholique.fr/images/seminaristes.jpg",
+    "urlOfficielle": "https://donnons-gard-catholique.fr/campagnes/seminaristes",
+    "montantCible": 15000,
+    "montantCollecte": 8750,
+    "dateDebut": "2026-01-15",
+    "dateFin": "2026-06-30",
+    "categorie": "mission",
+    "priorite": 2
+  },
+  {
+    "id": "camp-2",
+    "titre": "Urgence Madagascar",
+    "slug": "urgence-madagascar",
+    "resume": "Solidarité avec les communautés affectées par le cyclone.",
+    "urlOfficielle": "https://donnons-gard-catholique.fr/campagnes/madagascar",
+    "montantCible": 50000,
+    "montantCollecte": 32100,
+    "dateDebut": "2026-02-01",
+    "categorie": "urgence",
+    "priorite": 5
+  },
+  {
+    "id": "camp-3",
+    "titre": "Denier de l'Église 2026",
+    "slug": "denier-2026",
+    "resume": "Votre offrande annuelle pour le salaire des prêtres et la mission diocésaine.",
+    "urlOfficielle": "https://donnons-gard-catholique.fr/denier",
+    "categorie": "denier",
+    "priorite": 3
+  }
+]

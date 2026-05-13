@@ -1,0 +1,5 @@
+EB Garamond and Inter fonts are licensed under the SIL Open Font License, Version 1.1.
+
+See:
+- https://github.com/georgd/EB-Garamond/blob/master/OFL.txt
+- https://github.com/rsms/inter/blob/master/LICENSE.txt

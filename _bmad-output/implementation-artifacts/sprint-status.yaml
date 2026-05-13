@@ -24,7 +24,7 @@
 #   - done: Retrospective has been completed
 
 generated: 2026-05-07
-last_updated: '2026-05-12 (epic-8 stories 8.1–8.10 rédigées ready-for-dev)'
+last_updated: '2026-05-13 (epic 8 retrospective + appendice corrections done)'
 project: DIOCESE_NIMES_SO_PLATEFORME
 project_key: NOKEY
 tracking_system: file-system
@@ -167,31 +167,33 @@ development_status:
   # EPIC 8 : Feuille paroissiale, Sync WP, Donations & Search
   # ─────────────────────────────────────────────────────────────
   epic-8: ready-for-dev
-  8-1-feuille-paroissiale-pdf-generator-da: ready-for-dev
-  8-2-feuille-hook-after-change-regeneration: ready-for-dev
-  8-3-feuille-endpoint-etag-cdn-cache: ready-for-dev
-  8-4-sync-wordpress-stub-flag-interface: ready-for-dev
-  8-5-dons-page-missions-redirect: ready-for-dev
-  8-6-dons-pull-campagnes-dynamic: ready-for-dev
-  8-7-meilisearch-self-hosted-abstraction: ready-for-dev
-  8-8-search-indexation-collections-hooks: ready-for-dev
-  8-9-search-bar-shortcut-fuzzy-filters: ready-for-dev
-  8-10-search-voice-web-speech: ready-for-dev
-  epic-8-retrospective: optional
+  8-1-feuille-paroissiale-pdf-generator-da: done
+  8-2-feuille-hook-after-change-regeneration: done
+  8-3-feuille-endpoint-etag-cdn-cache: done
+  8-4-sync-wordpress-stub-flag-interface: done
+  8-5-dons-page-missions-redirect: done
+  8-6-dons-pull-campagnes-dynamic: done
+  8-7-meilisearch-self-hosted-abstraction: done
+  8-8-search-indexation-collections-hooks: done
+  8-9-search-bar-shortcut-fuzzy-filters: done
+  8-10-search-voice-web-speech: done
+  8-A-appendice-corrections-epic8: done
+  epic-8-retrospective: done
 
   # ─────────────────────────────────────────────────────────────
   # EPIC 9 : Hardening & Launch
   # ─────────────────────────────────────────────────────────────
-  epic-9: backlog
-  9-1-sentry-frontend-backend-integration: backlog
-  9-2-lighthouse-audit-mobile-90plus: backlog
-  9-3-a11y-audit-aaa-contrast-keyboard: backlog
-  9-4-security-audit-csp-headers-rgpd: backlog
-  9-5-backup-restore-strategy-runbook: backlog
-  9-6-domain-nimes-sud-ssl-redirects: backlog
-  9-7-legal-templates-mentions-cgu-confidentialite: backlog
-  9-8-seed-data-import-nde-placeholders: backlog
-  9-9-veille-obseques-page-footer-integration: backlog
-  9-10-acceptance-test-suite-final-playwright: backlog
-  9-11-deploy-production-smoke-monitoring: backlog
+  epic-9: ready-for-dev
+  9-1-sentry-frontend-backend-integration: ready-for-dev
+  9-2-lighthouse-audit-mobile-90plus: ready-for-dev
+  9-3-a11y-audit-aaa-contrast-keyboard: ready-for-dev
+  9-4-security-audit-csp-headers-rgpd: ready-for-dev
+  9-5-backup-restore-strategy-runbook: ready-for-dev
+  9-6-domain-nimes-sud-ssl-redirects: ready-for-dev
+  9-7-legal-templates-mentions-cgu-confidentialite: ready-for-dev
+  9-8-seed-data-import-nde-placeholders: ready-for-dev
+  9-9-veille-obseques-page-footer-integration: ready-for-dev
+  9-10-acceptance-test-suite-final-playwright: ready-for-dev
+  9-11-deploy-production-smoke-monitoring: ready-for-dev
   epic-9-retrospective: optional
+  

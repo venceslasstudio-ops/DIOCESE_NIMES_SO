@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { type NextRequest } from 'next/server'
 
@@ -80,14 +79,16 @@ describe('POST /api/newsletter/unsubscribe', () => {
     const { POST } = await import('@/app/api/newsletter/unsubscribe/route')
     const req = makePostRequest({ token: 'anytoken', email: 'none@test.com' })
     const res = await POST(req)
-    const json = await res.json() as { ok: boolean }
+    const json = (await res.json()) as { ok: boolean }
     expect(json.ok).toBe(true)
     expect(mockUpdate).not.toHaveBeenCalled()
   })
 
   it('retourne 400 si token invalide', async () => {
     mockFind.mockResolvedValue({
-      docs: [{ id: 5, email: 'u@test.com', status: 'confirmed', subscribedAt: BASE_DATE.toISOString() }],
+      docs: [
+        { id: 5, email: 'u@test.com', status: 'confirmed', subscribedAt: BASE_DATE.toISOString() },
+      ],
     })
     const { POST } = await import('@/app/api/newsletter/unsubscribe/route')
     const req = makePostRequest({ token: 'badtoken12345678901234ab', email: 'u@test.com' })
@@ -98,15 +99,24 @@ describe('POST /api/newsletter/unsubscribe', () => {
   it('applique le desabonnement avec token valide', async () => {
     const token = makeConfirmToken('unsub@test.com', BASE_DATE)
     mockFind.mockResolvedValue({
-      docs: [{ id: 6, email: 'unsub@test.com', status: 'confirmed', subscribedAt: BASE_DATE.toISOString() }],
+      docs: [
+        {
+          id: 6,
+          email: 'unsub@test.com',
+          status: 'confirmed',
+          subscribedAt: BASE_DATE.toISOString(),
+        },
+      ],
     })
     const { POST } = await import('@/app/api/newsletter/unsubscribe/route')
     const req = makePostRequest({ token, email: 'unsub@test.com' })
     const res = await POST(req)
-    const json = await res.json() as { ok: boolean }
+    const json = (await res.json()) as { ok: boolean }
     expect(json.ok).toBe(true)
-    expect(mockUpdate).toHaveBeenCalledWith(expect.objectContaining({
-      data: expect.objectContaining({ status: 'unsubscribed' }),
-    }))
+    expect(mockUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ status: 'unsubscribed' }),
+      }),
+    )
   })
 })

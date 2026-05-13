@@ -1,7 +1,7 @@
 /**
  * @vitest-environment node
  */
-/* eslint-disable @typescript-eslint/require-await, @typescript-eslint/no-unsafe-assignment */
+
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextRequest } from 'next/server'
 
@@ -176,7 +176,8 @@ describe('POST /api/cron/newsletter-send', () => {
 
   it('returns skipped_unvalidated when awaiting_validation and auto-validate disabled', async () => {
     mockFind.mockImplementation(async ({ collection }: { collection: string }) => {
-      if (collection === 'digest-runs') return { docs: [{ ...VALIDATED_RUN, status: 'awaiting_validation' }] }
+      if (collection === 'digest-runs')
+        return { docs: [{ ...VALIDATED_RUN, status: 'awaiting_validation' }] }
       if (collection === 'utilisateurs') return { docs: [SUPER_ADMIN] }
       return { docs: [] }
     })
@@ -213,11 +214,16 @@ describe('POST /api/cron/newsletter-send', () => {
 
   it('skips awaiting_validation when deadline not yet passed', async () => {
     mockFind.mockImplementation(async ({ collection }: { collection: string }) => {
-      if (collection === 'digest-runs') return { docs: [{
-        ...VALIDATED_RUN,
-        status: 'awaiting_validation',
-        composedAt: new Date(Date.now() - 1 * 3_600_000).toISOString(), // 1h ago
-      }] }
+      if (collection === 'digest-runs')
+        return {
+          docs: [
+            {
+              ...VALIDATED_RUN,
+              status: 'awaiting_validation',
+              composedAt: new Date(Date.now() - 1 * 3_600_000).toISOString(), // 1h ago
+            },
+          ],
+        }
       if (collection === 'utilisateurs') return { docs: [SUPER_ADMIN] }
       return { docs: [] }
     })

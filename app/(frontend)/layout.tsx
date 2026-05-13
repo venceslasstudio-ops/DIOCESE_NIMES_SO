@@ -10,6 +10,7 @@ import { AppearanceProvider } from '../../components/appearance/appearance-provi
 import { GlobalErrorListener } from '../../components/global-error-listener'
 import { NavbarShell } from '../../components/navbar/navbar-shell'
 import { ParishSelector } from '../../components/parish-selector/parish-selector'
+import { SearchBar } from '../../components/search/search-bar'
 import { OfflineBanner } from '../../components/pwa/offline-banner'
 import { ServiceWorkerRegister } from '../../components/pwa/sw-register'
 import { UpdateBanner } from '../../components/pwa/update-banner'
@@ -161,6 +162,24 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           }}
         />
         {overrideCss ? <style dangerouslySetInnerHTML={{ __html: overrideCss }} /> : null}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'WebSite',
+              url: 'https://nimes-sud.catholique.fr',
+              potentialAction: {
+                '@type': 'SearchAction',
+                target: {
+                  '@type': 'EntryPoint',
+                  urlTemplate: 'https://nimes-sud.catholique.fr/recherche?q={search_term_string}',
+                },
+                'query-input': 'required name=search_term_string',
+              },
+            }),
+          }}
+        />
       </head>
       <body className="antialiased">
         <OfflineBanner />
@@ -168,6 +187,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         <AppearanceProvider initialPrefs={appearancePrefs}>
           <ParishProvider paroisses={paroisses} defaultParish={defaultParishSlug}>
             <ParishSelector />
+            <SearchBar />
             <main
               id="main-content"
               tabIndex={-1}

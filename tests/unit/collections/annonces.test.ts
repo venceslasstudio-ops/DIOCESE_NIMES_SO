@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-return */
 import { describe, it, expect, vi } from 'vitest'
 import type { SanitizedCollectionConfig, RequestContext, PayloadRequest } from 'payload'
 

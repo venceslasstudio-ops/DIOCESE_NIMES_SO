@@ -32,6 +32,9 @@ import { ExportJobs } from './collections/ExportJobs'
 import { InvitationQrCodes } from './collections/InvitationQrCodes'
 import { QrCodeUsages } from './collections/QrCodeUsages'
 import { VerificationRequests } from './collections/VerificationRequests'
+import { FeuillesParoissiales } from './collections/FeuillesParoissiales'
+import { CampagnesDonationsCache } from './collections/CampagnesDonationsCache'
+import { WpSyncQueue } from './collections/WpSyncQueue'
 import { Branding } from './globals/Branding'
 import { LegalTexts } from './globals/LegalTexts'
 import { Settings } from './globals/Settings'
@@ -85,6 +88,9 @@ export default buildConfig({
     InvitationQrCodes,
     QrCodeUsages,
     VerificationRequests,
+    FeuillesParoissiales,
+    CampagnesDonationsCache,
+    WpSyncQueue,
   ],
   globals: [Settings, Branding, LegalTexts, BadwordList],
 

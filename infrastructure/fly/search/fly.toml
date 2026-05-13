@@ -1,0 +1,44 @@
+app = "paroisse-nimes-sud-search"
+primary_region = "cdg"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  MEILI_ENV = "production"
+  MEILI_HTTP_ADDR = "0.0.0.0:7700"
+  MEILI_NO_ANALYTICS = "true"
+  MEILI_LOG_LEVEL = "INFO"
+  MEILI_DB_PATH = "/data/meili_data"
+
+[http_service]
+  internal_port = 7700
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+  [http_service.concurrency]
+    type = "requests"
+    soft_limit = 20
+    hard_limit = 25
+
+[[services]]
+  protocol = "tcp"
+  internal_port = 7700
+  processes = ["app"]
+
+  [[services.ports]]
+    port = 443
+    handlers = ["tls", "http"]
+
+  [[services.tcp_checks]]
+    interval = "15s"
+    timeout = "10s"
+    grace_period = "1s"
+
+[[mounts]]
+  source = "meilisearch_data"
+  destination = "/data"
+  initial_size = "1gb"

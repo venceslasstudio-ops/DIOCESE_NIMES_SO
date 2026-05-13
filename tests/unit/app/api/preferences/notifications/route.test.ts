@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-non-null-assertion */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 const mockFind = vi.fn()
@@ -15,7 +14,9 @@ vi.mock('@/lib/auth/getCurrentUser', () => ({
 }))
 
 vi.mock('@/lib/rate-limit/kv', () => ({
-  checkKVRateLimit: vi.fn(() => Promise.resolve({ allowed: true, retryAfterSeconds: 0, remaining: 30 })),
+  checkKVRateLimit: vi.fn(() =>
+    Promise.resolve({ allowed: true, retryAfterSeconds: 0, remaining: 30 }),
+  ),
 }))
 
 vi.mock('@/lib/logger', () => ({
@@ -155,7 +156,11 @@ describe('/api/preferences/notifications', () => {
       } as unknown as Awaited<ReturnType<typeof getCurrentUser>>)
 
       const { checkKVRateLimit } = await import('@/lib/rate-limit/kv')
-      vi.mocked(checkKVRateLimit).mockResolvedValue({ allowed: false, retryAfterSeconds: 45, remaining: 0 })
+      vi.mocked(checkKVRateLimit).mockResolvedValue({
+        allowed: false,
+        retryAfterSeconds: 45,
+        remaining: 0,
+      })
 
       const req = new Request('http://localhost/api/preferences/notifications', {
         method: 'PATCH',
@@ -173,7 +178,11 @@ describe('/api/preferences/notifications', () => {
       } as unknown as Awaited<ReturnType<typeof getCurrentUser>>)
 
       const { checkKVRateLimit } = await import('@/lib/rate-limit/kv')
-      vi.mocked(checkKVRateLimit).mockResolvedValue({ allowed: true, retryAfterSeconds: 0, remaining: 29 })
+      vi.mocked(checkKVRateLimit).mockResolvedValue({
+        allowed: true,
+        retryAfterSeconds: 0,
+        remaining: 29,
+      })
 
       mockFind.mockResolvedValue({
         docs: [{ id: 1, notifPrefs: defaultV2Prefs }],

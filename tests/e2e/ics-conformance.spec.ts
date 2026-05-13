@@ -135,7 +135,7 @@ test.describe('ICS RFC 5545 — /api/calendar/bethleem.ics', () => {
         // quand la récurrence est épuisée — on itère avec un compteur de sécurité
         for (let k = 0; k < 10; k++) {
           const occ = iterator.next()
-          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+
           if (!occ) break
           const js = occ.toJSDate()
           if (js > end3Months) break

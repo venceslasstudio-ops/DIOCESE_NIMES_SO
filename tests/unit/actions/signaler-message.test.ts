@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { signalerMessage } from '@/app/actions/signaler-message'
 import { createServerClient } from '@/lib/supabase/server'
@@ -58,13 +57,23 @@ describe('signalerMessage', () => {
     mockSupabase = {
       from: vi.fn().mockImplementation((table: string) => {
         const base = {
-          select: vi.fn(function (this: any) { return this }),
-          eq: vi.fn(function (this: any) { return this }),
-          or: vi.fn(function (this: any) { return this }),
+          select: vi.fn(function (this: any) {
+            return this
+          }),
+          eq: vi.fn(function (this: any) {
+            return this
+          }),
+          or: vi.fn(function (this: any) {
+            return this
+          }),
           maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
           single: vi.fn().mockResolvedValue({ data: null, error: null }),
-          insert: vi.fn(function (this: any) { return this }),
-          update: vi.fn(function (this: any) { return this }),
+          insert: vi.fn(function (this: any) {
+            return this
+          }),
+          update: vi.fn(function (this: any) {
+            return this
+          }),
         }
 
         if (table === 'messages') {
@@ -153,13 +162,23 @@ describe('signalerMessage', () => {
   it('devrait rejeter si message introuvable', async () => {
     mockSupabase.from = vi.fn().mockImplementation((table: string) => {
       const base = {
-        select: vi.fn().mockImplementation(function (this: any) { return this }),
-        eq: vi.fn().mockImplementation(function (this: any) { return this }),
-        or: vi.fn().mockImplementation(function (this: any) { return this }),
+        select: vi.fn().mockImplementation(function (this: any) {
+          return this
+        }),
+        eq: vi.fn().mockImplementation(function (this: any) {
+          return this
+        }),
+        or: vi.fn().mockImplementation(function (this: any) {
+          return this
+        }),
         maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
         single: vi.fn().mockResolvedValue({ data: null, error: null }),
-        insert: vi.fn().mockImplementation(function (this: any) { return this }),
-        update: vi.fn().mockImplementation(function (this: any) { return this }),
+        insert: vi.fn().mockImplementation(function (this: any) {
+          return this
+        }),
+        update: vi.fn().mockImplementation(function (this: any) {
+          return this
+        }),
       }
       if (table === 'messages') {
         return {
@@ -179,9 +198,15 @@ describe('signalerMessage', () => {
   it('devrait rejeter si non participant de la conversation', async () => {
     mockSupabase.from = vi.fn().mockImplementation((table: string) => {
       const base = {
-        select: vi.fn().mockImplementation(function (this: any) { return this }),
-        eq: vi.fn().mockImplementation(function (this: any) { return this }),
-        or: vi.fn().mockImplementation(function (this: any) { return this }),
+        select: vi.fn().mockImplementation(function (this: any) {
+          return this
+        }),
+        eq: vi.fn().mockImplementation(function (this: any) {
+          return this
+        }),
+        or: vi.fn().mockImplementation(function (this: any) {
+          return this
+        }),
         maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
         single: vi.fn().mockResolvedValue({ data: null, error: null }),
       }
@@ -221,9 +246,15 @@ describe('signalerMessage', () => {
   it('devrait rejeter le auto-signalement', async () => {
     mockSupabase.from = vi.fn().mockImplementation((table: string) => {
       const base = {
-        select: vi.fn().mockImplementation(function (this: any) { return this }),
-        eq: vi.fn().mockImplementation(function (this: any) { return this }),
-        or: vi.fn().mockImplementation(function (this: any) { return this }),
+        select: vi.fn().mockImplementation(function (this: any) {
+          return this
+        }),
+        eq: vi.fn().mockImplementation(function (this: any) {
+          return this
+        }),
+        or: vi.fn().mockImplementation(function (this: any) {
+          return this
+        }),
         maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
         single: vi.fn().mockResolvedValue({ data: null, error: null }),
       }
@@ -270,19 +301,33 @@ describe('signalerMessage', () => {
   it('devrait rejeter si déjà signalé (unicité DB 23505)', async () => {
     mockSupabase.from = vi.fn().mockImplementation((table: string) => {
       const base = {
-        select: vi.fn().mockImplementation(function (this: any) { return this }),
-        eq: vi.fn().mockImplementation(function (this: any) { return this }),
-        or: vi.fn().mockImplementation(function (this: any) { return this }),
+        select: vi.fn().mockImplementation(function (this: any) {
+          return this
+        }),
+        eq: vi.fn().mockImplementation(function (this: any) {
+          return this
+        }),
+        or: vi.fn().mockImplementation(function (this: any) {
+          return this
+        }),
         maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
         single: vi.fn().mockResolvedValue({ data: null, error: null }),
-        insert: vi.fn().mockImplementation(function (this: any) { return this }),
-        update: vi.fn().mockImplementation(function (this: any) { return this }),
+        insert: vi.fn().mockImplementation(function (this: any) {
+          return this
+        }),
+        update: vi.fn().mockImplementation(function (this: any) {
+          return this
+        }),
       }
       if (table === 'messages') {
         return {
           ...base,
-          select: vi.fn().mockImplementation(function (this: any) { return this }),
-          eq: vi.fn().mockImplementation(function (this: any) { return this }),
+          select: vi.fn().mockImplementation(function (this: any) {
+            return this
+          }),
+          eq: vi.fn().mockImplementation(function (this: any) {
+            return this
+          }),
           single: vi.fn().mockResolvedValue({
             data: {
               id: 'msg-1',
@@ -350,18 +395,29 @@ describe('signalerMessage', () => {
   it('devrait passer flagge à true au 3e signalement', async () => {
     mockSupabase.from = vi.fn().mockImplementation((table: string) => {
       const base = {
-        select: vi.fn().mockImplementation(function (this: any) { return this }),
-        eq: vi.fn().mockImplementation(function (this: any) { return this }),
-        or: vi.fn().mockImplementation(function (this: any) { return this }),
+        select: vi.fn().mockImplementation(function (this: any) {
+          return this
+        }),
+        eq: vi.fn().mockImplementation(function (this: any) {
+          return this
+        }),
+        or: vi.fn().mockImplementation(function (this: any) {
+          return this
+        }),
         maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
         single: vi.fn().mockResolvedValue({ data: null, error: null }),
-        insert: vi.fn().mockImplementation(function (this: any) { return this }),
-        update: vi.fn().mockImplementation(function (this: any) { return this }),
+        insert: vi.fn().mockImplementation(function (this: any) {
+          return this
+        }),
+        update: vi.fn().mockImplementation(function (this: any) {
+          return this
+        }),
       }
       if (table === 'messages') {
         return {
           ...base,
-          single: vi.fn()
+          single: vi
+            .fn()
             .mockResolvedValueOnce({
               data: {
                 id: 'msg-1',

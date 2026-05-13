@@ -2,7 +2,6 @@
  * Story 5.2 — Integration : /api/push/send
  */
 
-/* eslint-disable @typescript-eslint/no-unsafe-return */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextRequest } from 'next/server'
 
@@ -47,18 +46,36 @@ describe('POST /api/push/send', () => {
     // Mock returns only non-archived users (Payload filters archived in SQL)
     mockPayload.find.mockResolvedValue({
       docs: [
-        { id: 1, pushSubscription: { endpoint: 'a', keys: { p256dh: 'x', auth: 'y' } }, notifPrefs: { annonces: true }, archived: false },
-        { id: 2, pushSubscription: { endpoint: 'b', keys: { p256dh: 'x', auth: 'y' } }, notifPrefs: { annonces: false }, archived: false },
+        {
+          id: 1,
+          pushSubscription: { endpoint: 'a', keys: { p256dh: 'x', auth: 'y' } },
+          notifPrefs: { annonces: true },
+          archived: false,
+        },
+        {
+          id: 2,
+          pushSubscription: { endpoint: 'b', keys: { p256dh: 'x', auth: 'y' } },
+          notifPrefs: { annonces: false },
+          archived: false,
+        },
         { id: 3, pushSubscription: null, notifPrefs: { annonces: true }, archived: false },
         { id: 4, pushSubscription: null, notifPrefs: { annonces: false }, archived: false },
       ],
     })
 
-    mockSendPushWithRetry.mockResolvedValue({ ok: false, reason: 'expired', statusCode: 410, retriable: false })
+    mockSendPushWithRetry.mockResolvedValue({
+      ok: false,
+      reason: 'expired',
+      statusCode: 410,
+      retriable: false,
+    })
 
     const req = new NextRequest('http://localhost:3000/api/push/send', {
       method: 'POST',
-      headers: { Authorization: 'Bearer test-cron-token-123456789012345678901234567890', 'Content-Type': 'application/json' },
+      headers: {
+        Authorization: 'Bearer test-cron-token-123456789012345678901234567890',
+        'Content-Type': 'application/json',
+      },
       body: JSON.stringify({
         payload: { title: 'T', body: 'B' },
         targets: { notifPref: 'annonces' },
@@ -66,7 +83,12 @@ describe('POST /api/push/send', () => {
     })
 
     const res = await POST(req)
-    const json = (await res.json()) as { total: number; sent: number; failed: number; expired: number }
+    const json = (await res.json()) as {
+      total: number
+      sent: number
+      failed: number
+      expired: number
+    }
 
     expect(res.status).toBe(200)
     expect(json.total).toBe(1) // only user 1 has sub + notif on

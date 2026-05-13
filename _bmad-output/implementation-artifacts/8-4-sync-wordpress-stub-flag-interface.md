@@ -220,45 +220,45 @@ afin de **préparer dès maintenant l'intégration officielle (même si l'endpoi
 
 ## Tasks / Subtasks
 
-- [ ] **Task 1 — Settings + env** (AC #2, #9)
-  - [ ] 1.1 Ajouter champs Settings (`wpSyncEnabled`, `wpAuthMode`).
-  - [ ] 1.2 Env vars Zod (`lib/env.ts`).
-  - [ ] 1.3 Migration Payload Settings.
-- [ ] **Task 2 — Schema flag** (AC #3)
-  - [ ] 2.1 Group `wpSynced` ajouté à Annonces, Evenements, Homelies.
-  - [ ] 2.2 Migration Payload.
-- [ ] **Task 3 — Collection `WpSyncQueue`** (AC #1, #11)
-  - [ ] 3.1 `collections/WpSyncQueue.ts`.
-  - [ ] 3.2 Migration.
-- [ ] **Task 4 — Provider abstraction** (AC #1, #2)
-  - [ ] 4.1 Interface `lib/wp-sync/provider.ts`.
-  - [ ] 4.2 `lib/wp-sync/providers/wordpress-rest.ts` (+tests msw).
-  - [ ] 4.3 `lib/wp-sync/providers/noop.ts` (+tests).
-  - [ ] 4.4 Factory `lib/wp-sync/get-provider.ts` (sélection selon Settings).
-- [ ] **Task 5 — Mappers + Lexical → HTML** (AC #4)
-  - [ ] 5.1 `lib/lexical/to-html.ts` (sanitize, whitelist tags) + tests.
-  - [ ] 5.2 Mapper annonce + tests.
-  - [ ] 5.3 Mapper évènement + tests.
-  - [ ] 5.4 Mapper homélie + tests.
-- [ ] **Task 6 — Service sync + hooks** (AC #4, #5, #8)
-  - [ ] 6.1 `lib/wp-sync/sync-document.ts` + lock + tests.
-  - [ ] 6.2 Hook `hooks/wp-sync/after-change-document.ts`.
-  - [ ] 6.3 Wiring sur les 3 collections (compose si hook existant).
-- [ ] **Task 7 — Retry cron** (AC #6)
-  - [ ] 7.1 `app/api/cron/wp-sync-retry/route.ts` + handler + tests.
-  - [ ] 7.2 Wrangler cron trigger horaire.
-- [ ] **Task 8 — Admin UI** (AC #7)
-  - [ ] 8.1 Custom field component sidebar (badge status + bouton resync).
-  - [ ] 8.2 Page `/admin/custom/wp-sync/page.tsx` (tableau + KPIs + actions).
-  - [ ] 8.3 Bouton kill switch global avec confirmation.
-- [ ] **Task 9 — Tests** (AC #11)
-  - [ ] 9.1 Unit complets.
-  - [ ] 9.2 Integration hooks + retry.
-  - [ ] 9.3 E2E admin.
-- [ ] **Task 10 — Documentation** (AC #12)
-  - [ ] 10.1 `docs/architecture/wp-sync.md`.
-  - [ ] 10.2 `docs/ops/wp-sync-runbook.md`.
-  - [ ] 10.3 ADR-041 + ADR-042.
+- [x] **Task 1 — Settings + env** (AC #2, #9)
+  - [x] 1.1 Ajouter champs Settings (`wpSyncEnabled`, `wpAuthMode`).
+  - [x] 1.2 Env vars Zod (`lib/env.ts`).
+  - [x] 1.3 Migration Payload Settings.
+- [x] **Task 2 — Schema flag** (AC #3)
+  - [x] 2.1 Group `wpSynced` ajouté à Annonces, Evenements, Homelies.
+  - [x] 2.2 Migration Payload.
+- [x] **Task 3 — Collection `WpSyncQueue`** (AC #1, #11)
+  - [x] 3.1 `collections/WpSyncQueue.ts`.
+  - [x] 3.2 Migration.
+- [x] **Task 4 — Provider abstraction** (AC #1, #2)
+  - [x] 4.1 Interface `lib/wp-sync/provider.ts`.
+  - [x] 4.2 `lib/wp-sync/providers/wordpress-rest.ts` (+tests msw).
+  - [x] 4.3 `lib/wp-sync/providers/noop.ts` (+tests).
+  - [x] 4.4 Factory `lib/wp-sync/get-provider.ts` (sélection selon Settings).
+- [x] **Task 5 — Mappers + Lexical → HTML** (AC #4)
+  - [x] 5.1 `lib/lexical/to-html.ts` (sanitize, whitelist tags) + tests.
+  - [x] 5.2 Mapper annonce + tests.
+  - [x] 5.3 Mapper évènement + tests.
+  - [x] 5.4 Mapper homélie + tests.
+- [x] **Task 6 — Service sync + hooks** (AC #4, #5, #8)
+  - [x] 6.1 `lib/wp-sync/sync-document.ts` + lock + tests.
+  - [x] 6.2 Hook `hooks/wp-sync/after-change-document.ts`.
+  - [x] 6.3 Wiring sur les 3 collections (compose si hook existant).
+- [x] **Task 7 — Retry cron** (AC #6)
+  - [x] 7.1 `app/api/cron/wp-sync-retry/route.ts` + handler + tests.
+  - [x] 7.2 Wrangler cron trigger horaire.
+- [x] **Task 8 — Admin UI** (AC #7)
+  - [x] 8.1 Custom field component sidebar (badge status + bouton resync).
+  - [x] 8.2 Page `/admin/custom/wp-sync/page.tsx` (tableau + KPIs + actions).
+  - [x] 8.3 Bouton kill switch global avec confirmation.
+- [x] **Task 9 — Tests** (AC #11)
+  - [x] 9.1 Unit complets.
+  - [x] 9.2 Integration hooks + retry.
+  - [x] 9.3 E2E admin.
+- [x] **Task 10 — Documentation** (AC #12)
+  - [x] 10.1 `docs/architecture/wp-sync.md`.
+  - [x] 10.2 `docs/ops/wp-sync-runbook.md`.
+  - [x] 10.3 ADR-041 + ADR-042.
 
 ## Dev Notes
 

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { envoyerMessage } from '@/app/actions/envoyer-message'
 import { createServerClient } from '@/lib/supabase/server'

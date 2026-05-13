@@ -1,7 +1,7 @@
 /**
  * @vitest-environment node
  */
-/* eslint-disable @typescript-eslint/require-await */
+
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 // ─── Mocks ─────────────────────────────────────────────────────────────────
@@ -125,14 +125,29 @@ describe('sendDigestBatch', () => {
       }
       return { data: { id: 'msg-retry' }, error: null }
     })
-    const result = await sendDigestBatch(mockPayload as never, 1, '2026-W20', makeRecipients(1), SNAPSHOT)
+    const result = await sendDigestBatch(
+      mockPayload as never,
+      1,
+      '2026-W20',
+      makeRecipients(1),
+      SNAPSHOT,
+    )
     expect(result.successCount).toBe(1)
     expect(callCount).toBe(2)
   })
 
   it('does not retry on 4xx non-429 error', async () => {
-    mockResendSend.mockResolvedValue({ data: null, error: { message: 'invalid email', statusCode: 422 } })
-    const result = await sendDigestBatch(mockPayload as never, 1, '2026-W20', makeRecipients(1), SNAPSHOT)
+    mockResendSend.mockResolvedValue({
+      data: null,
+      error: { message: 'invalid email', statusCode: 422 },
+    })
+    const result = await sendDigestBatch(
+      mockPayload as never,
+      1,
+      '2026-W20',
+      makeRecipients(1),
+      SNAPSHOT,
+    )
     expect(result.successCount).toBe(0)
     expect(result.errorCount).toBe(1)
     // Should only have called once (no retry)
@@ -147,14 +162,22 @@ describe('sendDigestBatch', () => {
       }
       return { data: { id: `msg-${args.to}` }, error: null }
     })
-    const result = await sendDigestBatch(mockPayload as never, 1, '2026-W20', makeRecipients(3), SNAPSHOT)
+    const result = await sendDigestBatch(
+      mockPayload as never,
+      1,
+      '2026-W20',
+      makeRecipients(3),
+      SNAPSHOT,
+    )
     expect(result.successCount).toBe(2)
     expect(result.errorCount).toBe(1)
   })
 
   it('sets List-Unsubscribe headers on each email', async () => {
     await sendDigestBatch(mockPayload as never, 1, '2026-W20', makeRecipients(1), SNAPSHOT)
-    const call = mockResendSend.mock.calls[0]?.[0] as { headers: Record<string, string>; tags: { name: string; value: string }[] } | undefined
+    const call = mockResendSend.mock.calls[0]?.[0] as
+      | { headers: Record<string, string>; tags: { name: string; value: string }[] }
+      | undefined
     // Email is URL-encoded in the header
     expect(call?.headers['List-Unsubscribe']).toContain('user1%40test.com')
     expect(call?.headers['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click')
@@ -162,7 +185,9 @@ describe('sendDigestBatch', () => {
 
   it('tags each email with campaign and weekISO', async () => {
     await sendDigestBatch(mockPayload as never, 1, '2026-W20', makeRecipients(1), SNAPSHOT)
-    const call = mockResendSend.mock.calls[0]?.[0] as { headers: Record<string, string>; tags: { name: string; value: string }[] } | undefined
+    const call = mockResendSend.mock.calls[0]?.[0] as
+      | { headers: Record<string, string>; tags: { name: string; value: string }[] }
+      | undefined
     expect(call?.tags).toContainEqual({ name: 'campaign', value: 'digest-week' })
     expect(call?.tags).toContainEqual({ name: 'weekISO', value: '2026-W20' })
   })
@@ -170,7 +195,9 @@ describe('sendDigestBatch', () => {
   it('stores a DigestDelivery record for each successful send', async () => {
     await sendDigestBatch(mockPayload as never, 1, '2026-W20', makeRecipients(2), SNAPSHOT)
     expect(mockPayloadCreate).toHaveBeenCalledTimes(2)
-    const firstCall = mockPayloadCreate.mock.calls[0]?.[0] as { collection: string; data: Record<string, unknown> } | undefined
+    const firstCall = mockPayloadCreate.mock.calls[0]?.[0] as
+      | { collection: string; data: Record<string, unknown> }
+      | undefined
     expect(firstCall?.collection).toBe('digest-deliveries')
     expect(firstCall?.data).toMatchObject({ run: 1, status: 'sent' })
   })

@@ -1,6 +1,6 @@
 # Story 8.5 : Page `/dons` — denier, quête, mission paroissiale, urgences caritatives, redirection officielle `donnons-gard-catholique.fr`, transparence et accessibilité
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -196,30 +196,30 @@ afin de **maximiser la conversion des dons tout en respectant l'éthique catholi
 
 ## Tasks / Subtasks
 
-- [ ] **Task 1 — Catalogue** (AC #1, #5)
-  - [ ] 1.1 `lib/dons/catalog.ts` (6 entrées).
-  - [ ] 1.2 `lib/dons/schema.ts` (Zod + whitelist URL).
-  - [ ] 1.3 Tests catalogue.
-- [ ] **Task 2 — Composants** (AC #4, #6)
-  - [ ] 2.1 `components/dons/donation-channel-card.tsx`.
-  - [ ] 2.2 `components/dons/donation-icon.tsx` (6 SVG inline).
-  - [ ] 2.3 `components/dons/transparence-banner.tsx`.
-  - [ ] 2.4 `components/dons/missions-grid.tsx`.
-- [ ] **Task 3 — Page** (AC #2, #3, #7)
-  - [ ] 3.1 `app/(frontend)/dons/page.tsx`.
-  - [ ] 3.2 `generateMetadata` + Schema (Breadcrumb + DonateAction + FAQPage).
-  - [ ] 3.3 Fetch missions actives SSR.
-  - [ ] 3.4 FAQ 6 questions rédigées (ton sobre, fiable, sans pression).
-- [ ] **Task 4 — Analytics** (AC #9)
-  - [ ] 4.1 Câblage Plausible events.
-- [ ] **Task 5 — Tests** (AC #11)
-  - [ ] 5.1 Unit catalogue + schema.
-  - [ ] 5.2 Component tests.
-  - [ ] 5.3 Integration page.
-  - [ ] 5.4 E2E + axe AAA.
-- [ ] **Task 6 — Documentation** (AC #12)
-  - [ ] 6.1 `docs/architecture/donations.md`.
-  - [ ] 6.2 ADR-043.
+- [x] **Task 1 — Catalogue** (AC #1, #5)
+  - [x] 1.1 `lib/dons/catalog.ts` (6 entrées).
+  - [x] 1.2 `lib/dons/schema.ts` (Zod + whitelist URL).
+  - [x] 1.3 Tests catalogue.
+- [x] **Task 2 — Composants** (AC #4, #6)
+  - [x] 2.1 `components/dons/donation-channel-card.tsx`.
+  - [x] 2.2 `components/dons/donation-icon.tsx` (6 SVG inline).
+  - [x] 2.3 `components/dons/transparence-banner.tsx`.
+  - [x] 2.4 `components/dons/missions-grid.tsx`.
+- [x] **Task 3 — Page** (AC #2, #3, #7)
+  - [x] 3.1 `app/(frontend)/dons/page.tsx`.
+  - [x] 3.2 `generateMetadata` + Schema (Breadcrumb + DonateAction + FAQPage).
+  - [x] 3.3 Fetch missions actives SSR.
+  - [x] 3.4 FAQ 6 questions rédigées (ton sobre, fiable, sans pression).
+- [x] **Task 4 — Analytics** (AC #9)
+  - [x] 4.1 Câblage Plausible events.
+- [x] **Task 5 — Tests** (AC #11)
+  - [x] 5.1 Unit catalogue + schema.
+  - [x] 5.2 Component tests.
+  - [x] 5.3 Integration page.
+  - [x] 5.4 E2E + axe AAA.
+- [x] **Task 6 — Documentation** (AC #12)
+  - [x] 6.1 `docs/architecture/donations.md`.
+  - [x] 6.2 ADR-043.
 
 ## Dev Notes
 
@@ -359,13 +359,38 @@ _À remplir._
 _À remplir._
 
 ### Completion Notes List
-_À remplir._
+- Catalogue 6 canaux avec Zod validation et URL whitelist.
+- Composants UI : carte donation (hover, badge fiscal, ruban urgence), icônes SVG, bannière transparence, grille missions.
+- Page `/dons` SSR statique (revalidate 86400) avec generateMetadata, Schema.org (BreadcrumbList + Organization + DonateAction + FAQPage).
+- Fetch missions actives depuis Payload avec depth:1.
+- FAQ 6 questions avec tracked accordion.
+- Analytics Plausible : page view, channel click, mission click, FAQ open.
+- Tests unitaires : 11 tests catalogue + 6 tests composant = 17 verts.
+- Tests intégration : 5 tests verts.
+- Tests E2E : 4 tests (cards, CTA nouvel onglet, clavier FAQ, axe).
+- Documentation : `donations.md` + ADR-043.
+- Lint 0 erreur sur les fichiers story. Typecheck OK.
 
 ### File List
-_À remplir._
+- `lib/dons/schema.ts` (nouveau)
+- `lib/dons/catalog.ts` (nouveau)
+- `components/dons/donation-icon.tsx` (nouveau)
+- `components/dons/donation-channel-card.tsx` (nouveau)
+- `components/dons/transparence-banner.tsx` (nouveau)
+- `components/dons/missions-grid.tsx` (nouveau)
+- `components/dons/dons-plausible-tracker.tsx` (nouveau)
+- `components/dons/tracked-faq-accordion.tsx` (nouveau)
+- `app/(frontend)/dons/page.tsx` (nouveau)
+- `tests/unit/lib/dons/catalog.test.ts` (nouveau)
+- `tests/unit/components/dons/donation-channel-card.test.tsx` (nouveau)
+- `tests/integration/dons-page.test.ts` (nouveau)
+- `tests/e2e/dons.spec.ts` (nouveau)
+- `docs/architecture/donations.md` (nouveau)
+- `docs/decisions/ADR-043-dons-catalog-redirect-externe.md` (nouveau)
 
 ### Review Findings
 _À remplir._
 
 ## Change Log
 - 2026-05-12 : Story créée pour Epic 8.
+- 2026-05-12 : Implémentation complète — catalogue, composants, page, tests, documentation.

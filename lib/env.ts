@@ -36,6 +36,7 @@ const envSchema = z.object({
   S3_ACCESS_KEY_ID: z.string().min(1).optional(),
   S3_SECRET_ACCESS_KEY: z.string().min(1).optional(),
   S3_BUCKET_MEDIAS: z.string().min(1).default('medias'),
+  S3_BUCKET_FEUILLES: z.string().min(1).default('feuilles-paroissiales'),
   S3_REGION: z.string().min(1).default('eu-west-3'),
   // Quotas (en octets) — peuvent être surchargés en prod si tier upgradé.
   MEDIAS_MAX_IMAGE_BYTES: z.coerce
@@ -84,6 +85,14 @@ const envSchema = z.object({
     .string()
     .min(16, 'NEWSLETTER_IP_SALT doit contenir au moins 16 caractères')
     .default('dev-newsletter-ip-salt-change-me'),
+  FEUILLE_IP_SALT: z
+    .string()
+    .min(16, 'FEUILLE_IP_SALT doit contenir au moins 16 caractères')
+    .default('dev-feille-ip-salt-change-me'),
+  FEUILLE_DEBOUNCE_MS: z.coerce.number().int().positive().default(45000),
+  // URL absolue du logo diocèse (PNG/SVG transparent) intégré en en-tête de la feuille paroissiale.
+  // Optionnel : si absent, l'en-tête PDF affiche uniquement le logo paroisse.
+  DIOCESE_LOGO_URL: z.url('DIOCESE_LOGO_URL doit être une URL valide').optional(),
   RESEND_WEBHOOK_SECRET: z.string().min(1).optional(),
   // ─── JWT annulation inscription ───────────────────────────
   INSCRIPTION_CANCEL_SECRET: z
@@ -128,9 +137,32 @@ const envSchema = z.object({
     .default('dev-cookie-signing-secret-change-me-in-production'),
   // ─── Désactiver l'envoi pilote en dev (DISABLE_PILOT_SEND=true) ─────────
   DISABLE_PILOT_SEND: z.string().optional(),
-  // ─── Digest fan-out (story 5.10) — configurables selon le tier Resend ───
+  // ─── Digest fan-out (story 5.10) ─ configurables selon le tier Resend ───
   RESEND_BATCH_SIZE: z.coerce.number().int().positive().default(50),
   RESEND_BATCH_PAUSE_MS: z.coerce.number().int().nonnegative().default(500),
+  // ─── Meilisearch / Search (story 8.7) ─────────────────────
+  MEILI_HOST: z.url().optional(),
+  MEILI_SEARCH_KEY: z.string().min(1).optional(),
+  MEILI_ADMIN_KEY: z.string().min(1).optional(),
+  SEARCH_PROVIDER: z.enum(['meilisearch', 'postgres', 'noop']).default('noop'),
+  // ─── Cloudflare CDN purge (story 8.3) ───────────────────────
+  CLOUDFLARE_ZONE_ID: z.string().min(1).optional(),
+  CLOUDFLARE_PURGE_TOKEN: z.string().min(1).optional(),
+  // ─── WordPress Sync (story 8.4) ──────────────────────────────
+  WP_BASE_URL: z
+    .url('WP_BASE_URL doit être une URL valide (ex: https://nimes-catholique.fr/wp-json/wp/v2)')
+    .optional(),
+  WP_APP_USER: z.string().min(1).optional(),
+  WP_APP_PASSWORD: z.string().min(1).optional(),
+  WP_JWT_TOKEN: z.string().min(1).optional(),
+  WP_BASIC_USER: z.string().min(1).optional(),
+  WP_BASIC_PASSWORD: z.string().min(1).optional(),
+  // ─── Campagnes donations sync (story 8.6) ────────────────────
+  DIOCESE_CAMPAGNES_PROVIDER_MODE: z.enum(['api', 'scraping', 'noop']).default('noop'),
+  DIOCESE_CAMPAGNES_API_URL: z.url('DIOCESE_CAMPAGNES_API_URL doit être une URL valide').optional(),
+  DIOCESE_CAMPAGNES_SCRAPING_URL: z
+    .url('DIOCESE_CAMPAGNES_SCRAPING_URL doit être une URL valide')
+    .optional(),
 })
 
 export type Env = z.infer<typeof envSchema>

@@ -39,7 +39,7 @@ export async function withMissionLock<T>(
   fn: () => Promise<T>,
 ): Promise<T> {
   const adapter = payload.db as unknown as PostgresAdapter
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+
   const pool = adapter.pool
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
   if (!pool) {

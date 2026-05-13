@@ -7,6 +7,10 @@ import { getNextMass } from '../../../../lib/horaires/get-next-mass'
 import { getRecentAnnoncesByParoisse } from '../../../../lib/paroisses/get-recent-annonces'
 import { getUpcomingEvenementsByParoisse } from '../../../../lib/paroisses/get-upcoming-evenements'
 import { getEapForParoisse } from '../../../../lib/paroisses/get-eap-for-paroisse'
+import {
+  getFeuilleMetadata,
+  type FeuilleMetadata,
+} from '../../../../lib/feuille-paroissiale/get-metadata'
 import { buildPageMetadata } from '../../../../lib/seo/build-page-metadata'
 import { buildChurch, buildBreadcrumb } from '../../../../lib/seo/schema'
 import { getEnv } from '../../../../lib/env'
@@ -18,6 +22,7 @@ import { HorairesTable } from '../../../../components/paroisses/horaires-table'
 import { ParishStaticMap } from '../../../../components/paroisses/static-map'
 import { EapPreview } from '../../../../components/paroisses/eap-preview'
 import { DemarchesCta } from '../../../../components/paroisses/demarches-cta'
+import { FeuilleDownloadButton } from '../../../../components/paroisses/feuille-download-button'
 import { LexicalDescription } from '../../../../components/paroisses/lexical-description'
 import { AnnonceCard } from '../../../../components/feed/annonce-card'
 import { EventTeaserCard } from '../../../../components/home/event-teaser-card'
@@ -128,11 +133,12 @@ export default async function ParoisseSlugPage({ params }: Props) {
   const startMs = Date.now()
   const siteUrl = getEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')
 
-  const [nextMass, recentAnnonces, upcomingEvenements, eap] = await Promise.all([
+  const [nextMass, recentAnnonces, upcomingEvenements, eap, feuilleMeta] = await Promise.all([
     getNextMass({ paroisseSlug: slug }).catch(() => null),
     getRecentAnnoncesByParoisse({ paroisseSlug: slug, limit: 6 }),
     getUpcomingEvenementsByParoisse({ paroisseSlug: slug, limit: 6, days: 30 }),
     getEapForParoisse({ paroisseId: paroisse.id, limit: 3 }).catch(() => []),
+    getFeuilleMetadata(slug).catch((): FeuilleMetadata => ({ weekIso: '', exists: false })),
   ])
 
   const hasGps = paroisse.coordonneesGps?.lat != null && paroisse.coordonneesGps.lng != null
@@ -239,9 +245,19 @@ export default async function ParoisseSlugPage({ params }: Props) {
           ) : null}
         </div>
 
-        {/* Right column: équipe, annonces, événements, démarches, contact */}
+        {/* Right column: équipe, feuille, annonces, événements, démarches, contact */}
         <div className="space-y-8 lg:col-span-5">
           <EapPreview membres={eap} paroisseSlug={slug} />
+
+          {feuilleMeta.exists ? (
+            <FeuilleDownloadButton
+              paroisseSlug={slug}
+              paroisseNom={paroisse.nom}
+              weekIso={feuilleMeta.weekIso}
+              byteSize={feuilleMeta.byteSize}
+              generatedAt={feuilleMeta.lastModified}
+            />
+          ) : null}
 
           {/* Recent Annonces */}
           <section aria-labelledby="annonces-heading">

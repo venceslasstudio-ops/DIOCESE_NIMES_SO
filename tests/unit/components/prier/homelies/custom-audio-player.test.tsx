@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { render, screen, fireEvent, cleanup } from '@testing-library/react'
 import { expect, test, describe, vi, beforeEach, afterEach } from 'vitest'
 import { CustomAudioPlayer } from '../../../../../components/prier/homelies/custom-audio-player'
