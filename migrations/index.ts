@@ -1,3 +1,4 @@
+import * as migration_20260514_010000_rls_payload_kv from './20260514_010000_rls_payload_kv'
 import * as migration_20260507_095519_supabase_bridge from './20260507_095519_supabase_bridge'
 import * as migration_20260507_100815_globals from './20260507_100815_globals'
 import * as migration_20260507_101800_medias from './20260507_101800_medias'
@@ -37,8 +38,14 @@ import * as migration_20260511_233000_verification_requests from './20260511_233
 import * as migration_20260511_234200_utilisateurs_warnings_suspended from './20260511_234200_utilisateurs_warnings_suspended'
 import * as migration_20260512_120000_add_public_profile_fields from './20260512_120000_add_public_profile_fields'
 import * as migration_20260512_200000_evenements_categorie_enums from './20260512_200000_evenements_categorie_enums'
+import * as migration_20260512_230000_search_tsvector from './20260512_230000_search_tsvector'
+import * as migration_20260513_000000_wp_sync_settings from './20260513_000000_wp_sync_settings'
+import * as migration_20260513_000100_wp_synced_fields from './20260513_000100_wp_synced_fields'
+import * as migration_20260513_000200_wp_sync_queue from './20260513_000200_wp_sync_queue'
 import * as migration_20260513_073000_feuilles_paroissiales from './20260513_073000_feuilles_paroissiales'
 import * as migration_20260513_080000_campagnes_donations_cache from './20260513_080000_campagnes_donations_cache'
+import * as migration_20260513_100000_paroisse_statut_enrichissement from './20260513_100000_paroisse_statut_enrichissement'
+import * as migration_20260514_000000_contacts_urgence_global from './20260514_000000_contacts_urgence_global'
 
 export const migrations = [
   {
@@ -237,6 +244,26 @@ export const migrations = [
     name: '20260512_200000_evenements_categorie_enums',
   },
   {
+    up: migration_20260512_230000_search_tsvector.up,
+    down: migration_20260512_230000_search_tsvector.down,
+    name: '20260512_230000_search_tsvector',
+  },
+  {
+    up: migration_20260513_000000_wp_sync_settings.up,
+    down: migration_20260513_000000_wp_sync_settings.down,
+    name: '20260513_000000_wp_sync_settings',
+  },
+  {
+    up: migration_20260513_000100_wp_synced_fields.up,
+    down: migration_20260513_000100_wp_synced_fields.down,
+    name: '20260513_000100_wp_synced_fields',
+  },
+  {
+    up: migration_20260513_000200_wp_sync_queue.up,
+    down: migration_20260513_000200_wp_sync_queue.down,
+    name: '20260513_000200_wp_sync_queue',
+  },
+  {
     up: migration_20260513_073000_feuilles_paroissiales.up,
     down: migration_20260513_073000_feuilles_paroissiales.down,
     name: '20260513_073000_feuilles_paroissiales',
@@ -245,5 +272,20 @@ export const migrations = [
     up: migration_20260513_080000_campagnes_donations_cache.up,
     down: migration_20260513_080000_campagnes_donations_cache.down,
     name: '20260513_080000_campagnes_donations_cache',
+  },
+  {
+    up: migration_20260513_100000_paroisse_statut_enrichissement.up,
+    down: migration_20260513_100000_paroisse_statut_enrichissement.down,
+    name: '20260513_100000_paroisse_statut_enrichissement',
+  },
+  {
+    up: migration_20260514_000000_contacts_urgence_global.up,
+    down: migration_20260514_000000_contacts_urgence_global.down,
+    name: '20260514_000000_contacts_urgence_global',
+  },
+  {
+    up: migration_20260514_010000_rls_payload_kv.up,
+    down: migration_20260514_010000_rls_payload_kv.down,
+    name: '20260514_010000_rls_payload_kv',
   },
 ]

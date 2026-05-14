@@ -1,9 +1,7 @@
 import { type MigrateUpArgs, type MigrateDownArgs } from '@payloadcms/db-postgres'
 
 export async function up({ payload }: MigrateUpArgs): Promise<void> {
-  const db = payload.db as unknown as { execute: (query: string) => Promise<unknown> }
-
-  await db.execute(`
+  await payload.db.drizzle.execute(`
     CREATE TABLE IF NOT EXISTS public.feuilles_paroissiales (
       id SERIAL PRIMARY KEY NOT NULL,
       paroisse_id INTEGER NOT NULL,
@@ -23,22 +21,22 @@ export async function up({ payload }: MigrateUpArgs): Promise<void> {
     );
   `)
 
-  await db.execute(`
+  await payload.db.drizzle.execute(`
     CREATE INDEX IF NOT EXISTS feuilles_paroissiales_paroisse_id_idx
     ON public.feuilles_paroissiales (paroisse_id);
   `)
 
-  await db.execute(`
+  await payload.db.drizzle.execute(`
     CREATE INDEX IF NOT EXISTS feuilles_paroissiales_week_start_idx
     ON public.feuilles_paroissiales (week_start);
   `)
 
-  await db.execute(`
+  await payload.db.drizzle.execute(`
     CREATE UNIQUE INDEX IF NOT EXISTS feuilles_paroissiales_paroisse_week_idx
     ON public.feuilles_paroissiales (paroisse_id, week_iso_label);
   `)
 
-  await db.execute(`
+  await payload.db.drizzle.execute(`
     ALTER TABLE public.feuilles_paroissiales
     ADD CONSTRAINT feuilles_paroissiales_paroisse_id_fk
     FOREIGN KEY (paroisse_id) REFERENCES public.paroisses(id)
@@ -47,9 +45,7 @@ export async function up({ payload }: MigrateUpArgs): Promise<void> {
 }
 
 export async function down({ payload }: MigrateDownArgs): Promise<void> {
-  const db = payload.db as unknown as { execute: (query: string) => Promise<unknown> }
-
-  await db.execute(`
+  await payload.db.drizzle.execute(`
     DROP TABLE IF EXISTS public.feuilles_paroissiales CASCADE;
   `)
 }

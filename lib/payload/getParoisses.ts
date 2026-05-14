@@ -14,7 +14,7 @@ export const getAllParoisses = unstable_cache(
     return res.docs
   },
   ['paroisses'],
-  { tags: ['paroisses'] },
+  { tags: ['paroisses'], revalidate: 3600 },
 )
 
 export const getParoisseBySlug = unstable_cache(
@@ -33,7 +33,7 @@ export const getParoisseBySlug = unstable_cache(
     return doc
   },
   ['paroisses-by-slug'],
-  { tags: ['paroisses'] },
+  { tags: ['paroisses'], revalidate: 3600 },
 )
 
 type Horaires = NonNullable<Paroisse['horairesEte']>

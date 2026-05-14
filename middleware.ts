@@ -31,6 +31,7 @@ const ONBOARDING_EXEMPT = [
   '/manifest.json',
   '/sw.js',
   '/offline',
+  '/dev',
 ]
 
 const REQUEST_ID_HEADER = 'x-request-id'
@@ -166,24 +167,27 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // Mode maintenance — vérification avant toute autre logique (sauf bypass)
-  // startsWith(p + '/') évite que '/maintenance-foo' bypasse à cause de '/maintenance'
+  // Maintenance + session : lancés en parallèle pour réduire la latence cold-start.
+  // Le cache module-level (60s TTL) rend la vérification maintenance quasi-gratuite
+  // après le premier hit ; on paie le coût réseau uniquement sur le premier isolate.
   const bypassMaintenance = MAINTENANCE_BYPASS.some(
     (p) => pathname === p || pathname.startsWith(p + '/'),
   )
-  if (!bypassMaintenance) {
-    const baseUrl = request.nextUrl.origin
-    const inMaintenance = await checkMaintenanceEnabled(baseUrl)
-    if (inMaintenance) {
-      const maintenanceUrl = request.nextUrl.clone()
-      maintenanceUrl.pathname = '/maintenance'
-      maintenanceUrl.search = ''
-      return NextResponse.redirect(maintenanceUrl, { status: 302 })
-    }
+  const baseUrl = request.nextUrl.origin
+
+  const [maintenanceResult, sessionResult] = await Promise.all([
+    bypassMaintenance ? Promise.resolve(false) : checkMaintenanceEnabled(baseUrl),
+    updateSession(request),
+  ])
+
+  if (maintenanceResult) {
+    const maintenanceUrl = request.nextUrl.clone()
+    maintenanceUrl.pathname = '/maintenance'
+    maintenanceUrl.search = ''
+    return NextResponse.redirect(maintenanceUrl, { status: 302 })
   }
 
-  // Refresh session pour toutes les routes (sauf assets) → cookie à jour
-  const { response, user } = await updateSession(request)
+  const { response, user } = sessionResult
 
   // Garde routes frontend protégées → redirect /connexion?next=<pathname>
   const isProtectedFrontend = PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))
@@ -227,7 +231,6 @@ export async function middleware(request: NextRequest) {
       confAcceptedVersion?: string | null
     } | null
 
-    const baseUrl = request.nextUrl.origin
     const currentVersions = await fetchCurrentLegalVersions(baseUrl)
 
     // Détection major bump (semver)

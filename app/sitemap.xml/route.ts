@@ -2,7 +2,7 @@ import { getEnv } from '@/lib/env'
 import { buildIndexXml } from '@/lib/sitemap/build-index-xml'
 import { buildSitemapResponse, handleSitemapError } from '@/lib/sitemap/handle-sitemap-route'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export function GET() {
   const start = Date.now()

@@ -1,9 +1,7 @@
 import { type MigrateUpArgs, type MigrateDownArgs } from '@payloadcms/db-postgres'
 
 export async function up({ payload }: MigrateUpArgs): Promise<void> {
-  const db = payload.db as unknown as { execute: (query: string) => Promise<unknown> }
-
-  await db.execute(`
+  await payload.db.drizzle.execute(`
     CREATE TABLE IF NOT EXISTS public.campagnes_donations_cache (
       id SERIAL PRIMARY KEY NOT NULL,
       external_id VARCHAR NOT NULL,
@@ -27,26 +25,24 @@ export async function up({ payload }: MigrateUpArgs): Promise<void> {
     );
   `)
 
-  await db.execute(`
+  await payload.db.drizzle.execute(`
     CREATE UNIQUE INDEX IF NOT EXISTS campagnes_donations_cache_external_id_idx
     ON public.campagnes_donations_cache (external_id);
   `)
 
-  await db.execute(`
+  await payload.db.drizzle.execute(`
     CREATE UNIQUE INDEX IF NOT EXISTS campagnes_donations_cache_slug_idx
     ON public.campagnes_donations_cache (slug);
   `)
 
-  await db.execute(`
+  await payload.db.drizzle.execute(`
     CREATE INDEX IF NOT EXISTS campagnes_donations_cache_statut_priorite_idx
     ON public.campagnes_donations_cache (statut, priorite);
   `)
 }
 
 export async function down({ payload }: MigrateDownArgs): Promise<void> {
-  const db = payload.db as unknown as { execute: (query: string) => Promise<unknown> }
-
-  await db.execute(`
+  await payload.db.drizzle.execute(`
     DROP TABLE IF EXISTS public.campagnes_donations_cache CASCADE;
   `)
 }

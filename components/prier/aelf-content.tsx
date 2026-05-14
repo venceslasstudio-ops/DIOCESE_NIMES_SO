@@ -1,13 +1,12 @@
 import sanitizeHtml from 'sanitize-html'
-import { AelfClient } from '@/lib/aelf/client'
+import { getLecturesDuJour } from '@/lib/aelf/get-lectures'
 import { CouleurLiturgiqueBadge } from '@/components/prier/couleur-badge'
 
 const ALLOWED_TAGS = ['b', 'i', 'em', 'strong', 'a', 'p', 'br', 'span', 'div', 'h3', 'h4'] as const
 const ALLOWED_ATTRS = { a: ['href', 'target', 'rel'] }
 
 export async function AelfContent({ date }: { date: string }) {
-  const aelfClient = new AelfClient()
-  const data = await aelfClient.getLecturesDuJour(date)
+  const data = await getLecturesDuJour(date)
 
   if ('fallbackIframeUrl' in data) {
     return (

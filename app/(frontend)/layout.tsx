@@ -4,8 +4,6 @@ import { cookies, headers } from 'next/headers'
 import Script from 'next/script'
 import type { ReactNode } from 'react'
 
-export const dynamic = 'force-dynamic'
-
 import { AppearanceProvider } from '../../components/appearance/appearance-provider'
 import { GlobalErrorListener } from '../../components/global-error-listener'
 import { WebVitalsReporter } from '../../components/observability/web-vitals-reporter'
@@ -174,6 +172,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         {overrideCss ? <style dangerouslySetInnerHTML={{ __html: overrideCss }} /> : null}
         <script
           nonce={nonce}
+          suppressHydrationWarning
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({

@@ -49,8 +49,6 @@ function resolveParoisseSlug(
   return 'bethleem'
 }
 
-export const dynamic = 'force-dynamic'
-
 export async function generateMetadata({ searchParams }: HomePageProps): Promise<Metadata> {
   const resolvedParams = await searchParams
   const rawSlug = typeof resolvedParams.paroisse === 'string' ? resolvedParams.paroisse : undefined

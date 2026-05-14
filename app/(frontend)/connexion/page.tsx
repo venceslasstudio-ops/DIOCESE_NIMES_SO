@@ -2,7 +2,9 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 
 import { LoginForm } from '@/components/auth/login-form'
+import { DevBypassPanel } from '@/components/auth/dev-bypass-panel'
 import { getBranding } from '@/lib/payload/getBranding'
+import { getEnv } from '@/lib/env'
 
 export const metadata: Metadata = {
   title: 'Connexion',
@@ -16,6 +18,13 @@ export default async function ConnexionPage({
 }) {
   const params = await searchParams
   const branding = await getBranding().catch(() => null)
+  const env = getEnv()
+  const isDev = env.ENABLE_DEV_AUTH && env.NODE_ENV !== 'production'
+  const safeNext = (() => {
+    const n = params.next
+    if (!n || !n.startsWith('/') || n.startsWith('//')) return '/'
+    return n
+  })()
 
   const appName = branding?.appName ?? 'Paroisse Nîmes Sud-Ouest'
   const logoUrl = branding?.logoMainUrl ?? null
@@ -68,6 +77,7 @@ export default async function ConnexionPage({
             </p>
 
             <LoginForm next={params.next} initialError={params.error} privacyUrl={privacyUrl} />
+            {isDev ? <DevBypassPanel next={safeNext} /> : null}
           </div>
         </div>
 

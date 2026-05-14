@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 
 import { getCurrentLegalVersions } from '@/lib/legal/get-current-versions'
 
-export const runtime = 'edge'
+export const runtime = 'nodejs'
 
 /**
  * GET /api/globals/legal-versions

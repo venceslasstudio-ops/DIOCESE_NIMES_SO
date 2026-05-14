@@ -3,7 +3,7 @@ import { buildSitemapXml } from '@/lib/sitemap/build-sitemap-xml'
 import { buildSitemapResponse, handleSitemapError } from '@/lib/sitemap/handle-sitemap-route'
 import { getAllPublishedHomeliesForSitemap } from '@/lib/sitemap/get-homelies'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 export async function GET() {
   const start = Date.now()
