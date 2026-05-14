@@ -1,3 +1,12 @@
+// Provide minimal env vars required by lib/env.ts Zod schema so any module
+// that imports `getEnv()` (logger, hooks, route handlers) loads cleanly in tests.
+process.env.DATABASE_URL ??= 'postgresql://postgres:postgres@localhost:5432/test'
+process.env.PAYLOAD_SECRET ??= 'test-payload-secret-at-least-32-chars-long-abcd'
+process.env.NEXT_PUBLIC_SITE_URL ??= 'http://localhost:3000'
+;(process.env as Record<string, string | undefined>).NODE_ENV ??= 'test'
+process.env.SKIP_ENV_VALIDATION ??= '1'
+process.env.SUPPRESS_ENV_WARNINGS ??= '1'
+
 import { vi, expect } from 'vitest'
 import * as matchers from '@testing-library/jest-dom/matchers'
 expect.extend(matchers)
@@ -45,7 +54,27 @@ vi.mock('next/cache', () => ({
   unstable_cache: vi.fn((fn: unknown) => fn),
 }))
 
+// Mock matchMedia for components querying prefers-reduced-motion
+if (typeof window !== 'undefined') {
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  })
+}
+
 import { afterEach } from 'vitest'
+import { cleanup } from '@testing-library/react'
+
 afterEach(() => {
   vi.clearAllMocks()
+  cleanup()
 })

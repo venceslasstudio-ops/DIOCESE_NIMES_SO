@@ -28,6 +28,7 @@ export function MessageBubble({ message, isMe }: MessageBubbleProps) {
   return (
     <div className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
       <div
+        data-sensitive
         className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm ${
           isMe
             ? 'bg-primary text-primary-foreground rounded-br-sm'

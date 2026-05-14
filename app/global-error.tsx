@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 
+import * as Sentry from '@sentry/nextjs'
 import { logClientError } from '@/lib/logger/client'
 
 interface Props {
@@ -12,6 +13,7 @@ interface Props {
 export default function GlobalError({ error, reset }: Props) {
   useEffect(() => {
     logClientError(error, { boundary: 'global' })
+    Sentry.captureException(error, { tags: { boundary: 'global' } })
   }, [error])
 
   return (

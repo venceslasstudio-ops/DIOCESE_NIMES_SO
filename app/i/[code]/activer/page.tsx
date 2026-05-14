@@ -41,13 +41,12 @@ export default function QrActivatePage() {
         headers: { 'Content-Type': 'application/json' },
       })
 
-      const data = (await res.json()) as {
+      const data: {
         verified?: boolean
         paroisse?: string | null
-        redirectTo?: string
-        error?: string
         message?: string
-      }
+        error?: string
+      } = await res.json()
 
       if (res.ok && data.verified) {
         setStatus('success')

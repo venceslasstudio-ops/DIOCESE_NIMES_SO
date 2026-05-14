@@ -81,7 +81,7 @@ export function SignalementsTab() {
 
       const res = await fetch(`/api/admin/moderation/signalements?${params.toString()}`)
       if (!res.ok) throw new Error('Erreur lors du chargement')
-      const json = (await res.json()) as TicketsResponse
+      const json: TicketsResponse = await res.json()
       setData(json)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur inconnue')

@@ -1,0 +1,28 @@
+slug: saint-cesaire
+nom: 'Saint-Césaire'
+nomCourt: 'Saint-Césaire'
+adresse: '[adresse à confirmer]'
+telephone: '04 66 …'
+email: 'contact@saintcesaire-nimes.fr'
+horairesMessesEte:
+  samedi: '18:00'
+  dimanche: null
+  semaine: []
+horairesMessesHiver:
+  samedi: '18:30'
+  dimanche: null
+  semaine: []
+description: |
+  La paroisse Saint-Césaire, dans le quartier ouest de Nîmes, est une
+  communauté vivante et accueillante. Son église est un lieu de recueillement
+  et de célébration pour les fidèles du secteur.
+
+  La paroisse est attachée à la tradition liturgique et à la vie fraternelle.
+  Elle accueille les familles, les jeunes et les seniors dans une démarche
+  de foi partagée.
+statutEnrichissement: 'en-cours'
+coordonneesGps:
+  lat: 43.8266
+  lng: 4.305
+couleur: '#A07E7E'
+ordreAffichage: 5

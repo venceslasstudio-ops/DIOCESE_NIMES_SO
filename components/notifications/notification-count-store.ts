@@ -51,7 +51,7 @@ async function fetchCount(): Promise<void> {
       credentials: 'same-origin',
     })
     if (!res.ok) return
-    const data = await res.json() as { unreadCount: number; plus?: boolean }
+    const data: { unreadCount: number; plus?: boolean } = await res.json()
     if (data.unreadCount !== store.count || !!data.plus !== store.plus) {
       store.count = data.unreadCount
       store.plus = !!data.plus

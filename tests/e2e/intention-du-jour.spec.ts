@@ -1,6 +1,10 @@
 import { test, expect } from '@playwright/test'
+import { freezeAt } from './fixtures/clock'
 
 test.describe('Intention du jour (Homepage)', () => {
+  test.beforeEach(async ({ page }) => {
+    await freezeAt(page, '2026-05-13T08:00:00Z')
+  })
   test("Affiche l'intention du jour sur la page d'accueil", async ({ page }) => {
     await page.goto('/')
 

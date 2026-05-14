@@ -32,7 +32,13 @@ function resolveParoisse(p: Mission['paroisse']): Paroisse | null {
   return p
 }
 
-export function MissionCard({ mission, nbEngages, isUserVolunteer, userRole, nbVolontairesMax: nbVolontairesMaxProp }: Props) {
+export function MissionCard({
+  mission,
+  nbEngages,
+  isUserVolunteer,
+  userRole,
+  nbVolontairesMax: nbVolontairesMaxProp,
+}: Props) {
   const paroisse = resolveParoisse(mission.paroisse)
   const placesRestantes = mission.nbVolontairesMin
     ? Math.max(0, mission.nbVolontairesMin - nbEngages)
@@ -43,7 +49,9 @@ export function MissionCard({ mission, nbEngages, isUserVolunteer, userRole, nbV
   const capaciteMax = nbVolontairesMaxProp ?? mission.nbVolontairesMax ?? null
 
   const competences = Array.isArray(mission.competences)
-    ? mission.competences.map((c) => (c as { competence?: string }).competence).filter((c): c is string => typeof c === 'string')
+    ? mission.competences
+        .map((c) => (c as { competence?: string }).competence)
+        .filter((c): c is string => typeof c === 'string')
     : []
 
   const hasDates = Boolean(mission.dateDebut) || Boolean(mission.dateFin)
@@ -64,7 +72,7 @@ export function MissionCard({ mission, nbEngages, isUserVolunteer, userRole, nbV
 
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <span className="bg-primary/10 text-primary inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium">
-          {(mission.categoriemission ? CATEGORIE_LABELS[mission.categoriemission] : null) ?? mission.categoriemission}
+          {CATEGORIE_LABELS[mission.categoriemission] ?? mission.categoriemission}
         </span>
         {paroisse ? (
           <span
@@ -90,7 +98,10 @@ export function MissionCard({ mission, nbEngages, isUserVolunteer, userRole, nbV
 
       <h3 className="text-foreground mb-1 text-lg font-semibold">
         {mission.slug ? (
-          <Link href={`/communaute/benevolat/${mission.slug}`} className="hover:text-primary transition-colors">
+          <Link
+            href={`/communaute/benevolat/${mission.slug}`}
+            className="hover:text-primary transition-colors"
+          >
             {mission.titre}
           </Link>
         ) : (
@@ -109,7 +120,10 @@ export function MissionCard({ mission, nbEngages, isUserVolunteer, userRole, nbV
       {competences.length > 0 ? (
         <div className="mb-3 flex flex-wrap gap-1">
           {competences.map((c) => (
-            <span key={c} className="bg-muted text-muted-foreground inline-flex rounded-full px-2 py-0.5 text-xs">
+            <span
+              key={c}
+              className="bg-muted text-muted-foreground inline-flex rounded-full px-2 py-0.5 text-xs"
+            >
               {c}
             </span>
           ))}
@@ -133,8 +147,8 @@ export function MissionCard({ mission, nbEngages, isUserVolunteer, userRole, nbV
 
         <MissionCta
           missionId={mission.id}
-          statut={mission.statut ?? 'ouverte'}
-          urgence={mission.urgence ?? 'normale'}
+          statut={mission.statut}
+          urgence={mission.urgence}
           isUserVolunteer={isUserVolunteer}
           userRole={userRole}
           categoriemission={mission.categoriemission}

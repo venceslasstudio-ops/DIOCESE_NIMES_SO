@@ -33,7 +33,7 @@ export function PhotoUploader({ currentUrl, onUploaded, onRemove }: PhotoUploade
           const data = (await res.json().catch(() => ({ error: 'Erreur' }))) as { error?: string }
           throw new Error(data.error ?? 'Upload échoué')
         }
-        const { url } = (await res.json()) as { url: string }
+        const { url }: { url: string } = await res.json()
         setPreviewUrl(url)
         onUploaded(url)
       } catch (err) {

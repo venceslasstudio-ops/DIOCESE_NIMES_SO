@@ -84,7 +84,7 @@ test.describe('Vie de la Paroisse — contrôle RGPD utilisateur', () => {
   test("section visible sur la page d'accueil par défaut", async ({ page }) => {
     await page.goto('/')
     // On attend que le rendu soit stable
-    await page.waitForLoadState('networkidle')
+    await expect(page.locator('h1').first()).toBeVisible()
     // La section peut être présente dans le HTML (SSR l'inclut toujours) — vide si DB vide
     // Peut ne pas exister si la DB est vide, on vérifie juste que la page charge
     const status = await page.locator('h1').first().textContent()
@@ -94,7 +94,7 @@ test.describe('Vie de la Paroisse — contrôle RGPD utilisateur', () => {
   test('toggle masquage depuis /parametres → section disparaît', async ({ page }) => {
     // Aller sur la page paramètres
     await page.goto('/parametres')
-    await page.waitForLoadState('networkidle')
+    await expect(page.locator('h1').first()).toBeVisible()
 
     const toggle = page.getByRole('switch', { name: /Section.*Vie de la Paroisse/i })
 
@@ -119,19 +119,19 @@ test.describe('Vie de la Paroisse — contrôle RGPD utilisateur', () => {
 
       // Naviguer vers l'accueil et vérifier que la section est masquée
       await page.goto('/')
-      await page.waitForLoadState('networkidle')
+      await expect(page.locator('h1').first()).toBeVisible()
       const section = page.locator('[aria-labelledby="vie-paroisse-heading"]')
       await expect(section).not.toBeVisible()
 
       // Remettre à l'état initial
-      await page.evaluate(() => { localStorage.removeItem('hide_vie_paroisse') })
+      await page.evaluate(() => {
+        localStorage.removeItem('hide_vie_paroisse')
+      })
     }
   })
 
   test('mention RGPD présente sur la page dédiée', async ({ page }) => {
     await page.goto('/vie-paroisse')
-    await expect(
-      page.getByText(/publiées avec le consentement des familles/i),
-    ).toBeVisible()
+    await expect(page.getByText(/publiées avec le consentement des familles/i)).toBeVisible()
   })
 })

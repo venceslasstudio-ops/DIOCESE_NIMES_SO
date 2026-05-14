@@ -21,6 +21,7 @@ import { getAllParoisses } from '../../../lib/payload/getParoisses'
 import { getSetting } from '../../../lib/payload/getSettings'
 import { buildPageMetadata } from '../../../lib/seo/build-page-metadata'
 import { buildBreadcrumb, buildFaqPage } from '../../../lib/seo/schema'
+import { getVeilleObsequesContact } from '../../../lib/veille-obseques/get-contact'
 
 export const revalidate = 86400
 
@@ -198,6 +199,10 @@ export default async function DemarchesHubPage({ searchParams }: DemarchesPagePr
   })
 
   const urgencyPhone = settings?.urgencyPhone ?? '06 08 93 81 07'
+  const veilleContact = await getVeilleObsequesContact().catch(() => ({
+    phoneE164: '+33608938107',
+    phoneDisplay: '06 08 93 81 07',
+  }))
 
   // Regrouper démarches par groupe d'orientation
   const grouped = GROUP_ORDER.reduce<Record<Group, Demarche[]>>(
@@ -217,6 +222,26 @@ export default async function DemarchesHubPage({ searchParams }: DemarchesPagePr
     <main className="mx-auto max-w-6xl px-4 pb-16">
       <HubPlausibleTracker paroisseSlug={safeParoisseSlug} />
       <JsonLd data={jsonLd} />
+
+      {/* Bandeau veille obsèques */}
+      <div role="alert" className="mt-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
+        <p className="text-sm text-stone-800">
+          <strong>Urgence obsèques</strong> — un prêtre vous répond 24h/24 :
+          <a
+            href={`tel:${veilleContact.phoneE164}`}
+            data-plausible-event-name="obseques-tel-click"
+            className="ml-2 inline-flex items-center gap-1 rounded-md bg-stone-900 px-2.5 py-1 text-sm font-semibold text-white hover:bg-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
+          >
+            {veilleContact.phoneDisplay}
+          </a>
+          <Link
+            href="/veille-obseques"
+            className="ml-3 text-sm font-medium text-stone-700 underline-offset-2 hover:underline"
+          >
+            En savoir plus →
+          </Link>
+        </p>
+      </div>
 
       {/* Hero */}
       <header className="pt-8 md:pt-12">

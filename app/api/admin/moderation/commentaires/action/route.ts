@@ -47,7 +47,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'CSRF détecté' }, { status: 403 })
     }
 
-    const body = (await req.json()) as { commentId: string; action: 'approve' | 'delete' }
+    const body: { commentId: string; action: 'approve' | 'delete' } = await req.json()
     const { commentId, action } = body
 
     if (action === 'approve') {

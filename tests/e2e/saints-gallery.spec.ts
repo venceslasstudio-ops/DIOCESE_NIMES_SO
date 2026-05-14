@@ -35,9 +35,7 @@ test.describe("Galerie d'avatars saints", () => {
     const search = page.getByRole('searchbox')
     await search.fill('Thérèse')
 
-    // Debounce 200 ms
-    await page.waitForTimeout(300)
-
+    // Attendre le debounce + navigation
     await expect(page).toHaveURL(/q=Therese/)
 
     const cards = page.getByRole('listitem')
@@ -49,9 +47,6 @@ test.describe("Galerie d'avatars saints", () => {
 
     const firstCard = page.getByRole('listitem').first().getByRole('button')
     await firstCard.click()
-
-    // Attendre que le loading disparaisse
-    await page.waitForTimeout(500)
 
     // Le bouton doit avoir l'état pressed (sélectionné)
     await expect(firstCard).toHaveAttribute('aria-pressed', 'true')

@@ -15,6 +15,7 @@
 
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { freezeAt } from './fixtures/clock'
 
 type AxeResults = Awaited<ReturnType<AxeBuilder['analyze']>>
 type Violation = AxeResults['violations'][number]
@@ -48,7 +49,7 @@ function formatViolations(violations: Violation[]): string {
 test.describe('A11y — /communaute/calendrier vue agenda', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/communaute/calendrier')
-    await page.waitForLoadState('networkidle')
+    await page.waitForSelector('main', { timeout: 10000 })
   })
 
   test('zéro violation serious ou critical (axe-core WCAG 2.x AA)', async ({ page }) => {
@@ -97,7 +98,7 @@ test.describe('A11y — /communaute/calendrier vue agenda', () => {
 test.describe('A11y — /communaute/calendrier vue mois', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/communaute/calendrier?vue=mois')
-    await page.waitForLoadState('networkidle')
+    await page.waitForSelector('main', { timeout: 10000 })
     // Attendre que la grille soit rendue
     await page.waitForSelector('[role="grid"]', { timeout: 10_000 }).catch(() => {
       // Grille peut ne pas être présente si la vue n'est pas encore disponible
@@ -131,7 +132,7 @@ test.describe('A11y — /communaute/calendrier vue mois', () => {
     const isVisible = await grid.isVisible().catch(() => false)
 
     if (!isVisible) {
-      test.skip()
+      test.skip(true, 'Grille calendrier non visible')
       return
     }
 
@@ -153,7 +154,7 @@ test.describe('A11y — /communaute/calendrier vue mois', () => {
 
     if (!hasPrev && !hasNext) {
       // Vue mois pas encore rendue ou pas de navigation visible
-      test.skip()
+      test.skip(true, 'Navigation mois non visible')
       return
     }
 
@@ -165,7 +166,7 @@ test.describe('A11y — /communaute/calendrier vue mois', () => {
     const tablist = page.getByRole('tablist')
     const isVisible = await tablist.isVisible().catch(() => false)
     if (!isVisible) {
-      test.skip()
+      test.skip(true, 'Filtre paroisse non visible')
       return
     }
     // Le tablist doit avoir un aria-label
@@ -176,7 +177,7 @@ test.describe('A11y — /communaute/calendrier vue mois', () => {
 test.describe('A11y — /communaute/calendrier contraste et texte', () => {
   test('axe-core color-contrast : zéro violation serious/critical', async ({ page }) => {
     await page.goto('/communaute/calendrier')
-    await page.waitForLoadState('networkidle')
+    await page.waitForSelector('main', { timeout: 10000 })
 
     const results = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze()
 
@@ -203,7 +204,7 @@ test.describe('A11y — /communaute/calendrier contraste et texte', () => {
     // Émuler prefers-reduced-motion: reduce
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/communaute/calendrier')
-    await page.waitForLoadState('networkidle')
+    await page.waitForSelector('main', { timeout: 10000 })
 
     // Vérifier qu'aucune erreur JS n'est levée avec reduced-motion
     const errors: string[] = []

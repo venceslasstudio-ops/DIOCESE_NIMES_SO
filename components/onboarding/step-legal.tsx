@@ -50,7 +50,7 @@ export function OnboardingStepLegal({
           <span className="text-sm leading-relaxed text-[var(--color-text-primary)]/80">
             J&apos;ai lu et j&apos;accepte les{' '}
             <a
-              href="/legal/cgu"
+              href="/cgu"
               target="_blank"
               rel="noopener noreferrer ugc"
               className="text-[var(--color-primary)] underline-offset-2 hover:underline"
@@ -77,7 +77,7 @@ export function OnboardingStepLegal({
           <span className="text-sm leading-relaxed text-[var(--color-text-primary)]/80">
             J&apos;ai lu et j&apos;accepte la{' '}
             <a
-              href="/legal/confidentialite"
+              href="/politique-de-confidentialite"
               target="_blank"
               rel="noopener noreferrer ugc"
               className="text-[var(--color-primary)] underline-offset-2 hover:underline"

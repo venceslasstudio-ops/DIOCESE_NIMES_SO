@@ -1,0 +1,67 @@
+name: Backup PostgreSQL
+
+on:
+  schedule:
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Record start time
+        id: start
+        run: echo "start=$(date +%s)" >> "$GITHUB_OUTPUT"
+
+      - name: Install PostgreSQL client + GPG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-17 gnupg
+
+      - name: Import GPG public key
+        run: |
+          echo "${{ secrets.GPG_PUBLIC_KEY }}" | gpg --batch --yes --import
+
+      - name: Dump + compress + encrypt
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_BACKUP }}
+          GPG_RECIPIENT: ${{ secrets.GPG_RECIPIENT }}
+        run: bash scripts/backup/postgres-dump.sh
+
+      - name: Upload + rotate
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: pnpm tsx scripts/backup/upload-postgres.ts --file /tmp/backup-$(date +%Y-%m-%d).sql.gz.gpg
+
+      - name: Ack
+        if: always()
+        run: |
+          START=${{ steps.start.outputs.start }}
+          if [ -z "$START" ]; then START=0; fi
+          DURATION=$(( $(date +%s) - START ))
+          SIZE=$(stat -c%s /tmp/backup-$(date +%Y-%m-%d).sql.gz.gpg 2>/dev/null || echo 0)
+          curl -X POST https://app.paroisse-nimes-sud.fr/api/_internal/backup/ack \
+            -H "Authorization: Bearer ${{ secrets.BACKUP_ACK_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d "{\"job\":\"postgres\",\"status\":\"${{ job.status }}\",\"durationMs\":$((DURATION*1000)),\"size\":$SIZE}"

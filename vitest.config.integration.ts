@@ -14,5 +14,15 @@ export default defineConfig({
     globals: false,
     passWithNoTests: true,
     testTimeout: 30_000,
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html', 'lcov'],
+      include: ['lib/**/*.ts', 'lib/**/*.tsx'],
+      thresholds: {
+        lines: 80,
+        functions: 80,
+        branches: 80,
+      },
+    },
   },
 })

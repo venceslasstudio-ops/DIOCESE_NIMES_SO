@@ -7,11 +7,11 @@ export default function FlaggedCommentsLink() {
 
   useEffect(() => {
     fetch('/api/moderation/flagged-comments')
-      .then((res) => {
+      .then((res): Promise<{ success: boolean; data: unknown[] }> => {
         if (!res.ok) throw new Error('API error')
         return res.json()
       })
-      .then((data: { success: boolean; data: unknown[] }) => {
+      .then((data) => {
         if (data.success) {
           setCount(data.data.length)
         }

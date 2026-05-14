@@ -21,6 +21,15 @@ const SYNONYMS: Record<string, string[]> = {
   messe: ['eucharistie'],
   cure: ['pretre', 'prêtre'],
   eglise: ['église', 'eglise', 'paroisse'],
+  obseques: [
+    'obsèques',
+    'funérailles',
+    'enterrement',
+    'deuil',
+    'veille obseques',
+    'veille obsèques',
+  ],
+  deuil: ['obsèques', 'funérailles', 'enterrement', 'perte', 'deuil'],
 }
 
 const BASE_RANKING: Settings['rankingRules'] = [

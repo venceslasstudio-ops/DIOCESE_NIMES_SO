@@ -19,7 +19,7 @@ test.describe('Home page', () => {
       const caissarguesPill = page.locator('button[data-slug="caissargues"]')
       if (await caissarguesPill.isVisible().catch(() => false)) {
         await caissarguesPill.click()
-        await page.waitForTimeout(500)
+        await expect(page.locator('h1')).not.toHaveText(initialContent ?? '')
 
         // Content should have changed without a full page reload
         const newContent = await page.locator('h1').textContent()
@@ -51,7 +51,7 @@ test.describe('Home page', () => {
     await page.evaluate(() => {
       window.scrollTo(0, document.body.scrollHeight)
     })
-    await page.waitForTimeout(300)
+    await page.waitForFunction(() => document.readyState === 'complete')
     // FPS measurement would require custom instrumentation
     expect(true).toBe(true)
   })
@@ -65,7 +65,7 @@ test.describe('Home page', () => {
       const link = firstArticle.locator('a').first()
       await link.click()
       // Should navigate to a detail page
-      await page.waitForTimeout(500)
+      await page.waitForURL(/\//, { waitUntil: 'domcontentloaded' })
       expect(page.url()).not.toBe('/')
     }
   })

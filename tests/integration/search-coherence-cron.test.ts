@@ -58,12 +58,16 @@ describe('search coherence cron', () => {
 
     process.env.CRON_INTERNAL_TOKEN = 'test-cron-token'
     const res = await GET(req)
-    const json = await res.json()
+    const json = (await res.json()) as unknown as {
+      ok: boolean
+      drift: boolean
+      results: { index: string; dbCount: number; searchCount: number; drift: boolean }[]
+    }
 
     expect(json.ok).toBe(true)
     expect(json.drift).toBe(true)
 
-    const annoncesResult = json.results.find((r: { index: string }) => r.index === 'annonces')
+    const annoncesResult = json.results.find((r) => r.index === 'annonces')!
     expect(annoncesResult.dbCount).toBe(100)
     expect(annoncesResult.searchCount).toBe(90)
     expect(annoncesResult.drift).toBe(true)
@@ -90,7 +94,7 @@ describe('search coherence cron', () => {
 
     process.env.CRON_INTERNAL_TOKEN = 'test-cron-token'
     const res = await GET(req)
-    const json = await res.json()
+    const json = (await res.json()) as unknown as Record<string, unknown>
 
     expect(json.ok).toBe(true)
     expect(json.drift).toBe(false)

@@ -14,8 +14,8 @@ export function detect(event: DispatchEvent): NotificationIntent | null {
   if (prev?.statut === 'published') return null
   if (doc.notifDispatchedAt) return null
 
-  const paroisseSlugs = (doc.paroisses ?? [])
-    .map((p) => (typeof p === 'object' && p !== null ? (p as { slug: string }).slug : null))
+  const paroisseSlugs = doc.paroisses
+    .map((p) => (typeof p === 'object' ? (p as { slug: string }).slug : null))
     .filter((s): s is string => Boolean(s))
 
   if (paroisseSlugs.length === 0) return null

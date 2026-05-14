@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 
 import { getParoisseBySlug } from '../../../../lib/payload/getParoisses'
 import { getNextMass } from '../../../../lib/horaires/get-next-mass'
@@ -28,6 +29,7 @@ import { AnnonceCard } from '../../../../components/feed/annonce-card'
 import { EventTeaserCard } from '../../../../components/home/event-teaser-card'
 import { NextMassCountdown } from '../../../../components/home/next-mass-countdown'
 import { SiteFooter } from '../../../../components/footer/site-footer'
+import ParishEnrichmentBanner from '../../../../components/parish-enrichment-banner/parish-enrichment-banner'
 
 export const revalidate = 1800
 
@@ -122,6 +124,7 @@ function addDuration(time: string, minutes: number): string {
 
 export default async function ParoisseSlugPage({ params }: Props) {
   const { slug } = await params
+  const nonce = (await headers()).get('x-middleware-request-x-nonce') ?? undefined
 
   let paroisse
   try {
@@ -185,7 +188,9 @@ export default async function ParoisseSlugPage({ params }: Props) {
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-12">
+      {paroisse.statutEnrichissement !== 'complet' ? <ParishEnrichmentBanner slug={slug} /> : null}
       <script
+        nonce={nonce}
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),

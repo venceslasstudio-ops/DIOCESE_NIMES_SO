@@ -1,0 +1,25 @@
+{
+  "date": "2026-05-13",
+  "lectures": [
+    {
+      "type": "lecture",
+      "titre": "Première lecture",
+      "reference": "Ac 12, 24-13, 5",
+      "texte": "Fake AELF lecture texte pour les tests E2E."
+    },
+    {
+      "type": "psaume",
+      "titre": "Psaume",
+      "reference": "Ps 66",
+      "texte": "Psaume de test pour les fixtures E2E."
+    },
+    {
+      "type": "evangile",
+      "titre": "Évangile",
+      "reference": "Jn 6, 44-51",
+      "texte": "Texte d'évangile de test pour les fixtures E2E."
+    }
+  ],
+  "couleur": "vert",
+  "saint": "Saint-test"
+}

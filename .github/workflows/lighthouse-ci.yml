@@ -1,0 +1,116 @@
+name: Lighthouse CI
+
+on:
+  pull_request:
+    paths:
+      - 'app/**'
+      - 'components/**'
+      - 'lib/**'
+      - 'public/**'
+      - 'next.config.ts'
+      - 'tailwind.config.*'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  actions: read
+
+env:
+  NODE_VERSION: '22'
+  PNPM_VERSION: '11.0.7'
+
+jobs:
+  lighthouse:
+    name: Lighthouse Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build (Cloudflare)
+        run: pnpm build:cf
+        env:
+          NEXT_PUBLIC_SITE_URL: https://nimes-sud.catholique.fr
+          DATABASE_URL: postgresql://postgres:dummy@localhost:5432/dummy
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET || 'ci-lighthouse-dummy-secret' }}
+          SENTRY_ENABLED: 'false'
+          SENTRY_DSN: 'https://dummy@o123.ingest.sentry.io/456'
+          NEXT_PUBLIC_SENTRY_DSN: 'https://dummy@o123.ingest.sentry.io/456'
+          SENTRY_ENVIRONMENT: 'test'
+
+      - name: Start preview server
+        run: |
+          pnpm start &
+          npx wait-on http://localhost:3000 --timeout 30000
+
+      - name: Run Lighthouse CI
+        uses: treosh/lighthouse-ci-action@v11
+        with:
+          configPath: './lighthouserc.json'
+          uploadArtifacts: true
+          temporaryPublicStorage: true
+
+  perf-e2e:
+    name: Performance E2E (@perf)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Install Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Build (Cloudflare)
+        run: pnpm build:cf
+        env:
+          NEXT_PUBLIC_SITE_URL: https://nimes-sud.catholique.fr
+          DATABASE_URL: postgresql://postgres:dummy@localhost:5432/dummy
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET || 'ci-perf-dummy-secret' }}
+          SENTRY_ENABLED: 'false'
+          SENTRY_DSN: 'https://dummy@o123.ingest.sentry.io/456'
+          NEXT_PUBLIC_SENTRY_DSN: 'https://dummy@o123.ingest.sentry.io/456'
+
+      - name: Run perf E2E tests
+        run: pnpm test:perf
+        env:
+          CI: 'true'

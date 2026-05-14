@@ -27,7 +27,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       )
     }
 
-    const body = (await req.json()) as { docId?: unknown; collection?: unknown }
+    const body: { docId?: unknown; collection?: unknown } = await req.json()
     const { docId, collection } = body
 
     if (typeof docId !== 'string' || typeof collection !== 'string') {

@@ -1,0 +1,29 @@
+slug: caissargues
+nom: 'Caissargues'
+nomCourt: 'Caissargues'
+adresse: '[adresse à confirmer]'
+telephone: '04 66 …'
+email: 'contact@caissargues-nimes.fr'
+horairesMessesEte:
+  samedi: null
+  dimanche: '11:00'
+  semaine:
+    - { jour: 'jeudi', heure: '18:00' }
+horairesMessesHiver:
+  samedi: null
+  dimanche: '11:00'
+  semaine:
+    - { jour: 'jeudi', heure: '18:00' }
+description: |
+  La paroisse de Caissargues, dans la commune du même nom à l'est de Nîmes,
+  est une communauté rurale et chaleureuse. Son église accueille les fidèles
+  pour les célébrations dominicales et les temps forts de l'année liturgique.
+
+  La vie paroissiale est marquée par la simplicité et l'entraide. Les groupes
+  de catéchisme et l'équipe liturgique animent la communauté avec enthousiasme.
+statutEnrichissement: 'en-cours'
+coordonneesGps:
+  lat: 43.7997
+  lng: 4.37
+couleur: '#A09D7E'
+ordreAffichage: 3

@@ -1,0 +1,34 @@
+slug: notre-dame-des-enfants
+nom: 'Notre-Dame des Enfants'
+adresse: '[adresse précise à confirmer via interview curé]'
+telephone: '04 66 …'
+email: 'contact@nde-nimes.fr'
+horairesAccueil:
+  - jour: 'mardi'
+    creneaux: ['09:00-12:00']
+  - jour: 'jeudi'
+    creneaux: ['14:00-17:00']
+horairesMessesEte:
+  dimanche: '10:00'
+  semaine:
+    - { jour: 'vendredi', heure: '18:30' }
+horairesMessesHiver:
+  dimanche: '10:00'
+  semaine:
+    - { jour: 'vendredi', heure: '18:30' }
+horairesConfessions:
+  - { jour: 'samedi', creneau: '17:00-18:00' }
+adorationEucharistique:
+  - { jour: 'jeudi', creneau: '17:00-18:00' }
+photoExterieure: 'medias/eglise-exterieur.jpg'
+photoInterieure: 'medias/eglise-interieur.jpg'
+photoCure: 'medias/cure-portrait.jpg'
+description: |
+  L'église Notre-Dame des Enfants, située au cœur de Nîmes, accueille la communauté
+  paroissiale depuis 1956. Cette paroisse du pôle Nîmes Sud-Ouest porte un vocable
+  marial qui rappelle l'accueil réservé aux plus jeunes au sein de l'Église.
+
+  [DESCRIPTION COMPLÈTE 1500–2000 MOTS À RÉDIGER APRÈS INTERVIEW CURÉ]
+
+  Histoire de la paroisse, mission pastorale, lieux de vie, projets en cours…
+statutEnrichissement: 'complet'

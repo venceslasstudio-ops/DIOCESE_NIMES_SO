@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect } from 'react'
 
+import * as Sentry from '@sentry/nextjs'
 import { logClientError } from '@/lib/logger/client'
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
 export default function RootError({ error, reset }: Props) {
   useEffect(() => {
     logClientError(error, { boundary: 'root-segment' })
+    Sentry.captureException(error, { tags: { boundary: 'root-segment' } })
   }, [error])
 
   return (

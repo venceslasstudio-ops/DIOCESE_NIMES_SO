@@ -1,0 +1,31 @@
+slug: bethleem
+nom: 'Bethléem'
+nomCourt: 'Bethléem'
+adresse: '[adresse à confirmer]'
+telephone: '04 66 …'
+email: 'contact@bethleem-nimes.fr'
+horairesMessesEte:
+  samedi: '18:00'
+  dimanche: null
+  semaine:
+    - { jour: 'mercredi', heure: '18:00' }
+horairesMessesHiver:
+  samedi: '18:30'
+  dimanche: null
+  semaine:
+    - { jour: 'mercredi', heure: '18:00' }
+description: |
+  La paroisse de Bethléem, au cœur du quartier des Espagnols à Nîmes, est un lieu de vie
+  spirituelle et communautaire. Accueillante et engagée, elle propose des célébrations
+  régulières, un catéchisme vivant et de nombreux groupes de partage.
+
+  Son église moderne est le lieu de rassemblement des fidèles du secteur nord-ouest
+  de la ville. La communauté paroissiale est animée par une équipe pastorale dédiée
+  et des bénévoles investis dans la vie locale.
+statutEnrichissement: 'en-cours'
+coordonneesGps:
+  lat: 43.8267
+  lng: 4.3526
+couleur: '#7A9E7E'
+ordreAffichage: 1
+couleurLiturgiqueIfPrincipale: true

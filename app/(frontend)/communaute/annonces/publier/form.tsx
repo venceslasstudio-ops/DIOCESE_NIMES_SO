@@ -132,7 +132,7 @@ export default function PublierPetiteAnnonceForm({ defaultParoisse }: Props) {
         method: 'POST',
         body: form,
       })
-      const data = (await res.json()) as { url?: string; error?: string }
+      const data: { url?: string; error?: string } = await res.json()
       if (res.ok && data.url) {
         setImageUrl(data.url)
         toast.success('Photo uploadée')
@@ -178,14 +178,16 @@ export default function PublierPetiteAnnonceForm({ defaultParoisse }: Props) {
         <div className="space-y-2">
           <Label htmlFor="titre">Titre</Label>
           <Input id="titre" placeholder="Titre de votre annonce" {...register('titre')} />
-          {errors.titre ? (
-            <p className="text-sm text-destructive">{errors.titre.message}</p>
-          ) : null}
+          {errors.titre ? <p className="text-destructive text-sm">{errors.titre.message}</p> : null}
         </div>
 
         <div className="space-y-2">
           <Label htmlFor="categorie">Catégorie</Label>
-          <Select onValueChange={(val) => { setValue('categorie', val); }}>
+          <Select
+            onValueChange={(val) => {
+              setValue('categorie', val)
+            }}
+          >
             <SelectTrigger id="categorie">
               <SelectValue placeholder="Choisir une catégorie" />
             </SelectTrigger>
@@ -198,7 +200,7 @@ export default function PublierPetiteAnnonceForm({ defaultParoisse }: Props) {
             </SelectContent>
           </Select>
           {errors.categorie ? (
-            <p className="text-sm text-destructive">{errors.categorie.message}</p>
+            <p className="text-destructive text-sm">{errors.categorie.message}</p>
           ) : null}
         </div>
 
@@ -211,7 +213,7 @@ export default function PublierPetiteAnnonceForm({ defaultParoisse }: Props) {
             maxLength={500}
             {...register('description')}
           />
-          <div className="flex justify-between text-xs text-muted-foreground">
+          <div className="text-muted-foreground flex justify-between text-xs">
             <span>{descriptionValue.length}/500</span>
             {errors.description ? (
               <span className="text-destructive">{errors.description.message}</span>
@@ -228,15 +230,19 @@ export default function PublierPetiteAnnonceForm({ defaultParoisse }: Props) {
             placeholder="Laissez vide si non applicable"
             {...register('prix')}
           />
-          <p className="text-xs text-muted-foreground">0 pour gratuit, laissez vide si le prix n&apos;est pas indiqué.</p>
-          {errors.prix ? (
-            <p className="text-sm text-destructive">{errors.prix.message}</p>
-          ) : null}
+          <p className="text-muted-foreground text-xs">
+            0 pour gratuit, laissez vide si le prix n&apos;est pas indiqué.
+          </p>
+          {errors.prix ? <p className="text-destructive text-sm">{errors.prix.message}</p> : null}
         </div>
 
         <div className="space-y-2">
           <Label htmlFor="paroisse">Paroisse</Label>
-          <Select onValueChange={(val) => { setValue('paroisse', val); }}>
+          <Select
+            onValueChange={(val) => {
+              setValue('paroisse', val)
+            }}
+          >
             <SelectTrigger id="paroisse">
               <SelectValue placeholder="Choisir votre paroisse" />
             </SelectTrigger>
@@ -249,7 +255,7 @@ export default function PublierPetiteAnnonceForm({ defaultParoisse }: Props) {
             </SelectContent>
           </Select>
           {errors.paroisse ? (
-            <p className="text-sm text-destructive">{errors.paroisse.message}</p>
+            <p className="text-destructive text-sm">{errors.paroisse.message}</p>
           ) : null}
         </div>
 
@@ -261,9 +267,11 @@ export default function PublierPetiteAnnonceForm({ defaultParoisse }: Props) {
             max={maxDateStr}
             {...register('dateExpiration')}
           />
-          <p className="text-xs text-muted-foreground">Maximum 30 jours à partir d&apos;aujourd&apos;hui.</p>
+          <p className="text-muted-foreground text-xs">
+            Maximum 30 jours à partir d&apos;aujourd&apos;hui.
+          </p>
           {errors.dateExpiration ? (
-            <p className="text-sm text-destructive">{errors.dateExpiration.message}</p>
+            <p className="text-destructive text-sm">{errors.dateExpiration.message}</p>
           ) : null}
         </div>
 
@@ -278,10 +286,8 @@ export default function PublierPetiteAnnonceForm({ defaultParoisse }: Props) {
             }}
             disabled={uploading}
           />
-          {uploading ? <p className="text-xs text-muted-foreground">Upload en cours...</p> : null}
-          {imageUrl ? (
-            <p className="text-xs text-green-600">Photo uploadée avec succès.</p>
-          ) : null}
+          {uploading ? <p className="text-muted-foreground text-xs">Upload en cours...</p> : null}
+          {imageUrl ? <p className="text-xs text-green-600">Photo uploadée avec succès.</p> : null}
         </div>
 
         <div className="flex items-center gap-3 pt-2">

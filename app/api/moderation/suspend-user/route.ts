@@ -55,14 +55,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'CSRF détecté' }, { status: 403 })
     }
 
-    const body = (await req.json()) as {
-      userId: string | number
-      durationHours: number
-      reason: string
-    }
+    const body: {
+      userId?: string | number
+      durationHours?: number
+      reason?: string
+    } = await req.json()
     const { userId, durationHours, reason } = body
 
-    if (!durationHours || durationHours <= 0) {
+    if (!userId || !durationHours || durationHours <= 0) {
       return NextResponse.json({ error: 'Durée invalide' }, { status: 400 })
     }
 
@@ -126,7 +126,10 @@ export async function POST(req: Request) {
         await sendEmail({
           to: email,
           subject: 'Suspension de votre compte',
-          react: React.createElement(ModerationSuspensionEmail, { reason, durationHours }),
+          react: React.createElement(ModerationSuspensionEmail, {
+            reason: reason ?? '',
+            durationHours,
+          }),
         })
       } catch (err) {
         logger.warn({ err, userId }, 'suspension_email_failed')

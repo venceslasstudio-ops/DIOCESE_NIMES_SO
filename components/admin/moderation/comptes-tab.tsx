@@ -39,7 +39,7 @@ export function ComptesTab() {
 
       const res = await fetch(`/api/admin/moderation/comptes?${params.toString()}`)
       if (!res.ok) throw new Error('Erreur lors du chargement')
-      const json = (await res.json()) as UsersResponse
+      const json: UsersResponse = await res.json()
       setData(json)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur inconnue')

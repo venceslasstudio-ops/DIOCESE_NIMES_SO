@@ -28,21 +28,20 @@ export default async function ModifierPetiteAnnoncePage({ params }: Props) {
     overrideAccess: true,
   })
 
-  const annonce = result.docs[0] as {
-    id: number | string
-    auteur?: number | string | null
-    titre: string
-    description: string
-    image?: string | null
-    statut: string
-  } | undefined
+  const annonce = result.docs[0] as
+    | {
+        id: number | string
+        auteur?: number | string | null
+        titre: string
+        description: string
+        image?: string | null
+        statut: string
+      }
+    | undefined
 
   if (!annonce) notFound()
 
-  const auteurId =
-    typeof annonce.auteur === 'object' && annonce.auteur != null
-      ? String(annonce.auteur)
-      : String(annonce.auteur)
+  const auteurId = String(annonce.auteur)
 
   if (auteurId !== String(user.id)) {
     redirect('/communaute/annonces')

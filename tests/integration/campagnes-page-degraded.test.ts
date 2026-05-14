@@ -26,6 +26,10 @@ vi.mock('payload', () => ({
 
 vi.mock('@payload-config', () => ({ default: {} }))
 
+vi.mock('@/components/footer/footer-urgence-block', () => ({
+  FooterUrgenceBlock: () => null,
+}))
+
 vi.mock('@/lib/logger', () => ({
   logger: {
     info: vi.fn(),

@@ -1,6 +1,6 @@
 # Story 9.7 : Templates légaux (Mentions Légales, CGU, Politique de Confidentialité) + acceptation CGU obligatoire avec versioning sémantique et re-acceptation lors d'évolution majeure
 
-Status: backlog
+Status: completed
 
 ## Story
 

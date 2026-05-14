@@ -1,6 +1,10 @@
 import { test, expect } from '@playwright/test'
+import { freezeAt } from './fixtures/clock'
 
 test.describe('Intentions de prière', () => {
+  test.beforeEach(async ({ page }) => {
+    await freezeAt(page, '2026-05-13T08:00:00Z')
+  })
   test('Parcours critique: soumission et affichage', async ({ page }) => {
     // Navigate to the intentions page
     await page.goto('/prier/intentions')
@@ -10,7 +14,7 @@ test.describe('Intentions de prière', () => {
 
     // Fill the form
     await page.getByLabel('Texte de votre intention').fill('Seigneur, je te confie ma famille.')
-    
+
     // Uncheck "Rester anonyme"
     await page.getByLabel('Rester anonyme').uncheck()
 
@@ -34,12 +38,12 @@ test.describe('Intentions de prière', () => {
 
     // Wait for the community intentions section
     await expect(page.getByRole('heading', { name: 'Intentions de la communauté' })).toBeVisible()
-    
+
     // Ensure that some intentions or the empty state is displayed
     // Either there are cards, or the "Aucune intention" text
     const cards = page.locator('.lucide-flame')
     const emptyText = page.getByText('Aucune intention pour le moment')
-    
+
     await expect(cards.first().or(emptyText)).toBeVisible()
   })
 })

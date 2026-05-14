@@ -1,8 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { Ratelimit } from '@upstash/ratelimit'
-import { kv } from '@vercel/kv'
 
 import { updateSession } from '@/lib/supabase/middleware'
+import { generateNonce, buildCspPolicy, getCspMode } from '@/lib/security/csp'
+import { checkKVRateLimit } from '@/lib/rate-limit/kv'
+import { getEnv } from '@/lib/env'
+import { majorBumped } from '@/lib/legal/semver'
 
 const ADMIN_ROLES = new Set(['super-admin', 'pretre', 'contributeur', 'moderateur'])
 
@@ -17,6 +19,7 @@ const PROTECTED_PREFIXES = [
 // Chemins exemptés du redirect onboarding (CGU non acceptées)
 const ONBOARDING_EXEMPT = [
   '/onboarding',
+  '/onboarding/legal-update',
   '/connexion',
   '/auth',
   '/legal',
@@ -42,16 +45,47 @@ const MAINTENANCE_BYPASS = [
   '/maintenance',
 ]
 
-// Rate limiting for public form submissions
-const publicApiRatelimit = new Ratelimit({
-  redis: kv,
-  limiter: Ratelimit.slidingWindow(5, '1 h'),
-  analytics: false,
-})
+// Routes exemptées des headers de sécurité (CSP report endpoint, health probes)
+const SECURITY_HEADERS_EXEMPT = ['/api/csp-report', '/api/health']
+
+// Domaine canonique de production (story 9.6)
+const CANONICAL_HOST = getEnv().NEXT_PUBLIC_CANONICAL_HOST
+const PAGES_DEV_HOST = 'paroisse-nimes-sud.pages.dev'
 
 // Cache maintenance per-isolate (best-effort — réinitialisé lors d'un cold start)
 let maintenanceCache: { enabled: boolean; at: number } | null = null
 const MAINTENANCE_CACHE_TTL = 60_000
+
+// Cache legal versions per-isolate (TTL 60s)
+let legalVersionsCache: {
+  versions: { cgu: string | null; confidentialite: string | null }
+  at: number
+} | null = null
+const LEGAL_VERSIONS_CACHE_TTL = 60_000
+
+async function fetchCurrentLegalVersions(
+  baseUrl: string,
+): Promise<{ cgu: string | null; confidentialite: string | null }> {
+  if (legalVersionsCache && Date.now() - legalVersionsCache.at < LEGAL_VERSIONS_CACHE_TTL) {
+    return legalVersionsCache.versions
+  }
+  try {
+    const res = await fetch(`${baseUrl}/api/globals/legal-versions`, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(2000),
+    })
+    if (!res.ok) return { cgu: null, confidentialite: null }
+    const data: { cgu?: string | null; confidentialite?: string | null } = await res.json()
+    const versions = {
+      cgu: data.cgu ?? null,
+      confidentialite: data.confidentialite ?? null,
+    }
+    legalVersionsCache = { versions, at: Date.now() }
+    return versions
+  } catch {
+    return { cgu: null, confidentialite: null }
+  }
+}
 
 async function checkMaintenanceEnabled(baseUrl: string): Promise<boolean> {
   if (maintenanceCache && Date.now() - maintenanceCache.at < MAINTENANCE_CACHE_TTL) {
@@ -63,6 +97,7 @@ async function checkMaintenanceEnabled(baseUrl: string): Promise<boolean> {
       signal: AbortSignal.timeout(3000),
     })
     if (!res.ok) return false
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
     const data = (await res.json()) as { enableMaintenance?: boolean }
     const enabled = data.enableMaintenance ?? false
     maintenanceCache = { enabled, at: Date.now() }
@@ -92,23 +127,39 @@ export async function middleware(request: NextRequest) {
   // Génère un requestId unique par requête — jamais depuis le client (log injection)
   const requestId = crypto.randomUUID()
 
+  // ─── Canonical redirect + preview noindex (story 9.6) ─────
+  const host = request.headers.get('host') ?? request.nextUrl.host
+  const isPagesDev = host === PAGES_DEV_HOST || host.endsWith(`.${PAGES_DEV_HOST}`)
+  const isProdEnv = getEnv().NEXT_PUBLIC_ENVIRONMENT === 'production'
+
+  // Redirection canonique : pages.dev (production) → domaine officiel
+  if (host === PAGES_DEV_HOST && isProdEnv) {
+    const canonicalUrl = new URL(
+      `${request.nextUrl.pathname}${request.nextUrl.search}`,
+      `https://${CANONICAL_HOST}`,
+    )
+    return NextResponse.redirect(canonicalUrl, {
+      status: 301,
+      headers: {
+        'X-Robots-Tag': 'noindex, nofollow',
+      },
+    })
+  }
+
   // Rate Limiting (Public APIs)
   if (pathname === '/api/intentions-priere' && request.method === 'POST') {
     const ip =
       request.headers.get('x-forwarded-for') ?? request.headers.get('x-real-ip') ?? '127.0.0.1'
     const identifier = `rl_intentions_${ip}`
-    const { success, limit, reset, remaining } = await publicApiRatelimit.limit(identifier)
+    const { allowed, retryAfterSeconds } = await checkKVRateLimit(identifier, 5, 3600, 'rl')
 
-    if (!success) {
+    if (!allowed) {
       return NextResponse.json(
         { error: 'Trop de requêtes. Veuillez réessayer plus tard.' },
         {
           status: 429,
           headers: {
-            'X-RateLimit-Limit': limit.toString(),
-            'X-RateLimit-Remaining': remaining.toString(),
-            'X-RateLimit-Reset': reset.toString(),
-            'Retry-After': Math.ceil((reset - Date.now()) / 1000).toString(),
+            'Retry-After': retryAfterSeconds.toString(),
           },
         },
       )
@@ -164,17 +215,47 @@ export async function middleware(request: NextRequest) {
   }
 
   // Onboarding guard : utilisateur connecté sans CGU/Confidentialité acceptées
-  // → redirect onboarding. On se fie aux flags app_metadata du JWT (best-effort)
-  // car le middleware Edge ne peut pas charger Payload. La page /onboarding fait
-  // la vérification canonique côté serveur.
+  // ou avec un major bump détecté → redirect onboarding ou legal-update.
+  // On se fie aux versions app_metadata du JWT (best-effort) car le middleware
+  // Edge ne peut pas charger Payload. La page /onboarding fait la vérification
+  // canonique côté serveur.
   if (user) {
     const meta = user.app_metadata as {
       cguAccepted?: boolean
       confAccepted?: boolean
+      cguAcceptedVersion?: string | null
+      confAcceptedVersion?: string | null
     } | null
-    const cguOk = meta?.cguAccepted ?? true
-    const confOk = meta?.confAccepted ?? true
-    const needsOnboardingRedirect = !cguOk || !confOk
+
+    const baseUrl = request.nextUrl.origin
+    const currentVersions = await fetchCurrentLegalVersions(baseUrl)
+
+    // Détection major bump (semver)
+    let needsLegalUpdate = false
+    let needsOnboardingRedirect = false
+
+    const acceptedCguVersion = meta?.cguAcceptedVersion ?? null
+    const acceptedConfVersion = meta?.confAcceptedVersion ?? null
+
+    // Si l'utilisateur n'a jamais accepté (aucune version enregistrée)
+    // et n'a pas les anciens flags boolean non plus
+    const hasNeverAcceptedCgu = !acceptedCguVersion && !meta?.cguAccepted
+    const hasNeverAcceptedConf = !acceptedConfVersion && !meta?.confAccepted
+
+    if (hasNeverAcceptedCgu || hasNeverAcceptedConf) {
+      needsOnboardingRedirect = true
+    } else {
+      // Vérifier major bump
+      if (currentVersions.cgu && majorBumped(acceptedCguVersion, currentVersions.cgu)) {
+        needsLegalUpdate = true
+      }
+      if (
+        currentVersions.confidentialite &&
+        majorBumped(acceptedConfVersion, currentVersions.confidentialite)
+      ) {
+        needsLegalUpdate = true
+      }
+    }
 
     const isExempt = ONBOARDING_EXEMPT.some((p) => pathname === p || pathname.startsWith(p + '/'))
 
@@ -186,6 +267,26 @@ export async function middleware(request: NextRequest) {
         onboardUrl.searchParams.set('next', pathname)
       }
       return NextResponse.redirect(onboardUrl)
+    }
+
+    if (needsLegalUpdate && !isExempt) {
+      const legalUpdateUrl = request.nextUrl.clone()
+      legalUpdateUrl.pathname = '/onboarding/legal-update'
+      legalUpdateUrl.search = ''
+      const docs: string[] = []
+      if (currentVersions.cgu && majorBumped(acceptedCguVersion, currentVersions.cgu)) {
+        docs.push('cgu')
+      }
+      if (
+        currentVersions.confidentialite &&
+        majorBumped(acceptedConfVersion, currentVersions.confidentialite)
+      ) {
+        docs.push('conf')
+      }
+      if (docs.length > 0) {
+        legalUpdateUrl.searchParams.set('docs', docs.join(','))
+      }
+      return NextResponse.redirect(legalUpdateUrl)
     }
   }
 
@@ -200,6 +301,7 @@ export async function middleware(request: NextRequest) {
         maxAge: 600,
         path: '/',
         sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
       })
     }
   }
@@ -208,15 +310,42 @@ export async function middleware(request: NextRequest) {
   // Propagation vers les Server Components via headers() (mécanisme Next.js x-middleware-request-*)
   response.headers.set(`x-middleware-request-${REQUEST_ID_HEADER}`, requestId)
 
-  // Security headers de base (l'audit CSP/HSTS complet vit dans story 9.4).
-  // Posés ici par défaut pour ne pas attendre Epic 9 sur des bonnes pratiques cheap.
-  response.headers.set('X-Content-Type-Options', 'nosniff')
-  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
-  response.headers.set('X-Frame-Options', 'SAMEORIGIN')
-  response.headers.set(
-    'Permissions-Policy',
-    'camera=(), microphone=(self), geolocation=(self), payment=()',
+  // ─── Preview noindex (story 9.6) ──────────────────────────
+  if (isPagesDev) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  }
+
+  // ─── Security headers (story 9.4) ─────────────────────────
+  const skipSecurityHeaders = SECURITY_HEADERS_EXEMPT.some(
+    (p) => pathname === p || pathname.startsWith(p + '/'),
   )
+
+  if (!skipSecurityHeaders) {
+    // Nonce CSP par requête — propagé vers Server Components via x-middleware-request-*
+    const nonce = generateNonce()
+    response.headers.set('x-middleware-request-x-nonce', nonce)
+
+    const csp = buildCspPolicy({ nonce, mode: getCspMode() })
+    response.headers.set(csp.headerName, csp.value)
+    response.headers.set('Reporting-Endpoints', 'csp-endpoint="/api/csp-report"')
+
+    response.headers.set(
+      'Strict-Transport-Security',
+      'max-age=63072000; includeSubDomains; preload',
+    )
+    response.headers.set('Cross-Origin-Opener-Policy', 'same-origin')
+    response.headers.set('Cross-Origin-Resource-Policy', 'same-site')
+    response.headers.set('Cross-Origin-Embedder-Policy', 'credentialless')
+    response.headers.set('X-DNS-Prefetch-Control', 'on')
+    response.headers.set('Origin-Agent-Cluster', '?1')
+    response.headers.set('X-Content-Type-Options', 'nosniff')
+    response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
+    response.headers.set('X-Frame-Options', 'DENY')
+    response.headers.set(
+      'Permissions-Policy',
+      'camera=(), microphone=(self), geolocation=(self), payment=(), interest-cohort=(), browsing-topics=()',
+    )
+  }
 
   return response
 }

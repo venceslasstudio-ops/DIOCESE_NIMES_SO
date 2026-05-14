@@ -275,7 +275,7 @@ test.describe('AC-4 — Performance', () => {
 
   test('LCP < 2500ms sur la page accueil', async ({ page }) => {
     await page.goto('/')
-    await page.waitForLoadState('networkidle')
+    await expect(page.locator('main')).toBeVisible()
 
     const lcp = await page.evaluate(
       () =>
@@ -325,7 +325,7 @@ test.describe('AC-4 — Performance', () => {
     })
 
     await page.goto('/')
-    await page.waitForLoadState('networkidle')
+    await expect(page.locator('main')).toBeVisible()
 
     const totalBytes = jsBytes.reduce((sum, b) => sum + b, 0)
     const totalKB = totalBytes / 1024
@@ -361,7 +361,7 @@ test.describe('AC-5 — Accessibilité (axe-core)', () => {
   ]) {
     test(`0 violations critiques sur ${path}`, async ({ page }) => {
       await page.goto(path)
-      await page.waitForLoadState('networkidle')
+      await page.waitForSelector('main', { timeout: 10000 })
 
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

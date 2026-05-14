@@ -23,10 +23,10 @@ export default function WpSyncAdminPage() {
     try {
       const res = await fetch('/api/admin/wp-sync/dashboard')
       if (!res.ok) {
-        const d = (await res.json()) as { error?: string }
+        const d: { error?: string } = await res.json()
         throw new Error(d.error ?? `HTTP ${String(res.status)}`)
       }
-      const d = (await res.json()) as DashboardData
+      const d: DashboardData = await res.json()
       setData(d)
       setError(null)
     } catch (err) {
@@ -50,7 +50,7 @@ export default function WpSyncAdminPage() {
         body: JSON.stringify({ enabled: !data.wpSyncEnabled }),
       })
       if (!res.ok) {
-        const d = (await res.json()) as { error?: string }
+        const d: { error?: string } = await res.json()
         throw new Error(d.error ?? `HTTP ${String(res.status)}`)
       }
       await fetchDashboard()
@@ -66,7 +66,7 @@ export default function WpSyncAdminPage() {
     try {
       const res = await fetch('/api/admin/wp-sync/retry-all', { method: 'POST' })
       if (!res.ok) {
-        const d = (await res.json()) as { error?: string }
+        const d: { error?: string } = await res.json()
         throw new Error(d.error ?? `HTTP ${String(res.status)}`)
       }
       await fetchDashboard()

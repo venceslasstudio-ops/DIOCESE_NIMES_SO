@@ -25,11 +25,35 @@ Contact DNS : diocèse de Nîmes / Hybride Conseil.
 
 > Resend utilise Amazon SES en backend — l'include `amazonses.com` est correct.
 
+### CAA (restriction des autorités de certification)
+
+Cloudflare Universal SSL utilise Google Trust Services WE1 (ECDSA) avec fallback RSA.
+
+| Type | Nom                       | Valeur                      | TTL  |
+| ---- | ------------------------- | --------------------------- | ---- |
+| CAA  | `nimes-sud.catholique.fr` | `0 issue "pki.goog"`        | 3600 |
+| CAA  | `nimes-sud.catholique.fr` | `0 issue "letsencrypt.org"` | 3600 |
+| CAA  | `nimes-sud.catholique.fr` | `0 issuewild ";"`           | 3600 |
+
+> `issuewild ";"` interdit les certificats wildcard — nous n'en avons pas besoin.
+
 ---
 
 ## Sous-domaine email
 
 `mail.nimes-sud.catholique.fr` — utilisé pour l'envoi via Resend.
+
+### CNAME (Return-Path / sender domain)
+
+| Type  | Nom              | Valeur                                  | TTL  |
+| ----- | ---------------- | --------------------------------------- | ---- |
+| CNAME | `mail.nimes-sud` | `feedback-smtp.eu-west-1.amazonses.com` | 3600 |
+
+### SPF sender
+
+| Type | Nom                            | Valeur                              | TTL  |
+| ---- | ------------------------------ | ----------------------------------- | ---- |
+| TXT  | `mail.nimes-sud.catholique.fr` | `v=spf1 include:amazonses.com ~all` | 3600 |
 
 ### DKIM (fourni par Resend après vérification de domaine)
 
@@ -67,6 +91,9 @@ dig TXT _dmarc.nimes-sud.catholique.fr
 
 # MX bounces
 dig MX bounces.mail.nimes-sud.catholique.fr
+
+# CAA
+dig CAA nimes-sud.catholique.fr
 ```
 
 Outil de vérification complète : [MXToolbox](https://mxtoolbox.com/SuperTool.aspx)

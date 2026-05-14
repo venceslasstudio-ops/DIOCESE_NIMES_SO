@@ -10,7 +10,7 @@ export function detect(event: DispatchEvent): NotificationIntent | null {
   if (doc.notifDispatchedAt) return null
 
   const paroisseSlug =
-    typeof doc.paroisse === 'object' && doc.paroisse !== null
+    typeof doc.paroisse === 'object'
       ? (doc.paroisse as { slug: string }).slug
       : String(doc.paroisse)
 

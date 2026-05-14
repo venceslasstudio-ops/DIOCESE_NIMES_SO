@@ -7,7 +7,7 @@ export const NewsletterSubscribers: CollectionConfig = {
   hooks: {
     beforeChange: [
       ({ data }) => {
-        if (data && typeof data.email === 'string') {
+        if (typeof data.email === 'string') {
           return { ...data, email: data.email.toLowerCase() }
         }
         return data
@@ -17,7 +17,14 @@ export const NewsletterSubscribers: CollectionConfig = {
   labels: { singular: 'Abonné newsletter', plural: 'Abonnés newsletter' },
   admin: {
     useAsTitle: 'email',
-    defaultColumns: ['email', 'prenom', 'paroissePrincipale', 'status', 'subscribedAt', 'confirmedAt'],
+    defaultColumns: [
+      'email',
+      'prenom',
+      'paroissePrincipale',
+      'status',
+      'subscribedAt',
+      'confirmedAt',
+    ],
     description: 'Abonnés à la newsletter publique (double opt-in RGPD).',
   },
   access: {
@@ -95,7 +102,9 @@ export const NewsletterSubscribers: CollectionConfig = {
     {
       name: 'ipHash',
       type: 'text',
-      admin: { description: "Hash (sel + IP) au moment de l'opt-in — trace RGPD, jamais l'IP brute." },
+      admin: {
+        description: "Hash (sel + IP) au moment de l'opt-in — trace RGPD, jamais l'IP brute.",
+      },
     },
     {
       name: 'subscribedAt',

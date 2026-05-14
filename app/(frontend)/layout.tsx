@@ -8,7 +8,10 @@ export const dynamic = 'force-dynamic'
 
 import { AppearanceProvider } from '../../components/appearance/appearance-provider'
 import { GlobalErrorListener } from '../../components/global-error-listener'
+import { WebVitalsReporter } from '../../components/observability/web-vitals-reporter'
 import { NavbarShell } from '../../components/navbar/navbar-shell'
+import { SkipLinks } from '../../components/a11y/SkipLinks'
+import { RouteAnnouncer } from '../../components/a11y/RouteAnnouncer'
 import { ParishSelector } from '../../components/parish-selector/parish-selector'
 import { SearchBar } from '../../components/search/search-bar'
 import { OfflineBanner } from '../../components/pwa/offline-banner'
@@ -39,6 +42,7 @@ const geist = Geist({
   subsets: ['latin'],
   weight: ['300', '400', '500'],
   display: 'swap',
+  preload: true,
 })
 
 const HEX_RE = /^#[0-9a-fA-F]{6}$/
@@ -74,6 +78,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   themeColor: '#7A9E7E',
   viewportFit: 'cover',
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+  userScalable: true,
 }
 
 export default async function FrontendLayout({ children }: { children: ReactNode }) {
@@ -83,6 +91,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
 
   const headersList = await headers()
   const pageRequestId = headersList.get('x-request-id') ?? crypto.randomUUID()
+  const nonce = headersList.get('x-middleware-request-x-nonce') ?? undefined
 
   const [branding, paroisses, settings] = await Promise.all([
     getBranding().catch(() => null),
@@ -156,6 +165,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
             Pour 'auto': détecte le mediaQuery système.
             Maintenu < 200 chars (script inline ne requiert pas de nonce si hash SHA-256 dans CSP). */}
         <script
+          nonce={nonce}
           suppressHydrationWarning
           dangerouslySetInnerHTML={{
             __html: `(function(){var c=document.cookie.match(/aura_theme=([^;.]+)/),v=c?c[1]:'auto';if(v==='auto')v=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';var h=document.documentElement;h.dataset.theme=v;h.classList.toggle('dark',v==='dark')})()`,
@@ -163,6 +173,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         />
         {overrideCss ? <style dangerouslySetInnerHTML={{ __html: overrideCss }} /> : null}
         <script
+          nonce={nonce}
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
@@ -182,6 +193,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         />
       </head>
       <body className="antialiased">
+        <SkipLinks />
         <OfflineBanner />
         <UpdateBanner />
         <AppearanceProvider initialPrefs={appearancePrefs}>
@@ -201,13 +213,16 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         <NavbarShell />
         <ServiceWorkerRegister />
         <GlobalErrorListener />
+        <WebVitalsReporter />
         <Toaster />
+        <RouteAnnouncer />
         {plausibleDomain ? (
           <Script
+            nonce={nonce}
             defer
             data-domain={plausibleDomain}
             src={`${plausibleHost}/js/script.js`}
-            strategy="afterInteractive"
+            strategy="lazyOnload"
           />
         ) : null}
       </body>

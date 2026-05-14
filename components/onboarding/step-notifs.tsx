@@ -53,7 +53,7 @@ export function OnboardingStepNotifs({
         if (!vapidRes.ok) {
           return
         }
-        const { publicKey } = (await vapidRes.json()) as { publicKey: string }
+        const { publicKey }: { publicKey?: string } = await vapidRes.json()
         if (!publicKey) {
           return
         }

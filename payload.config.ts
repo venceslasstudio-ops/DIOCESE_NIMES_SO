@@ -36,9 +36,14 @@ import { FeuillesParoissiales } from './collections/FeuillesParoissiales'
 import { CampagnesDonationsCache } from './collections/CampagnesDonationsCache'
 import { WpSyncQueue } from './collections/WpSyncQueue'
 import { Branding } from './globals/Branding'
+import { CGU } from './globals/CGU'
+import { Confidentialite } from './globals/Confidentialite'
+import { LegalRevocationFlag } from './globals/LegalRevocationFlag'
 import { LegalTexts } from './globals/LegalTexts'
+import { MentionsLegales } from './globals/MentionsLegales'
 import { Settings } from './globals/Settings'
 import { BadwordList } from './globals/BadwordList'
+import { ContactsUrgence } from './globals/ContactsUrgence'
 import { getEnv } from './lib/env'
 
 const filename = fileURLToPath(import.meta.url)
@@ -92,7 +97,17 @@ export default buildConfig({
     CampagnesDonationsCache,
     WpSyncQueue,
   ],
-  globals: [Settings, Branding, LegalTexts, BadwordList],
+  globals: [
+    Settings,
+    Branding,
+    LegalTexts,
+    MentionsLegales,
+    CGU,
+    Confidentialite,
+    LegalRevocationFlag,
+    BadwordList,
+    ContactsUrgence,
+  ],
 
   editor: lexicalEditor({}),
 

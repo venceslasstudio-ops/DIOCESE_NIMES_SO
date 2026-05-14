@@ -123,7 +123,7 @@ describe('/api/calendar-tokens', () => {
       })
       const res = await postTokens(req)
       expect(res.status).toBe(201)
-      const body = await res.json()
+      const body = (await res.json()) as unknown as Record<string, unknown>
       expect(body.token).toBeDefined()
       expect(body.url).toContain('/api/calendar/perso/')
     })
@@ -145,7 +145,7 @@ describe('/api/calendar-tokens', () => {
       })
       const res = await postTokens(req)
       expect(res.status).toBe(422)
-      const body = await res.json()
+      const body = (await res.json()) as unknown as Record<string, unknown>
       expect(body.error).toBe('max_tokens_exceeded')
     })
   })
@@ -170,9 +170,9 @@ describe('/api/calendar-tokens', () => {
       })
       const res = await getTokens()
       expect(res.status).toBe(200)
-      const body = await res.json()
+      const body = (await res.json()) as unknown as { tokens: { tokenMasked: string }[] }
       expect(body.tokens).toHaveLength(1)
-      expect(body.tokens[0].tokenMasked).toBe('abc1...')
+      expect(body.tokens[0]!.tokenMasked).toBe('abc1...')
     })
   })
 
@@ -237,7 +237,7 @@ describe('/api/calendar-tokens', () => {
       const req = new Request('http://localhost/api/calendar-tokens/1', { method: 'DELETE' })
       const res = await deleteToken(req, { params: Promise.resolve({ id: '1' }) })
       expect(res.status).toBe(200)
-      const body = await res.json()
+      const body = (await res.json()) as unknown as Record<string, unknown>
       expect(body.success).toBe(true)
     })
   })
@@ -255,7 +255,7 @@ describe('/api/calendar-tokens', () => {
       const req = new Request('http://localhost/api/calendar-tokens/1/rotate', { method: 'POST' })
       const res = await postRotate(req, { params: Promise.resolve({ id: '1' }) })
       expect(res.status).toBe(200)
-      const body = await res.json()
+      const body = (await res.json()) as unknown as Record<string, unknown>
       expect(body.token).toBe('newtoken')
       expect(body.url).toContain('newtoken')
     })

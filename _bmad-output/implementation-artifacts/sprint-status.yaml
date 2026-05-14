@@ -24,7 +24,7 @@
 #   - done: Retrospective has been completed
 
 generated: 2026-05-07
-last_updated: '2026-05-13 (epic 8 retrospective + appendice corrections done)'
+last_updated: '2026-05-15 (story 9.7 done)'
 project: DIOCESE_NIMES_SO_PLATEFORME
 project_key: NOKEY
 tracking_system: file-system
@@ -184,16 +184,17 @@ development_status:
   # EPIC 9 : Hardening & Launch
   # ─────────────────────────────────────────────────────────────
   epic-9: ready-for-dev
-  9-1-sentry-frontend-backend-integration: ready-for-dev
-  9-2-lighthouse-audit-mobile-90plus: ready-for-dev
-  9-3-a11y-audit-aaa-contrast-keyboard: ready-for-dev
-  9-4-security-audit-csp-headers-rgpd: ready-for-dev
-  9-5-backup-restore-strategy-runbook: ready-for-dev
-  9-6-domain-nimes-sud-ssl-redirects: ready-for-dev
-  9-7-legal-templates-mentions-cgu-confidentialite: ready-for-dev
-  9-8-seed-data-import-nde-placeholders: ready-for-dev
-  9-9-veille-obseques-page-footer-integration: ready-for-dev
-  9-10-acceptance-test-suite-final-playwright: ready-for-dev
-  9-11-deploy-production-smoke-monitoring: ready-for-dev
+  9-1-sentry-frontend-backend-integration: done
+  9-2-lighthouse-audit-mobile-90plus: done
+  9-3-a11y-audit-aaa-contrast-keyboard: done
+  9-4-security-audit-csp-headers-rgpd: done
+  9-5-backup-restore-strategy-runbook: done
+  9-6-domain-nimes-sud-ssl-redirects: done
+  9-7-legal-templates-mentions-cgu-confidentialite: done
+  9-8-seed-data-import-nde-placeholders: done
+  9-9-veille-obseques-page-footer-integration: done
+  9-10-acceptance-test-suite-final-playwright: done
+  9-11-deploy-production-smoke-monitoring: done
+  9-A-appendice-corrections-epic9: done
   epic-9-retrospective: optional
   

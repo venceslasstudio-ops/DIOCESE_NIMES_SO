@@ -87,6 +87,18 @@ const eslintConfig = [
         },
       ],
       'react/jsx-no-leaked-render': ['error', { validStrategies: ['ternary'] }],
+      // jsx-a11y strict AAA rules
+      'jsx-a11y/anchor-is-valid': 'error',
+      'jsx-a11y/alt-text': 'error',
+      'jsx-a11y/label-has-associated-control': 'error',
+      'jsx-a11y/no-autofocus': 'error',
+      'jsx-a11y/click-events-have-key-events': 'error',
+      'jsx-a11y/no-noninteractive-element-interactions': 'error',
+      'jsx-a11y/heading-has-content': 'error',
+      'jsx-a11y/aria-props': 'error',
+      'jsx-a11y/role-has-required-aria-props': 'error',
+      'jsx-a11y/role-supports-aria-props': 'error',
+      'jsx-a11y/no-redundant-roles': 'error',
     },
   },
 
@@ -100,6 +112,33 @@ const eslintConfig = [
       '@typescript-eslint/no-unused-vars': 'off',
       '@typescript-eslint/no-redundant-type-constituents': 'off',
       '@typescript-eslint/prefer-nullish-coalescing': 'off',
+    },
+  },
+
+  // Scripts CLI / batch tooling — relax rules that are unavoidable avec YAML,
+  // CSV, payload dynamiques, scripts d'ops/seed/audit. Le code n'embarque pas
+  // de runtime utilisateur, l'enveloppe Zod côté lib/env.ts couvre déjà
+  // l'essentiel des invariants critiques.
+  {
+    files: ['scripts/**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      '@typescript-eslint/no-unsafe-call': 'off',
+      '@typescript-eslint/no-unsafe-return': 'off',
+      '@typescript-eslint/no-unsafe-argument': 'off',
+      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-non-null-assertion': 'off',
+      '@typescript-eslint/no-unused-vars': 'off',
+      '@typescript-eslint/no-unnecessary-condition': 'off',
+      '@typescript-eslint/no-unnecessary-type-assertion': 'off',
+      '@typescript-eslint/require-await': 'off',
+      '@typescript-eslint/no-base-to-string': 'off',
+      '@typescript-eslint/no-require-imports': 'off',
+      '@typescript-eslint/no-floating-promises': 'off',
+      '@typescript-eslint/no-confusing-void-expression': 'off',
+      '@typescript-eslint/use-unknown-in-catch-callback-variable': 'off',
+      'react/no-unescaped-entities': 'off',
     },
   },
 

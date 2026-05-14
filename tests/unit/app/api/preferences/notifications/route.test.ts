@@ -68,7 +68,7 @@ describe('/api/preferences/notifications', () => {
 
       const res = await GET()
       expect(res.status).toBe(200)
-      const json = await res.json()
+      const json = (await res.json()) as unknown as Record<string, unknown>
       expect(json).toEqual(defaultV2Prefs)
     })
   })
@@ -106,9 +106,9 @@ describe('/api/preferences/notifications', () => {
 
       const res = await PATCH(req as unknown as Parameters<typeof PATCH>[0])
       expect(res.status).toBe(200)
-      const json = await res.json()
-      expect(json.byType.annonces.push).toBe(false)
-      expect(json.byType.homelies.push).toBe(true)
+      const json = (await res.json()) as unknown as { byType: Record<string, { push: boolean }> }
+      expect(json.byType.annonces!.push).toBe(false)
+      expect(json.byType.homelies!.push).toBe(true)
     })
 
     it('rejette une timezone invalide (422)', async () => {

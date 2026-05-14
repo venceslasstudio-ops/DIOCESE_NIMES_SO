@@ -106,9 +106,7 @@ export function usePushSubscription(): UsePushSubscriptionReturn {
     }
   }, [isSupported])
 
-  const subscribe = useCallback(async (): Promise<
-    { ok: true } | { ok: false; reason: string }
-  > => {
+  const subscribe = useCallback(async (): Promise<{ ok: true } | { ok: false; reason: string }> => {
     if (!isSupported) {
       return { ok: false, reason: 'Web Push non supportée sur ce navigateur.' }
     }
@@ -133,7 +131,8 @@ export function usePushSubscription(): UsePushSubscriptionReturn {
         setStatus('error')
         return { ok: false, reason: 'Service push temporairement indisponible.' }
       }
-      const { publicKey } = (await vapidRes.json()) as { publicKey: string }
+      const vapidJson: { publicKey: string } = await vapidRes.json()
+      const { publicKey } = vapidJson
 
       // 3. Souscrire via le Service Worker
       const registration = await navigator.serviceWorker.ready
@@ -195,7 +194,7 @@ export function usePushSubscription(): UsePushSubscriptionReturn {
 
       if (!res.ok) {
         setStatus('error')
-        return { ok: false, reason: "Échec de la désinscription côté serveur." }
+        return { ok: false, reason: 'Échec de la désinscription côté serveur.' }
       }
 
       setSubscription(null)

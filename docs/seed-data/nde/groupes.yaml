@@ -1,0 +1,181 @@
+- slug: catechisme-enfants-nde
+  nom: 'Catéchisme enfants (CE1–CM2)'
+  description: 'Catéchèse hebdomadaire pour les enfants du primaire, préparation aux sacrements.'
+  categorieGroupe: 'catechese'
+  responsable:
+    nom: 'Marie Durand'
+    email: 'katechese.nde@nimes-catholique.fr'
+  telephone: '06 …'
+  horaires: 'Mercredi 14h–16h, salle paroissiale'
+  paroisseSlug: 'notre-dame-des-enfants'
+  image: 'medias/groupes/catechisme.jpg'
+  actif: true
+  statut: 'published'
+
+- slug: profession-foi-nde
+  nom: 'Profession de foi (6ème)'
+  description: 'Préparation à la profession de foi pour les jeunes de 6ème.'
+  categorieGroupe: 'catechese'
+  responsable:
+    nom: 'Pierre Lefebvre'
+    email: null
+  telephone: null
+  horaires: 'Mercredi 17h–18h30'
+  paroisseSlug: 'notre-dame-des-enfants'
+  image: null
+  actif: true
+  statut: 'published'
+
+- slug: aumonerie-college-nde
+  nom: 'Aumônerie collège'
+  description: 'Temps de partage et de foi pour les collégiens.'
+  categorieGroupe: 'jeunes'
+  responsable:
+    nom: 'Sophie Martin'
+    email: null
+  telephone: null
+  horaires: 'Vendredi 12h30–13h30'
+  paroisseSlug: 'notre-dame-des-enfants'
+  image: null
+  actif: true
+  statut: 'published'
+
+- slug: aumonerie-lycee-nde
+  nom: 'Aumônerie lycée'
+  description: 'Groupe de réflexion et de prière pour les lycéens.'
+  categorieGroupe: 'jeunes'
+  responsable:
+    nom: 'Thomas Bernard'
+    email: null
+  telephone: null
+  horaires: 'Jeudi 18h–19h30'
+  paroisseSlug: 'notre-dame-des-enfants'
+  image: null
+  actif: true
+  statut: 'published'
+
+- slug: chorale-nde
+  nom: 'Chorale paroissiale'
+  description: 'Animation des messes dominicales et des célébrations. Tous niveaux bienvenus.'
+  categorieGroupe: 'chorale'
+  responsable:
+    nom: 'Henri Carpentier'
+    email: 'chorale.nde@nimes-catholique.fr'
+  telephone: '06 …'
+  horaires: 'Répétitions jeudi 20h, église'
+  paroisseSlug: 'notre-dame-des-enfants'
+  image: 'medias/groupes/chorale.jpg'
+  actif: true
+  statut: 'published'
+
+- slug: equipe-liturgique-nde
+  nom: 'Équipe liturgique'
+  description: "Préparation des célébrations, lectures, accueil, fleurissement de l'autel."
+  categorieGroupe: 'liturgie'
+  responsable:
+    nom: 'Josette Diniakos'
+    email: null
+  telephone: null
+  horaires: 'Rendez-vous mensuel'
+  paroisseSlug: 'notre-dame-des-enfants'
+  image: null
+  actif: true
+  statut: 'published'
+
+- slug: acat-nde
+  nom: "ACAT — Action des Chrétiens pour l'Abolition de la Torture"
+  description: "Groupe de réflexion et d'action en faveur de la dignité humaine."
+  categorieGroupe: 'autre'
+  responsable:
+    nom: 'Jean Dupont'
+    email: null
+  telephone: null
+  horaires: '1er mardi du mois 20h'
+  paroisseSlug: 'notre-dame-des-enfants'
+  image: null
+  actif: true
+  statut: 'published'
+
+- slug: mcr-nde
+  nom: 'MCR — Mouvement Chrétien des Retraités'
+  description: 'Rencontres, partage et prière pour les personnes retraitées.'
+  categorieGroupe: 'seniors'
+  responsable:
+    nom: 'Monique Muller'
+    email: null
+  telephone: null
+  horaires: 'Mardi 14h–16h'
+  paroisseSlug: 'notre-dame-des-enfants'
+  image: null
+  actif: true
+  statut: 'published'
+
+- slug: equipe-proprete-nde
+  nom: 'Équipe propreté & fleurissement'
+  description: "Entretien de l'église et décoration florale pour les célébrations."
+  categorieGroupe: 'service'
+  responsable:
+    nom: 'Renée Martinez'
+    email: null
+  telephone: null
+  horaires: 'Samedi matin sur convocation'
+  paroisseSlug: 'notre-dame-des-enfants'
+  image: null
+  actif: true
+  statut: 'published'
+
+- slug: equipe-benevolat-nde
+  nom: 'Équipe bénévolat'
+  description: "Coordination des missions ponctuelles et de l'accueil."
+  categorieGroupe: 'service'
+  responsable:
+    nom: 'Betty Delichère'
+    email: null
+  telephone: null
+  horaires: 'Variable'
+  paroisseSlug: 'notre-dame-des-enfants'
+  image: null
+  actif: true
+  statut: 'published'
+
+- slug: preparation-mariage-nde
+  nom: 'Équipe préparation au mariage'
+  description: 'Accompagnement des couples dans la préparation du sacrement.'
+  categorieGroupe: 'autre'
+  responsable:
+    nom: 'Père Nicolas Germain'
+    email: 'cure.nde@nimes-catholique.fr'
+  telephone: null
+  horaires: 'Sur rendez-vous'
+  paroisseSlug: 'notre-dame-des-enfants'
+  image: null
+  actif: true
+  statut: 'published'
+
+- slug: preparation-bapteme-nde
+  nom: 'Équipe préparation au baptême'
+  description: 'Accompagnement des familles dans la préparation du baptême des enfants.'
+  categorieGroupe: 'autre'
+  responsable:
+    nom: 'Isabelle Bouquignaud'
+    email: 'eap.nde@nimes-catholique.fr'
+  telephone: null
+  horaires: '1er samedi du mois 10h'
+  paroisseSlug: 'notre-dame-des-enfants'
+  image: null
+  actif: true
+  statut: 'published'
+
+- slug: saint-vincent-nde
+  nom: 'Conférences Saint-Vincent-de-Paul'
+  description: 'Entraide aux plus démunis de la paroisse et du quartier.'
+  categorieGroupe: 'saint-vincent'
+  responsable:
+    nom: 'Paul Richard'
+    email: null
+  telephone: null
+  horaires: 'Jeudi 19h'
+  paroisseSlug: 'notre-dame-des-enfants'
+  image: null
+  actif: true
+  statut: 'published'

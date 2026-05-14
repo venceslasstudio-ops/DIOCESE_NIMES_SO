@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
+import { headers } from 'next/headers'
 
 import { getAllTeamMembers } from '@/lib/equipe/get-all-team-members'
 import { groupByParoisse } from '@/lib/equipe/group-by-paroisse'
@@ -42,6 +43,7 @@ function normalizeParam(value: string | string[] | undefined): string {
 
 export default async function EquipePage({ searchParams }: Props) {
   const params = await searchParams
+  const nonce = (await headers()).get('x-middleware-request-x-nonce') ?? undefined
   const startMs = Date.now()
 
   const rawParoisse = normalizeParam(params.paroisse)
@@ -109,6 +111,7 @@ export default async function EquipePage({ searchParams }: Props) {
   return (
     <div className="mx-auto max-w-6xl px-4">
       <script
+        nonce={nonce}
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }}
       />

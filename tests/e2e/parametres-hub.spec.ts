@@ -8,6 +8,10 @@ async function runAxe(page: Page) {
 }
 
 test.describe('Hub /parametres', () => {
+  // lint-clock: no freezeAt needed (not a temporal spec)
+  test.beforeEach(async () => {
+    // freezeAt not applicable — hub settings page has no time-dependent logic
+  })
   test('non-connecté — carte CTA + cartes désactivées', async ({ page }) => {
     await page.goto('/parametres')
 

@@ -7,6 +7,7 @@ import { getWeekIsoLabel } from '@/lib/feuille-paroissiale/week'
 import { checkKVRateLimit } from '@/lib/rate-limit/kv'
 import { getEnv } from '@/lib/env'
 import { logger } from '@/lib/logger'
+import { isAllowedOriginPublic } from '@/lib/cors/origin'
 
 const VALID_PARISHES = [
   'bethleem',
@@ -109,15 +110,7 @@ function buildBaseCacheHeaders(weekIso: string, etag: string | null): Headers {
   return headers
 }
 
-function isAllowedOrigin(origin: string | null, siteUrl: string): boolean {
-  if (!origin) return true
-  if (origin === siteUrl) return true
-  // Cloudflare Pages previews
-  if (/^https:\/\/.*\.pages\.dev$/.test(origin)) return true
-  // Local dev
-  if (origin === 'http://localhost:3000') return true
-  return false
-}
+// CORS origin check déplacé vers @/lib/cors/origin (story 9.6)
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ paroisse: string }> }) {
   const startMs = Date.now()
@@ -173,7 +166,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ paro
   // 4. CORS check
   const siteUrl = env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')
   const origin = req.headers.get('origin')
-  if (!isAllowedOrigin(origin, siteUrl)) {
+  if (!isAllowedOriginPublic(origin, siteUrl)) {
     return jsonResponse(403, { error: 'FORBIDDEN' })
   }
 
@@ -292,7 +285,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ paro
   headers.set('X-Feuille-Source', 'cdn')
 
   // CORS
-  if (origin && isAllowedOrigin(origin, siteUrl)) {
+  if (origin && isAllowedOriginPublic(origin, siteUrl)) {
     headers.set('Access-Control-Allow-Origin', origin)
     headers.set('Vary', 'Origin, Accept-Encoding')
   }
@@ -310,7 +303,7 @@ export function OPTIONS(req: NextRequest) {
   const env = getEnv()
   const siteUrl = env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')
   const origin = req.headers.get('origin')
-  const allowedOrigin = origin && isAllowedOrigin(origin, siteUrl) ? origin : siteUrl
+  const allowedOrigin = origin && isAllowedOriginPublic(origin, siteUrl) ? origin : siteUrl
 
   return new Response(null, {
     status: 204,

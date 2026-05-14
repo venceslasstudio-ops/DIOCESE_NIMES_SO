@@ -50,11 +50,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'CSRF détecté' }, { status: 403 })
     }
 
-    const body = (await req.json()) as {
-      ticketIds: (string | number)[]
-      action: 'resolve' | 'reject'
+    const body: {
+      ticketIds?: (string | number)[]
+      action?: 'resolve' | 'reject'
       note?: string
-    }
+    } = await req.json()
     const { ticketIds, action, note } = body
 
     if (!Array.isArray(ticketIds) || ticketIds.length === 0 || ticketIds.length > 25) {

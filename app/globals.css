@@ -13,16 +13,18 @@
    ───────────────────────────────────────────────────────────── */
 :root {
   /* Colors */
-  --color-primary: #7a9e7e;
-  --color-secondary: #4a634d;
+  --color-primary: #84a888;
+  --color-secondary: #35453b;
   --color-tertiary: #79a9a0;
   --color-neutral: #e1e5df;
   --color-background: #181c19;
   --color-surface: #e1e5df;
   --color-text-primary: #e1e5df;
   --color-text-secondary: #2c3b31;
+  --color-text-muted: #9caaa0;
   --color-border: #7a9e7e;
-  --color-accent: #7a9e7e;
+  --color-accent: #84a888;
+  --color-destructive: #991b1b;
 
   /* Shadows */
   --shadow-elevated: rgba(0, 0, 0, 0.05) 0px 1px 2px 0px;
@@ -59,15 +61,15 @@
   --card: var(--color-surface);
   --card-foreground: var(--color-text-secondary);
   --primary: var(--color-primary);
-  --primary-foreground: var(--color-background);
+  --primary-foreground: #111111;
   --secondary: var(--color-secondary);
-  --secondary-foreground: var(--color-neutral);
+  --secondary-foreground: #e1e5df;
   --muted: var(--color-neutral);
-  --muted-foreground: var(--color-text-secondary);
+  --muted-foreground: var(--color-text-muted);
   --accent: var(--color-accent);
-  --accent-foreground: var(--color-background);
-  --destructive: #dc2626;
-  --destructive-foreground: var(--color-background);
+  --accent-foreground: #111111;
+  --destructive: var(--color-destructive);
+  --destructive-foreground: #e1e5df;
   --border: var(--color-border);
   --input: var(--color-border);
   --ring: var(--color-primary);
@@ -79,31 +81,49 @@
    Respects WCAG AAA contrast requirements
    ───────────────────────────────────────────────────────────── */
 [data-theme='light'] {
-  --color-primary: #7a9e7e;
-  --color-secondary: #4a634d;
+  --color-primary: #84a888;
+  --color-secondary: #d5ddd7;
   --color-tertiary: #79a9a0;
   --color-neutral: #2c3b31;
   --color-background: #fafaf8;
   --color-surface: #2c3b31;
   --color-text-primary: #181c19;
   --color-text-secondary: #e1e5df;
+  --color-text-muted: #3d4d42;
   --color-border: #7a9e7e;
-  --color-accent: #7a9e7e;
+  --color-accent: #84a888;
+  --color-destructive: #dc2626;
+
+  /* shadcn/ui light overrides */
+  --primary-foreground: #111111;
+  --secondary-foreground: #181c19;
+  --muted-foreground: var(--color-text-muted);
+  --accent-foreground: #111111;
+  --destructive-foreground: #fafaf8;
 }
 
 /* Auto-detect system preference, override with data-theme if set */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
-    --color-primary: #7a9e7e;
-    --color-secondary: #4a634d;
+    --color-primary: #84a888;
+    --color-secondary: #d5ddd7;
     --color-tertiary: #79a9a0;
     --color-neutral: #2c3b31;
     --color-background: #fafaf8;
     --color-surface: #2c3b31;
     --color-text-primary: #181c19;
     --color-text-secondary: #e1e5df;
+    --color-text-muted: #3d4d42;
     --color-border: #7a9e7e;
-    --color-accent: #7a9e7e;
+    --color-accent: #84a888;
+    --color-destructive: #dc2626;
+
+    /* shadcn/ui light overrides */
+    --primary-foreground: #111111;
+    --secondary-foreground: #181c19;
+    --muted-foreground: var(--color-text-muted);
+    --accent-foreground: #111111;
+    --destructive-foreground: #fafaf8;
   }
 }
 
@@ -112,16 +132,18 @@
    ───────────────────────────────────────────────────────────── */
 @theme {
   /* Colors */
-  --color-primary: #7a9e7e;
-  --color-secondary: #4a634d;
+  --color-primary: #84a888;
+  --color-secondary: #35453b;
   --color-tertiary: #79a9a0;
   --color-neutral: #e1e5df;
   --color-background: #181c19;
   --color-surface: #e1e5df;
   --color-text-primary: #e1e5df;
   --color-text-secondary: #2c3b31;
+  --color-text-muted: #9caaa0;
   --color-border: #7a9e7e;
-  --color-accent: #7a9e7e;
+  --color-accent: #84a888;
+  --color-destructive: #991b1b;
 
   /* Border radius */
   --radius-base: 2px;
@@ -361,5 +383,39 @@ article,
   }
   [style*='view-transition-name'] {
     view-transition-name: none !important;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   HIGH CONTRAST MODE (prefers-contrast: more)
+   ───────────────────────────────────────────────────────────── */
+@media (prefers-contrast: more) {
+  :root {
+    --foreground: #000000;
+    --background: #ffffff;
+    --border: #000000;
+    --color-text-primary: #000000;
+    --color-text-secondary: #000000;
+    --color-text-muted: #000000;
+    --color-background: #ffffff;
+    --color-surface: #ffffff;
+    --color-border: #000000;
+    --color-primary: #000000;
+    --color-secondary: #000000;
+    --color-accent: #000000;
+  }
+  .dark {
+    --foreground: #ffffff;
+    --background: #000000;
+    --border: #ffffff;
+    --color-text-primary: #ffffff;
+    --color-text-secondary: #ffffff;
+    --color-text-muted: #ffffff;
+    --color-background: #000000;
+    --color-surface: #000000;
+    --color-border: #ffffff;
+    --color-primary: #ffffff;
+    --color-secondary: #ffffff;
+    --color-accent: #ffffff;
   }
 }

@@ -147,13 +147,23 @@ export interface Config {
     settings: Setting
     branding: Branding
     'legal-texts': LegalText
+    'mentions-legales': MentionsLegale
+    cgu: Cgu
+    confidentialite: Confidentialite
+    'legal-revocation-flag': LegalRevocationFlag
     'bad-word-list': BadWordList
+    'contacts-urgence': ContactsUrgence
   }
   globalsSelect: {
     settings: SettingsSelect<false> | SettingsSelect<true>
     branding: BrandingSelect<false> | BrandingSelect<true>
     'legal-texts': LegalTextsSelect<false> | LegalTextsSelect<true>
+    'mentions-legales': MentionsLegalesSelect<false> | MentionsLegalesSelect<true>
+    cgu: CguSelect<false> | CguSelect<true>
+    confidentialite: ConfidentialiteSelect<false> | ConfidentialiteSelect<true>
+    'legal-revocation-flag': LegalRevocationFlagSelect<false> | LegalRevocationFlagSelect<true>
     'bad-word-list': BadWordListSelect<false> | BadWordListSelect<true>
+    'contacts-urgence': ContactsUrgenceSelect<false> | ContactsUrgenceSelect<true>
   }
   locale: null
   widgets: {
@@ -314,6 +324,22 @@ export interface Utilisateur {
   iosInstallDismissedAt?: string | null
   acceptedCguVersion?: string | null
   acceptedConfidentialiteVersion?: string | null
+  /**
+   * Dérivé de cguAcceptedAt. Ne pas modifier manuellement.
+   */
+  cguAccepted?: boolean | null
+  cguAcceptedAt?: string | null
+  cguAcceptedVersion?: string | null
+  cguAcceptedIp?: string | null
+  cguAcceptedUserAgent?: string | null
+  /**
+   * Dérivé de confAcceptedAt. Ne pas modifier manuellement.
+   */
+  confAccepted?: boolean | null
+  confAcceptedAt?: string | null
+  confAcceptedVersion?: string | null
+  confAcceptedIp?: string | null
+  confAcceptedUserAgent?: string | null
   archived?: boolean | null
   archivedAt?: string | null
   /**
@@ -413,6 +439,10 @@ export interface Paroisse {
    * Ordre dans le sélecteur de paroisse.
    */
   ordreAffichage?: number | null
+  /**
+   * Bandeau "enrichissement en cours" sur le frontend si ≠ complet.
+   */
+  statutEnrichissement?: ('en-cours' | 'complet') | null
   updatedAt: string
   createdAt: string
 }
@@ -1858,6 +1888,16 @@ export interface UtilisateursSelect<T extends boolean = true> {
   iosInstallDismissedAt?: T
   acceptedCguVersion?: T
   acceptedConfidentialiteVersion?: T
+  cguAccepted?: T
+  cguAcceptedAt?: T
+  cguAcceptedVersion?: T
+  cguAcceptedIp?: T
+  cguAcceptedUserAgent?: T
+  confAccepted?: T
+  confAcceptedAt?: T
+  confAcceptedVersion?: T
+  confAcceptedIp?: T
+  confAcceptedUserAgent?: T
   archived?: T
   archivedAt?: T
   deletionRequestedAt?: T
@@ -1972,6 +2012,7 @@ export interface ParoissesSelect<T extends boolean = true> {
   description?: T
   couleurLiturgiqueIfPrincipale?: T
   ordreAffichage?: T
+  statutEnrichissement?: T
   updatedAt?: T
   createdAt?: T
 }
@@ -2694,6 +2735,205 @@ export interface LegalText {
   createdAt?: string | null
 }
 /**
+ * Mentions légales du site (LCEN). Toute modification exige un bump de version semver.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mentions-legales".
+ */
+export interface MentionsLegale {
+  id: number
+  version: string
+  entreeEnVigueur: string
+  contenu: {
+    root: {
+      type: string
+      children: {
+        type: any
+        version: number
+        [k: string]: unknown
+      }[]
+      direction: ('ltr' | 'rtl') | null
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+      indent: number
+      version: number
+    }
+    [k: string]: unknown
+  }
+  /**
+   * Résumé des changements (affiché dans les emails de notification).
+   */
+  notesDeVersion?: string | null
+  dernierePublicationParId: number | Utilisateur
+  historique?:
+    | {
+        version: string
+        entreeEnVigueur: string
+        contenu?: {
+          root: {
+            type: string
+            children: {
+              type: any
+              version: number
+              [k: string]: unknown
+            }[]
+            direction: ('ltr' | 'rtl') | null
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+            indent: number
+            version: number
+          }
+          [k: string]: unknown
+        } | null
+        publieParId?: (number | null) | Utilisateur
+        publieAt: string
+        id?: string | null
+      }[]
+    | null
+  updatedAt?: string | null
+  createdAt?: string | null
+}
+/**
+ * CGU contractuelles. Toute modification exige un bump de version semver. Un bump major force la ré-acceptation utilisateur.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cgu".
+ */
+export interface Cgu {
+  id: number
+  version: string
+  entreeEnVigueur: string
+  contenu: {
+    root: {
+      type: string
+      children: {
+        type: any
+        version: number
+        [k: string]: unknown
+      }[]
+      direction: ('ltr' | 'rtl') | null
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+      indent: number
+      version: number
+    }
+    [k: string]: unknown
+  }
+  /**
+   * Résumé des changements (affiché dans les emails de notification).
+   */
+  notesDeVersion?: string | null
+  dernierePublicationParId: number | Utilisateur
+  historique?:
+    | {
+        version: string
+        entreeEnVigueur: string
+        contenu?: {
+          root: {
+            type: string
+            children: {
+              type: any
+              version: number
+              [k: string]: unknown
+            }[]
+            direction: ('ltr' | 'rtl') | null
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+            indent: number
+            version: number
+          }
+          [k: string]: unknown
+        } | null
+        publieParId?: (number | null) | Utilisateur
+        publieAt: string
+        id?: string | null
+      }[]
+    | null
+  updatedAt?: string | null
+  createdAt?: string | null
+}
+/**
+ * Politique de confidentialité RGPD. Toute modification exige un bump de version semver. Un bump major force la ré-acceptation utilisateur.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "confidentialite".
+ */
+export interface Confidentialite {
+  id: number
+  version: string
+  entreeEnVigueur: string
+  contenu: {
+    root: {
+      type: string
+      children: {
+        type: any
+        version: number
+        [k: string]: unknown
+      }[]
+      direction: ('ltr' | 'rtl') | null
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+      indent: number
+      version: number
+    }
+    [k: string]: unknown
+  }
+  /**
+   * Résumé des changements (affiché dans les emails de notification).
+   */
+  notesDeVersion?: string | null
+  dernierePublicationParId: number | Utilisateur
+  historique?:
+    | {
+        version: string
+        entreeEnVigueur: string
+        contenu?: {
+          root: {
+            type: string
+            children: {
+              type: any
+              version: number
+              [k: string]: unknown
+            }[]
+            direction: ('ltr' | 'rtl') | null
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | ''
+            indent: number
+            version: number
+          }
+          [k: string]: unknown
+        } | null
+        publieParId?: (number | null) | Utilisateur
+        publieAt: string
+        id?: string | null
+      }[]
+    | null
+  updatedAt?: string | null
+  createdAt?: string | null
+}
+/**
+ * État du broadcast email suite à un bump major des CGU/Confidentialité. Géré automatiquement par les hooks et le cron.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legal-revocation-flag".
+ */
+export interface LegalRevocationFlag {
+  id: number
+  /**
+   * Positionné automatiquement par hook lors d’un bump major.
+   */
+  pendingBroadcast?: boolean | null
+  /**
+   * Marqué comme true par le cron une fois tous les emails envoyés.
+   */
+  broadcastCompleted?: boolean | null
+  affectedDocs?:
+    | {
+        doc?: string | null
+        id?: string | null
+      }[]
+    | null
+  targetVersion?: string | null
+  bumpedAt?: string | null
+  notes?: string | null
+  updatedAt?: string | null
+  createdAt?: string | null
+}
+/**
  * Configuration du filtre automatique de mots interdits pour les commentaires et annonces.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2714,6 +2954,20 @@ export interface BadWordList {
         id?: string | null
       }[]
     | null
+  updatedAt?: string | null
+  createdAt?: string | null
+}
+/**
+ * Numéros et emails d'urgence affichés publiquement (veille obsèques, etc.).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contacts-urgence".
+ */
+export interface ContactsUrgence {
+  id: number
+  veilleObseques: string
+  email: string
+  notes?: string | null
   updatedAt?: string | null
   createdAt?: string | null
 }
@@ -2777,6 +3031,98 @@ export interface LegalTextsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mentions-legales_select".
+ */
+export interface MentionsLegalesSelect<T extends boolean = true> {
+  version?: T
+  entreeEnVigueur?: T
+  contenu?: T
+  notesDeVersion?: T
+  dernierePublicationParId?: T
+  historique?:
+    | T
+    | {
+        version?: T
+        entreeEnVigueur?: T
+        contenu?: T
+        publieParId?: T
+        publieAt?: T
+        id?: T
+      }
+  updatedAt?: T
+  createdAt?: T
+  globalType?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cgu_select".
+ */
+export interface CguSelect<T extends boolean = true> {
+  version?: T
+  entreeEnVigueur?: T
+  contenu?: T
+  notesDeVersion?: T
+  dernierePublicationParId?: T
+  historique?:
+    | T
+    | {
+        version?: T
+        entreeEnVigueur?: T
+        contenu?: T
+        publieParId?: T
+        publieAt?: T
+        id?: T
+      }
+  updatedAt?: T
+  createdAt?: T
+  globalType?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "confidentialite_select".
+ */
+export interface ConfidentialiteSelect<T extends boolean = true> {
+  version?: T
+  entreeEnVigueur?: T
+  contenu?: T
+  notesDeVersion?: T
+  dernierePublicationParId?: T
+  historique?:
+    | T
+    | {
+        version?: T
+        entreeEnVigueur?: T
+        contenu?: T
+        publieParId?: T
+        publieAt?: T
+        id?: T
+      }
+  updatedAt?: T
+  createdAt?: T
+  globalType?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legal-revocation-flag_select".
+ */
+export interface LegalRevocationFlagSelect<T extends boolean = true> {
+  pendingBroadcast?: T
+  broadcastCompleted?: T
+  affectedDocs?:
+    | T
+    | {
+        doc?: T
+        id?: T
+      }
+  targetVersion?: T
+  bumpedAt?: T
+  notes?: T
+  updatedAt?: T
+  createdAt?: T
+  globalType?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "bad-word-list_select".
  */
 export interface BadWordListSelect<T extends boolean = true> {
@@ -2787,6 +3133,18 @@ export interface BadWordListSelect<T extends boolean = true> {
         mot?: T
         id?: T
       }
+  updatedAt?: T
+  createdAt?: T
+  globalType?: T
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contacts-urgence_select".
+ */
+export interface ContactsUrgenceSelect<T extends boolean = true> {
+  veilleObseques?: T
+  email?: T
+  notes?: T
   updatedAt?: T
   createdAt?: T
   globalType?: T

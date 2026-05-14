@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Body validation
-    const json = (await req.json()) as unknown
+    const json = await req.json()
     const parsed = bodySchema.safeParse(json)
     if (!parsed.success) {
       return NextResponse.json(

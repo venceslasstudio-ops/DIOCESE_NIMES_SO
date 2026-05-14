@@ -1,0 +1,49 @@
+- type: 'deces'
+  nomPrincipal: 'Un paroissien'
+  dateEvenement: '2026-04-15'
+  paroisseSlug: 'notre-dame-des-enfants'
+  consentementPublication: true
+  consentementPhoto: false
+  statut: 'published'
+  description: |
+    Funérailles célébrées le 15 avril 2026. La paroisse assure sa prière pour le repos de son âme.
+
+- type: 'deces'
+  nomPrincipal: 'Un paroissien'
+  dateEvenement: '2026-04-22'
+  paroisseSlug: 'notre-dame-des-enfants'
+  consentementPublication: true
+  consentementPhoto: false
+  statut: 'published'
+  description: |
+    Funérailles d'un paroissien le 22 avril 2026. Priez pour lui.
+
+- type: 'bapteme'
+  nomPrincipal: 'Un enfant de la paroisse'
+  dateEvenement: '2026-05-03'
+  paroisseSlug: 'notre-dame-des-enfants'
+  consentementPublication: true
+  consentementPhoto: true
+  statut: 'published'
+  description: |
+    Baptême célébré lors de la messe dominicale. Bienvenue dans la famille de l'Église.
+
+- type: 'mariage'
+  nomPrincipal: 'Un couple de la paroisse'
+  dateEvenement: '2026-04-26'
+  paroisseSlug: 'notre-dame-des-enfants'
+  consentementPublication: true
+  consentementPhoto: true
+  statut: 'published'
+  description: |
+    Union célébrée en l'église Notre-Dame des Enfants. Que le Seigneur bénisse leur foyer.
+
+- type: 'deces'
+  nomPrincipal: 'Une paroissienne'
+  dateEvenement: '2026-05-08'
+  paroisseSlug: 'notre-dame-des-enfants'
+  consentementPublication: true
+  consentementPhoto: false
+  statut: 'published'
+  description: |
+    Funérailles d'une paroissienne le 8 mai 2026. Priez pour le repos de son âme.

@@ -168,6 +168,13 @@ export const Utilisateurs: CollectionConfig = {
 
         return data
       },
+      // Story 9.7 : synchronise les flags booléens dérivés des champs At
+      ({ data }) => {
+        const d = data as Record<string, unknown>
+        d.cguAccepted = d.cguAcceptedAt != null
+        d.confAccepted = d.confAcceptedAt != null
+        return data
+      },
     ],
     afterChange: [
       async ({ doc, previousDoc, req }) => {
@@ -518,6 +525,79 @@ export const Utilisateurs: CollectionConfig = {
       name: 'acceptedConfidentialiteVersion',
       type: 'text',
       access: { update: fieldSuperAdminOnly },
+    },
+    // ─── Story 9.7 : champs d'acceptation légale détaillés ────────────────
+    {
+      name: 'cguAccepted',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'CGU acceptées (dérivé)',
+      admin: {
+        readOnly: true,
+        description: 'Dérivé de cguAcceptedAt. Ne pas modifier manuellement.',
+      },
+    },
+    {
+      name: 'cguAcceptedAt',
+      type: 'date',
+      label: 'CGU acceptées le',
+      admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
+    },
+    {
+      name: 'cguAcceptedVersion',
+      type: 'text',
+      label: 'CGU version acceptée',
+      admin: { readOnly: true },
+    },
+    {
+      name: 'cguAcceptedIp',
+      type: 'text',
+      maxLength: 45,
+      label: 'CGU IP acceptation',
+      admin: { readOnly: true },
+    },
+    {
+      name: 'cguAcceptedUserAgent',
+      type: 'text',
+      maxLength: 512,
+      label: 'CGU User-Agent acceptation',
+      admin: { readOnly: true },
+    },
+    {
+      name: 'confAccepted',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Confidentialité acceptée (dérivé)',
+      admin: {
+        readOnly: true,
+        description: 'Dérivé de confAcceptedAt. Ne pas modifier manuellement.',
+      },
+    },
+    {
+      name: 'confAcceptedAt',
+      type: 'date',
+      label: 'Confidentialité acceptée le',
+      admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
+    },
+    {
+      name: 'confAcceptedVersion',
+      type: 'text',
+      label: 'Confidentialité version acceptée',
+      admin: { readOnly: true },
+    },
+    {
+      name: 'confAcceptedIp',
+      type: 'text',
+      maxLength: 45,
+      label: 'Confidentialité IP acceptation',
+      admin: { readOnly: true },
+    },
+    {
+      name: 'confAcceptedUserAgent',
+      type: 'text',
+      maxLength: 512,
+      label: 'Confidentialité User-Agent acceptation',
+      admin: { readOnly: true },
     },
     {
       name: 'archived',

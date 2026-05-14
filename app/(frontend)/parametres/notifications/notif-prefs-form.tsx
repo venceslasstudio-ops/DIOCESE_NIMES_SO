@@ -85,7 +85,7 @@ export function NotifPrefsForm({ initialPrefs, paroisses }: NotifPrefsFormProps)
         throw new Error(data.error ?? `Erreur ${res.status.toString()}`)
       }
 
-      const saved = (await res.json()) as NotifPrefs
+      const saved: NotifPrefs = await res.json()
       setPrefs(saved)
       prevPrefsRef.current = saved
       setSaveStatus('saved')

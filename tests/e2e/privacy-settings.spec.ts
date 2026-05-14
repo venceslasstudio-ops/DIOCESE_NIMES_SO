@@ -17,7 +17,7 @@ test.describe('Privacy settings page', () => {
   test('changing profile visibility persists', async ({ page }) => {
     const publicRadio = page.getByRole('radio', { name: /Public/ })
     await publicRadio.click()
-    await page.waitForTimeout(600)
+    await expect(page.getByRole('radio', { name: /Public/ })).toBeChecked()
     await page.reload()
     await expect(page.getByRole('radio', { name: /Public/ })).toBeChecked()
   })

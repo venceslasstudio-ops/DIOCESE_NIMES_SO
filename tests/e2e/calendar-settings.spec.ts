@@ -1,6 +1,10 @@
 import { test, expect } from '@playwright/test'
+import { freezeAt } from './fixtures/clock'
 
 test.describe('/parametres/calendriers', () => {
+  test.beforeEach(async ({ page }) => {
+    await freezeAt(page, '2026-05-13T08:00:00Z')
+  })
   test('page accessible non-connecté → seulement calendriers publics', async ({ page }) => {
     await page.goto('/parametres/calendriers')
     await expect(page.getByRole('heading', { name: 'Calendriers à exporter' })).toBeVisible()

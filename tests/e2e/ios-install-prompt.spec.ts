@@ -16,9 +16,9 @@ test.describe('iOS Install Prompt — iOS Safari non-standalone', () => {
 
   test('le prompt est visible', async ({ page }) => {
     await page.goto('/')
-    await expect(
-      page.getByRole('region', { name: "Installer l'application" }),
-    ).toBeVisible({ timeout: 5000 })
+    await expect(page.getByRole('region', { name: "Installer l'application" })).toBeVisible({
+      timeout: 5000,
+    })
   })
 
   test('dismiss → prompt invisible + cookie posé', async ({ page }) => {
@@ -37,9 +37,9 @@ test.describe('iOS Install Prompt — iOS Safari non-standalone', () => {
 
   test('clic "Voir comment" → dialog tutorial ouvert', async ({ page }) => {
     await page.goto('/')
-    await expect(
-      page.getByRole('region', { name: "Installer l'application" }),
-    ).toBeVisible({ timeout: 5000 })
+    await expect(page.getByRole('region', { name: "Installer l'application" })).toBeVisible({
+      timeout: 5000,
+    })
 
     await page.getByRole('button', { name: 'Voir comment' }).click()
     await expect(page.getByRole('dialog', { name: "Comment installer l'app" })).toBeVisible()
@@ -56,9 +56,9 @@ test.describe('iOS Install Prompt — iOS Safari non-standalone', () => {
 
   test('clic "Digest email" → dialog digest ouvert', async ({ page }) => {
     await page.goto('/')
-    await expect(
-      page.getByRole('region', { name: "Installer l'application" }),
-    ).toBeVisible({ timeout: 5000 })
+    await expect(page.getByRole('region', { name: "Installer l'application" })).toBeVisible({
+      timeout: 5000,
+    })
 
     await page.getByRole('button', { name: 'Digest email' }).click()
     await expect(
@@ -68,9 +68,9 @@ test.describe('iOS Install Prompt — iOS Safari non-standalone', () => {
 
   test('reload après dismiss → prompt invisible (cookie respecté)', async ({ page }) => {
     await page.goto('/')
-    await expect(
-      page.getByRole('region', { name: "Installer l'application" }),
-    ).toBeVisible({ timeout: 5000 })
+    await expect(page.getByRole('region', { name: "Installer l'application" })).toBeVisible({
+      timeout: 5000,
+    })
 
     // Set the dismiss cookie manually to simulate a previous dismiss
     await page.context().addCookies([
@@ -84,10 +84,7 @@ test.describe('iOS Install Prompt — iOS Safari non-standalone', () => {
 
     await page.reload()
     // prompt should not appear (cooldown active, visit count < 5)
-    await page.waitForTimeout(1000)
-    await expect(
-      page.getByRole('region', { name: "Installer l'application" }),
-    ).not.toBeVisible()
+    await expect(page.getByRole('region', { name: "Installer l'application" })).not.toBeVisible()
   })
 })
 
@@ -114,10 +111,7 @@ test.describe('iOS Install Prompt — standalone mode', () => {
     })
 
     await page.goto('/')
-    await page.waitForTimeout(1000)
-    await expect(
-      page.getByRole('region', { name: "Installer l'application" }),
-    ).not.toBeVisible()
+    await expect(page.getByRole('region', { name: "Installer l'application" })).not.toBeVisible()
   })
 })
 
@@ -136,9 +130,7 @@ test.describe('In-App Browser Warning — Facebook IAB', () => {
       page.getByRole('region', { name: 'Avertissement navigateur intégré' }),
     ).toBeVisible({ timeout: 5000 })
     // Install prompt must NOT show for IAB
-    await expect(
-      page.getByRole('region', { name: "Installer l'application" }),
-    ).not.toBeVisible()
+    await expect(page.getByRole('region', { name: "Installer l'application" })).not.toBeVisible()
   })
 
   test('dismiss du bandeau IAB → disparaît', async ({ page }) => {
@@ -156,10 +148,7 @@ test.describe('Pas de prompt sur Android/Desktop', () => {
   test('Android Chrome — ni prompt iOS ni bandeau IAB', async ({ page }) => {
     // Default UA is Desktop Chrome — neither iOS nor IAB
     await page.goto('/')
-    await page.waitForTimeout(500)
-    await expect(
-      page.getByRole('region', { name: "Installer l'application" }),
-    ).not.toBeVisible()
+    await expect(page.getByRole('region', { name: "Installer l'application" })).not.toBeVisible()
     await expect(
       page.getByRole('region', { name: 'Avertissement navigateur intégré' }),
     ).not.toBeVisible()

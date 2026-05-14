@@ -34,8 +34,8 @@ test.describe('Bénévolat — missions, filtres, prise de mission', () => {
     await expect(cta.first()).toBeVisible()
   })
 
-  test('connecté vérifié → peut prendre et se retirer d\'une mission', async ({ page }) => {
-    test.skip() // Nécessite le seed missions + endpoint /api/dev/login-as-role
+  test("connecté vérifié → peut prendre et se retirer d'une mission", async ({ page }) => {
+    test.skip(true, 'Nécessite le seed missions + endpoint /api/dev/login-as-role')
     await loginAsRole(page, 'utilisateur-verifie')
     await page.goto('/communaute/benevolat')
     const cards = page.getByRole('article')
@@ -57,13 +57,15 @@ test.describe('Bénévolat — missions, filtres, prise de mission', () => {
   })
 
   test('mission pourvée → CTA désactivé', async ({ page }) => {
-    test.skip() // Nécessite le seed missions
+    test.skip(true, 'Nécessite le seed missions')
     await page.goto('/communaute/benevolat')
     const cards = page.getByRole('article')
     const pourvueCard = cards.filter({ hasText: /Mission pourvue|Mission complète/i })
     const count = await pourvueCard.count()
     if (count > 0) {
-      const btn = pourvueCard.first().getByRole('button', { name: /Mission pourvue|Mission complète/i })
+      const btn = pourvueCard
+        .first()
+        .getByRole('button', { name: /Mission pourvue|Mission complète/i })
       await expect(btn).toBeDisabled()
     }
   })

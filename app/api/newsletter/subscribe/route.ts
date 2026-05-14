@@ -37,14 +37,17 @@ function getClientIp(req: NextRequest): string {
 }
 
 export async function POST(req: NextRequest) {
-  const body: unknown = await (req.json() as Promise<unknown>).catch(() => null)
+  const body: unknown = await req.json().catch(() => null)
   if (!body) {
     return NextResponse.json({ error: 'Corps invalide.' }, { status: 400 })
   }
 
   const parsed = bodySchema.safeParse(body)
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'Données invalides.' }, { status: 422 })
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message ?? 'Données invalides.' },
+      { status: 422 },
+    )
   }
 
   const { email, prenom, paroisseSlug, source, website_url } = parsed.data
@@ -107,7 +110,7 @@ export async function POST(req: NextRequest) {
     const rlResend = await checkKVRateLimit(ipHash, 1, 60, 'nl_resend')
     if (!rlResend.allowed) {
       return NextResponse.json(
-        { error: "Un email vient déjà d’être envoyé. Attends une minute." },
+        { error: 'Un email vient déjà d’être envoyé. Attends une minute.' },
         { status: 429, headers: { 'Retry-After': String(rlResend.retryAfterSeconds) } },
       )
     }

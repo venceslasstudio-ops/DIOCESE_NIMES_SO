@@ -84,7 +84,7 @@ describe('Verification API', () => {
       })
       const res = await meGet({} as any)
       expect(res.status).toBe(200)
-      const json = await res.json()
+      const json = (await res.json()) as unknown as Record<string, unknown>
       expect(json.status).toBe('verified')
     })
 
@@ -95,7 +95,7 @@ describe('Verification API', () => {
       mockPayload.find.mockResolvedValueOnce({ docs: [] })
       const res = await meGet({} as any)
       expect(res.status).toBe(200)
-      const json = await res.json()
+      const json = (await res.json()) as unknown as Record<string, unknown>
       expect(json.status).toBe('unverified')
     })
   })
@@ -144,7 +144,7 @@ describe('Verification API', () => {
         }),
       )
       expect(res.status).toBe(201)
-      const json = await res.json()
+      const json = (await res.json()) as unknown as Record<string, unknown>
       expect(json.request).toBeDefined()
     })
   })

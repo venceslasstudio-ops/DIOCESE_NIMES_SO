@@ -35,9 +35,7 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>
 
-type SubmitResult =
-  | { ok: true; action: string }
-  | { ok: false; error: string }
+type SubmitResult = { ok: true; action: string } | { ok: false; error: string }
 
 interface NewsletterFormProps {
   source?: 'page newsletter' | 'footer signup' | 'iOS install prompt'
@@ -63,7 +61,7 @@ export function NewsletterForm({ source = 'page newsletter' }: NewsletterFormPro
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...data, source }),
       })
-      const json = (await res.json()) as { ok?: boolean; error?: string; action?: string }
+      const json: { ok?: boolean; action?: string; error?: string } = await res.json()
       if (res.ok && json.ok) {
         setResult({ ok: true, action: json.action ?? 'created' })
       } else {
@@ -79,7 +77,11 @@ export function NewsletterForm({ source = 'page newsletter' }: NewsletterFormPro
   if (result?.ok) {
     if (result.action === 'already_subscribed') {
       return (
-        <div role="status" aria-live="polite" className="rounded-xl border border-green-200 bg-green-50 dark:bg-green-950/20 p-5 text-center">
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-xl border border-green-200 bg-green-50 p-5 text-center dark:bg-green-950/20"
+        >
           <p className="text-lg font-semibold text-green-800 dark:text-green-300">
             ✨ Tu es déjà inscrit !
           </p>
@@ -91,18 +93,25 @@ export function NewsletterForm({ source = 'page newsletter' }: NewsletterFormPro
     }
 
     return (
-      <div role="status" aria-live="polite" className="rounded-xl border border-violet-200 bg-violet-50 dark:bg-violet-950/20 p-5 text-center">
-        <p className="text-2xl mb-2">✉️</p>
+      <div
+        role="status"
+        aria-live="polite"
+        className="rounded-xl border border-violet-200 bg-violet-50 p-5 text-center dark:bg-violet-950/20"
+      >
+        <p className="mb-2 text-2xl">✉️</p>
         <p className="text-lg font-semibold text-violet-900 dark:text-violet-200">
           Vérifie ta boîte mail !
         </p>
         <p className="mt-1 text-sm text-violet-700 dark:text-violet-400">
-          Un email de confirmation vient d&apos;être envoyé. Clique sur le lien pour finaliser ton inscription.
+          Un email de confirmation vient d&apos;être envoyé. Clique sur le lien pour finaliser ton
+          inscription.
         </p>
         <button
           type="button"
-          onClick={() => { setResult(null) }}
-          className="mt-3 text-xs underline text-violet-600 dark:text-violet-400"
+          onClick={() => {
+            setResult(null)
+          }}
+          className="mt-3 text-xs text-violet-600 underline dark:text-violet-400"
         >
           Renvoyer un email
         </button>
@@ -111,7 +120,13 @@ export function NewsletterForm({ source = 'page newsletter' }: NewsletterFormPro
   }
 
   return (
-    <form onSubmit={(e) => { void handleSubmit(onSubmit)(e) }} noValidate aria-label="Formulaire d'inscription newsletter">
+    <form
+      onSubmit={(e) => {
+        void handleSubmit(onSubmit)(e)
+      }}
+      noValidate
+      aria-label="Formulaire d'inscription newsletter"
+    >
       {/* Honeypot — caché des humains */}
       <div aria-hidden="true" style={{ display: 'none' }}>
         <input type="text" tabIndex={-1} autoComplete="off" {...register('website_url')} />
@@ -120,7 +135,10 @@ export function NewsletterForm({ source = 'page newsletter' }: NewsletterFormPro
       <div className="space-y-4">
         <div>
           <Label htmlFor="nl-email">
-            Email <span aria-hidden="true" className="text-red-500">*</span>
+            Email{' '}
+            <span aria-hidden="true" className="text-red-500">
+              *
+            </span>
           </Label>
           <Input
             id="nl-email"
@@ -132,7 +150,11 @@ export function NewsletterForm({ source = 'page newsletter' }: NewsletterFormPro
             {...register('email')}
           />
           {errors.email ? (
-            <p id="nl-email-error" role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">
+            <p
+              id="nl-email-error"
+              role="alert"
+              className="mt-1 text-sm text-red-600 dark:text-red-400"
+            >
               {errors.email.message}
             </p>
           ) : null}
@@ -151,7 +173,11 @@ export function NewsletterForm({ source = 'page newsletter' }: NewsletterFormPro
 
         <div>
           <Label htmlFor="nl-paroisse">Paroisse principale (optionnel)</Label>
-          <Select onValueChange={(val) => { setValue('paroisseSlug', val === 'none' ? undefined : val) }}>
+          <Select
+            onValueChange={(val) => {
+              setValue('paroisseSlug', val === 'none' ? undefined : val)
+            }}
+          >
             <SelectTrigger id="nl-paroisse" className="mt-1">
               <SelectValue placeholder="Aucune préférence" />
             </SelectTrigger>
@@ -177,13 +203,21 @@ export function NewsletterForm({ source = 'page newsletter' }: NewsletterFormPro
           />
           <div>
             <Label htmlFor="nl-consent" className="cursor-pointer leading-snug">
-              J&apos;accepte de recevoir la newsletter de la Paroisse Nîmes Sud-Ouest. Je peux me désabonner à tout moment.{' '}
-              <a href="/mentions-legales#rgpd" className="underline text-violet-600 dark:text-violet-400">
+              J&apos;accepte de recevoir la newsletter de la Paroisse Nîmes Sud-Ouest. Je peux me
+              désabonner à tout moment.{' '}
+              <a
+                href="/mentions-legales#rgpd"
+                className="text-violet-600 underline dark:text-violet-400"
+              >
                 En savoir plus
               </a>
             </Label>
             {errors.consentChecked ? (
-              <p id="nl-consent-error" role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">
+              <p
+                id="nl-consent-error"
+                role="alert"
+                className="mt-1 text-sm text-red-600 dark:text-red-400"
+              >
                 {errors.consentChecked.message}
               </p>
             ) : null}

@@ -67,9 +67,7 @@ test.describe('Feed Annonces — filtrage, pagination, état vide', () => {
       const initialCount = await page.getByRole('article').count()
       await loadMoreBtn.click()
       // Attendre que les nouvelles cartes apparaissent
-      await page.waitForTimeout(500)
-      const newCount = await page.getByRole('article').count()
-      expect(newCount).toBeGreaterThan(initialCount)
+      await expect.poll(async () => page.getByRole('article').count()).toBeGreaterThan(initialCount)
     }
   })
 })

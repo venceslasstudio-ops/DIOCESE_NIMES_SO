@@ -1,3 +1,5 @@
+import { test as base, expect } from '@playwright/test'
+import path from 'node:path'
 import type { Page } from '@playwright/test'
 
 export type UserRole =
@@ -7,6 +9,25 @@ export type UserRole =
   | 'moderateur'
   | 'utilisateur-verifie'
   | 'utilisateur'
+
+/**
+ * Typed test fixture that loads a pre-generated storage state for a given role.
+ * Requires the setup project (`tests/e2e/.auth/setup.ts`) to have run first.
+ */
+export const test = base.extend<{ asRole: (role: UserRole) => Promise<void> }>({
+  asRole: [
+    async ({ context }, use) => {
+      await use(async (role) => {
+        await context.storageState({
+          path: path.resolve(`tests/e2e/.auth/${role}.json`),
+        })
+      })
+    },
+    { scope: 'test' },
+  ],
+})
+
+export { expect }
 
 /**
  * Injects a fake session cookie so Playwright tests can act as a logged-in user.

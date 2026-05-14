@@ -47,8 +47,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'CSRF détecté' }, { status: 403 })
     }
 
-    const body = (await req.json()) as { userId: string | number }
+    const body: { userId?: string | number } = await req.json()
     const { userId } = body
+
+    if (!userId) {
+      return NextResponse.json({ error: 'userId requis' }, { status: 400 })
+    }
 
     await payload.update({
       collection: 'utilisateurs',

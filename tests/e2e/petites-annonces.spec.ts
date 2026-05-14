@@ -7,7 +7,7 @@ test.describe('Petites Annonces — feed, filtres, publication, retrait', () => 
     await expect(page.getByRole('heading', { name: /Petites Annonces/i, level: 1 })).toBeVisible()
   })
 
-  test('le filtre catégorie met à jour l\'URL', async ({ page }) => {
+  test("le filtre catégorie met à jour l'URL", async ({ page }) => {
     await page.goto('/communaute/annonces')
     await page.getByRole('button', { name: 'Don' }).click()
     await expect.poll(() => new URL(page.url()).searchParams.get('categorie')).toBe('don')
@@ -25,7 +25,7 @@ test.describe('Petites Annonces — feed, filtres, publication, retrait', () => 
     const cards = page.locator('article')
     const count = await cards.count()
     if (count === 0) {
-      test.skip()
+      test.skip(true, 'Aucune annonce disponible')
       return
     }
     await cards.first().click()
@@ -56,7 +56,7 @@ test.describe('Petites Annonces — feed, filtres, publication, retrait', () => 
       await loadMore.click()
       await expect.poll(() => page.locator('article').count()).toBeGreaterThan(countBefore)
     } else {
-      test.skip()
+      test.skip(true, 'Bouton charger plus non visible')
     }
   })
 
@@ -65,7 +65,7 @@ test.describe('Petites Annonces — feed, filtres, publication, retrait', () => 
     const cards = page.locator('article')
     const count = await cards.count()
     if (count === 0) {
-      test.skip()
+      test.skip(true, 'Aucune annonce disponible')
       return
     }
     await cards.first().click()
@@ -80,7 +80,7 @@ test.describe('Petites Annonces — feed, filtres, publication, retrait', () => 
     await page.goto('/communaute/annonces')
     const cards = page.locator('article')
     if ((await cards.count()) === 0) {
-      test.skip()
+      test.skip(true, 'Aucune annonce disponible')
       return
     }
     await cards.first().click()

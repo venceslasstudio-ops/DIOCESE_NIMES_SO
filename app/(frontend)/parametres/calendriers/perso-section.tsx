@@ -296,7 +296,7 @@ export function PersoSection({ initialTokens, paroisses, userParoisseSlug }: Per
         }),
       })
       if (!res.ok) throw new Error('create_failed')
-      const data = (await res.json()) as CalendarToken
+      const data: CalendarToken = await res.json()
       setTokens((prev) => [data, ...prev])
     } finally {
       setCreating(false)
@@ -315,7 +315,7 @@ export function PersoSection({ initialTokens, paroisses, userParoisseSlug }: Per
   const handleRotate = async (id: number) => {
     const res = await fetch(`/api/calendar-tokens/${String(id)}/rotate`, { method: 'POST' })
     if (!res.ok) throw new Error('rotate_failed')
-    const data = (await res.json()) as { id: number; token: string; url: string }
+    const data: { id: number; token: string } = await res.json()
     setTokens((prev) =>
       prev.map((t) => (t.id === id ? { ...t, id: data.id, token: data.token } : t)),
     )

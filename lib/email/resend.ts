@@ -19,12 +19,14 @@ export function getResendClient(): Resend {
 export type SendEmailOptions = {
   to: string | string[]
   subject: string
+  from?: string
   replyTo?: string
   headers?: Record<string, string>
 } & (
   | { react: ReactElement; html?: never; text?: never }
   | { html: string; react?: never; text?: never }
   | { text: string; react?: never; html?: never }
+  | { html: string; text: string; react?: never }
 )
 
 const MAX_ATTEMPTS = 3
@@ -35,7 +37,7 @@ export async function sendEmail(options: SendEmailOptions): Promise<{ id: string
   const log = logger.child({ route: 'sendEmail', subject: options.subject })
 
   const base = {
-    from: env.RESEND_FROM_EMAIL,
+    from: options.from ?? env.RESEND_FROM_EMAIL,
     to: options.to,
     subject: options.subject,
     replyTo: options.replyTo ?? env.RESEND_REPLY_TO,
@@ -46,6 +48,8 @@ export async function sendEmail(options: SendEmailOptions): Promise<{ id: string
 
   if ('react' in options && options.react) {
     payload = { ...base, react: options.react }
+  } else if ('html' in options && options.html && 'text' in options && options.text) {
+    payload = { ...base, html: options.html, text: options.text }
   } else if ('html' in options && options.html) {
     payload = { ...base, html: options.html }
   } else if ('text' in options && options.text) {

@@ -11,6 +11,7 @@ export const onScheduled = async (event: any, env: any, _ctx: any) => {
   const routes: Record<string, string> = {
     '*/5 * * * *': '/api/cron/search-health',
     '0 2 * * *': '/api/cron/search-backup',
+    '0 9 * * *': '/api/cron/legal-broadcast',
   }
 
   const route = routes[cron]
@@ -19,11 +20,21 @@ export const onScheduled = async (event: any, env: any, _ctx: any) => {
     return
   }
 
-  const response = await fetch(`${baseUrl}${route}`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${cronInternalToken}` },
-  })
-  if (!response.ok) {
-    console.error(`Cron ${route} failed: ${response.status}`)
+  try {
+    const response = await fetch(`${baseUrl}${route}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${cronInternalToken}` },
+    })
+    if (!response.ok) {
+      console.error(`Cron ${route} failed: ${response.status}`)
+    }
+  } catch (err) {
+    // Log structuré pour rétrocompatibilité ; Sentry capture côté route Next.js
+    // si le cron appelle /api/cron/* (qui a son propre try/catch Sentry).
+    // Ici on capture les erreurs réseau / runtime du worker lui-même.
+    console.error(`Cron ${route} error:`, err)
+    // Sentry n'est pas initialisé dans ce contexte Cloudflare Worker pur
+    // (hors Next.js). On laisse le log CF comme source de vérité.
+    throw err
   }
 }

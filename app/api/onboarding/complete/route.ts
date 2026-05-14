@@ -145,10 +145,24 @@ export async function POST(request: NextRequest) {
     resolvedParoisseId = paroisseRes.docs[0].id
   }
 
+  // ─── IP / UA pour preuve légale ───────────────────────────────────
+  const ip =
+    request.headers.get('cf-connecting-ip') ?? request.headers.get('x-forwarded-for') ?? 'unknown'
+  const ua = request.headers.get('user-agent') ?? 'unknown'
+
   // ─── Mise à jour utilisateur ──────────────────────────────────────
   const updateData: Record<string, unknown> = {
     acceptedCguVersion: cguVersion,
     acceptedConfidentialiteVersion: confidentialiteVersion,
+    // Story 9.7 : champs détaillés d'acceptation
+    cguAcceptedAt: new Date().toISOString(),
+    cguAcceptedVersion: cguVersion,
+    cguAcceptedIp: ip,
+    cguAcceptedUserAgent: ua,
+    confAcceptedAt: new Date().toISOString(),
+    confAcceptedVersion: confidentialiteVersion,
+    confAcceptedIp: ip,
+    confAcceptedUserAgent: ua,
   }
   if (resolvedParoisseId !== undefined) {
     updateData.paroisse = resolvedParoisseId
@@ -168,6 +182,8 @@ export async function POST(request: NextRequest) {
       app_metadata: {
         cguAccepted: true,
         confAccepted: true,
+        cguAcceptedVersion: cguVersion,
+        confAcceptedVersion: confidentialiteVersion,
       },
     })
   } catch {

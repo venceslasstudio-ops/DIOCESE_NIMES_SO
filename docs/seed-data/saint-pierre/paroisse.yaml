@@ -1,0 +1,27 @@
+slug: saint-pierre
+nom: 'Saint-Pierre'
+nomCourt: 'Saint-Pierre'
+adresse: '[adresse à confirmer]'
+telephone: '04 66 …'
+email: 'contact@saintpierre-nimes.fr'
+horairesMessesEte:
+  samedi: null
+  dimanche: '10:00'
+  semaine: []
+horairesMessesHiver:
+  samedi: null
+  dimanche: '10:00'
+  semaine: []
+description: |
+  La paroisse Saint-Pierre, située dans le quartier de la route de Beaucaire,
+  est une communauté paroissiale dynamique et engagée. Son église, placée
+  sous le patronage de l'apôtre Pierre, est un lieu de prière et de rencontre.
+
+  Les fidèles se retrouvent chaque dimanche pour la messe et participent
+  activement à la vie liturgique et pastorale du pôle Nîmes Sud-Ouest.
+statutEnrichissement: 'en-cours'
+coordonneesGps:
+  lat: 43.839
+  lng: 4.3618
+couleur: '#7E7AA0'
+ordreAffichage: 4

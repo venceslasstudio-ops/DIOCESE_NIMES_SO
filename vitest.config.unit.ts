@@ -84,6 +84,10 @@ export default defineConfig({
         'lib/voice-search/*.ts',
         'components/search/use-voice-search.ts',
         'components/search/voice-search-button.tsx',
+        // Story 9.9 — veille obsèques
+        'lib/veille-obseques/*.ts',
+        'components/veille-obseques/sticky-call-button.tsx',
+        'components/veille-obseques/urgent-contact-form.tsx',
       ],
       exclude: [
         'node_modules/**',
@@ -140,6 +144,14 @@ export default defineConfig({
         'lib/voice-search/*.ts': { lines: 90, functions: 90, branches: 90 },
         'components/search/use-voice-search.ts': { lines: 85, functions: 85, branches: 85 },
         'components/search/voice-search-button.tsx': { lines: 85, functions: 85, branches: 85 },
+        'lib/sentry/*.ts': { lines: 90, functions: 90, branches: 90 },
+        'lib/security/*.ts': { lines: 90, functions: 90, branches: 90 },
+        'lib/veille-obseques/*.ts': { lines: 90, functions: 90, branches: 90 },
+        'components/veille-obseques/sticky-call-button.tsx': {
+          lines: 85,
+          functions: 85,
+          branches: 85,
+        },
         // components/** threshold: 60% — activé en story 2+ avec tests composants
         // 'components/**': { lines: 60, functions: 60, branches: 60 },
       },

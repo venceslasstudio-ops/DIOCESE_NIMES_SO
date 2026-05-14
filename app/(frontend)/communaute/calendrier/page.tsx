@@ -3,8 +3,8 @@ import { getPayload } from '@/lib/payload/getPayloadHMR'
 import { expandEvenementOccurrences, type EvenementOccurrence } from '@/lib/calendar/expand-rrule'
 import { addMonths, startOfDay } from 'date-fns'
 import type { Metadata } from 'next'
+import dynamic from 'next/dynamic'
 import { CalendrierAgendaView } from '@/components/communaute/calendrier/agenda-view'
-import { CalendrierMoisView } from '@/components/communaute/calendrier/mois-view'
 import { ParishSelector } from '@/components/parish-selector/parish-selector'
 import { VueToggle } from '@/components/communaute/calendrier/vue-toggle'
 import { OfflineBanner } from '@/components/communaute/calendrier/offline-banner'
@@ -12,6 +12,13 @@ import { Suspense } from 'react'
 import { buildPageMetadata } from '@/lib/seo/build-page-metadata'
 import { buildBreadcrumb } from '@/lib/seo/schema/build-breadcrumb'
 import { JsonLd } from '@/components/seo/json-ld'
+
+const CalendrierMoisView = dynamic(
+  () => import('@/components/communaute/calendrier/mois-view').then((m) => m.CalendrierMoisView),
+  {
+    loading: () => <div className="bg-muted h-96 w-full animate-pulse rounded-xl" />,
+  },
+)
 
 export const runtime = 'edge'
 export const revalidate = 900 // 15 min

@@ -42,7 +42,7 @@ export function NotifBanner({ initialCount }: NotifBannerProps) {
       try {
         const res = await fetch('/api/notifications/unread-count', { cache: 'no-store' })
         if (res.ok) {
-          const data = (await res.json()) as { unreadCount: number }
+          const data: { unreadCount: number } = await res.json()
           setCount(data.unreadCount)
         }
       } catch {

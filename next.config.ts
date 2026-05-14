@@ -1,6 +1,7 @@
 import { withPayload } from '@payloadcms/next/withPayload'
 import withBundleAnalyzer from '@next/bundle-analyzer'
 import withSerwistInit from '@serwist/next'
+import { withSentryConfig } from '@sentry/nextjs'
 import type { NextConfig } from 'next'
 
 const withSerwist = withSerwistInit({
@@ -11,6 +12,24 @@ const withSerwist = withSerwistInit({
 })
 
 const FRONTEND_CACHE = 'public, s-maxage=60, stale-while-revalidate=600'
+
+const SECURITY_HEADERS = [
+  { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+  { key: 'Cross-Origin-Resource-Policy', value: 'same-site' },
+  { key: 'Cross-Origin-Embedder-Policy', value: 'credentialless' },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  {
+    key: 'Permissions-Policy',
+    value:
+      'camera=(), microphone=(self), geolocation=(self), payment=(), interest-cohort=(), browsing-topics=()',
+  },
+  { key: 'X-DNS-Prefetch-Control', value: 'on' },
+  { key: 'Origin-Agent-Cluster', value: '?1' },
+  { key: 'Reporting-Endpoints', value: 'csp-endpoint="/api/csp-report"' },
+]
 
 const nextConfig: NextConfig = {
   eslint: {
@@ -28,8 +47,10 @@ const nextConfig: NextConfig = {
   experimental: {
     reactCompiler: false,
     viewTransition: true,
+    optimizeCss: true,
   },
   images: {
+    formats: ['image/avif', 'image/webp'],
     remotePatterns: [
       {
         protocol: 'https',
@@ -41,8 +62,57 @@ const nextConfig: NextConfig = {
   headers() {
     return Promise.resolve([
       {
+        source: '/:path*',
+        headers: SECURITY_HEADERS,
+      },
+      {
         source: '/((?!admin|api|_next).*)',
         headers: [{ key: 'Cache-Control', value: FRONTEND_CACHE }],
+      },
+      {
+        source: '/_next/static/(.*)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
+        source: '/icons/(.*)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=2592000',
+          },
+        ],
+      },
+      {
+        source: '/images/(.*)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=2592000',
+          },
+        ],
+      },
+      {
+        source: '/api/auth/(.*)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'no-store, no-cache, must-revalidate, private',
+          },
+        ],
+      },
+      {
+        source: '/api/aelf/(.*)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, s-maxage=86400, stale-while-revalidate=604800',
+          },
+        ],
       },
     ])
   },
@@ -67,6 +137,20 @@ const nextConfig: NextConfig = {
 
 const analyzer = withBundleAnalyzer({ enabled: process.env.ANALYZE === 'true' })
 
-export default withPayload(withSerwist(analyzer(nextConfig)), {
-  devBundleServerPackages: false,
-})
+const sentryBuildOptions = {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI || !process.env.SENTRY_AUTH_TOKEN,
+  hideSourceMaps: true,
+  disableLogger: true,
+  tunnelRoute: '/monitoring/tunnel',
+  widenClientFileUpload: true,
+}
+
+export default withSentryConfig(
+  withPayload(withSerwist(analyzer(nextConfig)), {
+    devBundleServerPackages: false,
+  }),
+  sentryBuildOptions,
+)

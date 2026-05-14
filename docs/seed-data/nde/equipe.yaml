@@ -1,0 +1,44 @@
+- nom: 'Père Nicolas Germain'
+  role: 'Curé — Administrateur du pôle'
+  bio: 'Ordonné en 2010, administrateur du pôle Nîmes Sud-Ouest depuis 2021. Diplômé en théologie pastorale.'
+  photo: 'medias/equipe/pere-germain.jpg'
+  email: 'cure.nde@nimes-catholique.fr'
+  estPretre: true
+  estBenevole: false
+  ordreAffichage: 1
+
+- nom: 'Jean-Louis Seurot'
+  role: 'Diacre permanent'
+  bio: 'Diacre depuis 2015, en charge de la pastorale des funérailles et du accompagnement des familles en deuil.'
+  photo: 'medias/equipe/diacre-seurot.jpg'
+  email: null
+  estPretre: false
+  estBenevole: true
+  ordreAffichage: 2
+
+- nom: 'Isabelle Bouquignaud'
+  role: 'Membre EAP'
+  bio: "Coordinateur de l'équipe d'animation paroissiale, en charge de la vie communautaire et des événements."
+  photo: 'medias/equipe/isabelle-bouquignaud.jpg'
+  email: 'eap.nde@nimes-catholique.fr'
+  estPretre: false
+  estBenevole: true
+  ordreAffichage: 3
+
+- nom: 'Betty Delichère'
+  role: 'Membre EAP'
+  bio: 'Responsable de la pastorale des jeunes et du catéchisme.'
+  photo: 'medias/equipe/betty-delichere.jpg'
+  email: null
+  estPretre: false
+  estBenevole: true
+  ordreAffichage: 4
+
+- nom: 'Josette Diniakos'
+  role: 'Membre EAP'
+  bio: 'En charge de la liturgie et des équipes de service.'
+  photo: 'medias/equipe/josette-diniakos.jpg'
+  email: null
+  estPretre: false
+  estBenevole: true
+  ordreAffichage: 5

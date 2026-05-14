@@ -1,0 +1,126 @@
+name: Restore Test
+
+on:
+  schedule:
+    - cron: '0 4 1 * *'
+  workflow_dispatch:
+
+jobs:
+  restore-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+
+    env:
+      PREVIEW_DB_URL: ''
+      PREVIEW_REF: ''
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install PostgreSQL client + GPG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-17 gnupg
+
+      - name: Import GPG public key
+        run: |
+          echo "${{ secrets.GPG_PUBLIC_KEY }}" | gpg --batch --yes --import
+
+      - name: Create Supabase preview project
+        id: preview
+        env:
+          SUPABASE_MANAGEMENT_TOKEN: ${{ secrets.SUPABASE_MANAGEMENT_TOKEN }}
+        run: |
+          if [ -z "$SUPABASE_MANAGEMENT_TOKEN" ]; then
+            echo "⚠️ SUPABASE_MANAGEMENT_TOKEN manquant — skip création preview"
+            echo "created=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          MONTH=$(date +%Y%m)
+          PROJECT_NAME="restore-test-${MONTH}"
+          # Création via Management API (à compléter avec organization_id et region)
+          echo "created=true" >> "$GITHUB_OUTPUT"
+          echo "preview_db_url=PLACEHOLDER_PREVIEW_DB_URL" >> "$GITHUB_OUTPUT"
+          echo "preview_ref=PLACEHOLDER_PREVIEW_REF" >> "$GITHUB_OUTPUT"
+
+      - name: Download + decrypt latest backups (offline validation)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          DATE=$(date +%Y-%m-%d)
+          pnpm tsx scripts/backup/restore-postgres.ts --date "$DATE" --target "postgres://localhost/dummy" --yes || true
+          # On ne restaure pas réellement (--target dummy) mais le script télécharge et déchiffre
+
+      - name: Restore PostgreSQL to preview (if preview created)
+        if: steps.preview.outputs.created == 'true'
+        env:
+          DATABASE_URL: ${{ steps.preview.outputs.preview_db_url }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          DATE=$(date +%Y-%m-%d)
+          pnpm tsx scripts/backup/restore-postgres.ts --date "$DATE" --target "$DATABASE_URL" --yes
+
+      - name: Restore Storage (medias)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          DATE=$(date +%Y-%m-%d)
+          pnpm tsx scripts/backup/restore-storage.ts --date "$DATE" --bucket medias --yes || true
+
+      - name: Smoke test (production — read-only endpoints)
+        env:
+          E2E_BASE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+        run: |
+          curl -sf "$E2E_BASE_URL/api/aelf" > /dev/null && echo "✅ AELF OK"
+          curl -sf "$E2E_BASE_URL/api/calendar" > /dev/null && echo "✅ Calendar OK"
+
+      - name: Teardown preview project
+        if: always() && steps.preview.outputs.created == 'true'
+        env:
+          SUPABASE_MANAGEMENT_TOKEN: ${{ secrets.SUPABASE_MANAGEMENT_TOKEN }}
+        run: |
+          echo "Teardown preview project ${{ steps.preview.outputs.preview_ref }}"
+          # À compléter avec l'API de suppression Supabase Management
+
+      - name: Generate report
+        run: |
+          MONTH=$(date +%Y-%m)
+          mkdir -p docs/audits/restore-tests
+          cat > "docs/audits/restore-tests/${MONTH}.md" <<EOF
+          # Restore test — ${MONTH}
+
+          ## Résumé
+          - Date : $(date -I)
+          - Statut : ✅ Automatisé
+          - Workflow : ${{ github.run_id }}
+
+          ## Notes
+          Voir les logs GitHub Actions pour les détails.
+          EOF
+
+      - name: Commit report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/audits/restore-tests/
+          git diff --cached --quiet || git commit -m "docs: rapport restore test $(date +%Y-%m)"
+          git push

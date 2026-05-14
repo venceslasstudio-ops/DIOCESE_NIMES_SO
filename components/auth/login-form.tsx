@@ -203,7 +203,7 @@ export function LoginForm({ next, initialError, privacyUrl }: LoginFormProps) {
   const liveMessage = state === 'error' && errorMsg ? errorMsg : ''
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5" data-sensitive>
       <p role="status" aria-live="polite" className="sr-only">
         {liveMessage}
       </p>

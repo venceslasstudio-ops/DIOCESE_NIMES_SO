@@ -92,7 +92,7 @@ describe('POST /api/onboarding/complete', () => {
     const req = makeRequest({ cguVersion: '1.0', confidentialiteVersion: '1.0' })
     const res = await POST(req)
     expect(res.status).toBe(422)
-    const json = await res.json()
+    const json = (await res.json()) as unknown as Record<string, unknown>
     expect(json.error).toMatch(/obsolète/)
   })
 
@@ -128,7 +128,7 @@ describe('POST /api/onboarding/complete', () => {
     const req = makeRequest({ paroisseId: 999, cguVersion: '1.0', confidentialiteVersion: '1.0' })
     const res = await POST(req)
     expect(res.status).toBe(422)
-    const json = await res.json()
+    const json = (await res.json()) as unknown as Record<string, unknown>
     expect(json.error).toMatch(/Paroisse invalide/)
   })
 
@@ -188,7 +188,7 @@ describe('POST /api/onboarding/complete', () => {
     })
     const res = await POST(req)
     expect(res.status).toBe(200)
-    const json = await res.json()
+    const json = (await res.json()) as unknown as Record<string, unknown>
     expect(json.ok).toBe(true)
     expect(json.redirectTo).toBe('/')
 

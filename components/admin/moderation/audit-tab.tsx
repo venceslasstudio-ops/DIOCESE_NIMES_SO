@@ -39,7 +39,7 @@ export function AuditTab({ userRole }: { userRole: string }) {
 
       const res = await fetch(`/api/admin/moderation/audit?${params.toString()}`)
       if (!res.ok) throw new Error('Erreur lors du chargement')
-      const json = (await res.json()) as AuditResponse
+      const json: AuditResponse = await res.json()
       setData(json)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur inconnue')

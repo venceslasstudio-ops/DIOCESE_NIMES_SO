@@ -26,7 +26,7 @@ export function ExportSection({ lastJob }: ExportSectionProps) {
     setLoading(true)
     try {
       const res = await fetch('/api/account/export/request', { method: 'POST' })
-      const data = (await res.json()) as { jobId?: string; status?: string; error?: string }
+      const data: { jobId?: string; status?: string; error?: string } = await res.json()
       if (res.ok && data.jobId) {
         setJobId(data.jobId)
         setStatus(data.status === 'ready' ? 'ready' : 'queued')

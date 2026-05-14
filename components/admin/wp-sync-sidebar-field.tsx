@@ -21,7 +21,7 @@ export function WpSyncSidebarField() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ docId, collection: collectionSlug }),
       })
-      const data = (await res.json()) as { status?: string; error?: string }
+      const data: { status?: string; error?: string } = await res.json()
       if (res.ok && data.status === 'success') {
         setMessage('Resynchronisé avec succès')
         window.location.reload()
@@ -50,7 +50,7 @@ export function WpSyncSidebarField() {
         setMessage('Sync désactivée')
         window.location.reload()
       } else {
-        const data = (await res.json()) as { error?: string }
+        const data: { error?: string } = await res.json()
         setMessage(`Échec : ${data.error ?? 'inconnu'}`)
       }
     } catch {

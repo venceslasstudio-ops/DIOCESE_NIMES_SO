@@ -27,6 +27,10 @@ async function getInitialData(): Promise<{
   paroisseNom: string | null
   acceptedCguVersion: string | null
   acceptedConfidentialiteVersion: string | null
+  cguAcceptedAt: string | null | undefined
+  cguAcceptedVersion: string | null | undefined
+  confAcceptedAt: string | null | undefined
+  confAcceptedVersion: string | null | undefined
 }> {
   const user = await getCurrentUser()
   if (!user) {
@@ -36,6 +40,10 @@ async function getInitialData(): Promise<{
       paroisseNom: null,
       acceptedCguVersion: null,
       acceptedConfidentialiteVersion: null,
+      cguAcceptedAt: null,
+      cguAcceptedVersion: null,
+      confAcceptedAt: null,
+      confAcceptedVersion: null,
     }
   }
 
@@ -91,12 +99,38 @@ async function getInitialData(): Promise<{
     paroisseNom,
     acceptedCguVersion: user.acceptedCguVersion ?? null,
     acceptedConfidentialiteVersion: user.acceptedConfidentialiteVersion ?? null,
+    // Story 9.7 : champs détaillés
+    cguAcceptedAt: (user as unknown as Record<string, unknown>).cguAcceptedAt as
+      | string
+      | null
+      | undefined,
+    cguAcceptedVersion: (user as unknown as Record<string, unknown>).cguAcceptedVersion as
+      | string
+      | null
+      | undefined,
+    confAcceptedAt: (user as unknown as Record<string, unknown>).confAcceptedAt as
+      | string
+      | null
+      | undefined,
+    confAcceptedVersion: (user as unknown as Record<string, unknown>).confAcceptedVersion as
+      | string
+      | null
+      | undefined,
   }
 }
 
 export default async function ConfidentialitePage() {
-  const { prefs, blocked, paroisseNom, acceptedCguVersion, acceptedConfidentialiteVersion } =
-    await getInitialData()
+  const {
+    prefs,
+    blocked,
+    paroisseNom,
+    acceptedCguVersion,
+    acceptedConfidentialiteVersion,
+    cguAcceptedAt,
+    cguAcceptedVersion,
+    confAcceptedAt,
+    confAcceptedVersion,
+  } = await getInitialData()
 
   return (
     <SettingsShell
@@ -109,6 +143,10 @@ export default async function ConfidentialitePage() {
         paroisseNom={paroisseNom}
         acceptedCguVersion={acceptedCguVersion}
         acceptedConfidentialiteVersion={acceptedConfidentialiteVersion}
+        cguAcceptedAt={cguAcceptedAt}
+        cguAcceptedVersion={cguAcceptedVersion}
+        confAcceptedAt={confAcceptedAt}
+        confAcceptedVersion={confAcceptedVersion}
       />
     </SettingsShell>
   )

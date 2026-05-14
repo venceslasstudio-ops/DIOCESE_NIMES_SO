@@ -10,8 +10,8 @@ interface CguAcceptanceProps {
 export function CguAcceptance({
   checked,
   onChange,
-  cguUrl = '/mentions-legales',
-  privacyUrl = '/confidentialite',
+  cguUrl = '/cgu',
+  privacyUrl = '/politique-de-confidentialite',
 }: CguAcceptanceProps) {
   return (
     <div className="flex items-start gap-3">

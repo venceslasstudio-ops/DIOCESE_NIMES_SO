@@ -24,7 +24,7 @@ export default function DesabonnementPage({ searchParams }: PageProps) {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ token, email }),
       })
-      const json = (await res.json()) as { ok?: boolean; error?: string }
+      const json: { ok?: boolean; error?: string } = await res.json()
       if (res.ok && json.ok) {
         setDone(true)
       } else {
@@ -40,11 +40,15 @@ export default function DesabonnementPage({ searchParams }: PageProps) {
   if (!token || !email) {
     return (
       <main className="mx-auto max-w-md px-4 py-16 text-center">
-        <p className="text-5xl mb-4" aria-hidden="true">❌</p>
-        <h1 className="font-display text-xl font-bold text-stone-900 dark:text-stone-50 mb-3">
+        <p className="mb-4 text-5xl" aria-hidden="true">
+          ❌
+        </p>
+        <h1 className="font-display mb-3 text-xl font-bold text-stone-900 dark:text-stone-50">
           Lien invalide
         </h1>
-        <Link href="/" className="text-sm text-violet-600 underline">Retour à l&apos;accueil</Link>
+        <Link href="/" className="text-sm text-violet-600 underline">
+          Retour à l&apos;accueil
+        </Link>
       </main>
     )
   }
@@ -52,11 +56,13 @@ export default function DesabonnementPage({ searchParams }: PageProps) {
   if (done) {
     return (
       <main className="mx-auto max-w-md px-4 py-16 text-center">
-        <p className="text-5xl mb-4" aria-hidden="true">👋</p>
-        <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50 mb-3">
+        <p className="mb-4 text-5xl" aria-hidden="true">
+          👋
+        </p>
+        <h1 className="font-display mb-3 text-2xl font-bold text-stone-900 dark:text-stone-50">
           Désabonnement confirmé
         </h1>
-        <p className="text-stone-600 dark:text-stone-400 mb-8">
+        <p className="mb-8 text-stone-600 dark:text-stone-400">
           Tu ne recevras plus notre newsletter. Tu peux te réinscrire à tout moment.
         </p>
         <Link href="/newsletter" className="text-sm text-violet-600 underline">
@@ -68,22 +74,28 @@ export default function DesabonnementPage({ searchParams }: PageProps) {
 
   return (
     <main className="mx-auto max-w-md px-4 py-16 text-center">
-      <p className="text-5xl mb-4" aria-hidden="true">📭</p>
-      <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50 mb-3">
+      <p className="mb-4 text-5xl" aria-hidden="true">
+        📭
+      </p>
+      <h1 className="font-display mb-3 text-2xl font-bold text-stone-900 dark:text-stone-50">
         Confirmer le désabonnement
       </h1>
-      <p className="text-stone-600 dark:text-stone-400 mb-6">
+      <p className="mb-6 text-stone-600 dark:text-stone-400">
         Confirme pour ne plus recevoir la newsletter de la Paroisse Nîmes Sud-Ouest.
       </p>
 
       {error ? (
-        <p role="alert" className="mb-4 text-sm text-red-600 dark:text-red-400">{error}</p>
+        <p role="alert" className="mb-4 text-sm text-red-600 dark:text-red-400">
+          {error}
+        </p>
       ) : null}
 
       <button
-        onClick={() => { void confirm() }}
+        onClick={() => {
+          void confirm()
+        }}
         disabled={loading}
-        className="rounded-lg bg-stone-700 hover:bg-stone-800 disabled:opacity-60 px-6 py-3 text-sm font-semibold text-white transition-colors"
+        className="rounded-lg bg-stone-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-stone-800 disabled:opacity-60"
       >
         {loading ? 'Traitement…' : 'Confirmer le désabonnement'}
       </button>

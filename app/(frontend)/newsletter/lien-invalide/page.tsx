@@ -36,7 +36,7 @@ export default function LienInvalidePage() {
       if (res.ok) {
         setSent(true)
       } else {
-        const json = (await res.json()) as { error?: string }
+        const json: { error?: string } = await res.json()
         setError(json.error ?? 'Une erreur est survenue.')
       }
     } catch {
@@ -48,22 +48,39 @@ export default function LienInvalidePage() {
 
   return (
     <main className="mx-auto max-w-md px-4 py-16 text-center">
-      <p className="text-5xl mb-4" aria-hidden="true">⏳</p>
-      <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50 mb-3">
+      <p className="mb-4 text-5xl" aria-hidden="true">
+        ⏳
+      </p>
+      <h1 className="font-display mb-3 text-2xl font-bold text-stone-900 dark:text-stone-50">
         Lien expiré ou invalide
       </h1>
-      <p className="text-stone-600 dark:text-stone-400 mb-6">
-        Le lien de confirmation a expiré (valable 24 h) ou est invalide.
-        Saisis ton email pour recevoir un nouveau lien.
+      <p className="mb-6 text-stone-600 dark:text-stone-400">
+        Le lien de confirmation a expiré (valable 24 h) ou est invalide. Saisis ton email pour
+        recevoir un nouveau lien.
       </p>
 
       {sent ? (
-        <div role="status" aria-live="polite" className="rounded-xl bg-violet-50 dark:bg-violet-950/20 border border-violet-200 p-4 mb-4">
-          <p className="text-violet-800 dark:text-violet-300">✉️ Un nouveau lien a été envoyé. Vérifie ta boîte mail.</p>
+        <div
+          role="status"
+          aria-live="polite"
+          className="mb-4 rounded-xl border border-violet-200 bg-violet-50 p-4 dark:bg-violet-950/20"
+        >
+          <p className="text-violet-800 dark:text-violet-300">
+            ✉️ Un nouveau lien a été envoyé. Vérifie ta boîte mail.
+          </p>
         </div>
       ) : (
-        <form onSubmit={(e) => { void resend(e) }} noValidate className="flex flex-col gap-3 text-left">
-          <label htmlFor="nl-resend-email" className="text-sm font-medium text-stone-700 dark:text-stone-300">
+        <form
+          onSubmit={(e) => {
+            void resend(e)
+          }}
+          noValidate
+          className="flex flex-col gap-3 text-left"
+        >
+          <label
+            htmlFor="nl-resend-email"
+            className="text-sm font-medium text-stone-700 dark:text-stone-300"
+          >
             Email
           </label>
           <input
@@ -71,18 +88,22 @@ export default function LienInvalidePage() {
             type="email"
             autoComplete="email"
             value={email}
-            onChange={(e) => { setEmail(e.target.value) }}
+            onChange={(e) => {
+              setEmail(e.target.value)
+            }}
             aria-describedby={error ? 'nl-resend-error' : undefined}
-            className="rounded-lg border border-stone-300 dark:border-stone-700 px-3 py-2 text-sm bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-violet-500"
+            className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:ring-2 focus:ring-violet-500 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
             required
           />
           {error ? (
-            <p id="nl-resend-error" role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>
+            <p id="nl-resend-error" role="alert" className="text-sm text-red-600 dark:text-red-400">
+              {error}
+            </p>
           ) : null}
           <button
             type="submit"
             disabled={loading}
-            className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-60 transition-colors"
+            className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-violet-700 disabled:opacity-60"
           >
             {loading ? 'Envoi en cours…' : 'Renvoyer le lien'}
           </button>

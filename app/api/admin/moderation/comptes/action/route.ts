@@ -50,12 +50,16 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'CSRF détecté' }, { status: 403 })
     }
 
-    const body = (await req.json()) as {
-      userId: string | number
-      action: 'verify' | 'suspend'
+    const body: {
+      userId?: string | number
+      action?: 'verify' | 'suspend'
       reason?: string
-    }
+    } = await req.json()
     const { userId, action, reason } = body
+
+    if (!userId) {
+      return NextResponse.json({ error: 'userId requis' }, { status: 400 })
+    }
 
     const targetUser = await payload
       .findByID({

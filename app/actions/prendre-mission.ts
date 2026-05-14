@@ -59,7 +59,7 @@ export async function prendreMission(
     }
 
     if (mission.statut !== 'ouverte') {
-      return { success: false as const, error: 'Cette mission n\'est plus ouverte.' }
+      return { success: false as const, error: "Cette mission n'est plus ouverte." }
     }
 
     // Vérification unicité
@@ -114,14 +114,13 @@ export async function prendreMission(
     })
 
     const paroisseSlug =
-      (typeof mission.paroisse === 'object'
-        ? (mission.paroisse as { slug?: string }).slug
-        : '') ?? ''
+      (typeof mission.paroisse === 'object' ? (mission.paroisse as { slug?: string }).slug : '') ??
+      ''
     trackEvent('Mission Prise', {
       missionId: String(missionId),
-      categorie: mission.categoriemission ?? 'autre',
+      categorie: mission.categoriemission,
       paroisse: paroisseSlug,
-      urgence: mission.urgence ?? 'normale',
+      urgence: mission.urgence,
     })
 
     return { success: true as const, statut: nouveauStatut }

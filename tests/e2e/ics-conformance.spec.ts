@@ -14,6 +14,7 @@
  */
 
 import { test, expect } from '@playwright/test'
+// lint-clock: no freezeAt needed (ICS conformance tests validate static format, not calendar rendering)
 import ICAL from 'ical.js'
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
@@ -116,7 +117,7 @@ test.describe('ICS RFC 5545 — /api/calendar/bethleem.ics', () => {
     const recurrents = vevents.filter((e) => e.getFirstProperty('rrule') !== null)
 
     if (recurrents.length === 0) {
-      test.skip()
+      test.skip(true, 'Aucun événement récurrent dans le calendrier')
       return
     }
 
@@ -199,7 +200,7 @@ test.describe('ICS RFC 5545 — /api/calendar/liturgique (ou .ics)', () => {
   test('Content-Type text/calendar', async ({ request }) => {
     const r = await request.get('/api/calendar/liturgique')
     if (r.status() === 404) {
-      test.skip()
+      test.skip(true, 'Endpoint calendrier liturgique non disponible')
       return
     }
     expect(r.headers()['content-type']).toContain('text/calendar')
@@ -207,7 +208,7 @@ test.describe('ICS RFC 5545 — /api/calendar/liturgique (ou .ics)', () => {
 
   test('parse sans erreur via ical.js', () => {
     if (!raw) {
-      test.skip()
+      test.skip(true, 'Données ICS non récupérées')
       return
     }
     expect(() => parseIcs(raw)).not.toThrow()
@@ -215,7 +216,7 @@ test.describe('ICS RFC 5545 — /api/calendar/liturgique (ou .ics)', () => {
 
   test('VCALENDAR root présent', () => {
     if (!raw) {
-      test.skip()
+      test.skip(true, 'Données ICS non récupérées')
       return
     }
     const c = parseIcs(raw)
@@ -224,7 +225,7 @@ test.describe('ICS RFC 5545 — /api/calendar/liturgique (ou .ics)', () => {
 
   test('CRLF terminators (\\r\\n) RFC 5545 §3.1', () => {
     if (!raw) {
-      test.skip()
+      test.skip(true, 'Données ICS non récupérées')
       return
     }
     const bareNewlines = raw.replace(/\\n/g, '').match(/(?<!\r)\n/g)
@@ -233,7 +234,7 @@ test.describe('ICS RFC 5545 — /api/calendar/liturgique (ou .ics)', () => {
 
   test('contient au moins un VEVENT liturgique', () => {
     if (!raw) {
-      test.skip()
+      test.skip(true, 'Données ICS non récupérées')
       return
     }
     const c = parseIcs(raw)
@@ -243,7 +244,7 @@ test.describe('ICS RFC 5545 — /api/calendar/liturgique (ou .ics)', () => {
 
   test('tous les VEVENT liturgiques ont un UID stable (format liturgique-YYYYMMDD-*)', () => {
     if (!raw) {
-      test.skip()
+      test.skip(true, 'Données ICS non récupérées')
       return
     }
     const c = parseIcs(raw)

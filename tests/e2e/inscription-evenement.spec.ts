@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { loginAsRole, logout } from './fixtures/auth'
+import { freezeAt } from './fixtures/clock'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
@@ -36,6 +37,7 @@ async function hasInscriptionPanel(page: Page): Promise<boolean> {
 
 test.describe('Inscription aux événements', () => {
   test.beforeEach(async ({ page }) => {
+    await freezeAt(page, '2026-05-13T08:00:00Z')
     await logout(page)
   })
 

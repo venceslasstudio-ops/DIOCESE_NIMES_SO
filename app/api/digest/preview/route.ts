@@ -4,7 +4,11 @@ import config from '@payload-config'
 
 import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { checkKVRateLimit } from '@/lib/rate-limit/kv'
-import { composeDigest, currentWeekISO, type DigestPayload } from '@/lib/notifications/compose-digest'
+import {
+  composeDigest,
+  currentWeekISO,
+  type DigestPayload,
+} from '@/lib/notifications/compose-digest'
 import { digestRecipientFromUser } from '@/lib/notifications/digest-recipients'
 import { renderDigest } from '@/lib/notifications/render-digest'
 import { logger } from '@/lib/logger'
@@ -20,36 +24,53 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Non autorisé' }, { status: 401, headers: noStore() })
   }
 
-  const rateLimit = await checkKVRateLimit(String(user.id), RATE_LIMIT.limit, RATE_LIMIT.windowSeconds, RATE_LIMIT.prefix)
+  const rateLimit = await checkKVRateLimit(
+    String(user.id),
+    RATE_LIMIT.limit,
+    RATE_LIMIT.windowSeconds,
+    RATE_LIMIT.prefix,
+  )
   if (!rateLimit.allowed) {
     return NextResponse.json(
       { error: 'Trop de requêtes. Réessayez plus tard.' },
-      { status: 429, headers: { ...noStore(), 'Retry-After': String(rateLimit.retryAfterSeconds) } },
+      {
+        status: 429,
+        headers: { ...noStore(), 'Retry-After': String(rateLimit.retryAfterSeconds) },
+      },
     )
   }
 
   let body: { weekISO?: string; recipientId?: number } = {}
   try {
-    const parsed = await req.json() as unknown
+    const parsed = await req.json()
     body = isPreviewBody(parsed) ? parsed : {}
   } catch {
     body = {}
   }
 
   const weekISO = typeof body.weekISO === 'string' ? body.weekISO : currentWeekISO()
-  const recipientId = typeof body.recipientId === 'number' && Number.isFinite(body.recipientId) ? body.recipientId : user.id
+  const recipientId =
+    typeof body.recipientId === 'number' && Number.isFinite(body.recipientId)
+      ? body.recipientId
+      : user.id
 
   try {
     const payload = await getPayload({ config })
     const digestPayload = payload as unknown as DigestPayload
     const recipientDoc = await findUser(payload as unknown as PreviewPayload, recipientId)
     if (!recipientDoc) {
-      return NextResponse.json({ error: 'Destinataire introuvable' }, { status: 404, headers: noStore() })
+      return NextResponse.json(
+        { error: 'Destinataire introuvable' },
+        { status: 404, headers: noStore() },
+      )
     }
 
     const recipient = digestRecipientFromUser(recipientDoc, { requireOptIn: false })
     if (!recipient) {
-      return NextResponse.json({ error: 'Destinataire invalide' }, { status: 422, headers: noStore() })
+      return NextResponse.json(
+        { error: 'Destinataire invalide' },
+        { status: 422, headers: noStore() },
+      )
     }
 
     const snapshot = await composeDigest(digestPayload, weekISO)

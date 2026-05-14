@@ -1,0 +1,48 @@
+name: Smoke Prod Post-Deploy
+
+on:
+  workflow_run:
+    workflows: ['Production']
+    types: [completed]
+  workflow_dispatch:
+
+env:
+  NODE_VERSION: '22'
+  PNPM_VERSION: '11.0.7'
+
+jobs:
+  smoke-prod:
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-smoke-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test --grep '@smoke' --project=chromium
+        env:
+          BASE_URL: https://nimes-sud.catholique.fr
+          PLAYWRIGHT_BASE_URL: https://nimes-sud.catholique.fr
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-report
+          path: playwright-report/
+          retention-days: 7
+
+      - name: Alert — smoke failure notification
+        if: failure()
+        run: |
+          echo "::error::Smoke prod FAILED. Déclencher le rollback manuellement :"
+          echo "  gh workflow run rollback.yml -f release_tag=<DERNIER_TAG_STABLE> -f confirm=YES_ROLLBACK_PROD"
+          echo "Voir docs/runbooks/rollback.md pour la procédure complète."

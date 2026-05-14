@@ -1,8 +1,14 @@
 name: Production Deploy
 
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type YES_DEPLOY_PROD to confirm'
+        required: true
+      release_tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: true
 
 # Permissions minimales : lecture du repo + déploiement.
 permissions:
@@ -18,26 +24,64 @@ env:
   PNPM_VERSION: '11.0.7'
 
 jobs:
+  guard:
+    name: Guard — confirmation obligatoire
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier confirmation
+        run: |
+          if [ "${{ inputs.confirm }}" != "YES_DEPLOY_PROD" ]; then
+            echo "::error::Confirmation invalide. Type YES_DEPLOY_PROD pour exécuter le déploiement production."
+            exit 1
+          fi
+          echo "Déploiement confirmé vers ${{ inputs.release_tag }} ✅"
+
   ci-gate:
     name: CI must pass on tagged commit
+    needs: guard
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # Le tag v* est censé être posé sur un commit déjà mergé sur main donc déjà passé par ci.yml.
-      # Ce job sert de gate explicite : la branch protection main + status checks
-      # garantissent qu'on ne tag jamais un commit cassé.
+        with:
+          ref: ${{ inputs.release_tag }}
       - name: Confirm tag points to main
         run: |
           git fetch origin main --depth=50
-          if ! git merge-base --is-ancestor "${GITHUB_SHA}" origin/main; then
-            echo "::error::Le tag ${GITHUB_REF_NAME} ne pointe pas vers un commit présent sur main."
+          TAG_SHA=$(git rev-parse HEAD)
+          if ! git merge-base --is-ancestor "${TAG_SHA}" origin/main; then
+            echo "::error::Le tag ${{ inputs.release_tag }} (commit ${TAG_SHA}) ne pointe pas vers un commit présent sur main."
             exit 1
           fi
-          echo "Tag ${GITHUB_REF_NAME} -> commit ${GITHUB_SHA} ✅"
+          echo "Tag ${{ inputs.release_tag }} -> commit ${TAG_SHA} ✅"
+
+  audit-start:
+    name: AuditLog — deploy.production-started
+    needs: ci-gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag }}
+      - name: Écrire AuditLog deploy.production-started
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_MIGRATE }}
+        run: |
+          TAG="${{ inputs.release_tag }}"
+          BACKUP_CHECKSUM="${GITHUB_SHA}"
+          psql "$DATABASE_URL" -c "
+            INSERT INTO audit_logs (user_id, action, target_type, target_id, payload_diff)
+            VALUES (
+              'system:deploy',
+              'deploy.production-started',
+              'deploy',
+              '${TAG}',
+              '{\"tag\":\"'"${TAG}"'\",\"contributor\":\"'"${GITHUB_ACTOR}"'\",\"backup_checksum\":\"'"${BACKUP_CHECKSUM}"'\",\"timestamp\":\"'"$(date -u +%Y-%m-%dT%H:%M:%SZ)"'\"}'::jsonb
+            );
+          " || echo "::warning::AuditLog write failed (non-blocking)"
 
   migrate:
     name: Run Payload migrations on prod DB
-    needs: ci-gate
+    needs: audit-start
     runs-on: ubuntu-latest
     # Concurrency au niveau migrate aussi : jamais 2 migrations en parallèle.
     concurrency:
@@ -45,6 +89,8 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag }}
       - uses: pnpm/action-setup@v4
         with:
           version: ${{ env.PNPM_VERSION }}
@@ -72,6 +118,8 @@ jobs:
       url: https://nimes-sud.catholique.fr
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag }}
       - uses: pnpm/action-setup@v4
         with:
           version: ${{ env.PNPM_VERSION }}
@@ -103,13 +151,16 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
 
+      - name: Get tag SHA
+        run: echo "DEPLOY_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
       - name: Deploy to Cloudflare Pages (production)
         id: deploy
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy .vercel/output/static --project-name=paroisse-nimes-sud-ouest --branch=main --commit-hash=${{ github.sha }}
+          command: pages deploy .vercel/output/static --project-name=paroisse-nimes-sud-ouest --branch=main --commit-hash=${{ env.DEPLOY_SHA }}
 
       - name: Smoke test /api/health
         run: |
@@ -124,3 +175,20 @@ jobs:
           done
           echo "::error::Smoke test failed après 5 tentatives — envisager un rollback (cf. docs/runbooks/rollback.md)."
           exit 1
+
+      - name: AuditLog — deploy.production-completed
+        if: success()
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_MIGRATE }}
+        run: |
+          TAG="${{ inputs.release_tag }}"
+          psql "$DATABASE_URL" -c "
+            INSERT INTO audit_logs (user_id, action, target_type, target_id, payload_diff)
+            VALUES (
+              'system:deploy',
+              'deploy.production-completed',
+              'deploy',
+              '${TAG}',
+              '{\"tag\":\"'"${TAG}"'\",\"contributor\":\"'"${GITHUB_ACTOR}"'\",\"run_id\":'"${GITHUB_RUN_ID}"',\"release_url\":\"https://github.com/${{ github.repository }}/releases/tag/${TAG}\",\"completed_at\":\"'"$(date -u +%Y-%m-%dT%H:%M:%SZ)"'\"}'::jsonb
+            );
+          " || echo "::warning::AuditLog write failed (non-blocking)"

@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
   // 5. Parse body
   let body: Record<string, unknown>
   try {
-    body = (await req.json()) as Record<string, unknown>
+    body = await req.json()
   } catch {
     return NextResponse.json({ error: 'Body JSON invalide.' }, { status: 400 })
   }

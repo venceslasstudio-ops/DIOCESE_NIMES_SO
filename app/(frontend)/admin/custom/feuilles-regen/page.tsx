@@ -39,11 +39,11 @@ export default function FeuillesRegenPage() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ paroisseSlug, weekStart, force }),
         })
-        const data = (await res.json()) as { error?: string; result?: unknown }
+        const data: { error?: string; result?: Record<string, unknown> } = await res.json()
         if (!res.ok) {
           setError(data.error ?? `Erreur HTTP ${String(res.status)}`)
         } else {
-          setResult(data.result as Record<string, unknown>)
+          setResult(data.result ?? null)
         }
       } catch (err: unknown) {
         setError(err instanceof Error ? err.message : 'Erreur réseau')

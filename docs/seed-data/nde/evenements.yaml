@@ -1,0 +1,107 @@
+- slug: messe-dimanche-nde
+  titre: 'Messe dominicale'
+  description: 'Messe dominicale présidée par le curé.'
+  categorie: 'messe'
+  paroisseSlug: 'notre-dame-des-enfants'
+  dateDebut: '2026-05-18T10:00:00+02:00'
+  dureeMinutes: 60
+  rrule: 'FREQ=WEEKLY;BYDAY=SU;UNTIL=20260830T235959Z'
+  lieu: 'Église Notre-Dame des Enfants'
+  publie: true
+
+- slug: messe-vendredi-nde
+  titre: 'Messe du vendredi'
+  description: 'Messe en semaine.'
+  categorie: 'messe'
+  paroisseSlug: 'notre-dame-des-enfants'
+  dateDebut: '2026-05-22T18:30:00+02:00'
+  dureeMinutes: 45
+  rrule: 'FREQ=WEEKLY;BYDAY=FR;UNTIL=20260830T235959Z'
+  lieu: 'Église Notre-Dame des Enfants'
+  publie: true
+
+- slug: adoration-nde
+  titre: 'Adoration eucharistique'
+  description: 'Temps de prière silencieuse devant le Saint-Sacrement exposé.'
+  categorie: 'adoration'
+  paroisseSlug: 'notre-dame-des-enfants'
+  dateDebut: '2026-05-21T17:00:00+02:00'
+  dureeMinutes: 60
+  rrule: 'FREQ=WEEKLY;BYDAY=TH;UNTIL=20260830T235959Z'
+  lieu: 'Chapelle Notre-Dame des Enfants'
+  publie: true
+
+- slug: confession-nde
+  titre: 'Confessions'
+  description: 'Sacrement du pardon avec un prêtre.'
+  categorie: 'autre'
+  paroisseSlug: 'notre-dame-des-enfants'
+  dateDebut: '2026-05-16T17:00:00+02:00'
+  dureeMinutes: 60
+  rrule: 'FREQ=WEEKLY;BYDAY=SA;UNTIL=20260830T235959Z'
+  lieu: 'Église Notre-Dame des Enfants'
+  publie: true
+
+- slug: kermesse-printemps-nde
+  titre: 'Kermesse de printemps'
+  description: 'Grande kermesse paroissiale avec jeux, restauration et animations.'
+  categorie: 'kermesse'
+  paroisseSlug: 'notre-dame-des-enfants'
+  dateDebut: '2026-06-14T10:00:00+02:00'
+  dateFin: '2026-06-14T18:00:00+02:00'
+  dureeMinutes: 480
+  lieu: 'Salle paroissiale et jardin'
+  publie: true
+
+- slug: retraite-pentecote-nde
+  titre: 'Retraite spirituelle de Pentecôte'
+  description: 'Journée de retraite et de recueillement.'
+  categorie: 'formation'
+  paroisseSlug: 'notre-dame-des-enfants'
+  dateDebut: '2026-06-01T09:00:00+02:00'
+  dateFin: '2026-06-01T17:00:00+02:00'
+  dureeMinutes: 480
+  lieu: 'Maison de retraite Saint-Joseph'
+  publie: true
+
+- slug: formation-alpha-nde
+  titre: 'Formation Alpha'
+  description: "Cours d'initiation à la foi chrétienne ouverte à tous."
+  categorie: 'formation'
+  paroisseSlug: 'notre-dame-des-enfants'
+  dateDebut: '2026-05-20T19:30:00+02:00'
+  dureeMinutes: 120
+  rrule: 'FREQ=WEEKLY;BYDAY=WE;COUNT=10'
+  lieu: 'Salle paroissiale'
+  publie: true
+
+- slug: neuvaine-marie-nde
+  titre: 'Neuvaine à Notre-Dame'
+  description: 'Neuf jours de prière mariale.'
+  categorie: 'messe-speciale'
+  paroisseSlug: 'notre-dame-des-enfants'
+  dateDebut: '2026-05-24T18:30:00+02:00'
+  dureeMinutes: 45
+  rrule: 'FREQ=DAILY;COUNT=9'
+  lieu: 'Église Notre-Dame des Enfants'
+  publie: true
+
+- slug: soiree-louange-nde
+  titre: 'Soirée de louange'
+  description: 'Soirée de prière et de louange animée par la chorale et les musiciens.'
+  categorie: 'concert'
+  paroisseSlug: 'notre-dame-des-enfants'
+  dateDebut: '2026-06-20T20:00:00+02:00'
+  dureeMinutes: 120
+  lieu: 'Église Notre-Dame des Enfants'
+  publie: true
+
+- slug: baptemes-communautaires-nde
+  titre: 'Baptêmes communautaires'
+  description: 'Célébration des baptêmes des enfants des familles de la paroisse.'
+  categorie: 'messe-speciale'
+  paroisseSlug: 'notre-dame-des-enfants'
+  dateDebut: '2026-06-28T10:00:00+02:00'
+  dureeMinutes: 90
+  lieu: 'Église Notre-Dame des Enfants'
+  publie: true

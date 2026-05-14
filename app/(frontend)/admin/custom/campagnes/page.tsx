@@ -31,12 +31,12 @@ export default function AdminCampagnesPage() {
     try {
       const res = await fetch('/api/admin/campagnes/list')
       if (!res.ok) {
-        const data = (await res.json()) as { error?: string }
+        const data: { error?: string } = await res.json()
         setError(data.error ?? `Erreur ${String(res.status)}`)
         setCampagnes([])
         return
       }
-      const data = (await res.json()) as { campagnes: CampagneItem[] }
+      const data: { campagnes: CampagneItem[] } = await res.json()
       setCampagnes(data.campagnes)
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Erreur réseau')
@@ -52,7 +52,7 @@ export default function AdminCampagnesPage() {
     setResult(null)
     try {
       const res = await fetch('/api/admin/campagnes/sync', { method: 'POST' })
-      const data = (await res.json()) as { error?: string; [key: string]: unknown }
+      const data: Record<string, unknown> & { error?: string } = await res.json()
       if (!res.ok) {
         setError(data.error ?? `Erreur ${String(res.status)}`)
       } else {
@@ -73,7 +73,7 @@ export default function AdminCampagnesPage() {
           method: 'POST',
         })
         if (!res.ok) {
-          const data = (await res.json()) as { error?: string }
+          const data: { error?: string } = await res.json()
           setError(data.error ?? `Erreur ${String(res.status)}`)
           return
         }

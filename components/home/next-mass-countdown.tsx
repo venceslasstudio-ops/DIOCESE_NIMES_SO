@@ -173,8 +173,8 @@ export function NextMassCountdown({ initial, isIOS = false }: NextMassCountdownP
           refreshTriggeredRef.current = true
           const slug = massInfo.paroisseSlug
           fetch(`/api/horaires/next-mass?paroisse=${encodeURIComponent(slug)}`)
-            .then((r) => r.json())
-            .then((data: NextMassInfo | null) => {
+            .then((r): Promise<NextMassInfo | null> => r.json())
+            .then((data) => {
               if (data) {
                 setMassInfo(data)
                 setRemainingMs(Math.max(0, parseTarget(data.dateTime) - Date.now()))

@@ -19,15 +19,18 @@ export function detect(event: DispatchEvent): NotificationIntent | null {
   if (doc.notifDispatchedAt) return null
 
   const paroisseSlug =
-    typeof doc.paroisse === 'object' && doc.paroisse !== null
+    typeof doc.paroisse === 'object'
       ? (doc.paroisse as { slug: string }).slug
       : String(doc.paroisse)
 
-  const typeLabel = TYPE_LABELS[doc.type] ?? 'Vie paroissiale'
+  const typeLabel = TYPE_LABELS[doc.type]
   // RGPD : n'afficher que le prénom + initiale si consentementPublication=false
+  const parts = doc.nomPrincipal.split(' ')
+  const firstName = parts[0] ?? ''
+  const lastInitial = parts.slice(1).join(' ').charAt(0)
   const nom =
     doc.consentementPublication === false
-      ? `${doc.nomPrincipal.split(' ')[0] ?? ''} ${(doc.nomPrincipal.split(' ').slice(1).join(' ').charAt(0) ?? '')}`.trim() + '.'
+      ? `${firstName} ${lastInitial}`.trim() + '.'
       : doc.nomPrincipal
 
   return {

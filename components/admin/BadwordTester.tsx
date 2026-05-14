@@ -23,7 +23,6 @@ export default function BadwordTester() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: testText }),
       })
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       const data: { hasBadword: boolean; matches: string[] } = await res.json()
       setResult(data)
     } catch (err) {

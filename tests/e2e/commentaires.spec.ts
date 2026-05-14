@@ -25,7 +25,10 @@ async function getFirstAnnonceHref(page: Page): Promise<string | null> {
 test.describe('Commentaires — structure de base', () => {
   test('la section commentaires est présente sur la page détail', async ({ page }) => {
     const href = await getFirstAnnonceHref(page)
-    if (!href) { test.skip(); return }
+    if (!href) {
+      test.skip(true, 'Aucune annonce disponible')
+      return
+    }
 
     await page.goto(href)
 
@@ -35,7 +38,10 @@ test.describe('Commentaires — structure de base', () => {
 
   test('le compteur de commentaires est présent (aria-live)', async ({ page }) => {
     const href = await getFirstAnnonceHref(page)
-    if (!href) { test.skip(); return }
+    if (!href) {
+      test.skip(true, 'Aucune annonce disponible')
+      return
+    }
 
     await page.goto(href)
 
@@ -45,7 +51,10 @@ test.describe('Commentaires — structure de base', () => {
 
   test("le formulaire est affiché pour l'utilisateur non connecté", async ({ page }) => {
     const href = await getFirstAnnonceHref(page)
-    if (!href) { test.skip(); return }
+    if (!href) {
+      test.skip(true, 'Aucune annonce disponible')
+      return
+    }
 
     await page.goto(href)
 
@@ -58,14 +67,15 @@ test.describe('Commentaires — structure de base', () => {
     expect(hasPrompt || hasTextarea).toBe(true)
   })
 
-  test('la section contient une structure ol/li si des commentaires existent', async ({
-    page,
-  }) => {
+  test('la section contient une structure ol/li si des commentaires existent', async ({ page }) => {
     const href = await getFirstAnnonceHref(page)
-    if (!href) { test.skip(); return }
+    if (!href) {
+      test.skip(true, 'Aucune annonce disponible')
+      return
+    }
 
     await page.goto(href)
-    await page.waitForLoadState('networkidle')
+    await expect(page.getByRole('region', { name: /Commentaires/i })).toBeVisible()
 
     const list = page.getByRole('list')
     const listVisible = await list.isVisible({ timeout: 3000 }).catch(() => false)
@@ -86,28 +96,40 @@ test.describe('Commentaires — structure de base', () => {
 test.describe('CommentForm — comportement UI', () => {
   test('le compteur de caractères est présent sur le formulaire', async ({ page }) => {
     const href = await getFirstAnnonceHref(page)
-    if (!href) { test.skip(); return }
+    if (!href) {
+      test.skip(true, 'Aucune annonce disponible')
+      return
+    }
 
     await page.goto(href)
-    await page.waitForLoadState('networkidle')
+    await expect(page.getByRole('region', { name: /Commentaires/i })).toBeVisible()
 
     const textarea = page.getByRole('textbox')
     const hasTextarea = await textarea.isVisible({ timeout: 3000 }).catch(() => false)
-    if (!hasTextarea) { test.skip(); return }
+    if (!hasTextarea) {
+      test.skip(true, 'Formulaire commentaire non visible')
+      return
+    }
 
     await expect(page.getByText('0/500')).toBeVisible()
   })
 
   test('le bouton Envoyer est désactivé quand le textarea est vide', async ({ page }) => {
     const href = await getFirstAnnonceHref(page)
-    if (!href) { test.skip(); return }
+    if (!href) {
+      test.skip(true, 'Aucune annonce disponible')
+      return
+    }
 
     await page.goto(href)
-    await page.waitForLoadState('networkidle')
+    await expect(page.getByRole('region', { name: /Commentaires/i })).toBeVisible()
 
     const textarea = page.getByRole('textbox')
     const hasTextarea = await textarea.isVisible({ timeout: 3000 }).catch(() => false)
-    if (!hasTextarea) { test.skip(); return }
+    if (!hasTextarea) {
+      test.skip(true, 'Formulaire commentaire non visible')
+      return
+    }
 
     const sendBtn = page.getByRole('button', { name: /Envoyer/i })
     await expect(sendBtn).toBeDisabled()
@@ -115,14 +137,20 @@ test.describe('CommentForm — comportement UI', () => {
 
   test('le compteur se met à jour à la saisie', async ({ page }) => {
     const href = await getFirstAnnonceHref(page)
-    if (!href) { test.skip(); return }
+    if (!href) {
+      test.skip(true, 'Aucune annonce disponible')
+      return
+    }
 
     await page.goto(href)
-    await page.waitForLoadState('networkidle')
+    await expect(page.getByRole('region', { name: /Commentaires/i })).toBeVisible()
 
     const textarea = page.getByRole('textbox')
     const hasTextarea = await textarea.isVisible({ timeout: 3000 }).catch(() => false)
-    if (!hasTextarea) { test.skip(); return }
+    if (!hasTextarea) {
+      test.skip(true, 'Formulaire commentaire non visible')
+      return
+    }
 
     await textarea.fill('Bonjour !')
     await expect(page.getByText('9/500')).toBeVisible()
@@ -143,7 +171,10 @@ test('la navigation vers une annonce existante charge la section commentaires', 
   page,
 }) => {
   const href = await getFirstAnnonceHref(page)
-  if (!href) { test.skip(); return }
+  if (!href) {
+    test.skip(true, 'Aucune annonce disponible')
+    return
+  }
 
   await page.goto(href)
 
@@ -157,10 +188,13 @@ test('la navigation vers une annonce existante charge la section commentaires', 
 
 test('le bouton pagination commentaires est correct si présent', async ({ page }) => {
   const href = await getFirstAnnonceHref(page)
-  if (!href) { test.skip(); return }
+  if (!href) {
+    test.skip(true, 'Aucune annonce disponible')
+    return
+  }
 
   await page.goto(href)
-  await page.waitForLoadState('networkidle')
+  await expect(page.getByRole('region', { name: /Commentaires/i })).toBeVisible()
 
   const btn = page.getByRole('button', { name: /commentaires précédents/i })
   const isVisible = await btn.isVisible({ timeout: 5000 }).catch(() => false)

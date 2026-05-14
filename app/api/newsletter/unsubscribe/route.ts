@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
 
   const contentType = req.headers.get('content-type') ?? ''
   if (contentType.includes('application/json')) {
-    const body = await (req.json() as Promise<{ token?: string; email?: string }>).catch(() => null)
+    const body = (await req.json().catch(() => null)) as { token?: string; email?: string } | null
     token = body?.token ?? null
     email = body?.email ?? null
   } else {
@@ -85,7 +85,8 @@ export async function POST(req: NextRequest) {
 
   const subscribedAt = new Date(subscriber.subscribedAt)
   if (!verifyConfirmToken(token, email.toLowerCase(), subscribedAt)) {
-    if (wantsJson) return NextResponse.json({ ok: false, error: 'Lien invalide ou expiré.' }, { status: 400 })
+    if (wantsJson)
+      return NextResponse.json({ ok: false, error: 'Lien invalide ou expiré.' }, { status: 400 })
     return NextResponse.redirect(`${siteUrl}/newsletter/lien-invalide`)
   }
 

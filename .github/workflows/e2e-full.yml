@@ -14,7 +14,7 @@ env:
 
 jobs:
   test-e2e-full:
-    name: E2E full matrix (${{ matrix.project }})
+    name: E2E shard ${{ matrix.shard }} (${{ matrix.project }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -25,6 +25,9 @@ jobs:
           - 'Desktop Firefox'
           - 'Mobile Chrome'
           - 'Mobile Safari'
+          - 'Mobile Low-End'
+          - 'Tablet'
+        shard: ['1/4', '2/4', '3/4', '4/4']
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -42,19 +45,33 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-full-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Cache Next build
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
       - name: Install Playwright browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: pnpm exec playwright install --with-deps chromium firefox webkit
-      - name: Run E2E tests (${{ matrix.project }})
-        run: pnpm test:e2e --project="${{ matrix.project }}"
+      - name: Run E2E tests (${{ matrix.project }} shard ${{ matrix.shard }})
+        run: pnpm test:e2e --project="${{ matrix.project }}" --shard=${{ matrix.shard }}
         env:
           NEXT_PUBLIC_SITE_URL: https://nimes-sud.catholique.fr
           DATABASE_URL: postgresql://postgres:dummy@localhost:5432/dummy
           PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET || 'ci-e2e-dummy-secret' }}
-      - name: Upload Playwright report on failure
-        if: failure()
+      - name: Upload Playwright report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report-${{ matrix.project }}-${{ github.run_id }}
-          path: playwright-report/
-          retention-days: 7
+          name: playwright-report-${{ matrix.project }}-${{ matrix.shard }}-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+      - name: Upload JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-${{ matrix.project }}-${{ matrix.shard }}-${{ github.run_id }}
+          path: reports/junit/results.xml
+          retention-days: 14

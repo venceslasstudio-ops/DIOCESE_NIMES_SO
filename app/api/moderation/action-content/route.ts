@@ -47,13 +47,17 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'CSRF détecté' }, { status: 403 })
     }
 
-    const body = (await req.json()) as {
-      contentType: 'commentaire' | 'annonce' | 'mission'
-      contentId: string | number
-      action: 'hide' | 'delete' | 'restore'
+    const body: {
+      contentType?: 'commentaire' | 'annonce' | 'mission'
+      contentId?: string | number
+      action?: 'hide' | 'delete' | 'restore'
       reason?: string
-    }
+    } = await req.json()
     const { contentType, contentId, action, reason } = body
+
+    if (!contentType || !contentId) {
+      return NextResponse.json({ error: 'Paramètres invalides' }, { status: 400 })
+    }
 
     if (contentType === 'commentaire') {
       if (action === 'hide') {

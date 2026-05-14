@@ -1,0 +1,49 @@
+title = "Gitleaks Config — Paroisse Nîmes Sud-Ouest"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "supabase-publishable-key"
+description = "Supabase publishable key"
+regex = '''sb_publishable_[a-zA-Z0-9_]+'''
+tags = ["key", "Supabase"]
+
+[[rules]]
+id = "supabase-secret-key"
+description = "Supabase secret key"
+regex = '''sb_secret_[a-zA-Z0-9_]+'''
+tags = ["key", "Supabase"]
+
+[[rules]]
+id = "meilisearch-master-key"
+description = "Meilisearch master key"
+regex = '''meili[a-zA-Z0-9_-]{16,}'''
+tags = ["key", "Meilisearch"]
+
+[[rules]]
+id = "vapid-private-key"
+description = "VAPID private key"
+regex = '''[A-Za-z0-9_-]{43}$'''
+tags = ["key", "VAPID"]
+
+[[rules]]
+id = "resend-api-key"
+description = "Resend API key"
+regex = '''re_[a-zA-Z0-9]+'''
+tags = ["key", "Resend"]
+
+[[rules]]
+id = "sentry-auth-token"
+description = "Sentry auth token"
+regex = '''sntrys_[A-Za-z0-9+/=]+'''
+tags = ["key", "Sentry"]
+
+[[allowlist]]
+description = "Allowlist fixtures and examples"
+paths = [
+  '''tests/fixtures/''',
+  '''.env.example''',
+  '''_bmad/''',
+  '''docs/runbooks/''',
+]

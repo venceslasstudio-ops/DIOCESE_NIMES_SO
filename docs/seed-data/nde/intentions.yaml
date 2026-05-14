@@ -1,0 +1,29 @@
+- texte: 'Pour les malades de notre paroisse et leurs familles'
+  categorie: 'sante'
+  anonyme: true
+  paroisseSlug: 'notre-dame-des-enfants'
+  statut: 'approved'
+
+- texte: 'Pour les vocations religieuses dans notre diocèse'
+  categorie: 'vocations'
+  anonyme: true
+  paroisseSlug: 'notre-dame-des-enfants'
+  statut: 'approved'
+
+- texte: 'Pour la paix dans le monde et la fin des conflits'
+  categorie: 'paix'
+  anonyme: true
+  paroisseSlug: 'notre-dame-des-enfants'
+  statut: 'approved'
+
+- texte: 'Pour les jeunes en préparation aux sacrements'
+  categorie: 'formation'
+  anonyme: true
+  paroisseSlug: 'notre-dame-des-enfants'
+  statut: 'approved'
+
+- texte: 'Pour les familles endeuillées de notre paroisse'
+  categorie: 'sante'
+  anonyme: true
+  paroisseSlug: 'notre-dame-des-enfants'
+  statut: 'approved'

@@ -21,6 +21,7 @@ export const STATIC_PAGES: Record<string, SitemapEntryConfig> = {
   '/vie-paroisse': { changefreq: 'weekly', priority: 0.7 },
   '/equipe': { changefreq: 'weekly', priority: 0.6 },
   '/demarches': { changefreq: 'monthly', priority: 0.9 },
+  '/veille-obseques': { changefreq: 'monthly', priority: 0.9 },
   '/legal/mentions-legales': { changefreq: 'yearly', priority: 0.3 },
   '/legal/cgu': { changefreq: 'yearly', priority: 0.3 },
   '/legal/confidentialite': { changefreq: 'yearly', priority: 0.3 },

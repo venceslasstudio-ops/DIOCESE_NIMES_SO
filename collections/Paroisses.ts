@@ -193,6 +193,19 @@ export const Paroisses: CollectionConfig = {
       defaultValue: 0,
       admin: { description: 'Ordre dans le sélecteur de paroisse.' },
     },
+    {
+      name: 'statutEnrichissement',
+      type: 'select',
+      defaultValue: 'en-cours',
+      options: [
+        { label: 'En cours', value: 'en-cours' },
+        { label: 'Complet', value: 'complet' },
+      ],
+      admin: {
+        position: 'sidebar',
+        description: 'Bandeau "enrichissement en cours" sur le frontend si ≠ complet.',
+      },
+    },
   ],
 }
 

@@ -1,0 +1,123 @@
+name: Rollback Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Tag cible de rollback (ex: v0.9.0)'
+        required: true
+      confirm:
+        description: 'Type YES_ROLLBACK_PROD to confirm'
+        required: true
+
+# Permissions minimales
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '22'
+  PNPM_VERSION: '11.0.7'
+
+jobs:
+  guard:
+    name: Guard — confirmation obligatoire
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier confirmation
+        run: |
+          if [ "${{ inputs.confirm }}" != "YES_ROLLBACK_PROD" ]; then
+            echo "::error::Confirmation invalide. Type YES_ROLLBACK_PROD pour exécuter le rollback."
+            exit 1
+          fi
+          echo "Rollback confirmé vers ${{ inputs.release_tag }} ✅"
+
+  rollback:
+    name: Redeploy tag antérieur
+    needs: guard
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://nimes-sud.catholique.fr
+    steps:
+      - name: Checkout tag cible
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag }}
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Cache Next.js build
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('**.[jt]s', '**.[jt]sx') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+
+      - name: Build for Cloudflare Pages
+        run: pnpm build:cf
+        env:
+          NODE_ENV: production
+          NEXT_PUBLIC_SITE_URL: https://nimes-sud.catholique.fr
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+
+      - name: Deploy to Cloudflare Pages (rollback)
+        id: deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy .vercel/output/static --project-name=paroisse-nimes-sud-ouest --branch=main
+
+      - name: Smoke test /api/health
+        run: |
+          set -e
+          for i in 1 2 3 4 5; do
+            if curl -fsS --max-time 10 "https://nimes-sud.catholique.fr/api/health" -o /dev/null; then
+              echo "✅ Smoke test ok après rollback"
+              exit 0
+            fi
+            echo "Tentative $i échouée, retry dans 10s..."
+            sleep 10
+          done
+          echo "::error::Smoke test failed après rollback — vérifier manuellement."
+          exit 1
+
+      - name: AuditLog — deploy.rollback-triggered
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_MIGRATE }}
+        run: |
+          TAG="${{ inputs.release_tag }}"
+          psql "$DATABASE_URL" -c "
+            INSERT INTO audit_logs (user_id, action, target_type, target_id, payload_diff)
+            VALUES (
+              'system:deploy',
+              'deploy.rollback-triggered',
+              'deploy',
+              '${TAG}',
+              '{\"reason\":\"ROLLBACK_MANUEL_WORKFLOW\",\"trigger\":\"workflow_dispatch\",\"target_version\":\"'"${TAG}"'\",\"contributor\":\"'"${GITHUB_ACTOR}"'\",\"run_id\":'"${GITHUB_RUN_ID}"',\"timestamp\":\"'"$(date -u +%Y-%m-%dT%H:%M:%SZ)"'\"}'::jsonb
+            );
+          " || echo "::warning::AuditLog write failed (non-blocking)"
+
+      - name: Notify rollback completed
+        if: always()
+        run: |
+          echo "Rollback vers ${{ inputs.release_tag }} terminé."
+          echo "URL : https://nimes-sud.catholique.fr"

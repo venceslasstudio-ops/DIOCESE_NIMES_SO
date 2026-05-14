@@ -1,0 +1,20 @@
+{
+  "defaults": {
+    "timeout": 30000,
+    "standard": "WCAG2AAA",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    }
+  },
+  "urls": [
+    "http://localhost:3000",
+    "http://localhost:3000/prier",
+    "http://localhost:3000/communaute/calendrier",
+    "http://localhost:3000/communaute/annonces",
+    "http://localhost:3000/demarches",
+    "http://localhost:3000/dons",
+    "http://localhost:3000/parametres",
+    "http://localhost:3000/onboarding"
+  ]
+}

@@ -31,7 +31,7 @@ export function DeleteSection({
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(values),
     })
-    const data = (await res.json()) as { pendingDeletionAt?: string; error?: string }
+    const data: { pendingDeletionAt?: string; error?: string } = await res.json()
     if (res.ok && data.pendingDeletionAt) {
       setPending(true)
       setPendingDate(data.pendingDeletionAt)

@@ -15,7 +15,7 @@ export function WpSyncResyncButton({ docId, collection }: { docId: string; colle
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ docId, collection }),
       })
-      const data = (await res.json()) as { status?: string; error?: string }
+      const data: { status?: string; error?: string } = await res.json()
       setResult(
         data.status === 'success'
           ? 'Resynchronisé avec succès'

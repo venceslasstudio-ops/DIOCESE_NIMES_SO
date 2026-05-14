@@ -10,26 +10,26 @@ import { loginAsRole } from './fixtures/auth'
 test.describe('Messagerie — modération', () => {
   test.beforeEach(async ({ page }) => {
     await loginAsRole(page, 'utilisateur-verifie').catch(() => {
-      test.skip()
+      test.skip(true, 'Endpoint login dev non disponible')
     })
   })
 
   test('bouton Signaler visible sur messages reçus (pas les siens)', async ({ page }) => {
     await page.goto('/messagerie')
-    await page.waitForLoadState('networkidle')
+    await expect(page.getByRole('heading', { name: /Messagerie/i })).toBeVisible()
 
     const items = page.locator('a[href^="/messagerie/"]')
     if ((await items.count()) === 0) {
-      test.skip()
+      test.skip(true, 'Aucune conversation disponible')
     }
 
     await items.first().click()
-    await page.waitForLoadState('networkidle')
+    await expect(page.locator('[data-testid="message-bubble"]')).toBeVisible()
 
     // On attend que des bulles de message soient présentes
     const bubbles = page.locator('[data-testid="message-bubble"]')
     if ((await bubbles.count()) === 0) {
-      test.skip()
+      test.skip(true, 'Aucun message dans la conversation')
     }
 
     // Hover sur une bulle pour voir le menu
@@ -42,15 +42,15 @@ test.describe('Messagerie — modération', () => {
 
   test('menu blocage accessible dans le header thread', async ({ page }) => {
     await page.goto('/messagerie')
-    await page.waitForLoadState('networkidle')
+    await expect(page.getByRole('heading', { name: /Messagerie/i })).toBeVisible()
 
     const items = page.locator('a[href^="/messagerie/"]')
     if ((await items.count()) === 0) {
-      test.skip()
+      test.skip(true, 'Aucune conversation disponible')
     }
 
     await items.first().click()
-    await page.waitForLoadState('networkidle')
+    await expect(page.getByRole('textbox')).toBeVisible()
 
     const menuButton = page.getByRole('button', { name: /Options de la conversation/i })
     await expect(menuButton).toBeVisible()
@@ -62,15 +62,15 @@ test.describe('Messagerie — modération', () => {
 
   test('banner blocage affichée après blocage', async ({ page }) => {
     await page.goto('/messagerie')
-    await page.waitForLoadState('networkidle')
+    await expect(page.getByRole('heading', { name: /Messagerie/i })).toBeVisible()
 
     const items = page.locator('a[href^="/messagerie/"]')
     if ((await items.count()) === 0) {
-      test.skip()
+      test.skip(true, 'Aucune conversation disponible')
     }
 
     await items.first().click()
-    await page.waitForLoadState('networkidle')
+    await expect(page.getByRole('textbox')).toBeVisible()
 
     const menuButton = page.getByRole('button', { name: /Options de la conversation/i })
     await menuButton.click()
@@ -78,7 +78,7 @@ test.describe('Messagerie — modération', () => {
     const blockButton = page.getByText(/Bloquer cet utilisateur/i)
     const hasBlock = await blockButton.isVisible().catch(() => false)
     if (!hasBlock) {
-      test.skip()
+      test.skip(true, 'Bouton bloquer non visible')
     }
 
     await blockButton.click()
@@ -88,7 +88,7 @@ test.describe('Messagerie — modération', () => {
 
     // Retourner sur la conversation pour voir la banner
     await items.first().click()
-    await page.waitForLoadState('networkidle')
+    await expect(page.getByRole('textbox')).toBeVisible()
 
     const banner = page.getByText(/Vous avez bloqué cet utilisateur/i)
     const hasBanner = await banner.isVisible({ timeout: 5000 }).catch(() => false)
@@ -101,15 +101,15 @@ test.describe('Messagerie — modération', () => {
     // Ce test est difficile à réaliser en E2E car il nécessite deux utilisateurs
     // On vérifie simplement que la banner existe dans le DOM
     await page.goto('/messagerie')
-    await page.waitForLoadState('networkidle')
+    await expect(page.getByRole('heading', { name: /Messagerie/i })).toBeVisible()
 
     const items = page.locator('a[href^="/messagerie/"]')
     if ((await items.count()) === 0) {
-      test.skip()
+      test.skip(true, 'Aucune conversation disponible')
     }
 
     await items.first().click()
-    await page.waitForLoadState('networkidle')
+    await expect(page.getByRole('textbox')).toBeVisible()
 
     // Vérifier que le formulaire existe normalement
     const textbox = page.getByRole('textbox')
@@ -119,13 +119,13 @@ test.describe('Messagerie — modération', () => {
     }
   })
 
-  test("route admin modération accessible pour modérateur", async ({ page }) => {
+  test('route admin modération accessible pour modérateur', async ({ page }) => {
     await loginAsRole(page, 'moderateur').catch(() => {
-      test.skip()
+      test.skip(true, 'Endpoint login dev non disponible')
     })
 
     await page.goto('/admin/moderation-messagerie')
-    await page.waitForLoadState('networkidle')
+    await expect(page.locator('body')).toBeVisible()
 
     const heading = page.getByRole('heading', { name: /Modération — Messages signalés/i })
     const isVisible = await heading.isVisible({ timeout: 5000 }).catch(() => false)

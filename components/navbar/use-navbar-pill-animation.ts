@@ -175,9 +175,7 @@ export function useNavbarPillAnimation({
 
       if (pillRef.current) {
         const pillX = sx.current - sw.current / 2
-        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
         pillRef.current.style.transform = `translateX(${pillX}px) scaleX(${morphScaleX}) scaleY(${morphScaleY}) skewX(${morphSkewDeg}deg)`
-        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
         pillRef.current.style.width = `${sw.current}px`
       }
 
@@ -191,7 +189,6 @@ export function useNavbarPillAnimation({
         const effRight = cw - effLeft - effW
         const effBottom = NAV_HEIGHT - effTop - effH
         const effRadius = Math.min(effW, effH) / 2
-        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
         activeClipRef.current.style.clipPath = `inset(${effTop}px ${effRight}px ${effBottom}px ${effLeft}px round ${effRadius}px)`
       }
 

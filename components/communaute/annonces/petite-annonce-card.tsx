@@ -81,12 +81,7 @@ export function PetiteAnnonceCard({ annonce, priority = false, showParoisse = tr
   const href = `/communaute/annonces/${annonce.slug ?? String(annonce.id)}`
 
   const prixLabel =
-    annonce.prix === 0
-      ? 'Gratuit'
-      : annonce.prix != null
-        ? // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-          `${annonce.prix} €`
-        : 'Prix à convenir'
+    annonce.prix === 0 ? 'Gratuit' : annonce.prix != null ? `${annonce.prix} €` : 'Prix à convenir'
 
   return (
     <article className="group border-border bg-card flex flex-col overflow-hidden rounded-xl border shadow-sm transition-shadow hover:shadow-md">

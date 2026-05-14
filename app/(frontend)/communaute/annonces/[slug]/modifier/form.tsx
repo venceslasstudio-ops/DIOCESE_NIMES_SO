@@ -85,7 +85,7 @@ export default function ModifierPetiteAnnonceForm({ slug, annonce }: Props) {
         method: 'POST',
         body: form,
       })
-      const data = (await res.json()) as { url?: string; error?: string }
+      const data: { url?: string; error?: string } = await res.json()
       if (res.ok && data.url) {
         setImageUrl(data.url)
         toast.success('Photo uploadée')
@@ -124,9 +124,7 @@ export default function ModifierPetiteAnnonceForm({ slug, annonce }: Props) {
         <div className="space-y-2">
           <Label htmlFor="titre">Titre</Label>
           <Input id="titre" placeholder="Titre de votre annonce" {...register('titre')} />
-          {errors.titre ? (
-            <p className="text-sm text-destructive">{errors.titre.message}</p>
-          ) : null}
+          {errors.titre ? <p className="text-destructive text-sm">{errors.titre.message}</p> : null}
         </div>
 
         <div className="space-y-2">
@@ -138,7 +136,7 @@ export default function ModifierPetiteAnnonceForm({ slug, annonce }: Props) {
             maxLength={500}
             {...register('description')}
           />
-          <div className="flex justify-between text-xs text-muted-foreground">
+          <div className="text-muted-foreground flex justify-between text-xs">
             <span>{descriptionValue.length}/500</span>
             {errors.description ? (
               <span className="text-destructive">{errors.description.message}</span>
@@ -157,10 +155,8 @@ export default function ModifierPetiteAnnonceForm({ slug, annonce }: Props) {
             }}
             disabled={uploading}
           />
-          {uploading ? <p className="text-xs text-muted-foreground">Upload en cours...</p> : null}
-          {imageUrl ? (
-            <p className="text-xs text-green-600">Photo uploadée avec succès.</p>
-          ) : null}
+          {uploading ? <p className="text-muted-foreground text-xs">Upload en cours...</p> : null}
+          {imageUrl ? <p className="text-xs text-green-600">Photo uploadée avec succès.</p> : null}
         </div>
 
         <div className="flex items-center gap-3 pt-2">

@@ -19,6 +19,10 @@ vi.mock('@/lib/payload/getPayloadHMR', () => ({
   getPayload: vi.fn(() => Promise.resolve(mockPayload)),
 }))
 
+vi.mock('@/lib/security/safe-fetch', () => ({
+  safeFetch: (url: string, init?: RequestInit) => global.fetch(url, init),
+}))
+
 const validMockData = {
   informations: {
     date: '2026-05-08',

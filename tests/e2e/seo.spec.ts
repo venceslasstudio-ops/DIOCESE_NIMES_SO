@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+// lint-clock: no freezeAt needed (SEO metadata is not time-dependent)
 
 const PUBLIC_ROUTES = [
   '/',

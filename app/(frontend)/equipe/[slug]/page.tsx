@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 
 import { getBySlug, getAllPublicSlugs } from '@/lib/equipe/get-by-slug'
 import { getHomeliesByAuthor } from '@/lib/equipe/get-homelies-by-author'
@@ -63,6 +64,7 @@ interface Props {
 
 export default async function EquipeSlugPage({ params }: Props) {
   const { slug } = await params
+  const nonce = (await headers()).get('x-middleware-request-x-nonce') ?? undefined
   const startMs = Date.now()
 
   const user = await getBySlug(slug)
@@ -104,6 +106,7 @@ export default async function EquipeSlugPage({ params }: Props) {
     <main className="mx-auto max-w-4xl px-4 py-8 md:py-12">
       <EquipeProfileTracker slug={slug} />
       <script
+        nonce={nonce}
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }}
       />

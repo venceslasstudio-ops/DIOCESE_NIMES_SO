@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
 /* eslint-disable @typescript-eslint/no-unnecessary-condition */
-/* eslint-disable @typescript-eslint/restrict-template-expressions */
 import type { CollectionBeforeValidateHook } from 'payload'
 import { validateRruleString } from '../lib/payload/validate-rrule'
 import slugify from 'slugify'

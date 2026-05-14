@@ -53,7 +53,6 @@ export function SignalementModal({ isOpen, onClose, targetId, type }: Signalemen
         }),
       })
 
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       const data: { message?: string } = await res.json()
 
       if (!res.ok) {

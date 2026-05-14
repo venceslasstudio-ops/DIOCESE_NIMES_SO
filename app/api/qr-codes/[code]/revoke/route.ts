@@ -71,7 +71,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ cod
   // Parse body for reason
   let reason = ''
   try {
-    const body = (await req.json()) as { reason?: string }
+    const body: { reason?: string } = await req.json()
     reason = body.reason ?? ''
   } catch {
     /* no body */

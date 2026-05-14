@@ -25,7 +25,7 @@ export function CommentairesTab() {
       if (filter) params.set('q', filter)
       const res = await fetch(`/api/admin/moderation/commentaires?${params.toString()}`)
       if (!res.ok) throw new Error('Erreur lors du chargement')
-      const json = (await res.json()) as { docs: CommentDoc[] }
+      const json: { docs: CommentDoc[] } = await res.json()
       setDocs(json.docs)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur inconnue')

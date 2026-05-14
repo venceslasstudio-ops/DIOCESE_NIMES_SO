@@ -13,31 +13,46 @@ import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
 import { useTransition } from 'react'
 
-const intentionSchema = z.object({
-  texte: z.string().min(5, "L'intention est requise (min 5 caractères)").max(500, "Maximum 500 caractères"),
-  anonyme: z.boolean(),
-  prenom: z.string().optional(),
-}).refine(data => {
-  if (!data.anonyme && (!data.prenom || data.prenom.trim() === '')) {
-    return false
-  }
-  return true
-}, {
-  message: "Le prénom est requis",
-  path: ["prenom"],
-})
+const intentionSchema = z
+  .object({
+    texte: z
+      .string()
+      .min(5, "L'intention est requise (min 5 caractères)")
+      .max(500, 'Maximum 500 caractères'),
+    anonyme: z.boolean(),
+    prenom: z.string().optional(),
+  })
+  .refine(
+    (data) => {
+      if (!data.anonyme && (!data.prenom || data.prenom.trim() === '')) {
+        return false
+      }
+      return true
+    },
+    {
+      message: 'Le prénom est requis',
+      path: ['prenom'],
+    },
+  )
 
 type IntentionFormData = z.infer<typeof intentionSchema>
 
 export function IntentionForm() {
   const [isPending, startTransition] = useTransition()
-  const { register, handleSubmit, watch, reset, setValue, formState: { errors } } = useForm<IntentionFormData>({
+  const {
+    register,
+    handleSubmit,
+    watch,
+    reset,
+    setValue,
+    formState: { errors },
+  } = useForm<IntentionFormData>({
     resolver: zodResolver(intentionSchema),
     defaultValues: {
       texte: '',
       anonyme: true,
       prenom: '',
-    }
+    },
   })
 
   const isAnonyme = watch('anonyme')
@@ -50,7 +65,7 @@ export function IntentionForm() {
           toast.success('Votre intention a été confiée, elle sera publiée après relecture')
           reset()
         } else {
-          toast.error(result.error ?? "Une erreur est survenue")
+          toast.error(result.error ?? 'Une erreur est survenue')
         }
       } catch (_error) {
         toast.error("Impossible de soumettre l'intention")
@@ -59,7 +74,7 @@ export function IntentionForm() {
   }
 
   return (
-    <Card className="bg-surface/50 border-none shadow-sm mb-8">
+    <Card className="bg-surface/50 mb-8 border-none shadow-sm">
       <CardHeader>
         <CardTitle className="text-xl">Confier une intention</CardTitle>
         <CardDescription>
@@ -67,25 +82,35 @@ export function IntentionForm() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={(e) => { void handleSubmit(onSubmit)(e) }} className="space-y-4">
+        <form
+          onSubmit={(e) => {
+            void handleSubmit(onSubmit)(e)
+          }}
+          className="space-y-4"
+          data-sensitive
+        >
           <div className="space-y-2">
             <Label htmlFor="texte">Texte de votre intention</Label>
-            <Textarea 
+            <Textarea
               id="texte"
-              placeholder="Seigneur, je te confie..." 
+              placeholder="Seigneur, je te confie..."
               className="min-h-[100px] resize-none"
               {...register('texte')}
             />
-            {errors.texte ? <p className="text-sm text-destructive">{errors.texte.message}</p> : null}
+            {errors.texte ? (
+              <p className="text-destructive text-sm">{errors.texte.message}</p>
+            ) : null}
           </div>
 
           <div className="flex items-center space-x-2">
-            <Checkbox 
-              id="anonyme" 
+            <Checkbox
+              id="anonyme"
               checked={isAnonyme}
-              onCheckedChange={(checked) => { setValue('anonyme', checked as boolean) }}
+              onCheckedChange={(checked) => {
+                setValue('anonyme', checked as boolean)
+              }}
             />
-            <Label htmlFor="anonyme" className="cursor-pointer font-normal text-muted-foreground">
+            <Label htmlFor="anonyme" className="text-muted-foreground cursor-pointer font-normal">
               Rester anonyme
             </Label>
           </div>
@@ -93,12 +118,10 @@ export function IntentionForm() {
           {isAnonyme ? null : (
             <div className="space-y-2">
               <Label htmlFor="prenom">Prénom</Label>
-              <Input 
-                id="prenom" 
-                placeholder="Votre prénom" 
-                {...register('prenom')}
-              />
-              {errors.prenom ? <p className="text-sm text-destructive">{errors.prenom.message}</p> : null}
+              <Input id="prenom" placeholder="Votre prénom" {...register('prenom')} />
+              {errors.prenom ? (
+                <p className="text-destructive text-sm">{errors.prenom.message}</p>
+              ) : null}
             </div>
           )}
 

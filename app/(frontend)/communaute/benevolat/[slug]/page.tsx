@@ -47,10 +47,7 @@ export default async function MissionDetailPage({ params }: Props) {
 
   const paroisse = typeof mission.paroisse === 'object' ? mission.paroisse : null
 
-  const descriptionHtml = mission.description
-     
-    ? sanitizeLexicalToHtml(mission.description)
-    : ''
+  const descriptionHtml = mission.description ? sanitizeLexicalToHtml(mission.description) : ''
 
   const competences = Array.isArray(mission.competences)
     ? mission.competences
@@ -69,9 +66,7 @@ export default async function MissionDetailPage({ params }: Props) {
         ) : null}
         <h1 className="text-foreground text-2xl font-bold">{mission.titre}</h1>
         {paroisse ? (
-          <p className="text-muted-foreground mt-1">
-            Paroisse {paroisse.nomCourt ?? paroisse.nom}
-          </p>
+          <p className="text-muted-foreground mt-1">Paroisse {paroisse.nomCourt ?? paroisse.nom}</p>
         ) : null}
       </div>
 
@@ -93,7 +88,10 @@ export default async function MissionDetailPage({ params }: Props) {
         {competences.length > 0 ? (
           <div className="mb-4 flex flex-wrap gap-2">
             {competences.map((c) => (
-              <span key={c} className="bg-muted text-muted-foreground inline-flex rounded-full px-3 py-1 text-sm">
+              <span
+                key={c}
+                className="bg-muted text-muted-foreground inline-flex rounded-full px-3 py-1 text-sm"
+              >
                 {c}
               </span>
             ))}
@@ -116,8 +114,8 @@ export default async function MissionDetailPage({ params }: Props) {
 
       <MissionCta
         missionId={mission.id}
-        statut={mission.statut ?? 'ouverte'}
-        urgence={mission.urgence ?? 'normale'}
+        statut={mission.statut}
+        urgence={mission.urgence}
         isUserVolunteer={isUserVolunteer}
         userRole={user?.role ?? null}
         categoriemission={mission.categoriemission}

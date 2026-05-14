@@ -1,0 +1,14 @@
+# Cloudflare Pages — redirections statiques (story 9.6)
+# Ordre : du plus spécifique au plus général. S'exécute AVANT middleware Next.js.
+
+# www → canonique (sécurité si record créé par erreur)
+https://www.nimes-sud.catholique.fr/* https://nimes-sud.catholique.fr/:splat 301
+
+# index.html → racine (hygiène URL Next.js)
+/index.html / 301
+
+# ─── Mapping WordPress diocèse — à compléter sur demande du diocèse ───
+# Format : /<ancien-chemin-wp> <nouveau-chemin> 301
+# (ADR-057 : table de mapping précise page-à-page, pas de catch-all)
+# Exemple :
+# /paroisses/nimes-sud/accueil / 301

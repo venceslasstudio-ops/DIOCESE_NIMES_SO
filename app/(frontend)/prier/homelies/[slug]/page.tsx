@@ -4,13 +4,23 @@ import { ChevronRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import { format } from 'date-fns'
 import { fr } from 'date-fns/locale/fr'
+import dynamic from 'next/dynamic'
 import { getHomelieBySlug } from '../../../../../lib/feed/homelies'
-import { CustomAudioPlayer } from '../../../../../components/prier/homelies/custom-audio-player'
 import { LexicalContent } from '../../../../../components/annonces/lexical-content'
 import { buildPageMetadata } from '../../../../../lib/seo/build-page-metadata'
 import { buildBlogPosting } from '../../../../../lib/seo/schema/build-blog-posting'
 import { buildBreadcrumb } from '../../../../../lib/seo/schema/build-breadcrumb'
 import { JsonLd } from '../../../../../components/seo/json-ld'
+
+const CustomAudioPlayer = dynamic(
+  () =>
+    import('../../../../../components/prier/homelies/custom-audio-player').then(
+      (m) => m.CustomAudioPlayer,
+    ),
+  {
+    loading: () => <div className="bg-muted mb-10 h-24 w-full animate-pulse rounded-xl" />,
+  },
+)
 
 interface Props {
   params: Promise<{ slug: string }>

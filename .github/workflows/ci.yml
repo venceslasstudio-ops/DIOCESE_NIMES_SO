@@ -51,6 +51,23 @@ jobs:
       - name: Run TypeScript
         run: pnpm typecheck
 
+  audit:
+    name: pnpm audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Audit dependencies (0 high/critical allowed)
+        run: pnpm audit --prod --audit-level=high
+
   test-unit:
     name: Unit tests
     runs-on: ubuntu-latest
@@ -113,10 +130,47 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
+  test-a11y:
+    name: A11y tests (axe-core + Pa11y)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Run axe-core E2E a11y tests
+        run: pnpm test:e2e:a11y
+        env:
+          NEXT_PUBLIC_SITE_URL: https://nimes-sud.catholique.fr
+          DATABASE_URL: postgresql://postgres:dummy@localhost:5432/dummy
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET || 'ci-e2e-dummy-secret-not-used-in-runtime' }}
+      - name: Upload a11y report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a11y-report-${{ github.run_id }}
+          path: playwright-report/a11y/
+          retention-days: 14
+
   build:
     name: Build
     runs-on: ubuntu-latest
-    needs: [lint, typecheck, test-unit, test-e2e]
+    needs: [lint, typecheck, test-unit, test-e2e, test-a11y]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -144,3 +198,13 @@ jobs:
           NEXT_PUBLIC_SITE_URL: https://nimes-sud.catholique.fr
           DATABASE_URL: postgresql://postgres:dummy@localhost:5432/dummy
           PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET || 'ci-build-only-not-used-in-runtime-dummy-secret' }}
+          # Sentry (story 9.1) — désactivé en CI build (pas de DSN réel), mais
+          # SENTRY_AUTH_TOKEN injecté si dispo pour upload sourcemaps.
+          SENTRY_ENABLED: 'false'
+          SENTRY_DSN: 'https://dummy@o123.ingest.sentry.io/456'
+          NEXT_PUBLIC_SENTRY_DSN: 'https://dummy@o123.ingest.sentry.io/456'
+          SENTRY_ENVIRONMENT: 'test'
+          SENTRY_RELEASE: ${{ github.sha }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN || '' }}
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG || 'nimes-sud-paroisses' }}
+          SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT || 'paroisse-nimes-sud-web' }}

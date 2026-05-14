@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test'
 import { addMonths } from 'date-fns'
+import { freezeAt } from './fixtures/clock'
 
 test.describe('Calendrier', () => {
   test.beforeEach(async ({ page }) => {
+    await freezeAt(page, '2026-05-13T08:00:00Z')
     await page.goto('/communaute/calendrier')
   })
 
@@ -60,7 +62,7 @@ test.describe('Calendrier', () => {
       if (await btn.isVisible()) {
         await btn.click()
         // Wait for it to disappear or more items to load
-        await page.waitForLoadState('networkidle')
+        await expect.poll(async () => page.getByRole('listitem').count()).toBeGreaterThan(0)
       }
     }
   })

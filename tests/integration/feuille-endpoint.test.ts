@@ -140,7 +140,7 @@ describe('GET /api/feuille/[paroisse]', () => {
     const res = await GET(req, { params: Promise.resolve({ paroisse: 'bethleem' }) })
 
     expect(res.status).toBe(404)
-    const json = await res.json()
+    const json = (await res.json()) as unknown as Record<string, unknown>
     expect(json.error).toBe('NOT_FOUND')
     expect(json.message).toContain('indisponible')
   })
@@ -150,7 +150,7 @@ describe('GET /api/feuille/[paroisse]', () => {
     const res = await GET(req, { params: Promise.resolve({ paroisse: 'paroisse-inconnue' }) })
 
     expect(res.status).toBe(400)
-    const json = await res.json()
+    const json = (await res.json()) as unknown as Record<string, unknown>
     expect(json.error).toBe('INVALID_PARISH')
   })
 
@@ -159,7 +159,7 @@ describe('GET /api/feuille/[paroisse]', () => {
     const res = await GET(req, { params: Promise.resolve({ paroisse: 'bethleem' }) })
 
     expect(res.status).toBe(400)
-    const json = await res.json()
+    const json = (await res.json()) as unknown as Record<string, unknown>
     expect(json.error).toBe('INVALID_WEEK_FORMAT')
   })
 

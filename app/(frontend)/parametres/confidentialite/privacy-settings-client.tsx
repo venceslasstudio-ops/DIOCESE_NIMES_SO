@@ -35,6 +35,10 @@ interface Props {
   paroisseNom: string | null
   acceptedCguVersion: string | null
   acceptedConfidentialiteVersion: string | null
+  cguAcceptedAt: string | null | undefined
+  cguAcceptedVersion: string | null | undefined
+  confAcceptedAt: string | null | undefined
+  confAcceptedVersion: string | null | undefined
 }
 
 const visibilityOptions: {
@@ -263,6 +267,10 @@ export function PrivacySettingsClient({
   paroisseNom,
   acceptedCguVersion,
   acceptedConfidentialiteVersion,
+  cguAcceptedAt,
+  cguAcceptedVersion,
+  confAcceptedAt,
+  confAcceptedVersion,
 }: Props) {
   const [prefs, setPrefs] = useState<PrivacyPrefs>(initialPrefs)
   const [blocked, setBlocked] = useState<BlockedItem[]>(initialBlocked)
@@ -297,7 +305,7 @@ export function PrivacySettingsClient({
           body: JSON.stringify(partial),
         })
         if (!res.ok) throw new Error('Erreur sauvegarde')
-        const data = (await res.json()) as PrivacyPrefs
+        const data: PrivacyPrefs = await res.json()
         setPrefs(data)
         showToast('Préférences enregistrées')
         if (section) {
@@ -337,7 +345,7 @@ export function PrivacySettingsClient({
     try {
       const res = await fetch('/api/preferences/privacy/who-sees-me')
       if (res.ok) {
-        const data = (await res.json()) as { visibleTo: string; estimatedCount: number }
+        const data: { visibleTo: string; estimatedCount: number } = await res.json()
         setWhoSeesMeData(data)
       }
     } catch {
@@ -769,7 +777,7 @@ export function PrivacySettingsClient({
           className="mb-3 flex items-center gap-2 text-lg font-semibold text-[var(--color-text-primary)]"
         >
           <FileText size={20} aria-hidden="true" />
-          Mes consentements
+          Documents légaux acceptés
         </h2>
         <div className="space-y-3 rounded-xl border border-[var(--color-border)]/20 bg-[var(--color-surface)]/30 p-4">
           <div>
@@ -777,9 +785,11 @@ export function PrivacySettingsClient({
               Conditions générales d&apos;utilisation
             </p>
             <p className="text-xs text-[var(--color-text-primary)]/60">
-              {acceptedCguVersion
-                ? `Acceptées le — version ${acceptedCguVersion}`
-                : 'Non acceptées'}
+              {cguAcceptedAt && cguAcceptedVersion
+                ? `Version ${cguAcceptedVersion} acceptée le ${new Date(cguAcceptedAt).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`
+                : acceptedCguVersion
+                  ? `Version ${acceptedCguVersion}`
+                  : 'Non acceptées'}
             </p>
           </div>
           <div>
@@ -787,20 +797,28 @@ export function PrivacySettingsClient({
               Politique de confidentialité
             </p>
             <p className="text-xs text-[var(--color-text-primary)]/60">
-              {acceptedConfidentialiteVersion
-                ? `Acceptée le — version ${acceptedConfidentialiteVersion}`
-                : 'Non acceptée'}
+              {confAcceptedAt && confAcceptedVersion
+                ? `Version ${confAcceptedVersion} acceptée le ${new Date(confAcceptedAt).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`
+                : acceptedConfidentialiteVersion
+                  ? `Version ${acceptedConfidentialiteVersion}`
+                  : 'Non acceptée'}
             </p>
           </div>
           <div className="flex gap-3 pt-2">
-            <Link href="/legal/cgu" className="text-xs text-[var(--color-primary)] hover:underline">
+            <Link href="/cgu" className="text-xs text-[var(--color-primary)] hover:underline">
               Voir les CGU
             </Link>
             <Link
-              href="/legal/confidentialite"
+              href="/politique-de-confidentialite"
               className="text-xs text-[var(--color-primary)] hover:underline"
             >
               Voir la politique
+            </Link>
+            <Link
+              href="/mentions-legales"
+              className="text-xs text-[var(--color-primary)] hover:underline"
+            >
+              Voir les mentions légales
             </Link>
           </div>
         </div>

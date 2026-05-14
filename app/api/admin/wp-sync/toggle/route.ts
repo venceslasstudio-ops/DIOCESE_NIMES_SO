@@ -15,7 +15,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ error: 'Non autorisé' }, { status: 403 })
     }
 
-    const body = (await req.json()) as { enabled?: unknown }
+    const body: { enabled?: boolean } = await req.json()
     const enabled = body.enabled === true
 
     const settings = await payload.findGlobal({ slug: 'settings' })

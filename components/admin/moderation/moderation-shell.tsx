@@ -50,7 +50,7 @@ export function ModerationShell({ activeTab, initialCounts, userRole }: Moderati
       try {
         const res = await fetch('/api/admin/moderation/counts')
         if (res.ok) {
-          const data = (await res.json()) as typeof initialCounts
+          const data: typeof initialCounts = await res.json()
           setCounts(data)
         }
       } catch {

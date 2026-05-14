@@ -21,7 +21,7 @@ vi.mock('@/lib/logger', () => ({
 
 vi.mock('@payload-config', () => ({ default: {} }))
 
-describe.skipIf(!process.env.DATABASE_URL)('Verification Flow (integration)', () => {
+describe.skipIf(process.env.RUN_DB_INTEGRATION !== '1')('Verification Flow (integration)', () => {
   let payload: Awaited<ReturnType<typeof getPayload>>
   let userId: number
   let modId: number

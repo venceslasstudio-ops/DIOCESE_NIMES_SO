@@ -46,9 +46,9 @@ export function RequestForm({ paroisses, defaultParoisseId, defaultNom }: Reques
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(data),
             })
-            const result = await (res.json() as Promise<{ error?: string }>).catch(() => ({
+            const result = (await res.json().catch(() => ({
               error: 'Erreur réseau',
-            }))
+            }))) as { error?: string }
             if (!res.ok) {
               setGlobalError(result.error ?? 'Une erreur est survenue.')
               return
