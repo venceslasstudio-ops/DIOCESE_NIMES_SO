@@ -169,7 +169,7 @@ public/
 - Branches : `feat/nom-feature`, `fix/description`
 - Un commit par changement logique
 - Messages en français acceptés
-- **Commit et push automatiques** : après toute modification de code validée, commit et push directement sur la branche courante sans demander confirmation (sauf opérations destructives : force-push, reset --hard, etc.)
+- **Commit et push automatiques** : dès qu'un changement est validé (build/tests passants, comportement vérifié) ET qu'on franchit un cap dans le dev (story terminée, bug résolu, refacto cohérent, étape d'epic bouclée), commit et push directement sur la branche courante sans demander confirmation. Pas de commit "à mi-chemin" sur du code cassé. Exclu : opérations destructives (force-push, reset --hard, suppression de branches partagées) qui restent soumises à confirmation explicite.
 
 ## Les 5 paroisses
 
