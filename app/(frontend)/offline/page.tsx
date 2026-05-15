@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { I, ChevRight, WifiOff } from '@/components/design-system/primitives'
 
 export const metadata: Metadata = {
   title: 'Hors ligne',
@@ -8,92 +9,134 @@ export const metadata: Metadata = {
 
 export default function OfflinePage() {
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-8 px-6 py-12 text-center">
-      <div className="flex flex-col items-center gap-4">
+    <div
+      style={{
+        padding: '32px 24px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 24,
+        minHeight: '100dvh',
+      }}
+    >
+      {/* Bannière hors connexion */}
+      <div
+        style={{
+          padding: '10px 14px',
+          borderRadius: 'var(--r-3)',
+          background: 'var(--c-or-soft)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+        }}
+      >
+        <WifiOff size={18} color="var(--c-or)" aria-hidden="true" />
+        <span style={{ fontSize: 13, fontWeight: 500 }}>Hors connexion</span>
+      </div>
+
+      {/* Hero centré */}
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 14,
+          marginTop: 24,
+        }}
+      >
         <div
-          className="flex h-20 w-20 items-center justify-center rounded-full"
-          style={{ background: 'var(--color-surface-raised, #2A2F2B)' }}
+          style={{
+            width: 120,
+            height: 120,
+            borderRadius: '50%',
+            background: 'var(--c-neutral-100)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'var(--c-text-muted)',
+          }}
           aria-hidden="true"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="40"
-            height="40"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="opacity-60"
-          >
-            <line x1="2" y1="2" x2="22" y2="22" />
-            <path d="M8.5 16.5a5 5 0 0 1 7 0" />
-            <path d="M2 8.82a15 15 0 0 1 4.17-2.65" />
-            <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76" />
-            <path d="M16.85 11.25a10 10 0 0 1 2.22 1.68" />
-            <path d="M5 13a10 10 0 0 1 5.24-2.76" />
-            <circle cx="12" cy="20" r="1" />
-          </svg>
+          <I.candle size={56} />
         </div>
 
-        <div>
-          <h1 className="font-display text-2xl font-semibold">Vous êtes hors ligne</h1>
-          <p className="mt-2 text-sm opacity-60">
-            Certains contenus mis en cache restent accessibles.
-          </p>
-        </div>
-      </div>
+        <h1
+          style={{
+            fontFamily: 'var(--ff-display)',
+            fontSize: 24,
+            fontWeight: 600,
+            lineHeight: 1.1,
+            letterSpacing: '-0.02em',
+            color: 'var(--c-text)',
+            margin: 0,
+            textAlign: 'center',
+          }}
+        >
+          Tu es hors connexion
+        </h1>
 
-      <div className="flex w-full max-w-xs flex-col gap-3">
-        <p className="text-xs font-medium tracking-wide uppercase opacity-40">
-          Pages disponibles hors ligne
+        <p
+          style={{
+            textAlign: 'center',
+            color: 'var(--c-text-muted)',
+            fontSize: 14,
+            maxWidth: 280,
+            margin: 0,
+          }}
+        >
+          Voici ce qui reste disponible depuis ton appareil&nbsp;:
         </p>
-        <nav className="flex flex-col gap-2" aria-label="Contenus hors ligne">
-          <Link
-            href="/"
-            className="flex items-center gap-3 rounded-xl px-4 py-3 transition-colors"
-            style={{ background: 'var(--color-surface-raised, #2A2F2B)' }}
-          >
-            <span aria-hidden="true">🏠</span>
-            <span className="text-sm">Accueil</span>
-          </Link>
-          <Link
-            href="/prier"
-            className="flex items-center gap-3 rounded-xl px-4 py-3 transition-colors"
-            style={{ background: 'var(--color-surface-raised, #2A2F2B)' }}
-          >
-            <span aria-hidden="true">🙏</span>
-            <span className="text-sm">Prier — lectures du jour</span>
-          </Link>
-        </nav>
       </div>
 
-      <div className="flex w-full max-w-xs flex-col gap-2">
-        <p className="text-xs font-medium tracking-wide uppercase opacity-40">Nos paroisses</p>
-        <nav className="flex flex-wrap justify-center gap-2" aria-label="Paroisses">
-          {[
-            { slug: 'bethleem', label: 'Bethléem' },
-            { slug: 'notre-dame-des-enfants', label: 'Notre-Dame des Enfants' },
-            { slug: 'caissargues', label: 'Caissargues' },
-            { slug: 'saint-pierre', label: 'Saint-Pierre' },
-            { slug: 'saint-cesaire', label: 'Saint-Césaire' },
-          ].map(({ slug, label }) => (
+      {/* Liste des cartes disponibles hors ligne */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {(
+          [
+            { ic: 'home', href: '/', t: 'Accueil', d: 'Dernière version chargée' },
+            { ic: 'book', href: '/prier', t: 'Lectures du jour', d: 'Mises en cache 24 h' },
+          ] as const
+        ).map((c) => {
+          const Ic = I[c.ic]
+          return (
             <Link
-              key={slug}
-              href={`/paroisses/${slug}`}
-              className="rounded-full px-3 py-1 text-xs transition-opacity hover:opacity-80"
-              style={{ background: 'var(--color-surface-raised, #2A2F2B)' }}
+              key={c.t}
+              href={c.href}
+              style={{
+                display: 'flex',
+                gap: 12,
+                alignItems: 'center',
+                padding: 14,
+                borderRadius: 'var(--r-3)',
+                background: 'var(--c-surface)',
+                border: '1px solid var(--c-border)',
+                textDecoration: 'none',
+                color: 'inherit',
+              }}
             >
-              {label}
+              <div
+                style={{
+                  width: 42,
+                  height: 42,
+                  borderRadius: 'var(--r-2)',
+                  background: 'var(--c-neutral-100)',
+                  color: 'var(--c-secondary)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+                aria-hidden="true"
+              >
+                <Ic size={22} />
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: 600, fontSize: 14 }}>{c.t}</div>
+                <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>{c.d}</div>
+              </div>
+              <ChevRight size={18} color="var(--c-text-muted)" aria-hidden="true" />
             </Link>
-          ))}
-        </nav>
+          )
+        })}
       </div>
-
-      <p className="max-w-xs text-xs opacity-40">
-        Reconnectez-vous à internet pour accéder à tous les contenus.
-      </p>
     </div>
   )
 }
