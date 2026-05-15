@@ -5,7 +5,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Input } from '../../ui/input'
 import { Search, X } from 'lucide-react'
 
-export function HomeliesFilters() {
+interface Props {
+  /** Optionnel — liste de prêtres pour filtrage par onglets (réservé usage futur) */
+  pretres?: { nom: string }[]
+}
+
+export function HomeliesFilters(_props: Props = {}) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()

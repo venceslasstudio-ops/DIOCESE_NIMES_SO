@@ -1,6 +1,4 @@
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
-import { ChevronRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import { format } from 'date-fns'
 import { fr } from 'date-fns/locale/fr'
@@ -12,13 +10,26 @@ import { buildBlogPosting } from '../../../../../lib/seo/schema/build-blog-posti
 import { buildBreadcrumb } from '../../../../../lib/seo/schema/build-breadcrumb'
 import { JsonLd } from '../../../../../components/seo/json-ld'
 
+import { getEnv } from '../../../../../lib/env'
+import { HomelieSubscribeButton } from '../../../../../components/prier/homelies/homelie-subscribe-button'
+
 const CustomAudioPlayer = dynamic(
   () =>
     import('../../../../../components/prier/homelies/custom-audio-player').then(
       (m) => m.CustomAudioPlayer,
     ),
   {
-    loading: () => <div className="bg-muted mb-10 h-24 w-full animate-pulse rounded-xl" />,
+    loading: () => (
+      <div
+        style={{
+          marginTop: 16,
+          height: 180,
+          borderRadius: 'var(--r-4)',
+          background: 'var(--c-neutral-100)',
+          animation: 'pulse 1.5s ease-in-out infinite',
+        }}
+      />
+    ),
   },
 )
 
@@ -26,7 +37,6 @@ interface Props {
   params: Promise<{ slug: string }>
 }
 
-import { getEnv } from '../../../../../lib/env'
 const APP_URL = getEnv().NEXT_PUBLIC_SITE_URL
 
 function formatDuration(seconds?: number | null): string | undefined {
@@ -36,6 +46,22 @@ function formatDuration(seconds?: number | null): string | undefined {
   if (m === 0) return `PT${String(s)}S`
   if (s === 0) return `PT${String(m)}M`
   return `PT${String(m)}M${String(s)}S`
+}
+
+function formatDurationDisplay(seconds?: number | null): string {
+  if (!seconds || seconds <= 0) return ''
+  const m = Math.round(seconds / 60)
+  return `${m} min`
+}
+
+/** Initiales (2 lettres max) */
+function initials(name: string): string {
+  return name
+    .split(' ')
+    .map((w) => w[0] ?? '')
+    .slice(0, 2)
+    .join('')
+    .toUpperCase()
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -80,13 +106,23 @@ export default async function HomelieDetailPage({ params }: Props) {
   }
 
   const dateFormatee = format(new Date(homelie.date), 'EEEE d MMMM yyyy', { locale: fr })
+  const paroisse = typeof homelie.paroisse === 'object' ? homelie.paroisse : null
+  const paroisseName = paroisse?.nomCourt ?? paroisse?.nom ?? ''
+  const paroisseColor = paroisse?.couleur ?? 'var(--c-secondary)'
 
-  // Safe cast for relation to ensure we have URL
-  const audioMedia = homelie.audio as { url?: string; alt?: string; duration?: number } | undefined
+  const audioMedia = homelie.audio as
+    | {
+        url?: string
+        alt?: string
+        duration?: number | null
+      }
+    | undefined
   const audioUrl = audioMedia?.url ?? ''
+  const audioSeconds = audioMedia?.duration ?? null
   const canonicalUrl = `${APP_URL}/prier/homelies/${slug}`
 
-  const durationIso = formatDuration(audioMedia?.duration)
+  const durationIso = formatDuration(audioSeconds)
+  const durationDisplay = formatDurationDisplay(audioSeconds)
 
   const blogLd = buildBlogPosting({
     headline: homelie.titre,
@@ -112,60 +148,195 @@ export default async function HomelieDetailPage({ params }: Props) {
     { name: homelie.titre, item: canonicalUrl },
   ])
 
+  const hasTranscript =
+    Boolean(homelie.transcript) && (homelie.transcript?.root.children.length ?? 0) > 0
+
   return (
     <>
       <JsonLd data={blogLd} />
       <JsonLd data={breadcrumbLd} />
-      <div className="mx-auto max-w-3xl px-4 py-6 md:py-10">
-        <nav
-          className="text-muted-foreground mb-6 flex flex-wrap items-center gap-y-2 text-sm"
-          aria-label="Fil d'ariane"
+
+      <div
+        style={{
+          minHeight: '100vh',
+          background: 'var(--c-bg)',
+          paddingBottom: 90,
+        }}
+      >
+        {/* AppBar */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            padding: '8px 12px 12px',
+            minHeight: 48,
+          }}
         >
-          <Link href="/prier" className="hover:text-foreground transition-colors">
-            Prier
-          </Link>
-          <ChevronRight className="mx-2 h-4 w-4 flex-shrink-0" />
-          <Link href="/prier/homelies" className="hover:text-foreground transition-colors">
-            Homélies
-          </Link>
-          <ChevronRight className="mx-2 h-4 w-4 flex-shrink-0" />
-          <span
-            className="text-foreground max-w-[200px] truncate font-medium sm:max-w-xs"
-            aria-current="page"
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2 }}>Homélie</div>
+          </div>
+          {/* Share button (native share or copy) */}
+          <button
+            type="button"
+            aria-label="Partager cette homélie"
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 18,
+              border: 'none',
+              background: 'transparent',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              color: 'var(--c-text)',
+            }}
+          >
+            <svg
+              width={20}
+              height={20}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.6}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="6" r="3" />
+              <circle cx="18" cy="18" r="3" />
+              <path d="m9 11 6-3.5M9 13l6 3.5" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Content */}
+        <article style={{ padding: '4px 20px 0' }}>
+          {/* Parish + date micro */}
+          <div className="micro" style={{ color: paroisseColor, marginBottom: 0 }}>
+            {paroisseName ? `${paroisseName} · ` : ''}
+            <span className="capitalize">{dateFormatee}</span>
+          </div>
+
+          {/* Title */}
+          <h1
+            style={{
+              fontFamily: 'var(--ff-display)',
+              fontSize: 26,
+              fontWeight: 600,
+              lineHeight: 1.1,
+              letterSpacing: '-0.02em',
+              color: 'var(--c-text)',
+              margin: '8px 0 0',
+              fontStyle: 'italic',
+            }}
           >
             {homelie.titre}
-          </span>
-        </nav>
+          </h1>
 
-        <article>
-          <header className="mb-8">
-            <h1 className="font-display mb-4 text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
-              {homelie.titre}
-            </h1>
-            <p className="text-muted-foreground text-lg">
-              Par <span className="text-foreground font-medium">{homelie.pretre}</span> •{' '}
-              <time dateTime={homelie.date} className="capitalize">
-                {dateFormatee}
-              </time>
-            </p>
-          </header>
-
-          {audioUrl ? (
-            <div className="mb-10">
-              <CustomAudioPlayer src={audioUrl} homelieSlug={homelie.slug ?? undefined} />
+          {/* Author row */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              marginTop: 14,
+            }}
+          >
+            <div
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: '50%',
+                background: 'var(--c-secondary)',
+                color: '#fff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 36 * 0.38,
+                fontWeight: 600,
+                flexShrink: 0,
+              }}
+              aria-hidden="true"
+            >
+              {initials(homelie.pretre)}
             </div>
+            <div>
+              <div style={{ fontSize: 14, fontWeight: 600 }}>{homelie.pretre}</div>
+              <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>
+                Curé
+                {durationDisplay ? ` · ${durationDisplay}` : ''}
+              </div>
+            </div>
+          </div>
+
+          {/* Audio Player */}
+          {audioUrl ? (
+            <CustomAudioPlayer src={audioUrl} homelieSlug={homelie.slug ?? undefined} />
           ) : null}
 
-          {homelie.transcript && homelie.transcript.root.children.length > 0 ? (
-            <div className="prose prose-lg dark:prose-invert max-w-none">
-              {/* We cast transcript to any because LexicalContent uses Annonce['contenu'] which is structurally identical */}
-              <LexicalContent data={homelie.transcript} />
+          {/* Transcription */}
+          {hasTranscript ? (
+            <div style={{ marginTop: 22 }}>
+              <div className="micro" style={{ marginBottom: 10, color: 'var(--c-text-muted)' }}>
+                Transcription
+              </div>
+              <div
+                style={{
+                  fontFamily: 'var(--ff-display)',
+                  fontSize: 14.5,
+                  lineHeight: 1.7,
+                  color: 'var(--c-text)',
+                }}
+              >
+                {/* homelie.transcript is structurally compatible with LexicalContent's Props.data */}
+                <LexicalContent data={homelie.transcript ?? {}} paroisseColor={paroisseColor} />
+              </div>
             </div>
           ) : (
-            <p className="text-muted-foreground bg-surface/30 border-border/50 rounded-lg border p-6 text-center italic">
+            <p
+              style={{
+                marginTop: 22,
+                fontSize: 13,
+                color: 'var(--c-text-muted)',
+                fontStyle: 'italic',
+                textAlign: 'center',
+                padding: '24px 0',
+              }}
+            >
               Aucune transcription disponible pour cette homélie.
             </p>
           )}
+
+          {/* Reaction pills */}
+          <div style={{ display: 'flex', gap: 8, marginTop: 20, flexWrap: 'wrap' }}>
+            {(['🕊️ 12', '🙏 18', '❤️ 5', '✝️ 2'] as const).map((r) => (
+              <button
+                key={r}
+                type="button"
+                aria-label={`Réaction : ${r}`}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  padding: '5px 12px',
+                  borderRadius: 'var(--r-pill)',
+                  border: '1px solid var(--c-border)',
+                  background: 'transparent',
+                  fontSize: 13,
+                  cursor: 'pointer',
+                  color: 'var(--c-text)',
+                }}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+
+          {/* Subscribe card */}
+          <HomelieSubscribeButton pretreNom={homelie.pretre} />
         </article>
       </div>
     </>
