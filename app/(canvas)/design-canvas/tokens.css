@@ -1,0 +1,431 @@
+/* Cloud Design — Aura Curation Flow tokens
+   Scoped under .cloud-canvas to avoid leaking into the rest of the app.
+   Source: design package /tmp/design_package + UX_UI_FEATURE_SPEC §15 */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap');
+
+.cloud-canvas {
+  /* Aura palette */
+  --c-primary: #7a9e7e;
+  --c-primary-dim: #6a8e6e;
+  --c-secondary: #4a634d;
+  --c-tertiary: #79a9a0;
+  --c-neutral: #e1e5df;
+  --c-neutral-50: #f4f6f2;
+  --c-neutral-100: #ecefe9;
+  --c-neutral-200: #d7dcd4;
+  --c-neutral-300: #bac2b6;
+  --c-text: #1b221c;
+  --c-text-secondary: #2c3b31;
+  --c-text-muted: #5c6b5f;
+  --c-text-faint: #8d9a8f;
+  --c-bg: #f8faf5;
+  --c-bg-warm: #fbfaf4;
+  --c-surface: #ffffff;
+  --c-surface-elev: #ffffff;
+  --c-border: rgba(122, 158, 126, 0.22);
+  --c-border-strong: rgba(122, 158, 126, 0.45);
+  --c-divider: rgba(28, 50, 45, 0.08);
+
+  /* Diocese brand */
+  --c-diocese-orange: #e84e0f;
+  --c-diocese-orange-soft: #fce6da;
+  --c-diocese-green: #6cb23e;
+  --c-diocese-green-soft: #e3f1d5;
+
+  /* Liturgical / accents */
+  --c-violet: #6c5da8;
+  --c-violet-soft: #ece7fa;
+  --c-rouge: #b14b4b;
+  --c-rouge-soft: #f8e4e1;
+  --c-rose: #e8a6b3;
+  --c-rose-soft: #fbebee;
+  --c-or: #c99a4d;
+  --c-or-soft: #f6ecd3;
+  --c-bleu: #4a6e94;
+  --c-bleu-soft: #e5ebf4;
+  --c-urgent: #b83b3b;
+
+  /* Paroisse colors */
+  --p-bethleem: #c58a3d;
+  --p-nde: #4a6e94;
+  --p-caissargues: #8e4a6e;
+  --p-stpierre: #b14b4b;
+  --p-stcesaire: #5e8b6f;
+
+  /* Spacing scale (4px base) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+
+  /* Radii */
+  --r-1: 2px;
+  --r-2: 6px;
+  --r-3: 10px;
+  --r-4: 14px;
+  --r-5: 20px;
+  --r-6: 28px;
+  --r-pill: 9999px;
+
+  /* Type */
+  --ff-display: 'Playfair Display', Georgia, serif;
+  --ff-ui: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --ff-mono: 'Geist Mono', ui-monospace, Menlo, monospace;
+
+  /* Shadows */
+  --sh-1: 0 1px 2px rgba(28, 50, 45, 0.06);
+  --sh-2: 0 1px 3px rgba(28, 50, 45, 0.06), 0 4px 12px rgba(28, 50, 45, 0.04);
+  --sh-3: 0 4px 24px rgba(28, 50, 45, 0.08), 0 1px 2px rgba(28, 50, 45, 0.04);
+  --sh-hero: 0 40px 80px -20px rgba(28, 50, 45, 0.15);
+}
+
+.cloud-canvas .app[data-theme='dark'] {
+  --c-bg: #14181a;
+  --c-bg-warm: #181c19;
+  --c-surface: #1f2421;
+  --c-surface-elev: #262c28;
+  --c-text: #ecefe9;
+  --c-text-secondary: #c7cfc8;
+  --c-text-muted: #8d9a8f;
+  --c-text-faint: #6c7770;
+  --c-border: rgba(122, 158, 126, 0.18);
+  --c-border-strong: rgba(122, 158, 126, 0.4);
+  --c-divider: rgba(225, 229, 223, 0.06);
+}
+
+/* App frame primitives (all scoped under .cloud-canvas to avoid leaking) */
+.cloud-canvas .app * {
+  box-sizing: border-box;
+}
+.cloud-canvas .app {
+  font-family: var(--ff-ui);
+  color: var(--c-text);
+  background: var(--c-bg);
+  -webkit-font-smoothing: antialiased;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.cloud-canvas .app.dark {
+  background: var(--c-bg-warm);
+}
+.cloud-canvas .app h1,
+.cloud-canvas .app h2,
+.cloud-canvas .app h3 {
+  font-family: var(--ff-display);
+  letter-spacing: -0.02em;
+}
+.cloud-canvas .app button {
+  font-family: inherit;
+}
+
+.cloud-canvas .app .display {
+  font-family: var(--ff-display);
+  letter-spacing: -0.02em;
+}
+.cloud-canvas .app .mono {
+  font-family: var(--ff-mono);
+}
+.cloud-canvas .app .micro {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-text-muted);
+}
+.cloud-canvas .app .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  background: var(--c-neutral-100);
+  color: var(--c-text-secondary);
+  border: 1px solid var(--c-border);
+}
+.cloud-canvas .app .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: var(--r-1);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.cloud-canvas .app .dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cloud-canvas .screen {
+  background: var(--c-bg);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+.cloud-canvas .screen-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.cloud-canvas .screen-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.cloud-canvas .status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px 6px;
+  font-family: -apple-system, system-ui;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--c-text);
+}
+.cloud-canvas .dark .status-bar {
+  color: #fff;
+}
+
+.cloud-canvas .navbar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 10px 8px 28px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(40px) saturate(170%);
+  -webkit-backdrop-filter: blur(40px) saturate(170%);
+  border-top: 0.5px solid var(--c-border);
+  z-index: 30;
+}
+.cloud-canvas .dark .navbar {
+  background: rgba(24, 28, 25, 0.78);
+  border-top-color: rgba(225, 229, 223, 0.08);
+}
+.cloud-canvas .navbar .tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  min-width: 56px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--c-text-muted);
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+}
+.cloud-canvas .navbar .tab.active {
+  color: var(--c-secondary);
+}
+.cloud-canvas .dark .navbar .tab.active {
+  color: var(--c-primary);
+}
+.cloud-canvas .navbar .tab .pill-bg {
+  position: absolute;
+  inset: -2px -10px;
+  background: rgba(122, 158, 126, 0.16);
+  border-radius: var(--r-pill);
+  z-index: -1;
+}
+.cloud-canvas .navbar .tab .badge-count {
+  position: absolute;
+  top: -2px;
+  right: 8px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  background: var(--c-urgent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  border-radius: var(--r-pill);
+  text-align: center;
+}
+
+.cloud-canvas .parish-bar {
+  display: flex;
+  gap: 6px;
+  padding: 10px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 0.5px solid var(--c-divider);
+  background: var(--c-bg);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.cloud-canvas .parish-bar::-webkit-scrollbar {
+  display: none;
+}
+.cloud-canvas .parish-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--c-text-secondary);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.cloud-canvas .parish-pill.active {
+  background: var(--c-secondary);
+  color: var(--c-neutral-50);
+  border-color: var(--c-secondary);
+}
+.cloud-canvas .parish-pill .dot {
+  width: 8px;
+  height: 8px;
+}
+
+.cloud-canvas .card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-4);
+  padding: var(--s-4);
+}
+.cloud-canvas .dark .card {
+  background: var(--c-surface);
+}
+
+.cloud-canvas .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  min-height: 44px;
+  border-radius: var(--r-pill);
+  border: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1;
+}
+.cloud-canvas .btn-primary {
+  background: var(--c-secondary);
+  color: var(--c-neutral-50);
+}
+.cloud-canvas .btn-secondary {
+  background: var(--c-surface);
+  color: var(--c-secondary);
+  border: 1px solid var(--c-border-strong);
+}
+.cloud-canvas .btn-ghost {
+  background: transparent;
+  color: var(--c-secondary);
+}
+.cloud-canvas .btn-urgent {
+  background: var(--c-urgent);
+  color: #fff;
+}
+.cloud-canvas .btn-block {
+  width: 100%;
+}
+
+/* Canvas chrome (gallery layout) */
+.cloud-canvas {
+  background: #f0eee9;
+  min-height: 100vh;
+  padding: 32px 24px 80px;
+  font-family: var(--ff-ui);
+  color: #1b221c;
+}
+.cloud-canvas .canvas-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 auto 32px;
+  max-width: 1400px;
+}
+.cloud-canvas .canvas-title {
+  font-family: var(--ff-display);
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.cloud-canvas .canvas-subtitle {
+  font-size: 14px;
+  color: #5c6b5f;
+  margin: 4px 0 0;
+}
+.cloud-canvas .canvas-section {
+  max-width: 1400px;
+  margin: 0 auto 48px;
+}
+.cloud-canvas .canvas-section-title {
+  font-family: var(--ff-display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0 0 4px;
+}
+.cloud-canvas .canvas-section-subtitle {
+  font-size: 13px;
+  color: #5c6b5f;
+  margin: 0 0 20px;
+}
+.cloud-canvas .canvas-grid {
+  display: grid;
+  gap: 28px;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+}
+.cloud-canvas .canvas-artboard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cloud-canvas .canvas-label {
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  color: #5c6b5f;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.cloud-canvas .canvas-frame {
+  width: 360px;
+  height: 780px;
+  flex-shrink: 0;
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--c-bg);
+  box-shadow:
+    0 1px 2px rgba(28, 50, 45, 0.06),
+    0 12px 32px rgba(28, 50, 45, 0.08);
+  border: 1px solid rgba(28, 50, 45, 0.06);
+  position: relative;
+}
