@@ -28,8 +28,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_CONFIG: .gitleaks.toml
 
-      - name: Upload SARIF
+      # Code Scanning SARIF upload requires GitHub Advanced Security on
+      # private repos. Best-effort here so the job stays green if GHAS
+      # isn't enabled — Gitleaks already prints findings in the summary.
+      - name: Upload SARIF (best effort)
         uses: github/codeql-action/upload-sarif@v3
         if: always()
+        continue-on-error: true
         with:
           sarif_file: results.sarif

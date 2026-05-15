@@ -81,10 +81,13 @@ export default defineConfig({
   webServer: isRemoteTarget
     ? undefined
     : {
-        command: CI ? 'pnpm start' : 'pnpm dev',
+        // CI: build then start (production server) so tests hit the same
+        // pipeline as prod. Local: dev server for hot reload.
+        command: CI ? 'pnpm build && pnpm start' : 'pnpm dev',
         url: 'http://localhost:3000',
         reuseExistingServer: !CI,
-        timeout: 120_000,
+        // 5 min lets `pnpm build && pnpm start` finish in CI.
+        timeout: 300_000,
         env: {
           VITEST: '0',
         },

@@ -30,7 +30,10 @@ tags = ["key", "VAPID"]
 [[rules]]
 id = "resend-api-key"
 description = "Resend API key"
-regex = '''re_[a-zA-Z0-9]+'''
+# Real Resend keys: re_<30+ chars>. The previous loose regex matched
+# substrings inside French identifiers like pretre_id and intentions_priere_id
+# inside Payload migration JSON files.
+regex = '''\bre_[A-Za-z0-9]{20,}\b'''
 tags = ["key", "Resend"]
 
 [[rules]]
