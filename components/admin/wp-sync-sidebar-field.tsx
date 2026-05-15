@@ -106,3 +106,5 @@ export function WpSyncSidebarField() {
     </div>
   )
 }
+
+export default WpSyncSidebarField

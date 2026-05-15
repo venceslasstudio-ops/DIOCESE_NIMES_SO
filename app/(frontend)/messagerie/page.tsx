@@ -7,7 +7,6 @@ import { ConversationItem } from '@/components/messagerie/conversation-item'
 import { ConversationSkeleton } from '@/components/messagerie/conversation-skeleton'
 import { InboxEmpty } from '@/components/messagerie/inbox-empty'
 import { getProfilInterlocuteurs } from '@/app/actions/get-profil-interlocuteur'
-import { logger } from '@/lib/logger'
 
 interface Conversation {
   id: string
@@ -149,10 +148,7 @@ export default function MessageriePage() {
       )
       .subscribe((status, err) => {
         if ((status as string) === 'CHANNEL_ERROR' && err) {
-          logger.warn(
-            { op: 'messagerie.realtime', error: String(err) },
-            'Realtime subscription error',
-          )
+          console.warn('[messagerie.realtime] Realtime subscription error', err)
         }
       })
 

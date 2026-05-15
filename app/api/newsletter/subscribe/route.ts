@@ -9,8 +9,6 @@ import { sendNewsletterConfirmEmail } from '@/lib/newsletter/send-confirm'
 import { getEnv } from '@/lib/env'
 import { logger } from '@/lib/logger'
 
-export const runtime = 'edge'
-
 const CONSENT_VERSION = '2026-05-v1'
 
 const bodySchema = z.object({

@@ -6,8 +6,6 @@ import { verifyConfirmToken, hashEmailForLog } from '@/lib/newsletter/tokens'
 import { getEnv } from '@/lib/env'
 import { logger } from '@/lib/logger'
 
-export const runtime = 'edge'
-
 function getSiteUrl() {
   const env = getEnv()
   return env.SITE_URL ?? env.NEXT_PUBLIC_SITE_URL

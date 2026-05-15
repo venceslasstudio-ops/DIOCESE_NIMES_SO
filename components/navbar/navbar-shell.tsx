@@ -155,8 +155,19 @@ export function NavbarShell() {
   }, [])
 
   useEffect(() => {
-    if (pendingPath && pathname && pathname === pendingPath) {
+    if (!pendingPath) return
+    if (pathname && pathname === pendingPath) {
       setPendingPath(null)
+      return
+    }
+    // Clear stale pending-path after 1.5s even if pathname never matches —
+    // covers middleware redirects (e.g. /parametres → /connexion) where the
+    // optimistic pill would otherwise stay on the wrong tab forever.
+    const t = window.setTimeout(() => {
+      setPendingPath(null)
+    }, 1500)
+    return () => {
+      window.clearTimeout(t)
     }
   }, [pathname, pendingPath])
 

@@ -94,6 +94,9 @@ export default async function FrontendLayout({ children }: { children: ReactNode
   const env = getEnv()
   const plausibleDomain = env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN
   const plausibleHost = env.NEXT_PUBLIC_PLAUSIBLE_API_HOST
+  const supabaseHost = env.NEXT_PUBLIC_SUPABASE_URL
+    ? new URL(env.NEXT_PUBLIC_SUPABASE_URL).host
+    : 'pwkguejpxaiilzdajlkk.supabase.co'
 
   const headersList = await headers()
   const pageRequestId = headersList.get('x-request-id') ?? crypto.randomUUID()
@@ -165,6 +168,16 @@ export default async function FrontendLayout({ children }: { children: ReactNode
       {...(liturgicalSeason ? { 'data-liturgical-season': liturgicalSeason } : {})}
     >
       <head>
+        {/* Preconnect — réduit le TTFB des ressources critiques externes */}
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+        <link rel="preconnect" href={`https://${supabaseHost}`} crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href={`https://${supabaseHost}`} />
+        {plausibleHost ? (
+          <>
+            <link rel="dns-prefetch" href={plausibleHost} />
+          </>
+        ) : null}
         <meta name="x-request-id" content={pageRequestId} />
         {/* Anti-flash script — exécuté de façon synchrone avant hydratation.
             Lit le cookie aura_theme (non-HttpOnly) et applique la classe dark.

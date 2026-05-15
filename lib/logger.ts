@@ -1,7 +1,5 @@
 import { Logtail } from '@logtail/node'
 import pino from 'pino'
-import { Writable } from 'stream'
-
 import { getEnv } from '@/lib/env'
 
 export interface LoggerContext {
@@ -54,37 +52,37 @@ function createBaseLogger(): pino.Logger {
   }
 
   // Destination personnalisée : stdout JSON + envoi Logtail via @logtail/node (fetch natif CF)
+  // Utilise pino.destination() + write intercepté — évite `stream.Writable` absent en edge runtime.
   const logtail = new Logtail(env.LOGTAIL_TOKEN, { endpoint: env.LOGTAIL_HOST })
 
-  const dest = new Writable({
-    write(chunk: Buffer, _enc: BufferEncoding, done: () => void) {
-      process.stdout.write(chunk)
-      const line = chunk.toString().trim()
-      if (line) {
-        try {
-          const obj = JSON.parse(line) as Record<string, unknown>
-          const level = PINO_TO_LOGTAIL[Number(obj.level)] ?? 'info'
-          const msgValue = obj.msg
-          let msg: string
-          if (typeof msgValue === 'string') {
-            msg = msgValue
-          } else if (typeof msgValue === 'object' && msgValue !== null) {
-            msg = JSON.stringify(msgValue)
-          } else {
-            // msgValue is not string, not object, so it's safe to stringify
-            // eslint-disable-next-line @typescript-eslint/no-base-to-string
-            msg = String(msgValue ?? '')
-          }
-          void logtail.log(msg, level, obj).catch(() => {
-            // Échec Logtail silencieux — le log est déjà sur stdout
-          })
-        } catch {
-          // Chunk non-JSON (rare) — ignoré
+  const dest = pino.destination({ dest: 1, sync: false })
+  const origWrite = dest.write.bind(dest)
+
+  dest.write = (chunk: string) => {
+    const line = typeof chunk === 'string' ? chunk.trim() : String(chunk).trim()
+    if (line) {
+      try {
+        const obj = JSON.parse(line) as Record<string, unknown>
+        const level = PINO_TO_LOGTAIL[Number(obj.level)] ?? 'info'
+        const msgValue = obj.msg
+        let msg: string
+        if (typeof msgValue === 'string') {
+          msg = msgValue
+        } else if (typeof msgValue === 'object' && msgValue !== null) {
+          msg = JSON.stringify(msgValue)
+        } else {
+          // eslint-disable-next-line @typescript-eslint/no-base-to-string
+          msg = String(msgValue ?? '')
         }
+        void logtail.log(msg, level, obj).catch(() => {
+          // Échec Logtail silencieux — le log est déjà sur stdout
+        })
+      } catch {
+        // Chunk non-JSON (rare) — ignoré
       }
-      done()
-    },
-  })
+    }
+    return origWrite(chunk)
+  }
 
   return pino(options, dest)
 }

@@ -11,7 +11,6 @@ import { MessageForm } from '@/components/messagerie/message-form'
 import { getProfilInterlocuteurs } from '@/app/actions/get-profil-interlocuteur'
 import { bloquerUtilisateur } from '@/app/actions/bloquer-utilisateur'
 import { debloquerUtilisateur } from '@/app/actions/debloquer-utilisateur'
-import { logger } from '@/lib/logger'
 import { toast } from 'sonner'
 
 import {
@@ -221,10 +220,7 @@ export default function ConversationPage({ params }: { params: { conversationId:
       )
       .subscribe((status, err) => {
         if ((status as string) === 'CHANNEL_ERROR' && err) {
-          logger.warn(
-            { op: 'messagerie.realtime', error: String(err) },
-            'Realtime subscription error',
-          )
+          console.warn('[messagerie.realtime] Realtime subscription error', err)
         }
       })
 

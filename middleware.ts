@@ -128,6 +128,20 @@ export async function middleware(request: NextRequest) {
   // Génère un requestId unique par requête — jamais depuis le client (log injection)
   const requestId = crypto.randomUUID()
 
+  // Prefetch requests fire for every visible Link (5 nav tabs prefetched at
+  // mount + every in-page Link). Running auth refresh + self-fetches for
+  // each one floods Supabase and inflates p75 click-to-paint. Real clicks
+  // arrive with `rsc:1` but no prefetch header and still run full middleware.
+  const isPrefetch =
+    request.headers.get('next-router-prefetch') === '1' ||
+    request.headers.get('purpose') === 'prefetch'
+  if (isPrefetch) {
+    const res = NextResponse.next({ request })
+    res.headers.set(REQUEST_ID_HEADER, requestId)
+    res.headers.set(`x-middleware-request-${REQUEST_ID_HEADER}`, requestId)
+    return res
+  }
+
   // ─── Canonical redirect + preview noindex (story 9.6) ─────
   const host = request.headers.get('host') ?? request.nextUrl.host
   const isPagesDev = host === PAGES_DEV_HOST || host.endsWith(`.${PAGES_DEV_HOST}`)
@@ -231,7 +245,15 @@ export async function middleware(request: NextRequest) {
       confAcceptedVersion?: string | null
     } | null
 
-    const currentVersions = await fetchCurrentLegalVersions(baseUrl)
+    // Skip the legal-versions self-fetch entirely when on exempt paths
+    // (auth, onboarding, api, admin…). Otherwise every navigation to those
+    // paths would pay the round-trip even though it can't change the outcome.
+    const isExemptEarly = ONBOARDING_EXEMPT.some(
+      (p) => pathname === p || pathname.startsWith(p + '/'),
+    )
+    const currentVersions = isExemptEarly
+      ? { cgu: null, confidentialite: null }
+      : await fetchCurrentLegalVersions(baseUrl)
 
     // Détection major bump (semver)
     let needsLegalUpdate = false
