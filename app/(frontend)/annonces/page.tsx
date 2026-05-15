@@ -23,6 +23,7 @@ export default async function AnnoncesPage({ searchParams }: Props) {
 
   return (
     <div style={{ paddingBottom: 90 }}>
+      <h1 className="sr-only">Annonces</h1>
       {/* AppBar canvas-style */}
       <AnnoncesAppBar />
 

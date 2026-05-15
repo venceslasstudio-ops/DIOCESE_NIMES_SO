@@ -32,5 +32,10 @@ export default async function PublierPetiteAnnoncePage() {
       ? (user.paroisse as { slug?: string }).slug
       : undefined
 
-  return <PublierPetiteAnnonceForm defaultParoisse={userParoisseSlug} />
+  return (
+    <>
+      <h1 className="sr-only">Publier une annonce</h1>
+      <PublierPetiteAnnonceForm defaultParoisse={userParoisseSlug} />
+    </>
+  )
 }

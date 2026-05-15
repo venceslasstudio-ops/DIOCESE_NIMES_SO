@@ -172,7 +172,9 @@ export default function MessageriePage() {
           }}
         >
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2 }}>Messages</div>
+            <h1 style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2, margin: 0 }}>
+              Messagerie
+            </h1>
           </div>
           <I.search size={20} color="var(--c-text-muted)" />
         </div>
@@ -206,7 +208,7 @@ export default function MessageriePage() {
         }}
       >
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2 }}>Messages</div>
+          <h1 style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2, margin: 0 }}>Messagerie</h1>
           <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>
             {totalConversations === 0
               ? 'Aucune conversation'

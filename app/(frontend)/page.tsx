@@ -202,6 +202,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   return (
     <>
+      <h1 className="sr-only">Paroisses Nîmes Sud-Ouest</h1>
       <JsonLd data={organizationLd} />
       <JsonLd data={websiteLd} />
 

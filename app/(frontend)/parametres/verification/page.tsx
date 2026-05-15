@@ -52,6 +52,7 @@ export default async function VerificationPage() {
 
   return (
     <main role="main" style={{ padding: '0 16px', paddingBottom: 90 }}>
+      <h1 className="sr-only">Vérification du compte</h1>
       {/* ── Hero card ── */}
       <div
         className="card"

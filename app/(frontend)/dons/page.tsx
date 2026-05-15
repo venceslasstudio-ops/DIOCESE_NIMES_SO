@@ -301,6 +301,7 @@ export default async function DonsPage() {
 
   return (
     <main style={{ paddingBottom: 90 }}>
+      <h1 className="sr-only">Faire un don</h1>
       <JsonLd data={jsonLd} />
 
       {/* Intro */}

@@ -189,17 +189,18 @@ export default async function DemarchesHubPage({ searchParams }: DemarchesPagePr
         }}
       >
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div
+          <h1
             style={{
               fontFamily: 'var(--ff-display)',
               fontSize: 20,
               fontWeight: 600,
               lineHeight: 1.15,
               color: 'var(--c-text)',
+              margin: 0,
             }}
           >
             Démarches
-          </div>
+          </h1>
           <div style={{ fontSize: 12, color: 'var(--c-text-muted)', marginTop: 1 }}>
             Tout commence ici
           </div>

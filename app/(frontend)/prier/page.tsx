@@ -39,6 +39,7 @@ export default function PrierPage() {
 
   return (
     <div style={{ paddingBottom: 90 }}>
+      <h1 className="sr-only">Prier</h1>
       {/* Hero — date + liturgical season */}
       <PrierHero date={date} />
 

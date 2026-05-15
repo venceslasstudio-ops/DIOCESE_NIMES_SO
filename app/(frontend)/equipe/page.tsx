@@ -239,6 +239,7 @@ export default async function EquipePage({ searchParams }: Props) {
 
   return (
     <div>
+      <h1 className="sr-only">Équipe pastorale</h1>
       <script
         nonce={nonce}
         type="application/ld+json"

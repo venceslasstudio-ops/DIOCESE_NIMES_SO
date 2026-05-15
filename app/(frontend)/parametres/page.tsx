@@ -76,6 +76,7 @@ export default async function ParametresPage() {
 
   return (
     <main role="main" style={{ paddingBottom: 90 }} aria-label="Paramètres">
+      <h1 className="sr-only">Paramètres</h1>
       {/* ── User card ── */}
       <div style={{ padding: '6px 16px 0' }}>
         <div className="card" style={{ padding: 16 }}>

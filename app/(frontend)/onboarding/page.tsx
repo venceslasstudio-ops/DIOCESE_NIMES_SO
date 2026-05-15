@@ -77,6 +77,7 @@ export default async function OnboardingPage({
         flexDirection: 'column',
       }}
     >
+      <h1 className="sr-only">Bienvenue</h1>
       <OnboardingFlow
         userId={String(user.id)}
         paroisses={paroisseList}

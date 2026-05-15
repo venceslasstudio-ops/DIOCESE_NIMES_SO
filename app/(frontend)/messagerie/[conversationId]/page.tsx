@@ -321,6 +321,7 @@ export default function ConversationPage({ params }: { params: { conversationId:
           height: 'calc(100svh - 72px)',
         }}
       >
+        <h1 className="sr-only">Conversation</h1>
         {/* Header skeleton */}
         <div
           style={{
@@ -399,6 +400,7 @@ export default function ConversationPage({ params }: { params: { conversationId:
           textAlign: 'center',
         }}
       >
+        <h1 className="sr-only">Conversation</h1>
         <p style={{ fontSize: 16, fontWeight: 600, color: 'var(--c-text)', margin: 0 }}>
           Accès non autorisé
         </p>
@@ -451,6 +453,7 @@ export default function ConversationPage({ params }: { params: { conversationId:
         height: 'calc(100svh - 72px)',
       }}
     >
+      <h1 className="sr-only">Conversation avec {interlocuteurName}</h1>
       {/* Header */}
       <div
         style={{

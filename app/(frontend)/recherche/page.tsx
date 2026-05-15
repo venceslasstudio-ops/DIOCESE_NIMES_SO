@@ -24,6 +24,7 @@ export default async function RecherchePage({ searchParams }: PageProps) {
 
   return (
     <main id="main-content" style={{ paddingBottom: 90 }}>
+      <h1 className="sr-only">Recherche</h1>
       {/* Search bar row */}
       <div
         style={{

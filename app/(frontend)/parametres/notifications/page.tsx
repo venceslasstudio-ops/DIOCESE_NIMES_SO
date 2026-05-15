@@ -13,6 +13,7 @@ export default async function NotificationsPreferencesPage() {
   if (!user) {
     return (
       <div style={{ padding: '0 16px 90px' }}>
+        <h1 className="sr-only">Préférences de notifications</h1>
         <div
           style={{
             display: 'flex',
@@ -68,6 +69,7 @@ export default async function NotificationsPreferencesPage() {
 
   return (
     <div style={{ padding: '0 16px 90px' }}>
+      <h1 className="sr-only">Préférences de notifications</h1>
       <NotifPrefsForm initialPrefs={initialPrefs} paroisses={paroisses} />
     </div>
   )

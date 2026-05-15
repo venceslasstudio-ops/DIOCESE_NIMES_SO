@@ -71,9 +71,17 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
         }}
       >
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2, color: 'var(--c-text)' }}>
+          <h1
+            style={{
+              fontSize: 16,
+              fontWeight: 600,
+              lineHeight: 1.2,
+              color: 'var(--c-text)',
+              margin: 0,
+            }}
+          >
             Notifications
-          </div>
+          </h1>
           {unreadCount > 0 ? (
             <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>
               {unreadCount} nouvelle{unreadCount > 1 ? 's' : ''}

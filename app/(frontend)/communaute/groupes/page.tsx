@@ -62,9 +62,17 @@ export default async function GroupesPage({ searchParams }: Props) {
         }}
       >
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2, color: 'var(--c-text)' }}>
-            Groupes
-          </div>
+          <h1
+            style={{
+              fontSize: 16,
+              fontWeight: 600,
+              lineHeight: 1.2,
+              color: 'var(--c-text)',
+              margin: 0,
+            }}
+          >
+            Groupes et mouvements
+          </h1>
           <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>{subtitle}</div>
         </div>
         <svg

@@ -45,6 +45,7 @@ export default async function ApparencePage() {
   return (
     <AppearanceProvider initialPrefs={initialPrefs}>
       <div style={{ padding: '0 16px 90px' }}>
+        <h1 className="sr-only">Apparence</h1>
         {/* Thème */}
         <ThemeSection />
 

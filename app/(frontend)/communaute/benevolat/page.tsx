@@ -61,7 +61,7 @@ export default async function BenevolatPage({ searchParams }: Props) {
         }}
       >
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2 }}>Bénévolat</div>
+          <h1 style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2, margin: 0 }}>Bénévolat</h1>
           <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>
             {missions.length} mission{missions.length !== 1 ? 's' : ''} ouverte
             {missions.length !== 1 ? 's' : ''}

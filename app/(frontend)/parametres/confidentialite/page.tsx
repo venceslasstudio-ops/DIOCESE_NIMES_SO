@@ -132,6 +132,7 @@ export default async function ConfidentialitePage() {
 
   return (
     <div style={{ padding: '0 16px 90px' }}>
+      <h1 className="sr-only">Confidentialité</h1>
       <PrivacySettingsClient
         initialPrefs={prefs}
         initialBlocked={blocked}

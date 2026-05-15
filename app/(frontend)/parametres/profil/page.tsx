@@ -33,5 +33,10 @@ export default async function ProfilPage() {
   const paroisses = await getParoisses()
   const profile = serializeProfile(user)
 
-  return <ProfilShell initialProfile={profile} paroisses={paroisses} />
+  return (
+    <>
+      <h1 className="sr-only">Profil</h1>
+      <ProfilShell initialProfile={profile} paroisses={paroisses} />
+    </>
+  )
 }

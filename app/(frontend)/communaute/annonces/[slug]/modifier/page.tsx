@@ -52,14 +52,17 @@ export default async function ModifierPetiteAnnoncePage({ params }: Props) {
   }
 
   return (
-    <ModifierPetiteAnnonceForm
-      slug={slug}
-      annonce={{
-        id: annonce.id,
-        titre: annonce.titre,
-        description: annonce.description,
-        image: annonce.image,
-      }}
-    />
+    <>
+      <h1 className="sr-only">Modifier l&apos;annonce</h1>
+      <ModifierPetiteAnnonceForm
+        slug={slug}
+        annonce={{
+          id: annonce.id,
+          titre: annonce.titre,
+          description: annonce.description,
+          image: annonce.image,
+        }}
+      />
+    </>
   )
 }
