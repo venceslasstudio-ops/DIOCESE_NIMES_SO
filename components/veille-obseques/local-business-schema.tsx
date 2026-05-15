@@ -13,13 +13,14 @@ export function LocalBusinessSchema({
 }: LocalBusinessSchemaProps) {
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'LocalBusiness',
+    '@type': 'EmergencyService',
     name,
     telephone,
     openingHours: 'Mo-Su 00:00-23:59',
     url,
     areaServed: 'Nîmes Sud-Ouest',
     description,
+    availableLanguage: 'French',
   }
 
   return (

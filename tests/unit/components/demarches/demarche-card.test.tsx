@@ -28,11 +28,10 @@ const baseDemarche: Pick<
 }
 
 describe('<DemarcheCard>', () => {
-  it('rend le titre, sous-titre et délai indicatif', () => {
+  it('rend le titre et le sous-titre', () => {
     render(<DemarcheCard demarche={baseDemarche} />)
-    expect(screen.getByRole('heading', { name: 'Baptême' })).toBeInTheDocument()
+    expect(screen.getByText('Baptême')).toBeInTheDocument()
     expect(screen.getByText('Demander le baptême')).toBeInTheDocument()
-    expect(screen.getByText('Prévoir 3 à 6 mois')).toBeInTheDocument()
   })
 
   it('construit le lien vers /demarches/<slug> sans paroisse si non passée', () => {
@@ -47,32 +46,27 @@ describe('<DemarcheCard>', () => {
     expect(link).toHaveAttribute('href', '/demarches/bapteme?paroisse=bethleem')
   })
 
-  it('a un aria-label descriptif incluant titre, sous-titre et délai', () => {
+  it('a un aria-label descriptif incluant titre et sous-titre', () => {
     render(<DemarcheCard demarche={baseDemarche} />)
     const link = screen.getByRole('link')
-    expect(link.getAttribute('aria-label')).toBe(
-      'Démarche : Baptême. Demander le baptême. Délai typique Prévoir 3 à 6 mois.',
-    )
+    expect(link.getAttribute('aria-label')).toBe('Démarche : Baptême. Demander le baptême.')
   })
 
-  it('affiche le badge urgence + tel pour une démarche urgent', () => {
+  it('affiche le badge Urgent pour une démarche urgent', () => {
     render(
       <DemarcheCard
         demarche={{ ...baseDemarche, slug: 'obseques', urgence: 'urgent', titre: 'Obsèques' }}
         urgencyPhone="06 08 93 81 07"
       />,
     )
-    expect(screen.getByText(/Urgence — 06 08 93 81 07/)).toBeInTheDocument()
+    expect(screen.getByText('Urgent')).toBeInTheDocument()
   })
 
-  it('liste les audiences sous forme de chips', () => {
+  it('affiche le label audience joint', () => {
     render(<DemarcheCard demarche={baseDemarche} />)
-    const list = screen.getByLabelText('Audience')
-    expect(list).toBeInTheDocument()
-    const items = list.querySelectorAll('li')
-    expect(items).toHaveLength(2)
-    expect(items[0]).toHaveTextContent('Enfant')
-    expect(items[1]).toHaveTextContent('Adulte')
+    // Canvas redesign: audience now displays as a single uppercase label
+    // (e.g. "Tous âges, Adultes") instead of a chip list.
+    expect(screen.getByText(/Tous âges/)).toBeInTheDocument()
   })
 
   it('encode correctement un slug paroisse contenant des tirets', () => {

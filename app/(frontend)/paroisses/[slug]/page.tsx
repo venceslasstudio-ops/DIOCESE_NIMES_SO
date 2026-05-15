@@ -5,9 +5,6 @@ import { headers } from 'next/headers'
 
 import { getParoisseBySlug } from '../../../../lib/payload/getParoisses'
 import { getNextMass } from '../../../../lib/horaires/get-next-mass'
-import { getRecentAnnoncesByParoisse } from '../../../../lib/paroisses/get-recent-annonces'
-import { getUpcomingEvenementsByParoisse } from '../../../../lib/paroisses/get-upcoming-evenements'
-import { getEapForParoisse } from '../../../../lib/paroisses/get-eap-for-paroisse'
 import {
   getFeuilleMetadata,
   type FeuilleMetadata,
@@ -18,17 +15,6 @@ import { getEnv } from '../../../../lib/env'
 import { logger } from '../../../../lib/logger'
 import { HorairesSchema } from '../../../../lib/validation/horaires'
 
-import { ParishHero } from '../../../../components/paroisses/parish-hero'
-import { HorairesTable } from '../../../../components/paroisses/horaires-table'
-import { ParishStaticMap } from '../../../../components/paroisses/static-map'
-import { EapPreview } from '../../../../components/paroisses/eap-preview'
-import { DemarchesCta } from '../../../../components/paroisses/demarches-cta'
-import { FeuilleDownloadButton } from '../../../../components/paroisses/feuille-download-button'
-import { LexicalDescription } from '../../../../components/paroisses/lexical-description'
-import { AnnonceCard } from '../../../../components/feed/annonce-card'
-import { EventTeaserCard } from '../../../../components/home/event-teaser-card'
-import { NextMassCountdown } from '../../../../components/home/next-mass-countdown'
-import { SiteFooter } from '../../../../components/footer/site-footer'
 import ParishEnrichmentBanner from '../../../../components/parish-enrichment-banner/parish-enrichment-banner'
 
 export const revalidate = 1800
@@ -87,6 +73,16 @@ const DAY_MAP: Record<string, string> = {
   dimanche: 'Sunday',
 }
 
+const DAY_FR: Record<string, string> = {
+  lundi: 'Lundi',
+  mardi: 'Mardi',
+  mercredi: 'Mercredi',
+  jeudi: 'Jeudi',
+  vendredi: 'Vendredi',
+  samedi: 'Samedi',
+  dimanche: 'Dimanche',
+}
+
 function buildOpeningHours(
   horaires: unknown,
 ): { dayOfWeek: string; opens: string; closes: string }[] {
@@ -122,6 +118,42 @@ function addDuration(time: string, minutes: number): string {
   return `${String(nh).padStart(2, '0')}:${String(nm).padStart(2, '0')}`
 }
 
+/** Format "HH:MM" → "HH h MM" (canvas style), supprime "00" minutes */
+function formatHeure(hhmm: string): string {
+  const [hh, mm] = hhmm.split(':')
+  if (mm === '00') return `${String(Number(hh))} h`
+  return `${String(Number(hh))} h ${mm}`
+}
+
+/** Compute number of days difference */
+function diffJours(now: Date, target: Date): number {
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const targetMidnight = new Date(target.getFullYear(), target.getMonth(), target.getDate())
+  return Math.round((targetMidnight.getTime() - todayMidnight.getTime()) / 86_400_000)
+}
+
+/** Format next mass date: "Dim. 17 mai · 10 h 30" */
+function formatNextMassDate(isoString: string): string {
+  const dt = new Date(isoString)
+  const dayShort = dt.toLocaleDateString('fr-FR', { weekday: 'short' })
+  const day = dt.getDate()
+  const month = dt.toLocaleDateString('fr-FR', { month: 'long' })
+  const hh = dt.getHours()
+  const mm = dt.getMinutes()
+  const heureStr = mm === 0 ? `${hh} h` : `${hh} h ${String(mm).padStart(2, '0')}`
+  const dayCapital = dayShort.charAt(0).toUpperCase() + dayShort.slice(1)
+  return `${dayCapital} ${day} ${month} · ${heureStr}`
+}
+
+/** Get current week number (ISO) */
+function getWeekNumber(date: Date): number {
+  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
+  const dayNum = d.getUTCDay() || 7
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum)
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1))
+  return Math.ceil(((d.getTime() - yearStart.getTime()) / 86_400_000 + 1) / 7)
+}
+
 export default async function ParoisseSlugPage({ params }: Props) {
   const { slug } = await params
   const nonce = (await headers()).get('x-middleware-request-x-nonce') ?? undefined
@@ -136,23 +168,18 @@ export default async function ParoisseSlugPage({ params }: Props) {
   const startMs = Date.now()
   const siteUrl = getEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')
 
-  const [nextMass, recentAnnonces, upcomingEvenements, eap, feuilleMeta] = await Promise.all([
+  const [nextMass, feuilleMeta] = await Promise.all([
     getNextMass({ paroisseSlug: slug }).catch(() => null),
-    getRecentAnnoncesByParoisse({ paroisseSlug: slug, limit: 6 }),
-    getUpcomingEvenementsByParoisse({ paroisseSlug: slug, limit: 6, days: 30 }),
-    getEapForParoisse({ paroisseId: paroisse.id, limit: 3 }).catch(() => []),
     getFeuilleMetadata(slug).catch((): FeuilleMetadata => ({ weekIso: '', exists: false })),
   ])
 
-  const hasGps = paroisse.coordonneesGps?.lat != null && paroisse.coordonneesGps.lng != null
-
-  logger.debug({ slug, hasGps, durationMs: Date.now() - startMs }, 'paroisse.page_view')
+  logger.debug({ slug, durationMs: Date.now() - startMs }, 'paroisse.page_view')
 
   const openingHours = buildOpeningHours(
     paroisse.horairesActifs === 'ete' ? paroisse.horairesEte : paroisse.horairesHiver,
   )
 
-  const gps = hasGps ? paroisse.coordonneesGps : undefined
+  const gps = paroisse.coordonneesGps?.lat != null ? paroisse.coordonneesGps : undefined
 
   const churchSchema = buildChurch({
     name: `Paroisse ${paroisse.nom}`,
@@ -186,8 +213,43 @@ export default async function ParoisseSlugPage({ params }: Props) {
 
   const jsonLd = [churchSchema, breadcrumbSchema]
 
+  // Build horaires rows from parsed data
+  const rawHoraires =
+    paroisse.horairesActifs === 'ete' ? paroisse.horairesEte : paroisse.horairesHiver
+  const parsedHoraires = rawHoraires ? HorairesSchema.safeParse(rawHoraires) : null
+  const horaires = parsedHoraires?.success ? parsedHoraires.data : null
+
+  const horairesRows: [string, string][] = []
+  if (horaires) {
+    if (horaires.dimanche) {
+      horairesRows.push(['Dimanche', formatHeure(horaires.dimanche)])
+    }
+    if (horaires.samedi) {
+      horairesRows.push(['Samedi', formatHeure(horaires.samedi)])
+    }
+    for (const entry of horaires.semaine) {
+      horairesRows.push([DAY_FR[entry.jour] ?? entry.jour, formatHeure(entry.heure)])
+    }
+  }
+
+  const couleur = paroisse.couleur ?? 'var(--p-bethleem)'
+
+  // Next mass display
+  const now = new Date()
+  const weekNum = getWeekNumber(now)
+
+  let nextMassDateStr = ''
+  let nextMassMeta = ''
+  if (nextMass) {
+    nextMassDateStr = formatNextMassDate(nextMass.dateTime)
+    const dt = new Date(nextMass.dateTime)
+    const jours = diffJours(now, dt)
+    const joursStr = jours === 0 ? "aujourd'hui" : jours === 1 ? 'demain' : `dans ${jours} jours`
+    nextMassMeta = nextMass.fete ? `${joursStr} · ${nextMass.fete}` : joursStr
+  }
+
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-12">
+    <main id="main-content">
       {paroisse.statutEnrichissement !== 'complet' ? <ParishEnrichmentBanner slug={slug} /> : null}
       <script
         nonce={nonce}
@@ -197,172 +259,312 @@ export default async function ParoisseSlugPage({ params }: Props) {
         }}
       />
 
-      <div className="pt-6 md:pt-10">
-        <ParishHero
-          nom={paroisse.nom}
-          adresse={paroisse.adresse}
-          photoCouvUrl={paroisse.photoCouvUrl}
-          couleur={paroisse.couleur}
-        />
+      {/* Back button — overlay */}
+      <div
+        style={{
+          position: 'fixed',
+          top: 'calc(env(safe-area-inset-top, 0px) + 12px)',
+          left: 12,
+          zIndex: 20,
+        }}
+      >
+        <Link
+          href="/"
+          aria-label="Retour à l'accueil"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 36,
+            height: 36,
+            borderRadius: 18,
+            background: 'rgba(255,255,255,0.85)',
+            backdropFilter: 'blur(20px)',
+            WebkitBackdropFilter: 'blur(20px)',
+            border: 'none',
+            textDecoration: 'none',
+            color: 'var(--c-text)',
+          }}
+        >
+          {/* ChevLeft inline SVG */}
+          <svg
+            width={20}
+            height={20}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m15 6-6 6 6 6" />
+          </svg>
+        </Link>
       </div>
 
-      {/* Next Mass */}
-      <div className="mt-6">
-        <NextMassCountdown initial={nextMass} />
-      </div>
-
-      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* Left column: horaires + description + map */}
-        <div className="space-y-8 lg:col-span-7">
-          <HorairesTable
-            horairesEte={paroisse.horairesEte}
-            horairesHiver={paroisse.horairesHiver}
-            horairesActifs={paroisse.horairesActifs}
-            adoration={paroisse.adoration}
-            confession={paroisse.confession}
-            chapelet={paroisse.chapelet}
-          />
-
-          {/* Identity / Description */}
-          <section aria-labelledby="identite-heading">
-            <h2 id="identite-heading" className="font-display text-xl font-semibold md:text-2xl">
-              Identité
-            </h2>
-            <div className="mt-4">
-              <LexicalDescription content={paroisse.description} nom={paroisse.nom} />
-            </div>
-          </section>
-
-          {/* Map */}
-          {hasGps ? (
-            <section aria-labelledby="acces-heading">
-              <h2 id="acces-heading" className="font-display text-xl font-semibold md:text-2xl">
-                Accès
-              </h2>
-              <div className="mt-4">
-                <ParishStaticMap
-                  lat={paroisse.coordonneesGps?.lat ?? 0}
-                  lng={paroisse.coordonneesGps?.lng ?? 0}
-                  nom={paroisse.nom}
-                />
+      <div style={{ paddingBottom: 90 }}>
+        {/* Hero */}
+        <div
+          style={{
+            height: 200,
+            position: 'relative',
+            background: `linear-gradient(180deg, color-mix(in srgb, ${couleur} 30%, transparent) 0%, transparent 60%),
+            repeating-linear-gradient(45deg, ${couleur}, ${couleur} 12px, color-mix(in srgb, ${couleur} 80%, #fff) 12px, color-mix(in srgb, ${couleur} 80%, #fff) 24px)`,
+            display: 'flex',
+            alignItems: 'flex-end',
+            padding: 20,
+          }}
+        >
+          <div style={{ color: '#fff' }}>
+            <span
+              className="pill"
+              style={{
+                background: 'rgba(255,255,255,0.85)',
+                color: couleur,
+                borderColor: 'transparent',
+                fontWeight: 600,
+              }}
+            >
+              <span className="dot" style={{ background: couleur }} />
+              {paroisse.nom}
+            </span>
+            <h1
+              style={{
+                fontFamily: 'var(--ff-display)',
+                fontSize: 28,
+                fontWeight: 600,
+                lineHeight: 1.1,
+                letterSpacing: '-0.02em',
+                color: '#fff',
+                margin: '10px 0 0',
+              }}
+            >
+              Paroisse {paroisse.nom}
+            </h1>
+            {paroisse.adresse ? (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  fontSize: 12.5,
+                  marginTop: 4,
+                  opacity: 0.9,
+                }}
+              >
+                {/* MapPin inline */}
+                <svg
+                  width={12}
+                  height={12}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.6}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  style={{ flexShrink: 0, verticalAlign: -2 }}
+                >
+                  <path d="M12 21s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z" />
+                  <circle cx="12" cy="9" r="2.5" />
+                </svg>
+                {paroisse.adresse}
               </div>
-            </section>
-          ) : null}
+            ) : null}
+          </div>
         </div>
 
-        {/* Right column: équipe, feuille, annonces, événements, démarches, contact */}
-        <div className="space-y-8 lg:col-span-5">
-          <EapPreview membres={eap} paroisseSlug={slug} />
-
-          {feuilleMeta.exists ? (
-            <FeuilleDownloadButton
-              paroisseSlug={slug}
-              paroisseNom={paroisse.nom}
-              weekIso={feuilleMeta.weekIso}
-              byteSize={feuilleMeta.byteSize}
-              generatedAt={feuilleMeta.lastModified}
-            />
-          ) : null}
-
-          {/* Recent Annonces */}
-          <section aria-labelledby="annonces-heading">
-            <h2 id="annonces-heading" className="font-display text-xl font-semibold md:text-2xl">
-              Annonces récentes
-            </h2>
-            {recentAnnonces.length > 0 ? (
-              <div className="mt-4 space-y-4">
-                {recentAnnonces.map((annonce) => (
-                  <AnnonceCard key={annonce.id} annonce={annonce} showParoisse={false} />
-                ))}
-                <Link
-                  href={`/annonces?paroisse=${slug}`}
-                  className="text-primary inline-block text-sm font-medium underline-offset-2 hover:underline"
-                >
-                  Voir toutes les annonces →
-                </Link>
-              </div>
-            ) : (
-              <div className="mt-4">
-                <p className="text-muted-foreground text-sm">Aucune annonce récente.</p>
-                <Link
-                  href={`/annonces?paroisse=${slug}`}
-                  className="text-primary mt-1 inline-block text-sm font-medium underline-offset-2 hover:underline"
-                >
-                  Voir le feed d&apos;annonces →
-                </Link>
-              </div>
-            )}
-          </section>
-
-          {/* Upcoming Events */}
-          <section aria-labelledby="evenements-heading">
-            <h2 id="evenements-heading" className="font-display text-xl font-semibold md:text-2xl">
-              Événements à venir
-            </h2>
-            {upcomingEvenements.length > 0 ? (
-              <div className="mt-4 space-y-4">
-                {upcomingEvenements.map((event) => (
-                  <EventTeaserCard key={event.id} event={event} />
-                ))}
-                <Link
-                  href={`/communaute/calendrier?paroisse=${slug}`}
-                  className="text-primary inline-block text-sm font-medium underline-offset-2 hover:underline"
-                >
-                  Voir tous les événements →
-                </Link>
-              </div>
-            ) : (
-              <div className="mt-4">
-                <p className="text-muted-foreground text-sm">Aucun événement à venir.</p>
-                <Link
-                  href={`/communaute/calendrier?paroisse=${slug}`}
-                  className="text-primary mt-1 inline-block text-sm font-medium underline-offset-2 hover:underline"
-                >
-                  Voir le calendrier →
-                </Link>
-              </div>
-            )}
-          </section>
-
-          <DemarchesCta paroisseSlug={slug} />
-
-          {/* Contact */}
-          {paroisse.telephone || paroisse.email ? (
-            <section aria-labelledby="contact-heading">
-              <h2 id="contact-heading" className="font-display text-xl font-semibold md:text-2xl">
-                Contact
+        {/* Next mass card */}
+        {nextMass ? (
+          <div style={{ padding: '20px 16px 0' }}>
+            <div
+              className="card"
+              style={{
+                padding: 14,
+                background: 'linear-gradient(160deg, #FDF1E6 0%, var(--c-surface) 80%)',
+                borderColor: 'rgba(197,138,61,0.25)',
+              }}
+            >
+              <div className="micro">Prochaine messe</div>
+              <h2
+                style={{
+                  fontFamily: 'var(--ff-display)',
+                  fontSize: 22,
+                  fontWeight: 600,
+                  lineHeight: 1.1,
+                  letterSpacing: '-0.02em',
+                  color: 'var(--c-text)',
+                  margin: '4px 0 0',
+                }}
+              >
+                {nextMassDateStr}
               </h2>
-              <div className="bg-card border-border mt-4 space-y-2 rounded-xl border p-4 text-sm">
+              {nextMassMeta ? (
+                <div style={{ marginTop: 8, fontSize: 12.5, color: 'var(--c-text-muted)' }}>
+                  {nextMassMeta}
+                </div>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+
+        {/* Horaires des messes */}
+        {horairesRows.length > 0 ? (
+          <>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'baseline',
+                justifyContent: 'space-between',
+                padding: '20px 16px 8px',
+              }}
+            >
+              <div className="micro" style={{ color: 'var(--c-text-muted)' }}>
+                Horaires des messes
+              </div>
+            </div>
+            <div style={{ padding: '0 16px' }}>
+              <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+                {horairesRows.map(([jour, heure], i) => (
+                  <div
+                    key={jour}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      padding: '12px 14px',
+                      borderBottom:
+                        i < horairesRows.length - 1 ? '0.5px solid var(--c-divider)' : 'none',
+                      fontSize: 13.5,
+                    }}
+                  >
+                    <span>{jour}</span>
+                    <span style={{ fontFamily: 'var(--ff-mono)', fontWeight: 500 }}>{heure}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </>
+        ) : null}
+
+        {/* Contact */}
+        {(paroisse.telephone ?? paroisse.email) ? (
+          <>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'baseline',
+                justifyContent: 'space-between',
+                padding: '20px 16px 8px',
+              }}
+            >
+              <div className="micro" style={{ color: 'var(--c-text-muted)' }}>
+                Contact
+              </div>
+            </div>
+            <div style={{ padding: '0 16px 24px' }}>
+              <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
                 {paroisse.telephone ? (
-                  <p>
-                    <span className="text-muted-foreground">Téléphone : </span>
-                    <a
-                      href={`tel:${paroisse.telephone}`}
-                      className="text-primary font-medium underline-offset-2 hover:underline"
+                  <a
+                    href={`tel:${paroisse.telephone}`}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      padding: '14px',
+                      borderBottom: paroisse.email ? '0.5px solid var(--c-divider)' : 'none',
+                      textDecoration: 'none',
+                      color: 'inherit',
+                    }}
+                  >
+                    {/* phone icon */}
+                    <svg
+                      width={18}
+                      height={18}
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="var(--c-secondary)"
+                      strokeWidth={1.6}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      style={{ flexShrink: 0 }}
                     >
-                      {paroisse.telephone}
-                    </a>
-                  </p>
+                      <path d="M21 17v3a2 2 0 0 1-2.2 2 19 19 0 0 1-8.3-3 19 19 0 0 1-6-6A19 19 0 0 1 1.5 4.8 2 2 0 0 1 3.5 2.5h3a2 2 0 0 1 2 1.7 13 13 0 0 0 .7 2.8 2 2 0 0 1-.5 2.1L7.4 10.4a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7A2 2 0 0 1 21 17z" />
+                    </svg>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: 11, color: 'var(--c-text-muted)' }}>Téléphone</div>
+                      <div style={{ fontFamily: 'var(--ff-mono)', fontSize: 14, fontWeight: 500 }}>
+                        {paroisse.telephone}
+                      </div>
+                    </div>
+                  </a>
                 ) : null}
                 {paroisse.email ? (
-                  <p>
-                    <span className="text-muted-foreground">Email : </span>
-                    <a
-                      href={`mailto:${paroisse.email}`}
-                      className="text-primary font-medium underline-offset-2 hover:underline"
+                  <a
+                    href={`mailto:${paroisse.email}`}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      padding: '14px',
+                      textDecoration: 'none',
+                      color: 'inherit',
+                    }}
+                  >
+                    {/* mail icon */}
+                    <svg
+                      width={18}
+                      height={18}
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="var(--c-secondary)"
+                      strokeWidth={1.6}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      style={{ flexShrink: 0 }}
                     >
-                      {paroisse.email}
-                    </a>
-                  </p>
+                      <rect x="3" y="5" width="18" height="14" rx="2" />
+                      <path d="m3 7 9 6 9-6" />
+                    </svg>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: 11, color: 'var(--c-text-muted)' }}>Email</div>
+                      <div style={{ fontSize: 13.5 }}>{paroisse.email}</div>
+                    </div>
+                  </a>
                 ) : null}
               </div>
-            </section>
-          ) : null}
-        </div>
-      </div>
 
-      <div className="mt-12">
-        <SiteFooter />
+              {/* Feuille paroissiale download */}
+              {feuilleMeta.exists ? (
+                <a
+                  href={`/api/feuille-paroissiale/${slug}`}
+                  download
+                  className="btn btn-secondary btn-block"
+                  style={{ marginTop: 12 }}
+                  aria-label={`Télécharger la feuille paroissiale de la semaine ${weekNum}`}
+                >
+                  {/* download icon */}
+                  <svg
+                    width={16}
+                    height={16}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1.6}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 4v12m0 0 4-4m-4 4-4-4M4 20h16" />
+                  </svg>{' '}
+                  Feuille paroissiale · semaine {weekNum}
+                </a>
+              ) : null}
+            </div>
+          </>
+        ) : null}
       </div>
     </main>
   )

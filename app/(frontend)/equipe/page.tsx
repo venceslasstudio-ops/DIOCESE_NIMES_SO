@@ -1,9 +1,8 @@
 import type { Metadata } from 'next'
-import { Suspense } from 'react'
+import Link from 'next/link'
 import { headers } from 'next/headers'
 
 import { getAllTeamMembers } from '@/lib/equipe/get-all-team-members'
-import { groupByParoisse } from '@/lib/equipe/group-by-paroisse'
 import { getAllParoisses } from '@/lib/payload/getParoisses'
 import { getBranding } from '@/lib/payload/getBranding'
 import { buildPageMetadata } from '@/lib/seo/build-page-metadata'
@@ -11,10 +10,10 @@ import { buildBreadcrumb } from '@/lib/seo/schema'
 import { stringifyJsonLd } from '@/lib/seo/stringify-json-ld'
 import { getEnv } from '@/lib/env'
 import { logger } from '@/lib/logger'
+import { getParoisseColor } from '@/lib/equipe/paroisse-color'
 
-import { EquipeFilterBar } from '@/components/equipe/equipe-filter-bar'
-import { EquipeGridClient } from '@/components/equipe/equipe-grid-client'
-import { EquipeGroupSection } from '@/components/equipe/equipe-group-section'
+import { AppBar, SectionHead, Avatar, I } from '@/components/design-system/primitives'
+import type { TeamMember } from '@/lib/equipe/get-all-team-members'
 
 export const revalidate = 1800
 
@@ -30,9 +29,16 @@ export async function generateMetadata(): Promise<Metadata> {
   })
 }
 
-interface Props {
-  searchParams: Promise<Record<string, string | string[] | undefined>>
-}
+const CATEGORIES = [
+  { label: 'Toutes', value: 'tous' },
+  { label: 'Prêtres', value: 'pretre' },
+  { label: 'Diacres', value: 'diacre' },
+  { label: 'Religieux', value: 'religieux' },
+  { label: 'EAP', value: 'eap' },
+  { label: 'Laïcs', value: 'laic' },
+] as const
+
+type CategorieValue = (typeof CATEGORIES)[number]['value']
 
 const VALID_CATEGORIES = new Set<string>(['tous', 'pretre', 'diacre', 'religieux', 'eap', 'laic'])
 
@@ -41,43 +47,147 @@ function normalizeParam(value: string | string[] | undefined): string {
   return value.toLowerCase().trim()
 }
 
+interface Props {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}
+
+// ─── PersonCard ─────────────────────────────────────────────────────────────
+
+interface PersonCardProps {
+  member: TeamMember
+  taille?: 'm' | 'l'
+}
+
+function PersonCard({ member, taille = 'm' }: PersonCardProps) {
+  const paroisse = member.paroissesAffichagePublic?.[0] ?? member.paroisse ?? null
+  const color = getParoisseColor(paroisse?.slug)
+  const avatarSize = taille === 'l' ? 64 : 56
+
+  return (
+    <Link
+      href={`/equipe/${member.slug ?? ''}`}
+      aria-label={`Voir le profil de ${member.nom}${member.jobTitle ? `, ${member.jobTitle}` : ''}`}
+      style={{
+        padding: 12,
+        borderRadius: 'var(--r-3)',
+        background: 'var(--c-surface)',
+        border: '1px solid var(--c-border)',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 8,
+        textAlign: 'center',
+        textDecoration: 'none',
+        color: 'inherit',
+      }}
+    >
+      <Avatar
+        name={member.nom}
+        size={avatarSize}
+        color={color}
+        src={member.photoUrl ?? undefined}
+      />
+      <div>
+        <div
+          style={{
+            fontFamily: 'var(--ff-display)',
+            fontSize: 14,
+            fontWeight: 500,
+            lineHeight: 1.2,
+          }}
+        >
+          {member.nom}
+        </div>
+        {member.jobTitle ? (
+          <div style={{ fontSize: 11, color: 'var(--c-text-muted)', marginTop: 3 }}>
+            {member.jobTitle}
+          </div>
+        ) : null}
+        {paroisse ? (
+          <div
+            style={{
+              fontSize: 10,
+              color,
+              marginTop: 4,
+              fontWeight: 600,
+              textTransform: 'uppercase',
+              letterSpacing: '0.06em',
+            }}
+          >
+            {paroisse.nom}
+          </div>
+        ) : null}
+      </div>
+    </Link>
+  )
+}
+
+// ─── DeanCard ────────────────────────────────────────────────────────────────
+
+function DeanCard({ member }: { member: TeamMember }) {
+  const paroisses =
+    member.paroissesAffichagePublic && member.paroissesAffichagePublic.length > 0
+      ? member.paroissesAffichagePublic
+      : member.paroisse
+        ? [member.paroisse]
+        : []
+
+  return (
+    <Link
+      href={`/equipe/${member.slug ?? ''}`}
+      aria-label={`Voir le profil de ${member.nom}`}
+      style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
+    >
+      <div className="card" style={{ padding: 16, display: 'flex', gap: 14, alignItems: 'center' }}>
+        <Avatar
+          name={member.nom}
+          size={72}
+          color="var(--c-secondary)"
+          src={member.photoUrl ?? undefined}
+        />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontFamily: 'var(--ff-display)', fontSize: 18, fontWeight: 500 }}>
+            {member.nom}
+          </div>
+          <div style={{ fontSize: 12.5, color: 'var(--c-text-muted)', marginTop: 2 }}>
+            {member.jobTitle ?? 'Curé de l’ensemble pastoral'}
+          </div>
+          {paroisses.length > 0 ? (
+            <div
+              style={{ display: 'flex', gap: 4, marginTop: 8, flexWrap: 'wrap' }}
+              aria-label="Paroisses"
+            >
+              {paroisses.map((p) => (
+                <span key={p.id} className="pill" style={{ fontSize: 9.5, padding: '2px 6px' }}>
+                  {p.nom}
+                </span>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </Link>
+  )
+}
+
+// ─── Page ────────────────────────────────────────────────────────────────────
+
 export default async function EquipePage({ searchParams }: Props) {
   const params = await searchParams
   const nonce = (await headers()).get('x-middleware-request-x-nonce') ?? undefined
   const startMs = Date.now()
 
-  const rawParoisse = normalizeParam(params.paroisse)
   const rawCategorie = normalizeParam(params.categorie)
-
-  const activeParoisse = rawParoisse || 'toutes'
-  const activeCategorie = VALID_CATEGORIES.has(rawCategorie) ? rawCategorie : 'tous'
+  const activeCategorie: CategorieValue = (
+    VALID_CATEGORIES.has(rawCategorie) ? rawCategorie : 'tous'
+  ) as CategorieValue
 
   const [members, paroisses] = await Promise.all([getAllTeamMembers(), getAllParoisses()])
 
-  const validParoisseSlugs = new Set(paroisses.map((p) => p.slug))
-  const safeParoisse = validParoisseSlugs.has(activeParoisse) ? activeParoisse : 'toutes'
-
-  const isDefaultView = safeParoisse === 'toutes' && activeCategorie === 'tous'
-
-  let filteredMembers = members
-
-  if (safeParoisse !== 'toutes') {
-    filteredMembers = filteredMembers.filter((m) => {
-      if (m.paroisse?.slug === safeParoisse) return true
-      if (m.paroissesAffichagePublic?.some((p) => p.slug === safeParoisse)) return true
-      return false
-    })
-  }
-
-  if (activeCategorie !== 'tous') {
-    filteredMembers = filteredMembers.filter((m) => m.categoriePastorale === activeCategorie)
-  }
-
   logger.debug(
     {
-      filterParoisse: safeParoisse,
       filterCategorie: activeCategorie,
-      count: filteredMembers.length,
+      count: members.length,
       durationMs: Date.now() - startMs,
     },
     'equipe.list_view',
@@ -93,7 +203,7 @@ export default async function EquipePage({ searchParams }: Props) {
   const itemListSchema: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    itemListElement: filteredMembers.map((m, index) => ({
+    itemListElement: members.map((m, index) => ({
       '@type': 'ListItem',
       position: index + 1,
       item: {
@@ -108,66 +218,245 @@ export default async function EquipePage({ searchParams }: Props) {
 
   const jsonLd = [itemListSchema, breadcrumbSchema]
 
+  // Regroupement par catégorie pour l'affichage par défaut
+  const filteredMembers =
+    activeCategorie === 'tous'
+      ? members
+      : members.filter((m) => m.categoriePastorale === activeCategorie)
+
+  // Curé doyen : prêtre avec ordreAffichage le plus bas ou tag "doyen"
+  const pretres = filteredMembers.filter((m) => m.categoriePastorale === 'pretre')
+  const diacres = filteredMembers.filter((m) => m.categoriePastorale === 'diacre')
+  const religieux = filteredMembers.filter((m) => m.categoriePastorale === 'religieux')
+  const eap = filteredMembers.filter((m) => m.categoriePastorale === 'eap')
+  const laics = filteredMembers.filter((m) => m.categoriePastorale === 'laic')
+
+  // Premier prêtre = curé doyen (trié par ordreAffichage)
+  const [deanMember, ...otherPretres] = pretres
+
+  // En vue "tous" on montre la structure canonique ; sinon vue filtrée plate
+  const isDefaultView = activeCategorie === 'tous'
+
   return (
-    <div className="mx-auto max-w-6xl px-4">
+    <div>
       <script
         nonce={nonce}
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }}
       />
 
-      <div className="py-8 md:py-12">
-        <h1 className="text-center text-3xl font-semibold tracking-tight text-[var(--color-text-primary)] md:text-4xl">
-          Notre équipe
-        </h1>
-        <p className="mt-2 text-center text-base text-[var(--color-text-primary)]/70">
-          Au service des 5 paroisses du pôle Nîmes Sud-Ouest.
-        </p>
+      {/* AppBar */}
+      <AppBar
+        title="L'équipe"
+        subtitle="Ensemble pastoral"
+        back={false}
+        action={<I.filter size={20} aria-label="Filtrer" />}
+      />
+
+      {/* Category chips */}
+      <div style={{ padding: '8px 16px 0' }}>
+        <nav
+          aria-label="Catégories de l'équipe"
+          style={{ display: 'flex', gap: 6, overflowX: 'auto', scrollbarWidth: 'none' }}
+        >
+          {CATEGORIES.map((cat) => {
+            const isActive = activeCategorie === cat.value
+            return (
+              <Link
+                key={cat.value}
+                href={cat.value === 'tous' ? '/equipe' : `/equipe?categorie=${cat.value}`}
+                className="pill"
+                style={
+                  isActive
+                    ? {
+                        background: 'var(--c-secondary)',
+                        color: 'var(--c-neutral-50)',
+                        borderColor: 'var(--c-secondary)',
+                        textDecoration: 'none',
+                        whiteSpace: 'nowrap',
+                        flexShrink: 0,
+                      }
+                    : {
+                        textDecoration: 'none',
+                        whiteSpace: 'nowrap',
+                        flexShrink: 0,
+                      }
+                }
+                aria-current={isActive ? 'page' : undefined}
+              >
+                {cat.label}
+              </Link>
+            )
+          })}
+        </nav>
       </div>
 
-      <Suspense fallback={<div className="h-14" aria-hidden="true" />}>
-        <EquipeFilterBar activeParoisse={safeParoisse} activeCategorie={activeCategorie} />
-      </Suspense>
-
-      <div className="pt-6 pb-12">
-        <p className="sr-only" aria-live="polite">
-          {filteredMembers.length} personne{filteredMembers.length > 1 ? 's' : ''} affichée
-          {filteredMembers.length > 1 ? 's' : ''}
-        </p>
-
+      {/* Content */}
+      <div style={{ paddingBottom: 90 }}>
         {isDefaultView ? (
-          <DefaultView members={filteredMembers} paroisses={paroisses} />
+          <>
+            {/* Curé doyen */}
+            {deanMember ? (
+              <>
+                <SectionHead>Curé doyen</SectionHead>
+                <div style={{ padding: '0 16px' }}>
+                  <DeanCard member={deanMember} />
+                </div>
+              </>
+            ) : null}
+
+            {/* Prêtres */}
+            {otherPretres.length > 0 ? (
+              <>
+                <SectionHead>Prêtres</SectionHead>
+                <div
+                  style={{
+                    padding: '0 16px',
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr',
+                    gap: 10,
+                  }}
+                >
+                  {otherPretres.map((m) => (
+                    <PersonCard key={m.id} member={m} taille="l" />
+                  ))}
+                </div>
+              </>
+            ) : null}
+
+            {/* Diacres */}
+            {diacres.length > 0 ? (
+              <>
+                <SectionHead>Diacres</SectionHead>
+                <div
+                  style={{
+                    padding: '0 16px',
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr',
+                    gap: 10,
+                  }}
+                >
+                  {diacres.map((m) => (
+                    <PersonCard key={m.id} member={m} />
+                  ))}
+                </div>
+              </>
+            ) : null}
+
+            {/* Religieux */}
+            {religieux.length > 0 ? (
+              <>
+                <SectionHead>Religieux</SectionHead>
+                <div
+                  style={{
+                    padding: '0 16px',
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr',
+                    gap: 10,
+                  }}
+                >
+                  {religieux.map((m) => (
+                    <PersonCard key={m.id} member={m} />
+                  ))}
+                </div>
+              </>
+            ) : null}
+
+            {/* EAP */}
+            {eap.length > 0 ? (
+              <>
+                <SectionHead>{"EAP — Équipe d'Animation Pastorale"}</SectionHead>
+                <div
+                  style={{
+                    padding: '0 16px 24px',
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr 1fr',
+                    gap: 10,
+                  }}
+                >
+                  {eap.map((m) => (
+                    <PersonCard key={m.id} member={m} />
+                  ))}
+                </div>
+              </>
+            ) : null}
+
+            {/* Laïcs */}
+            {laics.length > 0 ? (
+              <>
+                <SectionHead>Laïcs engagés</SectionHead>
+                <div
+                  style={{
+                    padding: '0 16px 24px',
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr 1fr',
+                    gap: 10,
+                  }}
+                >
+                  {laics.map((m) => (
+                    <PersonCard key={m.id} member={m} />
+                  ))}
+                </div>
+              </>
+            ) : null}
+
+            {pretres.length === 0 && eap.length === 0 && laics.length === 0 ? (
+              <p
+                style={{
+                  textAlign: 'center',
+                  padding: '40px 16px',
+                  fontSize: 13.5,
+                  color: 'var(--c-text-muted)',
+                }}
+              >
+                {"Aucun membre de l'équipe disponible pour le moment."}
+              </p>
+            ) : null}
+          </>
         ) : (
-          <EquipeGridClient members={filteredMembers} />
+          <>
+            {/* Vue filtrée par catégorie */}
+            {filteredMembers.length > 0 ? (
+              <>
+                <SectionHead>
+                  {CATEGORIES.find((c) => c.value === activeCategorie)?.label}
+                </SectionHead>
+                <div
+                  style={{
+                    padding: '0 16px 24px',
+                    display: 'grid',
+                    gridTemplateColumns:
+                      activeCategorie === 'eap' || activeCategorie === 'laic'
+                        ? '1fr 1fr 1fr'
+                        : '1fr 1fr',
+                    gap: 10,
+                  }}
+                >
+                  {filteredMembers.map((m) => (
+                    <PersonCard key={m.id} member={m} />
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p
+                style={{
+                  textAlign: 'center',
+                  padding: '40px 16px',
+                  fontSize: 13.5,
+                  color: 'var(--c-text-muted)',
+                }}
+              >
+                Aucun membre dans cette catégorie.
+              </p>
+            )}
+          </>
         )}
       </div>
-    </div>
-  )
-}
 
-function DefaultView({
-  members,
-  paroisses,
-}: {
-  members: Awaited<ReturnType<typeof getAllTeamMembers>>
-  paroisses: Awaited<ReturnType<typeof getAllParoisses>>
-}) {
-  const paroisseOrder = paroisses.map((p) => p.slug)
-  const { groups, transverse, order } = groupByParoisse(members, paroisseOrder)
-
-  return (
-    <div>
-      {order.map((slug) => {
-        const paroisse = paroisses.find((p) => p.slug === slug)
-        const groupMembers = groups[slug]
-        if (!groupMembers || groupMembers.length === 0) return null
-        return (
-          <EquipeGroupSection key={slug} title={paroisse?.nom ?? slug} members={groupMembers} />
-        )
-      })}
-      {transverse.length > 0 ? (
-        <EquipeGroupSection title="Au service de l'ensemble pastoral" members={transverse} />
-      ) : null}
+      {/* Hidden for SEO — list of all paroisses for context */}
+      <div className="sr-only" aria-hidden="true">
+        {paroisses.map((p) => p.nom).join(', ')}
+      </div>
     </div>
   )
 }

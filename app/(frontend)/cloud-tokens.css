@@ -178,6 +178,22 @@
   width: 100%;
 }
 
+.btn-urgent {
+  background: var(--c-urgent);
+  color: #fff;
+}
+
+/* Route-level navbar suppression — apply .route-urgent on <body> via client effect
+   to hide the global liquid-glass navbar on urgent/focus screens. */
+.route-urgent #main-nav {
+  display: none !important;
+}
+
+/* Remove bottom padding reserved for the navbar on urgent routes */
+.route-urgent #main-content {
+  padding-bottom: env(safe-area-inset-bottom, 0) !important;
+}
+
 /* Dark variant — applied alongside the existing globals.css dark theme.
    Only touches Cloud tokens (--c-*), so it does not interfere with shadcn
    tokens (--color-*, --background, etc.) defined in globals.css. */

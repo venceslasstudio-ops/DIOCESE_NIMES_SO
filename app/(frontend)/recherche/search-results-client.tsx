@@ -5,8 +5,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SearchHit } from '@/lib/search/provider'
 import type { SearchFiltersState } from '@/hooks/use-search-filters'
 import { useSearchFilters } from '@/hooks/use-search-filters'
-import { SearchFilters } from '@/components/search/search-filters'
-import { SearchResultCard } from '@/components/search/search-result-card'
 
 interface ApiResponse {
   hits: SearchHit[]
@@ -25,6 +23,51 @@ const PERIOD_TO_SINCE: Record<string, number> = {
 
 const PAGE_SIZE = 20
 
+const INDEX_LABELS: Record<string, string> = {
+  annonces: 'Annonce',
+  homelies: 'Homélie',
+  evenements: 'Événement',
+  groupes: 'Groupe',
+  demarches: 'Démarche',
+}
+
+const INDEX_COLORS: Record<string, string> = {
+  annonces: 'var(--p-nde)',
+  homelies: 'var(--p-bethleem)',
+  evenements: 'var(--p-caissargues)',
+  groupes: 'var(--p-stpierre)',
+  demarches: 'var(--c-bleu)',
+}
+
+/** Split query by spaces, highlight each token in title */
+function highlightTitle(title: string, query: string): React.ReactNode {
+  if (!query.trim()) return title
+  const tokens = query.trim().split(/\s+/).filter(Boolean)
+  if (tokens.length === 0) return title
+
+  // Build a regex alternation for all tokens, case-insensitive
+  const escaped = tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  const re = new RegExp(`(${escaped.join('|')})`, 'gi')
+
+  const parts = title.split(re)
+  return (
+    <>
+      {parts.map((part, i) =>
+        re.test(part) ? (
+          <em
+            key={i}
+            style={{ background: 'var(--c-or-soft)', padding: '0 3px', fontStyle: 'normal' }}
+          >
+            {part}
+          </em>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  )
+}
+
 function buildSearchUrl(filters: SearchFiltersState, offset: number): string {
   const params = new URLSearchParams()
   if (filters.q) params.set('q', filters.q)
@@ -38,7 +81,7 @@ function buildSearchUrl(filters: SearchFiltersState, offset: number): string {
 }
 
 export function SearchResultsClient() {
-  const { filters, setFilters } = useSearchFilters()
+  const { filters, setFilters: _setFilters } = useSearchFilters()
   const [hits, setHits] = useState<SearchHit[]>([])
   const [totalHits, setTotalHits] = useState(0)
   const [loading, setLoading] = useState(false)
@@ -101,80 +144,137 @@ export function SearchResultsClient() {
     void fetchResults(filters, nextOffset, true)
   }, [filters, offset, fetchResults])
 
-  const handleFiltersChange = useCallback(
-    (next: SearchFiltersState) => {
-      setFilters({ ...next, q: filters.q })
-    },
-    [filters.q, setFilters],
-  )
-
   const hasMore = hits.length < totalHits
+  const q = filters.q ?? ''
 
   return (
-    <div className="flex gap-8">
-      <div className="hidden w-56 flex-shrink-0 md:block">
-        <SearchFilters
-          paroisse={filters.paroisse}
-          type={filters.type}
-          period={filters.period}
-          sort={filters.sort}
-          onChange={handleFiltersChange}
-        />
-      </div>
+    <section aria-label="Résultats de recherche">
+      {degraded ? (
+        <div
+          style={{
+            marginBottom: 12,
+            padding: '8px 12px',
+            borderRadius: 'var(--r-2)',
+            border: '1px solid rgba(197,138,61,0.3)',
+            background: 'var(--c-or-soft)',
+            fontSize: 12.5,
+            color: 'var(--c-text-secondary)',
+          }}
+        >
+          Recherche en mode dégradé — les résultats peuvent être moins précis.
+        </div>
+      ) : null}
 
-      <section aria-label="Résultats de recherche" className="min-w-0 flex-1">
-        {degraded ? (
-          <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-300">
-            Recherche en mode dégradé — les résultats peuvent être moins précis.
-          </div>
-        ) : null}
+      {/* Result count */}
+      {!loading && totalHits > 0 && q ? (
+        <div style={{ fontSize: 12, color: 'var(--c-text-muted)', marginBottom: 8 }}>
+          {totalHits} résultat{totalHits > 1 ? 's' : ''} pour{' '}
+          <strong style={{ color: 'var(--c-text)' }}>{q}</strong>
+        </div>
+      ) : null}
 
-        <div className="mb-4 md:hidden">
-          <SearchFilters
-            paroisse={filters.paroisse}
-            type={filters.type}
-            period={filters.period}
-            sort={filters.sort}
-            onChange={handleFiltersChange}
+      {error ? (
+        <p
+          role="alert"
+          style={{ color: 'var(--c-urgent)', textAlign: 'center', padding: '32px 0', fontSize: 13 }}
+        >
+          {error}
+        </p>
+      ) : !loading && hits.length === 0 && q ? (
+        <p
+          style={{
+            color: 'var(--c-text-muted)',
+            textAlign: 'center',
+            padding: '32px 0',
+            fontSize: 13,
+          }}
+        >
+          Aucun résultat pour «&nbsp;{q}&nbsp;». Essayez sans accent ou avec un mot plus court.
+        </p>
+      ) : (
+        <div>
+          {hits.map((hit) => {
+            const label = INDEX_LABELS[hit.indexName] ?? hit.indexName
+            const col = INDEX_COLORS[hit.indexName] ?? 'var(--c-secondary)'
+            const date = new Date(hit.publishedAt * 1000).toLocaleDateString('fr-FR', {
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            })
+            const meta = [hit.paroisseSlug, date].filter(Boolean).join(' · ')
+
+            return (
+              <a
+                key={`${hit.indexName}-${hit.id}`}
+                href={hit.url}
+                style={{
+                  display: 'block',
+                  padding: '14px 0',
+                  borderBottom: '0.5px solid var(--c-divider)',
+                  textDecoration: 'none',
+                  color: 'inherit',
+                }}
+                aria-label={`${label} : ${hit.title}`}
+              >
+                {/* Badge type */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                  <span
+                    className="badge"
+                    style={{
+                      background: `color-mix(in srgb, ${col} 14%, transparent)`,
+                      color: col,
+                    }}
+                  >
+                    {label}
+                  </span>
+                </div>
+                {/* Title with highlight */}
+                <div style={{ fontSize: 14.5, fontWeight: 500, lineHeight: 1.35 }}>
+                  {highlightTitle(hit.title, q)}
+                </div>
+                {/* Meta */}
+                {meta ? (
+                  <div style={{ fontSize: 11.5, color: 'var(--c-text-muted)', marginTop: 5 }}>
+                    {meta}
+                  </div>
+                ) : null}
+              </a>
+            )
+          })}
+        </div>
+      )}
+
+      {loading ? (
+        <div
+          aria-busy="true"
+          style={{ display: 'flex', justifyContent: 'center', padding: '32px 0' }}
+        >
+          <span className="sr-only">Chargement…</span>
+          <div
+            style={{
+              width: 24,
+              height: 24,
+              borderRadius: '50%',
+              border: '2px solid var(--c-secondary)',
+              borderTopColor: 'transparent',
+              animation: 'spin 0.8s linear infinite',
+            }}
           />
         </div>
+      ) : null}
 
-        {error ? (
-          <p role="alert" className="text-destructive py-8 text-center text-sm">
-            {error}
-          </p>
-        ) : !loading && hits.length === 0 && filters.q ? (
-          <p className="text-muted-foreground py-8 text-center text-sm">
-            Aucun résultat pour «&nbsp;{filters.q}&nbsp;». Essayez sans accent ou avec un mot plus
-            court.
-          </p>
-        ) : (
-          <div className="flex flex-col gap-3">
-            {hits.map((hit) => (
-              <SearchResultCard key={`${hit.indexName}-${hit.id}`} hit={hit} />
-            ))}
-          </div>
-        )}
-
-        {loading ? (
-          <div aria-busy="true" className="flex justify-center py-8">
-            <span className="sr-only">Chargement...</span>
-            <div className="border-primary h-6 w-6 animate-spin rounded-full border-2 border-t-transparent" />
-          </div>
-        ) : null}
-
-        {!loading && hasMore ? (
-          <div className="mt-6 flex justify-center">
-            <button
-              type="button"
-              onClick={handleLoadMore}
-              className="border-border hover:bg-muted/60 rounded-full border px-6 py-2 text-sm transition-colors"
-            >
-              Charger plus de résultats
-            </button>
-          </div>
-        ) : null}
-      </section>
-    </div>
+      {!loading && hasMore ? (
+        <div style={{ display: 'flex', justifyContent: 'center', marginTop: 16 }}>
+          <button
+            type="button"
+            onClick={handleLoadMore}
+            className="btn btn-secondary"
+            style={{ padding: '8px 24px', minHeight: 0, fontSize: 13 }}
+          >
+            Charger plus de résultats
+          </button>
+        </div>
+      ) : null}
+    </section>
   )
 }

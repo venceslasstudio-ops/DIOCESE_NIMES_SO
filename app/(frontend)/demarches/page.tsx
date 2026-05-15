@@ -1,19 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
-import { SiteFooter } from '../../../components/footer/site-footer'
 import { HubPlausibleTracker } from '../../../components/demarches/hub-plausible-tracker'
-import { NotSureBlock } from '../../../components/demarches/not-sure-block'
-import { OrientationQuickPicker } from '../../../components/demarches/orientation-quick-picker'
 import { TrackedDemarcheCard } from '../../../components/demarches/tracked-demarche-card'
-import { TrackedFaqAccordion } from '../../../components/demarches/tracked-faq-accordion'
 import { JsonLd } from '../../../components/seo/json-ld'
 
 import { DEMARCHES } from '../../../lib/demarches/catalog'
-import {
-  getContactForDemarche,
-  getDemarcheForParoisse,
-} from '../../../lib/demarches/get-contact-for-paroisse'
+import { getDemarcheForParoisse } from '../../../lib/demarches/get-contact-for-paroisse'
 import type { Demarche } from '../../../lib/demarches/schema'
 import { getEnv } from '../../../lib/env'
 import { logger } from '../../../lib/logger'
@@ -21,7 +14,6 @@ import { getAllParoisses } from '../../../lib/payload/getParoisses'
 import { getSetting } from '../../../lib/payload/getSettings'
 import { buildPageMetadata } from '../../../lib/seo/build-page-metadata'
 import { buildBreadcrumb, buildFaqPage } from '../../../lib/seo/schema'
-import { getVeilleObsequesContact } from '../../../lib/veille-obseques/get-contact'
 
 export const revalidate = 86400
 
@@ -33,74 +25,61 @@ const PAROISSE_SLUGS = new Set([
   'saint-cesaire',
 ])
 
-const HUB_FAQ: { question: string; reponse: string }[] = [
+// Couleur par slug de démarche — calqué sur le canvas (screens-5.tsx)
+const DEMARCHE_COLORS: Record<string, { bg: string; fg: string }> = {
+  bapteme: { bg: 'var(--c-bleu-soft)', fg: 'var(--c-bleu)' },
+  'premiere-communion': { bg: 'var(--c-or-soft)', fg: 'var(--c-or)' },
+  'profession-de-foi': { bg: 'var(--c-rouge-soft)', fg: 'var(--c-rouge)' },
+  confirmation: { bg: 'var(--c-rouge-soft)', fg: 'var(--c-rouge)' },
+  mariage: { bg: 'var(--c-rose-soft)', fg: 'var(--c-rouge)' },
+  confession: { bg: 'var(--c-violet-soft)', fg: 'var(--c-violet)' },
+  'premiere-fois': { bg: '#E8F1E5', fg: 'var(--c-secondary)' },
+  obseques: { bg: 'var(--c-rouge-soft)', fg: 'var(--c-urgent)' },
+}
+
+const DEFAULT_COLOR = { bg: 'var(--c-neutral-100)', fg: 'var(--c-secondary)' }
+
+// Sections selon le canvas
+const SECTIONS = [
   {
-    question: 'Faut-il être baptisé pour entrer dans une église&nbsp;?',
+    id: 'sacrements',
+    label: 'Sacrements',
+    slugs: ['bapteme', 'premiere-communion', 'confirmation', 'mariage', 'confession'],
+  },
+  {
+    id: 'accueil',
+    label: 'Accueil',
+    slugs: ['premiere-fois'],
+  },
+  {
+    id: 'situations',
+    label: 'Situations particulières',
+    slugs: ['obseques'],
+  },
+] as const
+
+const HUB_FAQ = [
+  {
+    question: 'Faut-il être baptisé pour entrer dans une église ?',
     reponse:
       'Non. Les églises sont ouvertes à tous, sans condition. Tu peux y entrer librement, par curiosité, pour te poser, ou simplement pour découvrir.',
   },
   {
-    question: 'Combien coûte un sacrement&nbsp;?',
+    question: 'Combien coûte un sacrement ?',
     reponse:
       "Rien de fixé. L'Église ne tarife pas les sacrements. Une offrande libre, à la mesure de tes moyens, est proposée pour participer aux frais.",
   },
   {
-    question:
-      "Suis-je obligé·e d'habiter dans la paroisse pour faire baptiser mon enfant ici&nbsp;?",
+    question: "Suis-je obligé·e d'habiter dans la paroisse pour faire baptiser mon enfant ici ?",
     reponse:
       'Non. Une préférence est donnée à la paroisse de résidence, mais une autre paroisse peut accueillir ta demande, avec un simple accord entre paroisses.',
   },
   {
-    question: "Que faire si je n'ai pas tous les papiers requis&nbsp;?",
+    question: "Que faire si je n'ai pas tous les papiers requis ?",
     reponse:
       "Contacte-nous avant tout. Nous t'aiderons à reconstituer ce qui peut l'être, et nous t'expliquerons ce qui est vraiment indispensable.",
   },
-  {
-    question:
-      "Mes enfants ne sont pas baptisés, mais je veux qu'ils participent à la catéchèse — c'est possible&nbsp;?",
-    reponse:
-      'Oui, totalement. La catéchèse est ouverte à tous les enfants, baptisés ou non. Beaucoup découvrent la foi par ce chemin, et choisissent ensuite librement.',
-  },
-  {
-    question:
-      'Je suis remarié·e civilement, en union libre, ou divorcé·e — puis-je communier&nbsp;?',
-    reponse:
-      "C'est une question délicate et personnelle. N'hésite pas à en parler simplement avec un prêtre — il y a presque toujours un chemin possible.",
-  },
-  {
-    question: "Je suis hospitalisé·e — comment recevoir un sacrement à l'hôpital&nbsp;?",
-    reponse:
-      "Contacte l'aumônerie de ton hôpital ou ta paroisse. Un prêtre peut se déplacer à ta chambre pour la confession, la communion ou l'onction des malades.",
-  },
-  {
-    question: 'Je veux devenir catholique adulte, par où commencer&nbsp;?',
-    reponse:
-      "C'est le catéchuménat : un cheminement libre, sans engagement initial, accompagné par des paroissiens. Contacte la paroisse, on te présentera la démarche.",
-  },
 ]
-
-// Mapping démarche -> groupe orientation (utilisé pour le picker + sections)
-const GROUP_TITLES = {
-  enfant: 'Pour mon enfant',
-  deuil: "Quand l'épreuve frappe",
-  'sacrement-perso': 'Pour moi (sacrement)',
-  curieux: 'Je découvre, je reviens',
-} as const
-
-type Group = keyof typeof GROUP_TITLES
-
-const DEMARCHE_GROUPS: Record<Demarche['slug'], Group> = {
-  bapteme: 'enfant',
-  'premiere-communion': 'enfant',
-  'profession-de-foi': 'enfant',
-  obseques: 'deuil',
-  confirmation: 'sacrement-perso',
-  mariage: 'sacrement-perso',
-  confession: 'sacrement-perso',
-  'premiere-fois': 'curieux',
-} as const
-
-const GROUP_ORDER: Group[] = ['enfant', 'sacrement-perso', 'deuil', 'curieux']
 
 interface DemarchesPageProps {
   searchParams: Promise<{ paroisse?: string }>
@@ -110,12 +89,10 @@ export async function generateMetadata({ searchParams }: DemarchesPageProps): Pr
   const { paroisse } = await searchParams
   const safeParoisse = paroisse && PAROISSE_SLUGS.has(paroisse) ? paroisse : null
   const canonical = '/demarches'
-  const title = 'Démarches catholiques — Baptême, mariage, obsèques — Nîmes Sud-Ouest'
-  const description =
-    "Baptême, première communion, mariage, obsèques, confession, première fois à l'église : voici comment commencer une démarche dans nos 5 paroisses du Nîmes Sud-Ouest."
   return buildPageMetadata({
-    title: title.slice(0, 60),
-    description: description.slice(0, 160),
+    title: 'Démarches catholiques — Baptême, mariage, obsèques',
+    description:
+      "Baptême, première communion, mariage, obsèques, confession, première fois à l'église : voici comment commencer une démarche dans nos 5 paroisses du Nîmes Sud-Ouest.",
     canonical: safeParoisse ? `${canonical}?paroisse=${safeParoisse}` : canonical,
     type: 'website',
   })
@@ -126,12 +103,14 @@ export default async function DemarchesHubPage({ searchParams }: DemarchesPagePr
   const { paroisse } = await searchParams
   const safeParoisseSlug = paroisse && PAROISSE_SLUGS.has(paroisse) ? paroisse : null
 
-  const settings = await getSetting().catch(() => null)
-  let selectedParoisse: Awaited<ReturnType<typeof getAllParoisses>>[number] | null = null
-  if (safeParoisseSlug) {
-    const all = await getAllParoisses().catch(() => [])
-    selectedParoisse = all.find((p) => p.slug === safeParoisseSlug) ?? null
-  }
+  const [, allParoisses] = await Promise.all([
+    getSetting().catch(() => null),
+    getAllParoisses().catch(() => [] as Awaited<ReturnType<typeof getAllParoisses>>),
+  ])
+
+  const selectedParoisse = safeParoisseSlug
+    ? (allParoisses.find((p) => p.slug === safeParoisseSlug) ?? null)
+    : null
 
   const siteUrl = getEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')
 
@@ -140,19 +119,18 @@ export default async function DemarchesHubPage({ searchParams }: DemarchesPagePr
     'demarches.page_view',
   )
 
-  // Compile FAQ globale (hub) + 1 question par démarche, max 50 entrées (cf. AC-7)
-  const allFaqItems = [
-    ...HUB_FAQ.map((it) => ({
-      question: stripNbsp(it.question),
-      reponse: stripNbsp(it.reponse),
-    })),
-    ...DEMARCHES.flatMap((d) =>
-      d.schemaFaq.map((it) => ({
-        question: stripNbsp(it.question),
-        reponse: stripNbsp(it.reponse),
-      })),
-    ),
-  ].slice(0, 50)
+  // Prépare le catalogue indexé
+  const demarcheBySlug = new Map(DEMARCHES.map((d) => [d.slug, d]))
+
+  // Resolve démarche avec overrides paroisse
+  function resolve(slug: string): Demarche | undefined {
+    const d = demarcheBySlug.get(slug)
+    if (!d) return undefined
+    return getDemarcheForParoisse(d, safeParoisseSlug)
+  }
+
+  // JSON-LD
+  const allFaqItems = HUB_FAQ.map((it) => ({ question: it.question, answer: it.reponse }))
 
   const breadcrumbSchema = buildBreadcrumb([
     { name: 'Accueil', item: siteUrl },
@@ -172,180 +150,290 @@ export default async function DemarchesHubPage({ searchParams }: DemarchesPagePr
     })),
   }
 
-  const faqSchema = buildFaqPage(
-    allFaqItems.map((it) => ({ question: it.question, answer: it.reponse })),
-  )
-
+  const faqSchema = buildFaqPage(allFaqItems)
   const jsonLd = [breadcrumbSchema, itemListSchema, faqSchema]
 
-  // Résolution du contact générique pour le bloc "Tu ne trouves pas"
-  const fallbackDemarche = DEMARCHES.find((d) => d.slug === 'premiere-fois') ?? DEMARCHES[0]
-  if (!fallbackDemarche) {
-    throw new Error('Catalogue des démarches vide — invariant violé')
-  }
-  const contactNotSure = getContactForDemarche({
-    demarche: fallbackDemarche,
-    paroisse: selectedParoisse
-      ? {
-          nom: selectedParoisse.nom,
-          telephone: selectedParoisse.telephone ?? null,
-          email: selectedParoisse.email ?? null,
-        }
-      : null,
-    settings: {
-      urgencyPhone: settings?.urgencyPhone ?? '06 08 93 81 07',
-      urgencyLabel: settings?.urgencyLabel ?? 'Veille obsèques',
-    },
-  })
+  // Contact email paroisse sélectionnée pour le bouton "Écrire à la paroisse"
+  const contactEmail = selectedParoisse?.email ?? null
+  // Tester si c'est un email valide
+  const isEmail = contactEmail?.includes('@') ?? false
+  const mailtoHref = isEmail ? `mailto:${contactEmail}` : 'mailto:'
 
-  const urgencyPhone = settings?.urgencyPhone ?? '06 08 93 81 07'
-  const veilleContact = await getVeilleObsequesContact().catch(() => ({
-    phoneE164: '+33608938107',
-    phoneDisplay: '06 08 93 81 07',
-  }))
-
-  // Regrouper démarches par groupe d'orientation
-  const grouped = GROUP_ORDER.reduce<Record<Group, Demarche[]>>(
-    (acc, g) => {
-      acc[g] = []
-      return acc
-    },
-    { enfant: [], 'sacrement-perso': [], deuil: [], curieux: [] },
-  )
-  for (const d of DEMARCHES) {
-    const personalised = getDemarcheForParoisse(d, safeParoisseSlug)
-    const group = DEMARCHE_GROUPS[d.slug]
-    if (group) grouped[group].push(personalised)
+  // Paroisse selector display info
+  const PAROISSE_COLOR_MAP: Record<string, string> = {
+    bethleem: 'var(--p-bethleem)',
+    'notre-dame-des-enfants': 'var(--p-nde)',
+    caissargues: 'var(--p-caissargues)',
+    'saint-pierre': 'var(--p-stpierre)',
+    'saint-cesaire': 'var(--p-stcesaire)',
   }
+  const paroisseColor =
+    safeParoisseSlug !== null
+      ? (PAROISSE_COLOR_MAP[safeParoisseSlug] ?? 'var(--c-secondary)')
+      : 'var(--c-secondary)'
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-16">
+    <div style={{ paddingBottom: 90 }}>
       <HubPlausibleTracker paroisseSlug={safeParoisseSlug} />
       <JsonLd data={jsonLd} />
 
-      {/* Bandeau veille obsèques */}
-      <div role="alert" className="mt-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
-        <p className="text-sm text-stone-800">
-          <strong>Urgence obsèques</strong> — un prêtre vous répond 24h/24 :
-          <a
-            href={`tel:${veilleContact.phoneE164}`}
-            data-plausible-event-name="obseques-tel-click"
-            className="ml-2 inline-flex items-center gap-1 rounded-md bg-stone-900 px-2.5 py-1 text-sm font-semibold text-white hover:bg-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2"
+      {/* AppBar */}
+      <div
+        role="banner"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          padding: '8px 12px 12px',
+          minHeight: 52,
+        }}
+      >
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div
+            style={{
+              fontFamily: 'var(--ff-display)',
+              fontSize: 20,
+              fontWeight: 600,
+              lineHeight: 1.15,
+              color: 'var(--c-text)',
+            }}
           >
-            {veilleContact.phoneDisplay}
-          </a>
-          <Link
-            href="/veille-obseques"
-            className="ml-3 text-sm font-medium text-stone-700 underline-offset-2 hover:underline"
-          >
-            En savoir plus →
-          </Link>
-        </p>
-      </div>
-
-      {/* Hero */}
-      <header className="pt-8 md:pt-12">
-        <p className="text-sm font-medium text-[var(--color-primary)]">Démarches</p>
-        <h1 className="font-display mt-2 text-3xl font-semibold text-[var(--color-text-primary)] md:text-5xl">
-          Les démarches catholiques
-        </h1>
-        <p className="mt-3 max-w-2xl text-base text-[var(--color-text-primary)]/80 md:text-lg">
-          Sacrements, accueil, écoute&nbsp;: trouve la bonne porte d&apos;entrée.
-        </p>
-      </header>
-
-      {/* Bandeau pré-filtrage paroisse */}
-      {selectedParoisse ? (
-        <div
-          role="status"
-          className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/5 px-4 py-3 text-sm"
-        >
-          <p>
-            Démarches pour la paroisse <strong>{selectedParoisse.nom}</strong>. Le contact prêtre
-            sera adapté.
-          </p>
-          <Link
-            href="/demarches"
-            className="text-[var(--color-primary)] underline-offset-4 hover:underline focus:outline-none focus-visible:underline"
-          >
-            Voir toutes les démarches sans filtre
-          </Link>
+            Démarches
+          </div>
+          <div style={{ fontSize: 12, color: 'var(--c-text-muted)', marginTop: 1 }}>
+            Tout commence ici
+          </div>
         </div>
-      ) : null}
-
-      {/* Orientation rapide */}
-      <div className="mt-8">
-        <OrientationQuickPicker />
       </div>
 
-      {/* Sections de démarches par groupe */}
-      <div className="mt-10 space-y-12">
-        {GROUP_ORDER.map((group) =>
-          grouped[group].length === 0 ? null : (
-            <section
-              key={group}
-              id={`group-${group}`}
-              aria-labelledby={`group-${group}-heading`}
-              tabIndex={-1}
-              className="scroll-mt-24"
-            >
-              <h2
-                id={`group-${group}-heading`}
-                className="font-display text-2xl font-semibold text-[var(--color-text-primary)] md:text-3xl"
-              >
-                {GROUP_TITLES[group]}
-              </h2>
-              <ul className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {grouped[group].map((d) => (
-                  <li key={d.slug} data-demarche-card>
-                    <TrackedDemarcheCard
-                      demarche={d}
-                      paroisseSlug={safeParoisseSlug}
-                      urgencyPhone={urgencyPhone}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ),
-        )}
-      </div>
-
-      {/* Bloc "Tu ne trouves pas ?" */}
-      <div className="mt-12">
-        <NotSureBlock contact={contactNotSure} paroisseSlug={safeParoisseSlug} />
-      </div>
-
-      {/* FAQ commune */}
-      <section aria-labelledby="faq-heading" className="mt-12">
-        <h2
-          id="faq-heading"
-          className="font-display text-2xl font-semibold text-[var(--color-text-primary)] md:text-3xl"
-        >
-          Questions fréquentes
-        </h2>
-        <p className="mt-2 text-sm text-[var(--color-text-primary)]/70">
-          Les réponses aux questions qui reviennent le plus souvent.
+      {/* Intro + parish selector */}
+      <div style={{ padding: '4px 20px 0' }}>
+        <p style={{ fontSize: 13.5, color: 'var(--c-text-muted)', lineHeight: 1.55, margin: 0 }}>
+          Baptême, mariage, obsèques, première fois… Voici comment t&apos;orienter.
         </p>
-        <div className="mt-5">
-          <TrackedFaqAccordion
-            items={HUB_FAQ.map((it) => ({
-              question: stripNbsp(it.question),
-              reponse: stripNbsp(it.reponse),
-            }))}
-            headingId="faq-heading"
+
+        {/* Parish selector pill */}
+        <Link
+          href={safeParoisseSlug ? '/demarches' : '#'}
+          scroll={false}
+          style={{
+            marginTop: 14,
+            padding: '10px 12px',
+            borderRadius: 'var(--r-3)',
+            background: 'var(--c-neutral-100)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            textDecoration: 'none',
+            color: 'inherit',
+          }}
+          aria-label={
+            selectedParoisse
+              ? `Paroisse sélectionnée : ${selectedParoisse.nom}. Cliquer pour tout afficher.`
+              : 'Choisir une paroisse'
+          }
+        >
+          <span style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>
+            Pour quelle paroisse&nbsp;?
+          </span>
+          <span style={{ flex: 1 }} />
+          <span
+            style={{
+              display: 'inline-block',
+              width: 8,
+              height: 8,
+              borderRadius: '50%',
+              background: paroisseColor,
+              flexShrink: 0,
+            }}
           />
-        </div>
-      </section>
+          <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--c-text)' }}>
+            {selectedParoisse?.nom ?? 'Toutes'}
+          </span>
+          <svg
+            width={14}
+            height={14}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="var(--c-text-muted)"
+            strokeWidth={1.6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </Link>
 
-      <div className="mt-16">
-        <SiteFooter />
+        {/* Parish sub-selector when no paroisse selected */}
+        {selectedParoisse === null ? (
+          <div
+            style={{
+              marginTop: 8,
+              display: 'flex',
+              gap: 6,
+              overflowX: 'auto',
+              scrollbarWidth: 'none',
+              paddingBottom: 2,
+            }}
+          >
+            {allParoisses.map((p) => {
+              const pColorMap: Record<string, string> = {
+                bethleem: 'var(--p-bethleem)',
+                'notre-dame-des-enfants': 'var(--p-nde)',
+                caissargues: 'var(--p-caissargues)',
+                'saint-pierre': 'var(--p-stpierre)',
+                'saint-cesaire': 'var(--p-stcesaire)',
+              }
+              const pColor = pColorMap[p.slug] ?? 'var(--c-secondary)'
+              return (
+                <Link
+                  key={p.slug}
+                  href={`/demarches?paroisse=${encodeURIComponent(p.slug)}`}
+                  className="pill"
+                  style={{ whiteSpace: 'nowrap', textDecoration: 'none' }}
+                >
+                  <span
+                    style={{
+                      display: 'inline-block',
+                      width: 8,
+                      height: 8,
+                      borderRadius: '50%',
+                      background: pColor,
+                      flexShrink: 0,
+                    }}
+                  />
+                  {p.nom}
+                </Link>
+              )
+            })}
+          </div>
+        ) : null}
       </div>
-    </main>
-  )
-}
 
-/** Retire les NBSP HTML utilisés pour la typographie d'écran avant de sortir dans JSON-LD. */
-function stripNbsp(text: string): string {
-  return text.replace(/&nbsp;/g, ' ')
+      {/* Sections */}
+      {SECTIONS.map((section) => {
+        const items = section.slugs
+          .map((slug) => resolve(slug))
+          .filter((d): d is Demarche => Boolean(d))
+        if (items.length === 0) return null
+
+        return (
+          <section key={section.id} aria-labelledby={`section-${section.id}`}>
+            {/* SectionHead */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'baseline',
+                justifyContent: 'space-between',
+                padding: '20px 16px 8px',
+              }}
+            >
+              <div
+                className="micro"
+                id={`section-${section.id}`}
+                style={{ color: 'var(--c-text-muted)' }}
+              >
+                {section.label}
+              </div>
+            </div>
+
+            <div
+              style={{
+                padding: section.id === 'situations' ? '0 16px 24px' : '0 16px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 8,
+              }}
+            >
+              {items.map((d) => {
+                const colors = DEMARCHE_COLORS[d.slug] ?? DEFAULT_COLOR
+                return (
+                  <TrackedDemarcheCard
+                    key={d.slug}
+                    demarche={d}
+                    bgColor={colors.bg}
+                    fgColor={colors.fg}
+                    paroisseSlug={safeParoisseSlug}
+                  />
+                )
+              })}
+            </div>
+          </section>
+        )
+      })}
+
+      {/* Card contact */}
+      <div style={{ padding: '0 16px 24px' }}>
+        <div
+          className="card"
+          style={{
+            marginTop: 24,
+            padding: 14,
+            background: 'var(--c-neutral-100)',
+            border: 'none',
+            textAlign: 'center',
+          }}
+        >
+          <svg
+            width={20}
+            height={20}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="var(--c-secondary)"
+            strokeWidth={1.6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            style={{ margin: '0 auto' }}
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v.5M12 11v6" />
+          </svg>
+          <div style={{ fontSize: 14, fontWeight: 600, marginTop: 6, color: 'var(--c-text)' }}>
+            Tu ne trouves pas ta démarche&nbsp;?
+          </div>
+          <div style={{ fontSize: 12.5, color: 'var(--c-text-muted)', marginTop: 4 }}>
+            Contacte directement la paroisse, on te répond.
+          </div>
+          <a
+            href={mailtoHref}
+            className="btn btn-secondary"
+            style={{
+              marginTop: 12,
+              padding: '8px 18px',
+              minHeight: 0,
+              fontSize: 13,
+              background: 'var(--c-surface)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              borderRadius: 'var(--r-pill)',
+              color: 'var(--c-secondary)',
+              border: '1px solid var(--c-border-strong)',
+              textDecoration: 'none',
+              fontWeight: 600,
+            }}
+            aria-label="Écrire à la paroisse par email"
+          >
+            <svg
+              width={14}
+              height={14}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.6}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <path d="m3 7 9 6 9-6" />
+            </svg>
+            Écrire à la paroisse
+          </a>
+        </div>
+      </div>
+    </div>
+  )
 }

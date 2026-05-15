@@ -5,24 +5,12 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Checkbox } from '@/components/ui/checkbox'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
-
 const PAROISSES = [
-  { slug: 'bethleem', nom: 'Bethléem' },
-  { slug: 'notre-dame-des-enfants', nom: 'Notre-Dame des Enfants' },
-  { slug: 'caissargues', nom: 'Caissargues' },
-  { slug: 'saint-pierre', nom: 'Saint-Pierre' },
-  { slug: 'saint-cesaire', nom: 'Saint-Césaire' },
+  { slug: 'bethleem', nom: 'Bethléem', couleur: 'var(--p-bethleem)' },
+  { slug: 'notre-dame-des-enfants', nom: 'Notre-Dame des Enfants', couleur: 'var(--p-nde)' },
+  { slug: 'caissargues', nom: 'Caissargues', couleur: 'var(--p-caissargues)' },
+  { slug: 'saint-pierre', nom: 'Saint-Pierre', couleur: 'var(--p-stpierre)' },
+  { slug: 'saint-cesaire', nom: 'Saint-Césaire', couleur: 'var(--p-stcesaire)' },
 ] as const
 
 const schema = z.object({
@@ -41,9 +29,34 @@ interface NewsletterFormProps {
   source?: 'page newsletter' | 'footer signup' | 'iOS install prompt'
 }
 
+const inputStyle: React.CSSProperties = {
+  marginTop: 8,
+  padding: '12px 14px',
+  border: '1px solid var(--c-border)',
+  borderRadius: 'var(--r-2)',
+  background: 'var(--c-surface)',
+  fontSize: 14,
+  width: '100%',
+  boxSizing: 'border-box',
+  color: 'var(--c-text)',
+  fontFamily: 'inherit',
+  outline: 'none',
+}
+
+const labelStyle: React.CSSProperties = {
+  display: 'block',
+  fontSize: 10.5,
+  fontWeight: 600,
+  letterSpacing: '0.12em',
+  textTransform: 'uppercase',
+  color: 'var(--c-text-muted)',
+}
+
 export function NewsletterForm({ source = 'page newsletter' }: NewsletterFormProps) {
   const [result, setResult] = useState<SubmitResult | null>(null)
   const [loading, setLoading] = useState(false)
+  const [selectedParoisse, setSelectedParoisse] = useState<string>('')
+  const [selectOpen, setSelectOpen] = useState(false)
 
   const {
     register,
@@ -80,12 +93,16 @@ export function NewsletterForm({ source = 'page newsletter' }: NewsletterFormPro
         <div
           role="status"
           aria-live="polite"
-          className="rounded-xl border border-green-200 bg-green-50 p-5 text-center dark:bg-green-950/20"
+          style={{
+            padding: '20px 16px',
+            textAlign: 'center',
+            borderRadius: 'var(--r-3)',
+            border: '1px solid rgba(75,181,67,0.25)',
+            background: '#edf7ec',
+          }}
         >
-          <p className="text-lg font-semibold text-green-800 dark:text-green-300">
-            ✨ Tu es déjà inscrit !
-          </p>
-          <p className="mt-1 text-sm text-green-700 dark:text-green-400">
+          <p style={{ fontSize: 16, fontWeight: 600, color: '#2e6b2a' }}>Tu es déjà inscrit !</p>
+          <p style={{ marginTop: 4, fontSize: 13, color: '#4a8a45' }}>
             Tu reçois déjà notre newsletter. Merci !
           </p>
         </div>
@@ -96,13 +113,36 @@ export function NewsletterForm({ source = 'page newsletter' }: NewsletterFormPro
       <div
         role="status"
         aria-live="polite"
-        className="rounded-xl border border-violet-200 bg-violet-50 p-5 text-center dark:bg-violet-950/20"
+        style={{
+          padding: '20px 16px',
+          textAlign: 'center',
+          borderRadius: 'var(--r-3)',
+          border: '1px solid rgba(108,93,168,0.2)',
+          background: 'var(--c-violet-soft)',
+        }}
       >
-        <p className="mb-2 text-2xl">✉️</p>
-        <p className="text-lg font-semibold text-violet-900 dark:text-violet-200">
+        <div style={{ fontSize: 28, marginBottom: 8 }}>
+          {/* mail icon */}
+          <svg
+            width={28}
+            height={28}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="var(--c-violet)"
+            strokeWidth={1.6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            style={{ display: 'inline-block' }}
+          >
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="m3 7 9 6 9-6" />
+          </svg>
+        </div>
+        <p style={{ fontSize: 16, fontWeight: 600, color: 'var(--c-violet)' }}>
           Vérifie ta boîte mail !
         </p>
-        <p className="mt-1 text-sm text-violet-700 dark:text-violet-400">
+        <p style={{ marginTop: 4, fontSize: 13, color: 'var(--c-text-secondary)' }}>
           Un email de confirmation vient d&apos;être envoyé. Clique sur le lien pour finaliser ton
           inscription.
         </p>
@@ -111,13 +151,23 @@ export function NewsletterForm({ source = 'page newsletter' }: NewsletterFormPro
           onClick={() => {
             setResult(null)
           }}
-          className="mt-3 text-xs text-violet-600 underline dark:text-violet-400"
+          style={{
+            marginTop: 12,
+            fontSize: 12,
+            color: 'var(--c-violet)',
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            textDecoration: 'underline',
+          }}
         >
           Renvoyer un email
         </button>
       </div>
     )
   }
+
+  const selectedParoisseData = PAROISSES.find((p) => p.slug === selectedParoisse)
 
   return (
     <form
@@ -126,119 +176,286 @@ export function NewsletterForm({ source = 'page newsletter' }: NewsletterFormPro
       }}
       noValidate
       aria-label="Formulaire d'inscription newsletter"
+      style={{ display: 'flex', flexDirection: 'column', gap: 0 }}
     >
-      {/* Honeypot — caché des humains */}
+      {/* Honeypot */}
       <div aria-hidden="true" style={{ display: 'none' }}>
         <input type="text" tabIndex={-1} autoComplete="off" {...register('website_url')} />
       </div>
 
-      <div className="space-y-4">
-        <div>
-          <Label htmlFor="nl-email">
-            Email{' '}
-            <span aria-hidden="true" className="text-red-500">
-              *
-            </span>
-          </Label>
-          <Input
-            id="nl-email"
-            type="email"
-            autoComplete="email"
-            aria-required="true"
-            aria-describedby={errors.email ? 'nl-email-error' : undefined}
-            className="mt-1"
-            {...register('email')}
-          />
-          {errors.email ? (
-            <p
-              id="nl-email-error"
-              role="alert"
-              className="mt-1 text-sm text-red-600 dark:text-red-400"
-            >
-              {errors.email.message}
-            </p>
-          ) : null}
-        </div>
-
-        <div>
-          <Label htmlFor="nl-prenom">Prénom (optionnel)</Label>
-          <Input
-            id="nl-prenom"
-            type="text"
-            autoComplete="given-name"
-            className="mt-1"
-            {...register('prenom')}
-          />
-        </div>
-
-        <div>
-          <Label htmlFor="nl-paroisse">Paroisse principale (optionnel)</Label>
-          <Select
-            onValueChange={(val) => {
-              setValue('paroisseSlug', val === 'none' ? undefined : val)
-            }}
+      {/* Email field */}
+      <div>
+        <label htmlFor="nl-email" style={labelStyle}>
+          Adresse email{' '}
+          <span aria-hidden="true" style={{ color: 'var(--c-urgent)', textTransform: 'none' }}>
+            *
+          </span>
+        </label>
+        <input
+          id="nl-email"
+          type="email"
+          autoComplete="email"
+          aria-required="true"
+          aria-describedby={errors.email ? 'nl-email-error' : undefined}
+          placeholder="ton@email.com"
+          style={{
+            ...inputStyle,
+            borderColor: errors.email ? 'var(--c-urgent)' : 'var(--c-border)',
+          }}
+          {...register('email')}
+        />
+        {errors.email ? (
+          <p
+            id="nl-email-error"
+            role="alert"
+            style={{ marginTop: 4, fontSize: 12, color: 'var(--c-urgent)' }}
           >
-            <SelectTrigger id="nl-paroisse" className="mt-1">
-              <SelectValue placeholder="Aucune préférence" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="none">Aucune préférence</SelectItem>
-              {PAROISSES.map((p) => (
-                <SelectItem key={p.slug} value={p.slug}>
-                  {p.nom}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="flex items-start gap-3">
-          <Checkbox
-            id="nl-consent"
-            aria-required="true"
-            aria-describedby={errors.consentChecked ? 'nl-consent-error' : undefined}
-            onCheckedChange={(checked) => {
-              if (checked === true) setValue('consentChecked', true)
-            }}
-          />
-          <div>
-            <Label htmlFor="nl-consent" className="cursor-pointer leading-snug">
-              J&apos;accepte de recevoir la newsletter de la Paroisse Nîmes Sud-Ouest. Je peux me
-              désabonner à tout moment.{' '}
-              <a
-                href="/mentions-legales#rgpd"
-                className="text-violet-600 underline dark:text-violet-400"
-              >
-                En savoir plus
-              </a>
-            </Label>
-            {errors.consentChecked ? (
-              <p
-                id="nl-consent-error"
-                role="alert"
-                className="mt-1 text-sm text-red-600 dark:text-red-400"
-              >
-                {errors.consentChecked.message}
-              </p>
-            ) : null}
-          </div>
-        </div>
-
-        {result?.ok === false ? (
-          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-            {result.error}
+            {errors.email.message}
           </p>
         ) : null}
-
-        <Button
-          type="submit"
-          disabled={loading}
-          className="w-full"
-          aria-label={loading ? 'Envoi en cours…' : "S'inscrire à la newsletter"}
-        >
-          {loading ? 'Envoi en cours…' : "S'inscrire gratuitement"}
-        </Button>
       </div>
+
+      {/* Prénom field */}
+      <div style={{ marginTop: 14 }}>
+        <label htmlFor="nl-prenom" style={labelStyle}>
+          Prénom{' '}
+          <span style={{ textTransform: 'none', color: 'var(--c-text-faint)', fontWeight: 400 }}>
+            (facultatif)
+          </span>
+        </label>
+        <input
+          id="nl-prenom"
+          type="text"
+          autoComplete="given-name"
+          placeholder="Marie"
+          style={inputStyle}
+          {...register('prenom')}
+        />
+      </div>
+
+      {/* Paroisse select */}
+      <div style={{ marginTop: 14 }}>
+        <label htmlFor="nl-paroisse" style={labelStyle}>
+          Paroisse principale{' '}
+          <span style={{ textTransform: 'none', color: 'var(--c-text-faint)', fontWeight: 400 }}>
+            (facultatif)
+          </span>
+        </label>
+        {/* Custom select — visual pill matching canvas */}
+        <div style={{ position: 'relative' }}>
+          <button
+            id="nl-paroisse"
+            type="button"
+            aria-haspopup="listbox"
+            aria-expanded={selectOpen}
+            onClick={() => {
+              setSelectOpen((o) => !o)
+            }}
+            style={{
+              ...inputStyle,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              cursor: 'pointer',
+              textAlign: 'left',
+            }}
+          >
+            <span
+              className="dot"
+              style={{
+                background: selectedParoisseData
+                  ? selectedParoisseData.couleur
+                  : 'var(--c-text-faint)',
+                flexShrink: 0,
+              }}
+            />
+            <span
+              style={{ flex: 1, color: selectedParoisse ? 'var(--c-text)' : 'var(--c-text-muted)' }}
+            >
+              {selectedParoisseData ? selectedParoisseData.nom : 'Choisir une paroisse…'}
+            </span>
+            {/* ChevDown */}
+            <svg
+              width={14}
+              height={14}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="var(--c-text-muted)"
+              strokeWidth={1.6}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          {selectOpen ? (
+            <div
+              role="listbox"
+              aria-label="Choisir une paroisse"
+              style={{
+                position: 'absolute',
+                top: 'calc(100% + 4px)',
+                left: 0,
+                right: 0,
+                background: 'var(--c-surface)',
+                border: '1px solid var(--c-border)',
+                borderRadius: 'var(--r-2)',
+                boxShadow: 'var(--sh-3)',
+                zIndex: 50,
+                overflow: 'hidden',
+              }}
+            >
+              <button
+                type="button"
+                role="option"
+                aria-selected={selectedParoisse === ''}
+                onClick={() => {
+                  setSelectedParoisse('')
+                  setValue('paroisseSlug', undefined)
+                  setSelectOpen(false)
+                }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  width: '100%',
+                  padding: '10px 14px',
+                  border: 'none',
+                  background: selectedParoisse === '' ? 'var(--c-neutral-100)' : 'transparent',
+                  cursor: 'pointer',
+                  fontSize: 13.5,
+                  color: 'var(--c-text-muted)',
+                  textAlign: 'left',
+                  borderBottom: '0.5px solid var(--c-divider)',
+                }}
+              >
+                Aucune préférence
+              </button>
+              {PAROISSES.map((p, i) => (
+                <button
+                  key={p.slug}
+                  type="button"
+                  role="option"
+                  aria-selected={selectedParoisse === p.slug}
+                  onClick={() => {
+                    setSelectedParoisse(p.slug)
+                    setValue('paroisseSlug', p.slug)
+                    setSelectOpen(false)
+                  }}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    width: '100%',
+                    padding: '10px 14px',
+                    border: 'none',
+                    background:
+                      selectedParoisse === p.slug ? 'var(--c-neutral-100)' : 'transparent',
+                    cursor: 'pointer',
+                    fontSize: 13.5,
+                    color: 'var(--c-text)',
+                    textAlign: 'left',
+                    borderBottom:
+                      i < PAROISSES.length - 1 ? '0.5px solid var(--c-divider)' : 'none',
+                  }}
+                >
+                  <span className="dot" style={{ background: p.couleur, flexShrink: 0 }} />
+                  {p.nom}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Consent checkbox */}
+      <label
+        htmlFor="nl-consent"
+        style={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: 10,
+          marginTop: 16,
+          fontSize: 12.5,
+          lineHeight: 1.5,
+          cursor: 'pointer',
+        }}
+      >
+        <input
+          id="nl-consent"
+          type="checkbox"
+          aria-required="true"
+          aria-describedby={errors.consentChecked ? 'nl-consent-error' : undefined}
+          onChange={(e) => {
+            if (e.target.checked) setValue('consentChecked', true)
+          }}
+          style={{ display: 'none' }}
+        />
+        {/* Custom checkbox visual */}
+        <span
+          aria-hidden="true"
+          style={{
+            width: 18,
+            height: 18,
+            borderRadius: 4,
+            border: `1.5px solid ${errors.consentChecked ? 'var(--c-urgent)' : 'var(--c-border-strong)'}`,
+            flexShrink: 0,
+            marginTop: 1,
+            display: 'inline-block',
+          }}
+        />
+        <span style={{ color: 'var(--c-text-secondary)' }}>
+          J&apos;accepte de recevoir le digest hebdomadaire et de me désabonner à tout moment.{' '}
+          <a
+            href="/mentions-legales#rgpd"
+            style={{ color: 'var(--c-secondary)', textDecoration: 'underline' }}
+          >
+            En savoir plus
+          </a>
+        </span>
+      </label>
+      {errors.consentChecked ? (
+        <p
+          id="nl-consent-error"
+          role="alert"
+          style={{ marginTop: 4, fontSize: 12, color: 'var(--c-urgent)' }}
+        >
+          {errors.consentChecked.message}
+        </p>
+      ) : null}
+
+      {result?.ok === false ? (
+        <p role="alert" style={{ marginTop: 8, fontSize: 13, color: 'var(--c-urgent)' }}>
+          {result.error}
+        </p>
+      ) : null}
+
+      {/* Submit button */}
+      <button
+        type="submit"
+        disabled={loading}
+        className="btn btn-primary btn-block"
+        style={{ marginTop: 14 }}
+        aria-label={loading ? 'Envoi en cours…' : "S'inscrire à la newsletter"}
+      >
+        {/* mail icon */}
+        <svg
+          width={16}
+          height={16}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.6}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="m3 7 9 6 9-6" />
+        </svg>{' '}
+        {loading ? 'Envoi en cours…' : "M'inscrire"}
+      </button>
     </form>
   )
 }

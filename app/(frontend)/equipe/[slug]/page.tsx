@@ -1,23 +1,19 @@
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 
 import { getBySlug, getAllPublicSlugs } from '@/lib/equipe/get-by-slug'
-import { getHomeliesByAuthor } from '@/lib/equipe/get-homelies-by-author'
-import { getAnnoncesByAuthor } from '@/lib/equipe/get-annonces-by-author'
 import { buildPageMetadata } from '@/lib/seo/build-page-metadata'
 import { buildPerson, buildBreadcrumb } from '@/lib/seo/schema'
 import { stringifyJsonLd } from '@/lib/seo/stringify-json-ld'
 import { getEnv } from '@/lib/env'
 import { logger } from '@/lib/logger'
+import { getParoisseColor } from '@/lib/equipe/paroisse-color'
+import { sanitizeBioHtml } from '@/lib/profile/sanitize-bio'
 
-import { EapHero } from '@/components/equipe/eap-hero'
-import { EapBioRenderer } from '@/components/equipe/eap-bio-renderer'
-import { EapPublicContact } from '@/components/equipe/eap-public-contact'
-import { EapRecentHomelies } from '@/components/equipe/eap-recent-homelies'
-import { EapRecentAnnonces } from '@/components/equipe/eap-recent-annonces'
+import { AppBar, Avatar, Display, I } from '@/components/design-system/primitives'
 import { EquipeProfileTracker } from '@/components/equipe/equipe-profile-tracker'
+import { EquipeContactForm } from '@/components/equipe/equipe-contact-form'
 
 export const revalidate = 3600
 
@@ -72,16 +68,9 @@ export default async function EquipeSlugPage({ params }: Props) {
     notFound()
   }
 
-  const siteUrl = getEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')
-
-  const [homelies, annonces] = await Promise.all([
-    user.role === 'pretre' ? getHomeliesByAuthor(user.nom) : Promise.resolve([]),
-    ['pretre', 'contributeur', 'super-admin', 'moderateur'].includes(user.role)
-      ? getAnnoncesByAuthor(user.id)
-      : Promise.resolve([]),
-  ])
-
   logger.debug({ slug, durationMs: Date.now() - startMs }, 'equipe.profile_view')
+
+  const siteUrl = getEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')
 
   const personSchema = buildPerson({
     name: user.nom,
@@ -102,8 +91,44 @@ export default async function EquipeSlugPage({ params }: Props) {
 
   const jsonLd = [personSchema, breadcrumbSchema]
 
+  // Paroisses à afficher
+  const paroisses =
+    user.paroissesAffichagePublic && user.paroissesAffichagePublic.length > 0
+      ? user.paroissesAffichagePublic
+      : user.paroissesContrib && user.paroissesContrib.length > 0
+        ? user.paroissesContrib
+        : user.paroisse
+          ? [user.paroisse]
+          : []
+
+  // Ordination year
+  const anneOrdination = user.dateOrdination ? new Date(user.dateOrdination).getFullYear() : null
+
+  // Bio
+  const rawBio = user.bioPublique ?? user.bio ?? null
+  const bioHtml = rawBio ? sanitizeBioHtml(rawBio) : null
+
+  // Missions depuis champsCustom (JSON libre)
+  const champsCustom = user.champsCustom as Record<string, string> | null | undefined
+  const missionsList: string[] = []
+  if (champsCustom) {
+    const raw = champsCustom.missions
+    if (typeof raw === 'string' && raw.trim()) {
+      missionsList.push(
+        ...raw
+          .split('\n')
+          .map((l) => l.trim())
+          .filter(Boolean),
+      )
+    }
+  }
+
+  // Avatar color: primary paroisse color
+  const primaryParoisse = paroisses[0] ?? null
+  const avatarColor = getParoisseColor(primaryParoisse?.slug)
+
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8 md:py-12">
+    <div>
       <EquipeProfileTracker slug={slug} />
       <script
         nonce={nonce}
@@ -111,28 +136,102 @@ export default async function EquipeSlugPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }}
       />
 
-      <div className="space-y-10">
-        <EapHero user={user} />
-        <EapBioRenderer user={user} />
+      {/* AppBar */}
+      <AppBar title="" action={<I.share size={20} aria-label="Partager" />} />
 
-        {homelies.length > 0 ? <EapRecentHomelies homelies={homelies} /> : null}
-        {annonces.length > 0 ? <EapRecentAnnonces annonces={annonces} /> : null}
+      {/* Hero — centered */}
+      <div style={{ padding: '0 20px', textAlign: 'center', marginTop: 10 }}>
+        {/* Avatar */}
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <Avatar name={user.nom} size={120} color={avatarColor} src={user.photoUrl ?? undefined} />
+        </div>
 
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-          <div className="md:col-span-2">
-            <EapPublicContact user={user} />
+        {/* Nom */}
+        <Display size={26} style={{ marginTop: 14 }}>
+          {user.nom}
+        </Display>
+
+        {/* Fonction · ordonné en XX */}
+        <div style={{ fontSize: 13, color: 'var(--c-text-muted)', marginTop: 6 }}>
+          {user.jobTitle ?? ''}
+          {anneOrdination ? ` · ordonné en ${String(anneOrdination)}` : ''}
+        </div>
+
+        {/* Paroisse pills */}
+        {paroisses.length > 0 ? (
+          <div
+            style={{
+              marginTop: 12,
+              display: 'flex',
+              gap: 6,
+              justifyContent: 'center',
+              flexWrap: 'wrap',
+            }}
+            aria-label="Paroisses"
+          >
+            {paroisses.map((p) => {
+              const c = getParoisseColor(p.slug)
+              return (
+                <span key={p.id} className="pill" style={{ fontSize: 11, padding: '3px 8px' }}>
+                  <span
+                    className="dot"
+                    style={{ background: c, width: 6, height: 6 }}
+                    aria-hidden="true"
+                  />
+                  {p.nom}
+                </span>
+              )
+            })}
+          </div>
+        ) : null}
+      </div>
+
+      {/* À propos */}
+      {bioHtml ? (
+        <div style={{ padding: '20px 20px 0' }}>
+          <span className="micro">À propos</span>
+          <div
+            style={{
+              fontSize: 14.5,
+              lineHeight: 1.65,
+              marginTop: 8,
+              color: 'var(--c-text)',
+              fontFamily: 'var(--ff-display)',
+            }}
+            dangerouslySetInnerHTML={{ __html: bioHtml }}
+          />
+        </div>
+      ) : null}
+
+      {/* Missions */}
+      {missionsList.length > 0 ? (
+        <div style={{ padding: '20px 16px 0' }}>
+          <div className="card" style={{ padding: 14 }}>
+            <span className="micro">Missions</span>
+            <div
+              style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}
+              role="list"
+              aria-label="Missions"
+            >
+              {missionsList.map((mission) => (
+                <div
+                  key={mission}
+                  role="listitem"
+                  style={{ fontSize: 13, display: 'flex', alignItems: 'center', gap: 8 }}
+                >
+                  <I.check size={14} color="var(--c-secondary)" aria-hidden="true" />
+                  {mission}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
+      ) : null}
 
-        <div className="pt-4">
-          <Link
-            href="/equipe"
-            className="inline-flex items-center gap-1 text-sm font-medium text-[var(--color-primary)] hover:underline focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
-          >
-            ← Voir toute l&apos;équipe
-          </Link>
-        </div>
+      {/* Contact via paroisse */}
+      <div style={{ padding: '20px 16px 24px' }}>
+        <EquipeContactForm destinataireNom={user.nom} destinataireSlug={slug} />
       </div>
-    </main>
+    </div>
   )
 }

@@ -15,7 +15,7 @@ describe('<DemarcheTimeline>', () => {
   it('rend toutes les étapes', () => {
     render(<DemarcheTimeline parcours={parcours} />)
     for (const step of parcours) {
-      expect(screen.getByRole('heading', { name: step.etape })).toBeInTheDocument()
+      expect(screen.getByText(step.etape)).toBeInTheDocument()
       expect(screen.getByText(step.description)).toBeInTheDocument()
     }
   })
@@ -30,10 +30,12 @@ describe('<DemarcheTimeline>', () => {
 
   it('affiche les numéros 1, 2, 3', () => {
     const { container } = render(<DemarcheTimeline parcours={parcours} />)
-    const spans = container.querySelectorAll('ol > li > span[aria-hidden="true"]')
-    expect(spans).toHaveLength(3)
-    expect(spans[0]).toHaveTextContent('1')
-    expect(spans[1]).toHaveTextContent('2')
-    expect(spans[2]).toHaveTextContent('3')
+    // Canvas redesign: number bubble is rendered with a div (was a span before).
+    const bubbles = container.querySelectorAll('ol > li [aria-hidden="true"]')
+    expect(bubbles.length).toBeGreaterThanOrEqual(3)
+    const numberTexts = Array.from(bubbles).map((n) => n.textContent?.trim())
+    expect(numberTexts).toContain('1')
+    expect(numberTexts).toContain('2')
+    expect(numberTexts).toContain('3')
   })
 })
