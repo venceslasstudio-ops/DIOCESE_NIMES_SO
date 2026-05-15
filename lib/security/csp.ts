@@ -29,10 +29,16 @@ export function generateNonce(): string {
 }
 
 export function buildCspPolicy(opts: { nonce: string; mode: 'report-only' | 'enforce' }) {
-  const { nonce } = opts
+  const { nonce, mode } = opts
+  const isDev = process.env.NODE_ENV !== 'production'
+  // Next.js dev mode uses eval() for HMR/Webpack; only enable in dev.
+  const scriptSrc = isDev
+    ? `'self' 'nonce-${nonce}' 'unsafe-eval' 'strict-dynamic' ${SCRIPT_HOSTS.join(' ')}`
+    : `'self' 'nonce-${nonce}' 'strict-dynamic' ${SCRIPT_HOSTS.join(' ')}`
+
   const directives: [string, string][] = [
     ['default-src', "'self'"],
-    ['script-src', `'self' 'nonce-${nonce}' 'strict-dynamic' ${SCRIPT_HOSTS.join(' ')}`],
+    ['script-src', scriptSrc],
     ['style-src', "'self' 'unsafe-inline'"],
     ['img-src', `'self' data: blob: ${IMG_HOSTS.join(' ')}`],
     ['font-src', "'self' data:"],
@@ -44,7 +50,9 @@ export function buildCspPolicy(opts: { nonce: string; mode: 'report-only' | 'enf
     ['form-action', "'self'"],
     ['base-uri', "'self'"],
     ['object-src', "'none'"],
-    ['upgrade-insecure-requests', ''],
+    // upgrade-insecure-requests est ignoré en report-only par les navigateurs
+    // → on le pose uniquement en mode enforce pour éviter le warning console.
+    ...(mode === 'enforce' ? [['upgrade-insecure-requests', ''] as [string, string]] : []),
     ['report-to', 'csp-endpoint'],
     ['report-uri', '/api/csp-report'],
   ]

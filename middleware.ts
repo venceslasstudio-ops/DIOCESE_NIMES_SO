@@ -346,7 +346,8 @@ export async function middleware(request: NextRequest) {
     response.headers.set('X-Frame-Options', 'DENY')
     response.headers.set(
       'Permissions-Policy',
-      'camera=(), microphone=(self), geolocation=(self), payment=(), interest-cohort=(), browsing-topics=()',
+      // interest-cohort / browsing-topics retirés : non reconnus → warning console.
+      'camera=(), microphone=(self), geolocation=(self), payment=()',
     )
   }
 

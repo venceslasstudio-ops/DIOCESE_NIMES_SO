@@ -13,6 +13,21 @@ const withSerwist = withSerwistInit({
 
 const FRONTEND_CACHE = 'public, s-maxage=60, stale-while-revalidate=600'
 
+// Preconnect origins for early-hint Link headers
+const _supabaseRaw = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
+const _supabaseOrigin = (() => {
+  try {
+    return _supabaseRaw ? new URL(_supabaseRaw).origin : ''
+  } catch {
+    return ''
+  }
+})()
+const PRECONNECT_LINK_HEADER = [
+  '<https://fonts.gstatic.com>; rel=preconnect; crossorigin=anonymous',
+  '<https://fonts.googleapis.com>; rel=preconnect; crossorigin=anonymous',
+  ...(_supabaseOrigin ? [`<${_supabaseOrigin}>; rel=preconnect; crossorigin=anonymous`] : []),
+].join(', ')
+
 const SECURITY_HEADERS = [
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
@@ -23,8 +38,8 @@ const SECURITY_HEADERS = [
   { key: 'X-Frame-Options', value: 'DENY' },
   {
     key: 'Permissions-Policy',
-    value:
-      'camera=(), microphone=(self), geolocation=(self), payment=(), interest-cohort=(), browsing-topics=()',
+    // interest-cohort / browsing-topics retirés : non reconnus → warning console.
+    value: 'camera=(), microphone=(self), geolocation=(self), payment=()',
   },
   { key: 'X-DNS-Prefetch-Control', value: 'on' },
   { key: 'Origin-Agent-Cluster', value: '?1' },
@@ -43,7 +58,14 @@ const nextConfig: NextConfig = {
   // breaks worker module resolution (`Cannot find module '.next/server/
   // vendor-chunks/lib/worker.js'`). Excluding them keeps require() resolving
   // against the real node_modules tree.
-  serverExternalPackages: ['pino', 'pino-pretty', 'pino-worker', 'thread-stream'],
+  serverExternalPackages: [
+    'pino',
+    'pino-pretty',
+    'pino-worker',
+    'thread-stream',
+    '@logtail/node',
+    '@logtail/core',
+  ],
   experimental: {
     reactCompiler: false,
     viewTransition: true,
@@ -64,6 +86,11 @@ const nextConfig: NextConfig = {
       {
         source: '/:path*',
         headers: SECURITY_HEADERS,
+      },
+      {
+        // Early-hint preconnect pour les ressources critiques (fonts Google, Supabase)
+        source: '/((?!admin|api|_next|icons|images).*)',
+        headers: [{ key: 'Link', value: PRECONNECT_LINK_HEADER }],
       },
       {
         source: '/((?!admin|api|_next).*)',
@@ -121,6 +148,7 @@ const nextConfig: NextConfig = {
     { isServer }: { isServer: boolean },
   ) => {
     if (!isServer) {
+      // Client bundle — polyfill Node built-ins avec false
       config.resolve ??= {}
       config.resolve.fallback = {
         ...config.resolve.fallback,
@@ -131,6 +159,7 @@ const nextConfig: NextConfig = {
         path: false,
       }
     }
+
     return config
   },
 }
