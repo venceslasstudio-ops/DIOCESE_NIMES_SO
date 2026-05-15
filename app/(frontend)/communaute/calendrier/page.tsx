@@ -4,26 +4,33 @@ import { expandEvenementOccurrences, type EvenementOccurrence } from '@/lib/cale
 import { addMonths, startOfDay } from 'date-fns'
 import type { Metadata } from 'next'
 import dynamic from 'next/dynamic'
+import { Suspense } from 'react'
 import { CalendrierAgendaView } from '@/components/communaute/calendrier/agenda-view'
-import { ParishSelector } from '@/components/parish-selector/parish-selector'
 import { VueToggle } from '@/components/communaute/calendrier/vue-toggle'
 import { OfflineBanner } from '@/components/communaute/calendrier/offline-banner'
-import { Suspense } from 'react'
 import { buildPageMetadata } from '@/lib/seo/build-page-metadata'
 import { buildBreadcrumb } from '@/lib/seo/schema/build-breadcrumb'
 import { JsonLd } from '@/components/seo/json-ld'
+import { getEnv } from '@/lib/env'
 
 const CalendrierMoisView = dynamic(
   () => import('@/components/communaute/calendrier/mois-view').then((m) => m.CalendrierMoisView),
   {
-    loading: () => <div className="bg-muted h-96 w-full animate-pulse rounded-xl" />,
+    loading: () => (
+      <div
+        style={{
+          height: 320,
+          borderRadius: 'var(--r-3)',
+          background: 'var(--c-neutral-100)',
+        }}
+      />
+    ),
   },
 )
 
 export const runtime = 'edge'
 export const revalidate = 900 // 15 min
 
-import { getEnv } from '@/lib/env'
 const APP_URL = getEnv().NEXT_PUBLIC_SITE_URL
 
 export function generateMetadata(): Metadata {
@@ -113,40 +120,94 @@ export default async function CalendrierPage({
     <>
       <JsonLd data={breadcrumbLd} />
       <OfflineBanner />
-      <div className="container mx-auto max-w-4xl space-y-6 py-8">
-        <div>
-          <h1 className="text-foreground mb-4 font-serif text-3xl font-bold">Calendrier</h1>
-          <p className="text-muted-foreground">Retrouvez tous les événements de nos paroisses.</p>
-        </div>
 
-        <div className="bg-card border-border/50 flex flex-col items-center justify-between gap-4 rounded-xl border p-4 shadow-sm sm:flex-row">
-          <div className="w-full overflow-hidden sm:w-auto">
-            <ParishSelector />
-          </div>
-          <Suspense fallback={<div className="bg-muted h-10 w-[160px] animate-pulse rounded-md" />}>
-            <VueToggle />
-          </Suspense>
-        </div>
+      {/* AppBar */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          padding: '12px 16px 8px',
+          minHeight: 52,
+        }}
+      >
+        <h1
+          style={{
+            flex: 1,
+            fontSize: 16,
+            fontWeight: 600,
+            color: 'var(--c-text)',
+            margin: 0,
+            lineHeight: 1.2,
+          }}
+        >
+          Calendrier
+        </h1>
+        {/* Search icon */}
+        <button
+          aria-label="Rechercher"
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: 18,
+            border: 'none',
+            background: 'transparent',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            color: 'var(--c-text)',
+          }}
+        >
+          <svg
+            width={20}
+            height={20}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        </button>
+      </div>
 
-        <div className="mt-8">
-          {vue === 'mois' ? (
-            <CalendrierMoisView
-              occurrences={occurrencesToRender}
-              moisParam={moisParam}
-              paroisse={paroisse}
+      {/* Tab switcher pill */}
+      <div style={{ display: 'flex', gap: 4, padding: '10px 16px 6px' }}>
+        <Suspense
+          fallback={
+            <div
+              style={{
+                flex: 1,
+                height: 40,
+                borderRadius: 'var(--r-pill)',
+                background: 'var(--c-neutral-100)',
+              }}
             />
-          ) : (
-            <CalendrierAgendaView
-              initialOccurrences={allOccurrences.slice(0, 20)}
-              hasMore={allOccurrences.length > 20}
-              paroisse={paroisse}
-            />
-          )}
-        </div>
+          }
+        >
+          <VueToggle />
+        </Suspense>
+      </div>
 
-        <p className="text-muted-foreground mt-6 text-center text-xs">
-          Tous les horaires sont en heure de Paris (Europe/Paris).
-        </p>
+      {/* Main content */}
+      <div style={{ paddingBottom: 90 }}>
+        {vue === 'mois' ? (
+          <CalendrierMoisView
+            occurrences={occurrencesToRender}
+            moisParam={moisParam}
+            paroisse={paroisse}
+          />
+        ) : (
+          <CalendrierAgendaView
+            initialOccurrences={allOccurrences.slice(0, 20)}
+            hasMore={allOccurrences.length > 20}
+            paroisse={paroisse}
+          />
+        )}
       </div>
     </>
   )

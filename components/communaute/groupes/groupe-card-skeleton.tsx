@@ -1,11 +1,54 @@
 export function GroupeCardSkeleton() {
   return (
-    <div className="border-border bg-card flex flex-col overflow-hidden rounded-xl border">
-      <div className="bg-muted aspect-square w-full animate-pulse" />
-      <div className="flex flex-1 flex-col p-4">
-        <div className="bg-muted mb-2 h-5 w-16 animate-pulse rounded-full" />
-        <div className="bg-muted mb-1 h-6 w-3/4 animate-pulse rounded" />
-        <div className="bg-muted h-4 w-1/2 animate-pulse rounded" />
+    <div
+      style={{
+        background: 'var(--c-surface)',
+        borderRadius: 'var(--r-3)',
+        border: '1px solid var(--c-border)',
+        overflow: 'hidden',
+      }}
+    >
+      {/* Image header skeleton 84px */}
+      <div
+        style={{ height: 84, background: 'var(--c-neutral-100)' }}
+        className="animate-pulse"
+      />
+      <div style={{ padding: 12 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div
+            style={{
+              height: 18,
+              width: 56,
+              borderRadius: 'var(--r-pill)',
+              background: 'var(--c-neutral-100)',
+            }}
+            className="animate-pulse"
+          />
+          <div
+            style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--c-neutral-200)' }}
+            className="animate-pulse"
+          />
+        </div>
+        <div
+          style={{
+            height: 18,
+            width: '75%',
+            borderRadius: 'var(--r-2)',
+            background: 'var(--c-neutral-100)',
+            marginTop: 8,
+          }}
+          className="animate-pulse"
+        />
+        <div
+          style={{
+            height: 13,
+            width: '50%',
+            borderRadius: 'var(--r-2)',
+            background: 'var(--c-neutral-100)',
+            marginTop: 6,
+          }}
+          className="animate-pulse"
+        />
       </div>
     </div>
   )

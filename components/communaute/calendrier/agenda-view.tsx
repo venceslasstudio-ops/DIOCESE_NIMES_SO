@@ -1,6 +1,8 @@
+'use client'
+
 import { format, isToday, isTomorrow } from 'date-fns'
 import { fr } from 'date-fns/locale'
-import { EvenementCard } from './evenement-card'
+import Link from 'next/link'
 import { groupOccurrencesByDay } from '@/lib/calendar/group-by-day'
 import type { EvenementOccurrence } from '@/lib/calendar/expand-rrule'
 import { EmptyCalendrier } from './empty-calendrier'
@@ -13,10 +15,137 @@ export interface CalendrierAgendaViewProps {
 }
 
 function formatDateHeader(date: Date): string {
-  if (isToday(date)) return "Aujourd'hui"
-  if (isTomorrow(date)) return 'Demain'
-  const dayStr = format(date, 'EEEE d MMMM', { locale: fr })
+  if (isToday(date)) {
+    const label = format(date, 'EEE. d MMM', { locale: fr })
+    return `Aujourd'hui · ${label}`
+  }
+  if (isTomorrow(date)) {
+    const label = format(date, 'EEE. d MMM', { locale: fr })
+    return `Demain · ${label}`
+  }
+  const dayStr = format(date, 'EEE. d MMM', { locale: fr })
   return dayStr.charAt(0).toUpperCase() + dayStr.slice(1)
+}
+
+// Paroisse slug → CSS variable
+const PAROISSE_COLOR: Record<string, string> = {
+  bethleem: 'var(--p-bethleem)',
+  'notre-dame-des-enfants': 'var(--p-nde)',
+  caissargues: 'var(--p-caissargues)',
+  'saint-pierre': 'var(--p-stpierre)',
+  'saint-cesaire': 'var(--p-stcesaire)',
+}
+
+function getParoisseColor(paroisses: string[]): string {
+  if (!paroisses.length) return 'var(--c-secondary)'
+  const first = paroisses[0]
+  return first ? (PAROISSE_COLOR[first] ?? 'var(--c-secondary)') : 'var(--c-secondary)'
+}
+
+interface EventRowProps {
+  slug?: string
+  id: string
+  heure: string
+  titre: string
+  lieu?: string
+  cat: string
+  col: string
+  special?: string
+}
+
+function EventRow({ slug, id, heure, titre, lieu, cat, col, special }: EventRowProps) {
+  return (
+    <Link
+      href={`/communaute/calendrier/${slug ?? id}`}
+      style={{
+        display: 'flex',
+        gap: 12,
+        padding: '10px 0',
+        borderBottom: '1px solid var(--c-divider)',
+        textDecoration: 'none',
+        color: 'inherit',
+      }}
+    >
+      {/* Heure mono */}
+      <div style={{ width: 56, flexShrink: 0 }}>
+        <span
+          style={{
+            fontFamily: 'var(--ff-mono)',
+            fontSize: 13,
+            fontWeight: 500,
+            color: 'var(--c-text)',
+          }}
+        >
+          {heure}
+        </span>
+      </div>
+
+      {/* Barre verticale couleur paroisse */}
+      <div style={{ width: 3, background: col, borderRadius: 2, flexShrink: 0 }} />
+
+      {/* Contenu */}
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--c-text)' }}>{titre}</div>
+
+        {lieu ? (
+          <div
+            style={{
+              display: 'flex',
+              gap: 6,
+              marginTop: 4,
+              fontSize: 11.5,
+              color: 'var(--c-text-muted)',
+              alignItems: 'center',
+            }}
+          >
+            <svg
+              width={11}
+              height={11}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.6}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M12 21s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z" />
+              <circle cx="12" cy="9" r="2.5" />
+            </svg>
+            {lieu}
+          </div>
+        ) : null}
+
+        <div style={{ display: 'flex', gap: 5, marginTop: 6 }}>
+          <span
+            style={{
+              fontSize: 11,
+              fontWeight: 500,
+              padding: '2px 6px',
+              borderRadius: 'var(--r-pill)',
+              background: `color-mix(in srgb, ${col} 14%, transparent)`,
+              color: col,
+            }}
+          >
+            {cat}
+          </span>
+          {special ? (
+            <span
+              style={{
+                fontSize: 11,
+                fontWeight: 500,
+                padding: '2px 6px',
+                borderRadius: 'var(--r-pill)',
+                background: 'var(--c-violet-soft)',
+                color: 'var(--c-violet)',
+              }}
+            >
+              Spéciale
+            </span>
+          ) : null}
+        </div>
+      </div>
+    </Link>
+  )
 }
 
 export function CalendrierAgendaView({
@@ -31,31 +160,34 @@ export function CalendrierAgendaView({
   const grouped = groupOccurrencesByDay(initialOccurrences)
 
   return (
-    <div className="space-y-8">
-      {grouped.map((group) => (
-        <section key={group.dateKey} className="space-y-4">
-          <h2 className="text-foreground border-border/50 border-b pb-2 font-serif text-xl font-bold">
-            {formatDateHeader(group.date)}
-          </h2>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {group.occurrences.map((occurrence, index) => (
-              <EvenementCard
-                key={`${occurrence.evenementId}-${String(index)}`}
-                id={occurrence.evenementId}
-                slug={occurrence.slug}
-                titre={occurrence.titre}
-                dateDebut={occurrence.dateDebut}
-                categorie={occurrence.categorie}
-                categorieSpeciale={occurrence.categorieSpeciale}
-                lieu={occurrence.lieu}
-              />
-            ))}
-          </div>
-        </section>
-      ))}
+    <div>
+      <div style={{ padding: '6px 16px 0' }}>
+        {grouped.map((group, gi) => (
+          <section key={group.dateKey}>
+            <div className="micro" style={{ marginTop: gi === 0 ? 8 : 22 }}>
+              {formatDateHeader(group.date)}
+            </div>
+            <div style={{ marginTop: 8 }}>
+              {group.occurrences.map((occ, idx) => (
+                <EventRow
+                  key={`${occ.evenementId}-${String(idx)}`}
+                  slug={occ.slug}
+                  id={occ.evenementId}
+                  heure={format(occ.dateDebut, 'HH:mm')}
+                  titre={occ.titre}
+                  lieu={occ.lieu}
+                  cat={occ.categorie}
+                  col={getParoisseColor(occ.paroisses)}
+                  special={occ.categorieSpeciale}
+                />
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
 
-      {hasMore && initialOccurrences.length > 0 ? (
-        <div className="flex justify-center pt-4">
+      {hasMore ? (
+        <div style={{ padding: '20px 16px 24px' }}>
           <LoadMoreCalendrier
             lastOccurrenceDate={
               initialOccurrences[initialOccurrences.length - 1]?.dateDebut ?? new Date()

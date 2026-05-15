@@ -19,12 +19,19 @@ export default async function GroupesFeed({ paroisse, categorie }: Props) {
 
   return (
     <section aria-label="Annuaire des groupes">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div
+        style={{
+          padding: '16px 16px 24px',
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          gap: 10,
+        }}
+      >
         {docs.map((groupe, i) => (
           <GroupeCard
             key={groupe.id}
             groupe={groupe}
-            priority={i < 3}
+            priority={i < 4}
             showParoisse={!paroisse || paroisse === 'toutes'}
           />
         ))}

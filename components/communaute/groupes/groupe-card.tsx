@@ -1,6 +1,5 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { getInitiales, getAvatarColor } from '../../../lib/utils/initiales-avatar'
 import type { Groupe, Paroisse } from '../../../payload-types'
 
 const CATEGORIE_LABELS: Record<string, string> = {
@@ -33,60 +32,123 @@ function resolveMedia(m: Groupe['image']): { url?: string | null } | null {
   return m
 }
 
+/** Image placeholder — canvas ImgPlaceholder style */
+function ImgPlaceholder({ label }: { label: string }) {
+  return (
+    <div
+      style={{
+        height: 84,
+        width: '100%',
+        background:
+          'repeating-linear-gradient(135deg, var(--c-neutral-100), var(--c-neutral-100) 8px, transparent 8px, transparent 16px), var(--c-neutral-100)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <span
+        style={{
+          fontFamily: 'var(--ff-mono)',
+          fontSize: 10.5,
+          color: 'var(--c-text-muted)',
+          textTransform: 'uppercase' as const,
+          letterSpacing: '0.08em',
+          background: 'rgba(255,255,255,0.85)',
+          padding: '3px 8px',
+          borderRadius: 4,
+        }}
+      >
+        {label}
+      </span>
+    </div>
+  )
+}
+
 export function GroupeCard({ groupe, showParoisse = true, priority = false }: Props) {
   const paroisse = resolveParoisse(groupe.paroisse)
   const image = resolveMedia(groupe.image)
   const hasImage = !!image?.url
+  const catLabel = CATEGORIE_LABELS[groupe.categorieGroupe] ?? groupe.categorieGroupe
+  const paroisseNom = paroisse?.nomCourt ?? paroisse?.nom ?? ''
+  const paroisseCouleur = paroisse?.couleur ?? 'var(--c-secondary)'
 
   return (
-    <article className="border-border bg-card hover:border-primary/40 group flex flex-col overflow-hidden rounded-xl border transition-colors">
-      <Link href={`/communaute/groupes/${groupe.slug ?? ''}`} className="flex flex-col">
-        <div className="relative aspect-square w-full overflow-hidden bg-gray-100">
-          {hasImage && image.url ? (
+    <article
+      style={{
+        background: 'var(--c-surface)',
+        borderRadius: 'var(--r-3)',
+        border: '1px solid var(--c-border)',
+        overflow: 'hidden',
+      }}
+    >
+      <Link href={`/communaute/groupes/${groupe.slug ?? ''}`} aria-label={groupe.nom}>
+        {/* Image header 84px */}
+        {hasImage && image.url ? (
+          <div style={{ position: 'relative', height: 84, overflow: 'hidden' }}>
             <Image
               src={image.url}
               alt={groupe.nom}
               fill
-              className="object-cover transition-transform group-hover:scale-[1.02]"
+              className="object-cover"
               priority={priority}
-              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              sizes="(max-width: 768px) 50vw, 33vw"
             />
-          ) : (
-            <div
-              className="flex h-full w-full items-center justify-center text-2xl font-bold text-white"
-              style={{ backgroundColor: getAvatarColor(groupe.nom) }}
-            >
-              {getInitiales(groupe.nom)}
-            </div>
-          )}
-        </div>
+          </div>
+        ) : (
+          <ImgPlaceholder label={catLabel.toLowerCase()} />
+        )}
 
-        <div className="flex flex-1 flex-col p-4">
-          <div className="mb-2 flex flex-wrap items-center gap-2">
-            <span className="bg-primary/10 text-primary inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium">
-              {CATEGORIE_LABELS[groupe.categorieGroupe] ?? groupe.categorieGroupe}
+        {/* Card body — padding 12 */}
+        <div style={{ padding: 12 }}>
+          {/* Row: badge catégorie + dot paroisse */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                background: `color-mix(in srgb, ${paroisseCouleur} 14%, transparent)`,
+                color: paroisseCouleur,
+                padding: '2px 6px',
+                fontSize: 11,
+                fontWeight: 500,
+                borderRadius: 'var(--r-pill)',
+              }}
+            >
+              {catLabel}
             </span>
             {showParoisse && paroisse ? (
               <span
-                className="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium"
                 style={{
-                  backgroundColor: paroisse.couleur ? `${paroisse.couleur}20` : '#E5E7EB',
-                  color: paroisse.couleur ?? '#374151',
+                  display: 'inline-block',
+                  width: 7,
+                  height: 7,
+                  borderRadius: '50%',
+                  background: paroisseCouleur,
+                  flexShrink: 0,
                 }}
-              >
-                {paroisse.nomCourt ?? paroisse.nom}
-              </span>
+              />
             ) : null}
           </div>
 
-          <h3 className="text-foreground group-hover:text-primary mb-1 text-lg font-semibold transition-colors">
+          {/* Nom — Playfair 15/500 */}
+          <div
+            style={{
+              fontFamily: 'var(--ff-display)',
+              fontSize: 15,
+              fontWeight: 500,
+              marginTop: 6,
+              lineHeight: 1.2,
+              color: 'var(--c-text)',
+            }}
+          >
             {groupe.nom}
-          </h3>
+          </div>
 
-          {groupe.responsable.nom ? (
-            <p className="text-muted-foreground text-sm">
-              Responsable : {groupe.responsable.nom}
-            </p>
+          {/* Paroisse line 11/text-muted */}
+          {showParoisse && paroisseNom ? (
+            <div style={{ fontSize: 11, color: 'var(--c-text-muted)', marginTop: 3 }}>
+              {paroisseNom}
+            </div>
           ) : null}
         </div>
       </Link>

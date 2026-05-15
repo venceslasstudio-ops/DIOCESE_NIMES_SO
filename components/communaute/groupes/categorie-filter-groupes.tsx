@@ -5,33 +5,23 @@ import { useCallback } from 'react'
 import { VALID_CATEGORIES_GROUPES } from '../../../lib/groupes/categories'
 import { trackEvent } from '../../../lib/analytics/plausible'
 
+const CAT_LABELS: Record<string, string> = {
+  chorale: 'Chorale',
+  catechese: 'Catéchèse',
+  scouts: 'Scouts',
+  eap: 'EAP',
+  'equipes-notre-dame': 'Équipes Notre-Dame',
+  'saint-vincent': 'Saint-Vincent-de-Paul',
+  jeunes: 'Jeunes',
+  seniors: 'Seniors',
+  service: 'Service',
+  liturgie: 'Liturgie',
+  autre: 'Autre',
+}
+
 const CATEGORIES: { value: string; label: string }[] = [
-  { value: 'tout', label: 'Tout' },
-  ...VALID_CATEGORIES_GROUPES.map((c) => ({
-    value: c,
-    label:
-      c === 'chorale'
-        ? 'Chorale'
-        : c === 'catechese'
-          ? 'Catéchèse'
-          : c === 'scouts'
-            ? 'Scouts'
-            : c === 'eap'
-              ? 'EAP'
-              : c === 'equipes-notre-dame'
-                ? 'Équipes Notre-Dame'
-                : c === 'saint-vincent'
-                  ? 'Saint-Vincent-de-Paul'
-                  : c === 'jeunes'
-                    ? 'Jeunes'
-                    : c === 'seniors'
-                      ? 'Seniors'
-                      : c === 'service'
-                        ? 'Service'
-                        : c === 'liturgie'
-                          ? 'Liturgie'
-                          : 'Autre',
-  })),
+  { value: 'tout', label: 'Tous' },
+  ...VALID_CATEGORIES_GROUPES.map((c) => ({ value: c, label: CAT_LABELS[c] ?? c })),
 ]
 
 export function CategorieFilterGroupes() {
@@ -63,20 +53,53 @@ export function CategorieFilterGroupes() {
   return (
     <nav
       aria-label="Filtrer par catégorie"
-      className="mt-4 mb-6 flex gap-2 overflow-x-auto pb-1"
+      style={{
+        display: 'flex',
+        gap: 6,
+        padding: '10px 16px 0',
+        overflowX: 'auto',
+        scrollbarWidth: 'none',
+      }}
+      className="[&::-webkit-scrollbar]:hidden"
     >
       {CATEGORIES.map(({ value, label }) => {
         const isActive = current === value
         return (
           <button
             key={value}
-            onClick={() => { handleSelect(value) }}
+            onClick={() => {
+              handleSelect(value)
+            }}
             aria-pressed={isActive}
-            className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            style={
               isActive
-                ? 'border-primary bg-primary text-primary-foreground'
-                : 'border-border bg-card text-card-foreground hover:bg-muted'
-            }`}
+                ? {
+                    background: 'var(--c-secondary)',
+                    color: 'var(--c-neutral-50)',
+                    borderColor: 'var(--c-secondary)',
+                    padding: '4px 12px',
+                    borderRadius: 'var(--r-pill)',
+                    border: '1px solid var(--c-secondary)',
+                    fontSize: 13,
+                    fontWeight: 500,
+                    whiteSpace: 'nowrap' as const,
+                    cursor: 'pointer',
+                    flexShrink: 0,
+                  }
+                : {
+                    background: 'var(--c-surface)',
+                    color: 'var(--c-text)',
+                    borderColor: 'var(--c-border)',
+                    padding: '4px 12px',
+                    borderRadius: 'var(--r-pill)',
+                    border: '1px solid var(--c-border)',
+                    fontSize: 13,
+                    fontWeight: 500,
+                    whiteSpace: 'nowrap' as const,
+                    cursor: 'pointer',
+                    flexShrink: 0,
+                  }
+            }
           >
             {label}
           </button>
