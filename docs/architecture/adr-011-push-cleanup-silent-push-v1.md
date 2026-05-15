@@ -46,11 +46,13 @@ Le cron `POST /api/cron/push-cleanup` (déclenché quotidiennement à 03:00 UTC)
 ### Option A — Silent push (retenue v1)
 
 **Pour :**
+
 - Implémentation simple : réutilise `sendPush()` existant, pas de schéma audit log dédié.
 - Détection exhaustive : chaque endpoint est testé à chaque run, pas de dépendance à un trafic push récent.
 - Latence purge ≤24h.
 
 **Contre :**
+
 - Coûte N envois push/jour vers les serveurs FCM/Mozilla/WNS (N ≤ 500 dans la v1).
 - Un push `silent: true` peut quand même réveiller brièvement le service worker (iOS notamment) — impact batterie marginal.
 - Si l'utilisateur a configuré des restrictions de notif (mode Focus iOS, "Ne pas déranger"), un silent push est ignoré silencieusement — pas d'erreur, pas de purge. Ces endpoints restent en base jusqu'au prochain envoi non-silencieux qui retournera 410.
@@ -58,11 +60,13 @@ Le cron `POST /api/cron/push-cleanup` (déclenché quotidiennement à 03:00 UTC)
 ### Option B — Audit log mining (v2 prévue)
 
 **Pour :**
+
 - Aucun envoi push supplémentaire — économie de quota.
 - Aucun risque de réveil SW.
 - Couvre les vrais cas (les endpoints qui posent problème lors d'envois réels).
 
 **Contre :**
+
 - Requiert une collection `PushAuditLog` ou table dédiée avec rétention 7-30j.
 - Schéma + migration + lib utility supplémentaires.
 - Si un endpoint n'a pas reçu de push depuis X jours, il reste en base sans être validé. Compensable avec un fan-out périodique de notif système faible-importance (ex: digest hebdo).
@@ -95,6 +99,7 @@ La v2 sera mise en place quand **l'une** de ces conditions est remplie :
 3. La collection `PushAuditLog` est créée pour d'autres besoins (analytics push delivery, traçabilité RGPD).
 
 Implémentation v2 prévue :
+
 - Collection `PushAuditLog` (user, endpointHash, ts, statusCode, reason, retryAttempt).
 - Hook `afterPushSend` dans `sendPush()` qui crée une entrée.
 - Cron `push-cleanup` lit `PushAuditLog` sur fenêtre 7j, purge users avec ≥3 occurrences `expired/invalid` consécutives sans `delivered` intermédiaire.
@@ -111,4 +116,4 @@ Implémentation v2 prévue :
 
 ---
 
-*ADR rédigé le 2026-05-11 dans le cadre de la story 5-A (clôture Epic 5).*
+_ADR rédigé le 2026-05-11 dans le cadre de la story 5-A (clôture Epic 5)._

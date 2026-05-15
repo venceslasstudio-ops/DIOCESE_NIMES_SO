@@ -17,14 +17,14 @@ Si un prompt Android custom est souhaitable à l'avenir, écouter `beforeinstall
 
 ```typescript
 // UA classique
-const isIos = /iPad|iPhone|iPod/.test(ua)
-// iPadOS 13+ masquerade macOS
-|| (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)
+const isIos =
+  /iPad|iPhone|iPod/.test(ua) ||
+  // iPadOS 13+ masquerade macOS
+  (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)
 
 // Mode standalone (PWA installée)
 const isStandalone =
-  window.matchMedia('(display-mode: standalone)').matches
-  || navigator.standalone === true
+  window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
 ```
 
 `navigator.standalone` est une propriété non-standard d'Apple, dépréciée mais encore fiable jusqu'à iOS 18+. `matchMedia` est la source de vérité CSS.
@@ -48,13 +48,13 @@ Détection : `/(FBAN|FBAV|Instagram|TikTok|Line)/i.test(userAgent)`
 
 ### Règles d'affichage
 
-| Condition | Comportement |
-|-----------|-------------|
-| `isIos && !isStandalone && !isInAppBrowser` | Afficher le prompt |
-| Dismiss → cookie 14 j | Masquer pendant 14 j |
-| ≥ 5 visites en 14 j malgré cookie | Ré-afficher (rappel doux) |
-| Mode standalone détecté | Jamais afficher |
-| IAB détecté | Afficher bandeau IAB alternatif |
+| Condition                                   | Comportement                    |
+| ------------------------------------------- | ------------------------------- |
+| `isIos && !isStandalone && !isInAppBrowser` | Afficher le prompt              |
+| Dismiss → cookie 14 j                       | Masquer pendant 14 j            |
+| ≥ 5 visites en 14 j malgré cookie           | Ré-afficher (rappel doux)       |
+| Mode standalone détecté                     | Jamais afficher                 |
+| IAB détecté                                 | Afficher bandeau IAB alternatif |
 
 ### Positionnement
 
@@ -80,13 +80,13 @@ Pour les utilisateurs qui ne souhaitent pas installer l'app, le prompt propose u
 
 ## Analytics (Plausible)
 
-| Événement | Déclencheur |
-|-----------|-------------|
-| `iOS Install Prompt Shown` | Bandeau affiché |
-| `iOS Install Prompt Dismissed` | Clic ✕ |
-| `iOS Install Prompt Tutorial Opened` | Clic "Voir comment" |
-| `iOS Install Prompt Confirmed Installed` | Clic "C'est fait, j'ai installé" |
-| `Digest Opt-in From iOS Prompt` | Clic "Digest email" ou soumission form |
+| Événement                                | Déclencheur                            |
+| ---------------------------------------- | -------------------------------------- |
+| `iOS Install Prompt Shown`               | Bandeau affiché                        |
+| `iOS Install Prompt Dismissed`           | Clic ✕                                 |
+| `iOS Install Prompt Tutorial Opened`     | Clic "Voir comment"                    |
+| `iOS Install Prompt Confirmed Installed` | Clic "C'est fait, j'ai installé"       |
+| `Digest Opt-in From iOS Prompt`          | Clic "Digest email" ou soumission form |
 
 ## Limitations connues
 

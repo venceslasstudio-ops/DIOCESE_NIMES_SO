@@ -86,7 +86,7 @@ export const PetitesAnnonces: CollectionConfig = {
       label: 'Prix (€)',
       min: 0,
       admin: {
-        description: '0 = gratuit. Laissez vide si le prix n\'est pas indiqué.',
+        description: "0 = gratuit. Laissez vide si le prix n'est pas indiqué.",
         position: 'sidebar',
       },
     },
@@ -132,7 +132,8 @@ export const PetitesAnnonces: CollectionConfig = {
       admin: {
         position: 'sidebar',
         date: { pickerAppearance: 'dayAndTime' },
-        description: 'Max 30 jours après la publication. Passée cette date, le statut passe à expirée.',
+        description:
+          'Max 30 jours après la publication. Passée cette date, le statut passe à expirée.',
       },
     },
     {
@@ -171,7 +172,7 @@ export const PetitesAnnonces: CollectionConfig = {
       },
       admin: {
         position: 'sidebar',
-        description: 'Visible par l\'auteur uniquement (via message en front).',
+        description: "Visible par l'auteur uniquement (via message en front).",
       },
     },
     {
@@ -202,7 +203,7 @@ export const PetitesAnnonces: CollectionConfig = {
       admin: {
         position: 'sidebar',
         readOnly: true,
-        description: 'Auto-détecté : true si c\'est la première annonce de l\'auteur.',
+        description: "Auto-détecté : true si c'est la première annonce de l'auteur.",
       },
     },
     {

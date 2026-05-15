@@ -32,7 +32,7 @@ export function PushOptInButton() {
 
   if (isDenied) {
     return (
-      <div className="text-sm text-muted-foreground" role="status" aria-live="polite">
+      <div className="text-muted-foreground text-sm" role="status" aria-live="polite">
         Notifications bloquées dans le navigateur — pour les réactiver, ouvre les réglages du site.
       </div>
     )
@@ -57,7 +57,7 @@ export function PushOptInButton() {
           )}
           <span>{isUnsubscribing ? 'Désactivation…' : 'Désactiver les notifications'}</span>
         </Button>
-        <span className="text-sm text-muted-foreground" role="status" aria-live="polite">
+        <span className="text-muted-foreground text-sm" role="status" aria-live="polite">
           Notifications activées
         </span>
       </div>

@@ -50,7 +50,7 @@ describe('smoke test — route OG annonce', () => {
     expect(response.status).toBe(400)
   })
 
-  it('génère une ImageResponse (pas d\'erreur) pour un slug valide', async () => {
+  it("génère une ImageResponse (pas d'erreur) pour un slug valide", async () => {
     const { GET } = await import('../../../app/og/annonce/route')
     const req = new Request('http://localhost/og/annonce?slug=annonce-test')
 
@@ -59,7 +59,7 @@ describe('smoke test — route OG annonce', () => {
     await expect(GET(req)).resolves.toBeDefined()
   })
 
-  it('génère une image générique si le slug n\'existe pas en DB', async () => {
+  it("génère une image générique si le slug n'existe pas en DB", async () => {
     const { getPayload } = await import('../../../lib/payload/getPayloadHMR')
     const mockGetPayload = vi.mocked(getPayload)
     mockGetPayload.mockResolvedValueOnce({

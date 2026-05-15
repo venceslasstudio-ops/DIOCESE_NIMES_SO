@@ -89,8 +89,15 @@ describe('notifications API routes', () => {
       totalCount: 10,
     })
 
-    const res = await listRoute(nextReq('http://localhost:3000/api/notifications?filter=unread&limit=1'))
-    const json = (await res.json()) as { items: unknown[]; unreadCount: number; totalCount: number; nextCursor: string | null }
+    const res = await listRoute(
+      nextReq('http://localhost:3000/api/notifications?filter=unread&limit=1'),
+    )
+    const json = (await res.json()) as {
+      items: unknown[]
+      unreadCount: number
+      totalCount: number
+      nextCursor: string | null
+    }
 
     expect(res.status).toBe(200)
     expect(json.items).toHaveLength(1)
@@ -121,10 +128,12 @@ describe('notifications API routes', () => {
   })
 
   it('POST /api/notifications/read-all exige une Origin valide', async () => {
-    const res = await readAllRoute(nextReq('http://localhost:3000/api/notifications/read-all', {
-      method: 'POST',
-      headers: { Origin: 'https://evil.example' },
-    }))
+    const res = await readAllRoute(
+      nextReq('http://localhost:3000/api/notifications/read-all', {
+        method: 'POST',
+        headers: { Origin: 'https://evil.example' },
+      }),
+    )
 
     expect(res.status).toBe(403)
     expect(mocks.markAllNotificationsRead).not.toHaveBeenCalled()
@@ -133,10 +142,12 @@ describe('notifications API routes', () => {
   it('POST /api/notifications/read-all marque toutes les notifications lues', async () => {
     mocks.markAllNotificationsRead.mockResolvedValue(3)
 
-    const res = await readAllRoute(nextReq('http://localhost:3000/api/notifications/read-all', {
-      method: 'POST',
-      headers: { Origin: 'http://localhost:3000' },
-    }))
+    const res = await readAllRoute(
+      nextReq('http://localhost:3000/api/notifications/read-all', {
+        method: 'POST',
+        headers: { Origin: 'http://localhost:3000' },
+      }),
+    )
     const json = (await res.json()) as { ok: boolean; count: number }
 
     expect(res.status).toBe(200)
@@ -145,12 +156,18 @@ describe('notifications API routes', () => {
   })
 
   it('POST /api/notifications/read-all retourne 429 si rate-limit dépassé', async () => {
-    mocks.checkKVRateLimit.mockResolvedValue({ allowed: false, retryAfterSeconds: 12, remaining: 0 })
+    mocks.checkKVRateLimit.mockResolvedValue({
+      allowed: false,
+      retryAfterSeconds: 12,
+      remaining: 0,
+    })
 
-    const res = await readAllRoute(nextReq('http://localhost:3000/api/notifications/read-all', {
-      method: 'POST',
-      headers: { Origin: 'http://localhost:3000' },
-    }))
+    const res = await readAllRoute(
+      nextReq('http://localhost:3000/api/notifications/read-all', {
+        method: 'POST',
+        headers: { Origin: 'http://localhost:3000' },
+      }),
+    )
 
     expect(res.status).toBe(429)
     expect(res.headers.get('Retry-After')).toBe('12')

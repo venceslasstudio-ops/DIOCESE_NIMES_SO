@@ -20,7 +20,7 @@ vi.mock('next/image', () => ({
     loading?: string
     priority?: boolean
     className?: string
-  // eslint-disable-next-line @next/next/no-img-element
+    // eslint-disable-next-line @next/next/no-img-element
   }) => <img src={src} alt={alt} data-testid="annonce-image" />,
 }))
 
@@ -40,35 +40,41 @@ vi.mock('date-fns/locale', () => ({ fr: {} }))
 import { AnnonceCard } from '@/components/feed/annonce-card'
 import type { Annonce } from '@/payload-types'
 
-const makeAnnonce = (overrides: Partial<Annonce> = {}): Annonce =>
-  ({
-    id: 1,
-    titre: 'Annonce de test',
-    slug: 'annonce-de-test',
-    contenu: {
-      root: {
-        type: 'root',
-        children: [],
-        direction: null,
-        format: '',
-        indent: 0,
-        version: 1,
-      },
+const makeAnnonce = (overrides: Partial<Annonce> = {}): Annonce => ({
+  id: 1,
+  titre: 'Annonce de test',
+  slug: 'annonce-de-test',
+  contenu: {
+    root: {
+      type: 'root',
+      children: [],
+      direction: null,
+      format: '',
+      indent: 0,
+      version: 1,
     },
-    extrait: 'Ceci est un extrait de test.',
-    paroisse: { id: 1, nom: 'Bethleem', slug: 'bethleem', couleur: '#7A9E7E', updatedAt: '', createdAt: '' },
-    categorie: 'annonce',
-    statut: 'published',
-    publishedAt: '2026-05-06T10:00:00.000Z',
-    photo: null,
-    lienExterne: null,
-    dateExpiration: null,
-    auteur: null,
-    commentaireModeration: null,
-    updatedAt: '2026-05-06T10:00:00.000Z',
-    createdAt: '2026-05-06T10:00:00.000Z',
-    ...overrides,
-  })
+  },
+  extrait: 'Ceci est un extrait de test.',
+  paroisse: {
+    id: 1,
+    nom: 'Bethleem',
+    slug: 'bethleem',
+    couleur: '#7A9E7E',
+    updatedAt: '',
+    createdAt: '',
+  },
+  categorie: 'annonce',
+  statut: 'published',
+  publishedAt: '2026-05-06T10:00:00.000Z',
+  photo: null,
+  lienExterne: null,
+  dateExpiration: null,
+  auteur: null,
+  commentaireModeration: null,
+  updatedAt: '2026-05-06T10:00:00.000Z',
+  createdAt: '2026-05-06T10:00:00.000Z',
+  ...overrides,
+})
 
 describe('AnnonceCard', () => {
   it('affiche le titre et extrait', () => {

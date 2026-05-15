@@ -73,7 +73,7 @@ export function LoadMoreButton({ cursor: initialCursor, paroisse, categorie }: P
       ) : null}
 
       {error ? (
-        <p role="alert" className="text-center text-sm text-destructive">
+        <p role="alert" className="text-destructive text-center text-sm">
           {error}
         </p>
       ) : null}
@@ -82,7 +82,7 @@ export function LoadMoreButton({ cursor: initialCursor, paroisse, categorie }: P
         <div className="flex justify-center">
           <button
             onClick={handleLoadMore}
-            className="rounded-lg border border-border bg-card px-6 py-2.5 text-sm font-medium text-card-foreground shadow-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="border-border bg-card text-card-foreground hover:bg-muted focus-visible:ring-ring rounded-lg border px-6 py-2.5 text-sm font-medium shadow-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
             aria-label="Charger plus d'annonces"
           >
             Charger plus

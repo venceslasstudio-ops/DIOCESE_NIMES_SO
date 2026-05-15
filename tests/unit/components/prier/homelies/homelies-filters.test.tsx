@@ -19,7 +19,9 @@ describe('HomeliesFilters', () => {
     vi.clearAllMocks()
     vi.mocked(useRouter).mockReturnValue({ replace: mockReplace } as unknown as AppRouterInstance)
     vi.mocked(usePathname).mockReturnValue(mockPathname)
-    vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams() as unknown as ReadonlyURLSearchParams)
+    vi.mocked(useSearchParams).mockReturnValue(
+      new URLSearchParams() as unknown as ReadonlyURLSearchParams,
+    )
   })
 
   afterEach(() => {
@@ -33,7 +35,9 @@ describe('HomeliesFilters', () => {
   })
 
   it('renders input with initial value from url', () => {
-    vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams('?pretre=Jean') as unknown as ReadonlyURLSearchParams)
+    vi.mocked(useSearchParams).mockReturnValue(
+      new URLSearchParams('?pretre=Jean') as unknown as ReadonlyURLSearchParams,
+    )
     render(<HomeliesFilters />)
     const input = screen.getByRole('textbox', { name: /rechercher un prêtre/i })
     expect(input).toHaveValue('Jean')
@@ -42,21 +46,26 @@ describe('HomeliesFilters', () => {
   it('updates URL after typing (debounce)', async () => {
     render(<HomeliesFilters />)
     const input = screen.getByRole('textbox', { name: /rechercher un prêtre/i })
-    
+
     fireEvent.change(input, { target: { value: 'Paul' } })
-    
-    await waitFor(() => {
-      expect(mockReplace).toHaveBeenCalledWith('/prier/homelies?pretre=Paul', { scroll: false })
-    }, { timeout: 600 })
+
+    await waitFor(
+      () => {
+        expect(mockReplace).toHaveBeenCalledWith('/prier/homelies?pretre=Paul', { scroll: false })
+      },
+      { timeout: 600 },
+    )
   })
 
   it('clears URL param when clear button clicked', async () => {
-    vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams('?pretre=Jean') as unknown as ReadonlyURLSearchParams)
+    vi.mocked(useSearchParams).mockReturnValue(
+      new URLSearchParams('?pretre=Jean') as unknown as ReadonlyURLSearchParams,
+    )
     render(<HomeliesFilters />)
-    
+
     const clearButton = screen.getByRole('button', { name: /effacer le filtre/i })
     fireEvent.click(clearButton)
-    
+
     await waitFor(() => {
       expect(mockReplace).toHaveBeenCalledWith('/prier/homelies', { scroll: false })
     })

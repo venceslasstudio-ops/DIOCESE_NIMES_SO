@@ -32,12 +32,12 @@ export function LoginForm({ searchParamsPromise }: Props) {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center p-6">
       <h1 className="mb-2 text-2xl font-semibold">Connexion administration</h1>
-      <p className="mb-6 text-sm text-muted-foreground">
+      <p className="text-muted-foreground mb-6 text-sm">
         Réservé aux prêtres, contributeurs et modérateurs des paroisses Nîmes Sud-Ouest.
       </p>
 
       {params.error === 'forbidden' ? (
-        <div className="mb-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+        <div className="bg-destructive/10 text-destructive mb-4 rounded-md p-3 text-sm">
           Accès refusé : votre compte n&apos;a pas les droits administrateur.
         </div>
       ) : null}
@@ -60,19 +60,19 @@ export function LoginForm({ searchParamsPromise }: Props) {
         <button
           type="submit"
           disabled={pending || status === 'sent'}
-          className="w-full rounded-md bg-primary px-3 py-2 text-primary-foreground disabled:opacity-50"
+          className="bg-primary text-primary-foreground w-full rounded-md px-3 py-2 disabled:opacity-50"
         >
           {pending ? 'Envoi…' : status === 'sent' ? 'Lien envoyé ✉' : 'Recevoir le lien'}
         </button>
       </form>
 
       {status === 'sent' ? (
-        <p className="mt-4 text-sm text-muted-foreground">
+        <p className="text-muted-foreground mt-4 text-sm">
           Vérifiez votre boîte mail. Le lien expire dans 1 heure.
         </p>
       ) : null}
       {status === 'error' ? (
-        <p className="mt-4 text-sm text-destructive">
+        <p className="text-destructive mt-4 text-sm">
           Échec de l&apos;envoi. Réessayez ou contactez le diocèse.
         </p>
       ) : null}

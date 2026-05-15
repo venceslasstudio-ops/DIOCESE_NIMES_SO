@@ -57,7 +57,11 @@ export async function GET(req: NextRequest) {
     },
   })
 
-  logger.info({ msg: 'newsletter.confirmed', subscriberId: subscriber.id, emailHash: hashEmailForLog(email) })
+  logger.info({
+    msg: 'newsletter.confirmed',
+    subscriberId: subscriber.id,
+    emailHash: hashEmailForLog(email),
+  })
 
   return NextResponse.redirect(`${siteUrl}/newsletter/confirmation-reussie`)
 }

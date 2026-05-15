@@ -1,12 +1,6 @@
 import type { Access, Where } from 'payload'
 
-import {
-  isContributeur,
-  isModerateur,
-  isPretre,
-  isSuperAdmin,
-  isVerifie,
-} from './access'
+import { isContributeur, isModerateur, isPretre, isSuperAdmin, isVerifie } from './access'
 
 export const petiteAnnonceRead: Access = ({ req: { user } }) => {
   if (!user) {

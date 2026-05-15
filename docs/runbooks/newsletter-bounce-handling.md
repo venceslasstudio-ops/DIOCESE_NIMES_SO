@@ -9,12 +9,12 @@ Ce runbook documente les actions manuelles à effectuer en cas de problème.
 
 ## Types d'événements
 
-| Événement Resend | Action automatique | Status résultant |
-|------------------|-------------------|-----------------|
-| `email.bounced` | Passe subscriber en `bounced` | Plus aucun envoi |
-| `email.complained` | Passe en `unsubscribed` | Plus aucun envoi |
-| `email.delivered` | Met à jour `lastEmailSentAt` | Inchangé |
-| `email.opened` | Met à jour `lastEmailOpenedAt` | Inchangé |
+| Événement Resend   | Action automatique             | Status résultant |
+| ------------------ | ------------------------------ | ---------------- |
+| `email.bounced`    | Passe subscriber en `bounced`  | Plus aucun envoi |
+| `email.complained` | Passe en `unsubscribed`        | Plus aucun envoi |
+| `email.delivered`  | Met à jour `lastEmailSentAt`   | Inchangé         |
+| `email.opened`     | Met à jour `lastEmailOpenedAt` | Inchangé         |
 
 ---
 
@@ -37,6 +37,7 @@ Ce runbook documente les actions manuelles à effectuer en cas de problème.
 ```
 
 **Causes fréquentes d'un bounce hard :**
+
 - Email inexistant (typo à l'inscription)
 - Boîte pleine (soft bounce → Resend reclassifie en hard après N tentatives)
 - Domaine inexistant
@@ -58,13 +59,14 @@ Si le fidèle confirme que son email est valide (ex: il s'est trompé de domaine
 
 ## Seuils d'alerte
 
-| Métrique | Seuil alerte | Action |
-|----------|-------------|--------|
-| Taux bounce > 2% | Urgent | Vérifier qualité liste + formulaire |
-| Taux complaint > 0.1% | Urgent | Vérifier fréquence envoi + contenu |
-| Webhook error 401 | Immédiat | Vérifier `RESEND_WEBHOOK_SECRET` |
+| Métrique              | Seuil alerte | Action                              |
+| --------------------- | ------------ | ----------------------------------- |
+| Taux bounce > 2%      | Urgent       | Vérifier qualité liste + formulaire |
+| Taux complaint > 0.1% | Urgent       | Vérifier fréquence envoi + contenu  |
+| Webhook error 401     | Immédiat     | Vérifier `RESEND_WEBHOOK_SECRET`    |
 
 Monitorer dans **Logtail** avec les filtres :
+
 - `msg: "newsletter.bounce"`
 - `msg: "newsletter.complained"`
 

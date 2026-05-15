@@ -7,7 +7,7 @@ test.describe('Annuaire Groupes — filtrage, navigation, détail', () => {
     await expect(page.getByRole('heading', { name: /Groupes & Mouvements/i })).toBeVisible()
   })
 
-  test('le filtre catégorie met à jour l\'URL', async ({ page }) => {
+  test("le filtre catégorie met à jour l'URL", async ({ page }) => {
     await page.goto('/communaute/groupes')
     const boutonChorale = page.getByRole('button', { name: /Chorale/i })
     // Le bouton est peut-être dans un menu déroulant ou une liste de chips

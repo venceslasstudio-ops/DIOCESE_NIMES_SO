@@ -18,7 +18,6 @@ type CollectionName = 'annonces' | 'homelies' | 'evenements' | 'groupes'
 
 const COLLECTIONS: CollectionName[] = ['annonces', 'homelies', 'evenements', 'groupes']
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const MAPPERS: Record<CollectionName, (doc: any) => SearchDocument | null> = {
   annonces: annonceToSearchDoc,
   homelies: homelieToSearchDoc,

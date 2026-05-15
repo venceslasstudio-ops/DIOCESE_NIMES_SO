@@ -39,9 +39,9 @@ return <ParoisseList paroisses={paroisses} /> // Client Component
 ```ts
 import { serializeLexicalToHtml, extractPlainText, truncate } from '@/lib/payload'
 
-const html = serializeLexicalToHtml(doc.contenu)       // HTML sanitized (DOMPurify)
-const text = extractPlainText(doc.contenu)             // texte brut
-const extrait = truncate(text, 160)                    // coupe sur fin de mot + '… '
+const html = serializeLexicalToHtml(doc.contenu) // HTML sanitized (DOMPurify)
+const text = extractPlainText(doc.contenu) // texte brut
+const extrait = truncate(text, 160) // coupe sur fin de mot + '… '
 ```
 
 ---
@@ -68,11 +68,7 @@ const { docs, nextCursor, hasMore } = await paginate(payload, 'annonces', {
 ```ts
 import { where } from '@/lib/payload'
 
-const filter = where.and(
-  where.byParoisse('bethleem'),
-  where.published(),
-  where.notArchived(),
-)
+const filter = where.and(where.byParoisse('bethleem'), where.published(), where.notArchived())
 ```
 
 Helpers disponibles : `byParoisse`, `byParoisses`, `notArchived`, `published`, `byAuteur`, `byCategorie`, `and`.

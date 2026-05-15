@@ -9,10 +9,7 @@ export function GroupeCardSkeleton() {
       }}
     >
       {/* Image header skeleton 84px */}
-      <div
-        style={{ height: 84, background: 'var(--c-neutral-100)' }}
-        className="animate-pulse"
-      />
+      <div style={{ height: 84, background: 'var(--c-neutral-100)' }} className="animate-pulse" />
       <div style={{ padding: 12 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div

@@ -32,7 +32,7 @@ async function main() {
 
   // ─── Healthcheck ─────────────────────────────────────────────────────────
   const health = await client.health()
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+
   if (health.status !== 'available') {
     console.error('Meilisearch non disponible:', health)
     process.exit(1)

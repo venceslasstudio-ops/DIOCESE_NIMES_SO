@@ -378,12 +378,8 @@
           "name": "payload_locked_documents_rels_parent_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "payload_locked_documents",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["parent_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -391,12 +387,8 @@
           "name": "payload_locked_documents_rels_utilisateurs_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "utilisateurs",
-          "columnsFrom": [
-            "utilisateurs_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["utilisateurs_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -600,12 +592,8 @@
           "name": "payload_preferences_rels_parent_fk",
           "tableFrom": "payload_preferences_rels",
           "tableTo": "payload_preferences",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["parent_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -613,12 +601,8 @@
           "name": "payload_preferences_rels_utilisateurs_fk",
           "tableFrom": "payload_preferences_rels",
           "tableTo": "utilisateurs",
-          "columnsFrom": [
-            "utilisateurs_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["utilisateurs_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -817,12 +801,8 @@
           "name": "settings_default_parish_id_utilisateurs_id_fk",
           "tableFrom": "settings",
           "tableTo": "utilisateurs",
-          "columnsFrom": [
-            "default_parish_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["default_parish_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }

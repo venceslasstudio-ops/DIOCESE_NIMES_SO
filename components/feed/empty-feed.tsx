@@ -15,7 +15,7 @@ interface Props {
 
 export function EmptyFeed({ paroisse }: Props) {
   const isParoisseFiltered = paroisse && paroisse !== 'toutes'
-  const paroisseLabel = isParoisseFiltered ? PAROISSE_LABELS[paroisse] ?? paroisse : null
+  const paroisseLabel = isParoisseFiltered ? (PAROISSE_LABELS[paroisse] ?? paroisse) : null
 
   return (
     <div className="flex flex-col items-center justify-center gap-4 py-16 text-center">
@@ -30,7 +30,7 @@ export function EmptyFeed({ paroisse }: Props) {
       {isParoisseFiltered ? (
         <Link
           href="/annonces"
-          className="rounded-lg border border-border bg-card px-5 py-2 text-sm font-medium text-card-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="border-border bg-card text-card-foreground hover:bg-muted focus-visible:ring-ring rounded-lg border px-5 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none"
         >
           Voir toutes les paroisses
         </Link>

@@ -232,12 +232,8 @@
           "name": "utilisateurs_paroisse_id_paroisses_id_fk",
           "tableFrom": "utilisateurs",
           "tableTo": "paroisses",
-          "columnsFrom": [
-            "paroisse_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["paroisse_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -350,12 +346,8 @@
           "name": "utilisateurs_rels_parent_fk",
           "tableFrom": "utilisateurs_rels",
           "tableTo": "utilisateurs",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["parent_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -363,12 +355,8 @@
           "name": "utilisateurs_rels_paroisses_fk",
           "tableFrom": "utilisateurs_rels",
           "tableTo": "paroisses",
-          "columnsFrom": [
-            "paroisses_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["paroisses_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -848,12 +836,8 @@
           "name": "medias_paroisse_id_paroisses_id_fk",
           "tableFrom": "medias",
           "tableTo": "paroisses",
-          "columnsFrom": [
-            "paroisse_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["paroisse_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -861,12 +845,8 @@
           "name": "medias_uploaded_by_id_utilisateurs_id_fk",
           "tableFrom": "medias",
           "tableTo": "utilisateurs",
-          "columnsFrom": [
-            "uploaded_by_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["uploaded_by_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1279,12 +1259,8 @@
           "name": "vie_paroisse_paroisse_id_paroisses_id_fk",
           "tableFrom": "vie_paroisse",
           "tableTo": "paroisses",
-          "columnsFrom": [
-            "paroisse_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["paroisse_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -1292,12 +1268,8 @@
           "name": "vie_paroisse_pretre_id_utilisateurs_id_fk",
           "tableFrom": "vie_paroisse",
           "tableTo": "utilisateurs",
-          "columnsFrom": [
-            "pretre_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["pretre_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -1305,12 +1277,8 @@
           "name": "vie_paroisse_photo_id_medias_id_fk",
           "tableFrom": "vie_paroisse",
           "tableTo": "medias",
-          "columnsFrom": [
-            "photo_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["photo_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1547,12 +1515,8 @@
           "name": "annonces_paroisse_id_paroisses_id_fk",
           "tableFrom": "annonces",
           "tableTo": "paroisses",
-          "columnsFrom": [
-            "paroisse_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["paroisse_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -1560,12 +1524,8 @@
           "name": "annonces_photo_id_medias_id_fk",
           "tableFrom": "annonces",
           "tableTo": "medias",
-          "columnsFrom": [
-            "photo_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["photo_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -1573,12 +1533,8 @@
           "name": "annonces_auteur_id_utilisateurs_id_fk",
           "tableFrom": "annonces",
           "tableTo": "utilisateurs",
-          "columnsFrom": [
-            "auteur_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["auteur_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1899,12 +1855,8 @@
           "name": "_annonces_v_parent_id_annonces_id_fk",
           "tableFrom": "_annonces_v",
           "tableTo": "annonces",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["parent_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -1912,12 +1864,8 @@
           "name": "_annonces_v_version_paroisse_id_paroisses_id_fk",
           "tableFrom": "_annonces_v",
           "tableTo": "paroisses",
-          "columnsFrom": [
-            "version_paroisse_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["version_paroisse_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -1925,12 +1873,8 @@
           "name": "_annonces_v_version_photo_id_medias_id_fk",
           "tableFrom": "_annonces_v",
           "tableTo": "medias",
-          "columnsFrom": [
-            "version_photo_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["version_photo_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -1938,12 +1882,8 @@
           "name": "_annonces_v_version_auteur_id_utilisateurs_id_fk",
           "tableFrom": "_annonces_v",
           "tableTo": "utilisateurs",
-          "columnsFrom": [
-            "version_auteur_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["version_auteur_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -2113,12 +2053,8 @@
           "name": "moderation_tickets_signale_par_id_utilisateurs_id_fk",
           "tableFrom": "moderation_tickets",
           "tableTo": "utilisateurs",
-          "columnsFrom": [
-            "signale_par_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["signale_par_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -2126,12 +2062,8 @@
           "name": "moderation_tickets_traite_par_id_utilisateurs_id_fk",
           "tableFrom": "moderation_tickets",
           "tableTo": "utilisateurs",
-          "columnsFrom": [
-            "traite_par_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["traite_par_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -2491,12 +2423,8 @@
           "name": "homelies_paroisse_id_paroisses_id_fk",
           "tableFrom": "homelies",
           "tableTo": "paroisses",
-          "columnsFrom": [
-            "paroisse_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["paroisse_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -2504,12 +2432,8 @@
           "name": "homelies_audio_id_medias_id_fk",
           "tableFrom": "homelies",
           "tableTo": "medias",
-          "columnsFrom": [
-            "audio_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["audio_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -2877,12 +2801,8 @@
           "name": "evenements_image_id_medias_id_fk",
           "tableFrom": "evenements",
           "tableTo": "medias",
-          "columnsFrom": [
-            "image_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["image_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -2995,12 +2915,8 @@
           "name": "evenements_rels_parent_fk",
           "tableFrom": "evenements_rels",
           "tableTo": "evenements",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["parent_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3008,12 +2924,8 @@
           "name": "evenements_rels_paroisses_fk",
           "tableFrom": "evenements_rels",
           "tableTo": "paroisses",
-          "columnsFrom": [
-            "paroisses_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["paroisses_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3331,12 +3243,8 @@
           "name": "_evenements_v_parent_id_evenements_id_fk",
           "tableFrom": "_evenements_v",
           "tableTo": "evenements",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["parent_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -3344,12 +3252,8 @@
           "name": "_evenements_v_version_image_id_medias_id_fk",
           "tableFrom": "_evenements_v",
           "tableTo": "medias",
-          "columnsFrom": [
-            "version_image_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["version_image_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -3462,12 +3366,8 @@
           "name": "_evenements_v_rels_parent_fk",
           "tableFrom": "_evenements_v_rels",
           "tableTo": "_evenements_v",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["parent_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3475,12 +3375,8 @@
           "name": "_evenements_v_rels_paroisses_fk",
           "tableFrom": "_evenements_v_rels",
           "tableTo": "paroisses",
-          "columnsFrom": [
-            "paroisses_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["paroisses_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3578,12 +3474,8 @@
           "name": "groupes_documents_fichier_id_medias_id_fk",
           "tableFrom": "groupes_documents",
           "tableTo": "medias",
-          "columnsFrom": [
-            "fichier_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["fichier_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -3591,12 +3483,8 @@
           "name": "groupes_documents_parent_id_fk",
           "tableFrom": "groupes_documents",
           "tableTo": "groupes",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["_parent_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3814,12 +3702,8 @@
           "name": "groupes_paroisse_id_paroisses_id_fk",
           "tableFrom": "groupes",
           "tableTo": "paroisses",
-          "columnsFrom": [
-            "paroisse_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["paroisse_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -3827,12 +3711,8 @@
           "name": "groupes_image_id_medias_id_fk",
           "tableFrom": "groupes",
           "tableTo": "medias",
-          "columnsFrom": [
-            "image_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["image_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -3936,12 +3816,8 @@
           "name": "_groupes_v_version_documents_fichier_id_medias_id_fk",
           "tableFrom": "_groupes_v_version_documents",
           "tableTo": "medias",
-          "columnsFrom": [
-            "fichier_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["fichier_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -3949,12 +3825,8 @@
           "name": "_groupes_v_version_documents_parent_id_fk",
           "tableFrom": "_groupes_v_version_documents",
           "tableTo": "_groupes_v",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["_parent_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4256,12 +4128,8 @@
           "name": "_groupes_v_parent_id_groupes_id_fk",
           "tableFrom": "_groupes_v",
           "tableTo": "groupes",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["parent_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -4269,12 +4137,8 @@
           "name": "_groupes_v_version_paroisse_id_paroisses_id_fk",
           "tableFrom": "_groupes_v",
           "tableTo": "paroisses",
-          "columnsFrom": [
-            "version_paroisse_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["version_paroisse_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -4282,12 +4146,8 @@
           "name": "_groupes_v_version_image_id_medias_id_fk",
           "tableFrom": "_groupes_v",
           "tableTo": "medias",
-          "columnsFrom": [
-            "version_image_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["version_image_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -4438,12 +4298,8 @@
           "name": "inscriptions_evenement_id_evenements_id_fk",
           "tableFrom": "inscriptions",
           "tableTo": "evenements",
-          "columnsFrom": [
-            "evenement_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["evenement_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -4451,12 +4307,8 @@
           "name": "inscriptions_utilisateur_id_utilisateurs_id_fk",
           "tableFrom": "inscriptions",
           "tableTo": "utilisateurs",
-          "columnsFrom": [
-            "utilisateur_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["utilisateur_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -4953,12 +4805,8 @@
           "name": "payload_locked_documents_rels_parent_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "payload_locked_documents",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["parent_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4966,12 +4814,8 @@
           "name": "payload_locked_documents_rels_utilisateurs_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "utilisateurs",
-          "columnsFrom": [
-            "utilisateurs_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["utilisateurs_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4979,12 +4823,8 @@
           "name": "payload_locked_documents_rels_medias_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "medias",
-          "columnsFrom": [
-            "medias_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["medias_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4992,12 +4832,8 @@
           "name": "payload_locked_documents_rels_paroisses_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "paroisses",
-          "columnsFrom": [
-            "paroisses_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["paroisses_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5005,12 +4841,8 @@
           "name": "payload_locked_documents_rels_vie_paroisse_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "vie_paroisse",
-          "columnsFrom": [
-            "vie_paroisse_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["vie_paroisse_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5018,12 +4850,8 @@
           "name": "payload_locked_documents_rels_annonces_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "annonces",
-          "columnsFrom": [
-            "annonces_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["annonces_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5031,12 +4859,8 @@
           "name": "payload_locked_documents_rels_moderation_tickets_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "moderation_tickets",
-          "columnsFrom": [
-            "moderation_tickets_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["moderation_tickets_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5044,12 +4868,8 @@
           "name": "payload_locked_documents_rels_audit_logs_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "audit_logs",
-          "columnsFrom": [
-            "audit_logs_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["audit_logs_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5057,12 +4877,8 @@
           "name": "payload_locked_documents_rels_aelf_cache_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "aelf_cache",
-          "columnsFrom": [
-            "aelf_cache_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["aelf_cache_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5070,12 +4886,8 @@
           "name": "payload_locked_documents_rels_homelies_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "homelies",
-          "columnsFrom": [
-            "homelies_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["homelies_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5083,12 +4895,8 @@
           "name": "payload_locked_documents_rels_intentions_priere_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "intentions_priere",
-          "columnsFrom": [
-            "intentions_priere_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["intentions_priere_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5096,12 +4904,8 @@
           "name": "payload_locked_documents_rels_evenements_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "evenements",
-          "columnsFrom": [
-            "evenements_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["evenements_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5109,12 +4913,8 @@
           "name": "payload_locked_documents_rels_groupes_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "groupes",
-          "columnsFrom": [
-            "groupes_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["groupes_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5122,12 +4922,8 @@
           "name": "payload_locked_documents_rels_inscriptions_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "inscriptions",
-          "columnsFrom": [
-            "inscriptions_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["inscriptions_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5331,12 +5127,8 @@
           "name": "payload_preferences_rels_parent_fk",
           "tableFrom": "payload_preferences_rels",
           "tableTo": "payload_preferences",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["parent_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5344,12 +5136,8 @@
           "name": "payload_preferences_rels_utilisateurs_fk",
           "tableFrom": "payload_preferences_rels",
           "tableTo": "utilisateurs",
-          "columnsFrom": [
-            "utilisateurs_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["utilisateurs_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5548,12 +5336,8 @@
           "name": "settings_default_parish_id_paroisses_id_fk",
           "tableFrom": "settings",
           "tableTo": "paroisses",
-          "columnsFrom": [
-            "default_parish_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["default_parish_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -5795,12 +5579,8 @@
           "name": "bad_word_list_mots_parent_id_fk",
           "tableFrom": "bad_word_list_mots",
           "tableTo": "bad_word_list",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["_parent_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5879,123 +5659,67 @@
     "public.enum_paroisses_horaires_actifs": {
       "name": "enum_paroisses_horaires_actifs",
       "schema": "public",
-      "values": [
-        "ete",
-        "hiver"
-      ]
+      "values": ["ete", "hiver"]
     },
     "public.enum_vie_paroisse_type": {
       "name": "enum_vie_paroisse_type",
       "schema": "public",
-      "values": [
-        "deces",
-        "mariage",
-        "bapteme"
-      ]
+      "values": ["deces", "mariage", "bapteme"]
     },
     "public.enum_vie_paroisse_statut": {
       "name": "enum_vie_paroisse_statut",
       "schema": "public",
-      "values": [
-        "draft",
-        "published"
-      ]
+      "values": ["draft", "published"]
     },
     "public.enum_annonces_categorie": {
       "name": "enum_annonces_categorie",
       "schema": "public",
-      "values": [
-        "annonce",
-        "evenement",
-        "besoin",
-        "offre",
-        "urgence"
-      ]
+      "values": ["annonce", "evenement", "besoin", "offre", "urgence"]
     },
     "public.enum_annonces_statut": {
       "name": "enum_annonces_statut",
       "schema": "public",
-      "values": [
-        "draft",
-        "review",
-        "published",
-        "archived"
-      ]
+      "values": ["draft", "review", "published", "archived"]
     },
     "public.enum_annonces_status": {
       "name": "enum_annonces_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "published"
-      ]
+      "values": ["draft", "published"]
     },
     "public.enum__annonces_v_version_categorie": {
       "name": "enum__annonces_v_version_categorie",
       "schema": "public",
-      "values": [
-        "annonce",
-        "evenement",
-        "besoin",
-        "offre",
-        "urgence"
-      ]
+      "values": ["annonce", "evenement", "besoin", "offre", "urgence"]
     },
     "public.enum__annonces_v_version_statut": {
       "name": "enum__annonces_v_version_statut",
       "schema": "public",
-      "values": [
-        "draft",
-        "review",
-        "published",
-        "archived"
-      ]
+      "values": ["draft", "review", "published", "archived"]
     },
     "public.enum__annonces_v_version_status": {
       "name": "enum__annonces_v_version_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "published"
-      ]
+      "values": ["draft", "published"]
     },
     "public.enum_moderation_tickets_type": {
       "name": "enum_moderation_tickets_type",
       "schema": "public",
-      "values": [
-        "commentaire",
-        "annonce"
-      ]
+      "values": ["commentaire", "annonce"]
     },
     "public.enum_moderation_tickets_motif": {
       "name": "enum_moderation_tickets_motif",
       "schema": "public",
-      "values": [
-        "inapproprie",
-        "spam",
-        "hors_sujet",
-        "faux_profil",
-        "autre"
-      ]
+      "values": ["inapproprie", "spam", "hors_sujet", "faux_profil", "autre"]
     },
     "public.enum_moderation_tickets_statut": {
       "name": "enum_moderation_tickets_statut",
       "schema": "public",
-      "values": [
-        "en_attente",
-        "en_traitement",
-        "resolu",
-        "rejete"
-      ]
+      "values": ["en_attente", "en_traitement", "resolu", "rejete"]
     },
     "public.enum_intentions_priere_statut": {
       "name": "enum_intentions_priere_statut",
       "schema": "public",
-      "values": [
-        "pending",
-        "approved",
-        "rejected"
-      ]
+      "values": ["pending", "approved", "rejected"]
     },
     "public.enum_evenements_categorie": {
       "name": "enum_evenements_categorie",
@@ -6026,19 +5750,12 @@
     "public.enum_evenements_statut": {
       "name": "enum_evenements_statut",
       "schema": "public",
-      "values": [
-        "draft",
-        "published",
-        "annule"
-      ]
+      "values": ["draft", "published", "annule"]
     },
     "public.enum_evenements_status": {
       "name": "enum_evenements_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "published"
-      ]
+      "values": ["draft", "published"]
     },
     "public.enum__evenements_v_version_categorie": {
       "name": "enum__evenements_v_version_categorie",
@@ -6069,19 +5786,12 @@
     "public.enum__evenements_v_version_statut": {
       "name": "enum__evenements_v_version_statut",
       "schema": "public",
-      "values": [
-        "draft",
-        "published",
-        "annule"
-      ]
+      "values": ["draft", "published", "annule"]
     },
     "public.enum__evenements_v_version_status": {
       "name": "enum__evenements_v_version_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "published"
-      ]
+      "values": ["draft", "published"]
     },
     "public.enum_groupes_categorie_groupe": {
       "name": "enum_groupes_categorie_groupe",
@@ -6103,18 +5813,12 @@
     "public.enum_groupes_statut": {
       "name": "enum_groupes_statut",
       "schema": "public",
-      "values": [
-        "draft",
-        "published"
-      ]
+      "values": ["draft", "published"]
     },
     "public.enum_groupes_status": {
       "name": "enum_groupes_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "published"
-      ]
+      "values": ["draft", "published"]
     },
     "public.enum__groupes_v_version_categorie_groupe": {
       "name": "enum__groupes_v_version_categorie_groupe",
@@ -6136,26 +5840,17 @@
     "public.enum__groupes_v_version_statut": {
       "name": "enum__groupes_v_version_statut",
       "schema": "public",
-      "values": [
-        "draft",
-        "published"
-      ]
+      "values": ["draft", "published"]
     },
     "public.enum__groupes_v_version_status": {
       "name": "enum__groupes_v_version_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "published"
-      ]
+      "values": ["draft", "published"]
     },
     "public.enum_inscriptions_statut": {
       "name": "enum_inscriptions_statut",
       "schema": "public",
-      "values": [
-        "active",
-        "annulee"
-      ]
+      "values": ["active", "annulee"]
     }
   },
   "schemas": {},

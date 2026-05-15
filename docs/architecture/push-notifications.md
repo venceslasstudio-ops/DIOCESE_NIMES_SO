@@ -42,11 +42,11 @@ Une migration vers une collection `PushSubscriptions` (1 user → N devices) est
 
 ## Points d'entrée API
 
-| Endpoint | Méthode | Auth | Description |
-|----------|---------|------|-------------|
-| `/api/push/subscribe` | POST | Oui | Enregistre / met à jour la subscription |
-| `/api/push/unsubscribe` | POST | Oui | Supprime la subscription (idempotent) |
-| `/api/push/vapid-public-key` | GET | Non | Retourne la clé VAPID publique (cacheable) |
+| Endpoint                     | Méthode | Auth | Description                                |
+| ---------------------------- | ------- | ---- | ------------------------------------------ |
+| `/api/push/subscribe`        | POST    | Oui  | Enregistre / met à jour la subscription    |
+| `/api/push/unsubscribe`      | POST    | Oui  | Supprime la subscription (idempotent)      |
+| `/api/push/vapid-public-key` | GET     | Non  | Retourne la clé VAPID publique (cacheable) |
 
 ## Service Worker
 

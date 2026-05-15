@@ -61,13 +61,16 @@ describe('GET /api/digest/validate', () => {
     mockFind.mockReset()
     mockUpdate.mockReset()
     mockFind
-      .mockResolvedValueOnce({ docs: [PILOT_RUN] })     // run lookup
+      .mockResolvedValueOnce({ docs: [PILOT_RUN] }) // run lookup
       .mockResolvedValueOnce({ docs: [SUPER_ADMIN_USER] }) // user role lookup
     mockUpdate.mockResolvedValue({ id: RUN_ID })
   })
 
   it('redirige vers /admin si token invalide', async () => {
-    const req = makeGetRequest('/api/digest/validate', { runId: String(RUN_ID), token: 'bad.token' })
+    const req = makeGetRequest('/api/digest/validate', {
+      runId: String(RUN_ID),
+      token: 'bad.token',
+    })
     const res = await validateGET(req)
     expect(res.status).toBe(307)
     expect(res.headers.get('location')).toContain('error')

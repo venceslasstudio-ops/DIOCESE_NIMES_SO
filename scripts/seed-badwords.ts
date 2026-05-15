@@ -10,7 +10,6 @@ async function seedBadwords() {
   let seedWords: string[] = []
   if (process.env.BADWORDS_SEED) {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       seedWords = JSON.parse(process.env.BADWORDS_SEED)
       if (!Array.isArray(seedWords)) {
         throw new Error('BADWORDS_SEED must be a JSON array of strings')

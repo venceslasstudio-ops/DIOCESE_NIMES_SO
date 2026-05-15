@@ -68,7 +68,10 @@ export function MissionCta({
     return null
   }
 
-  const isComplet = nbVolontairesMax !== null && nbVolontairesMax !== undefined && (nbEngages ?? 0) >= nbVolontairesMax
+  const isComplet =
+    nbVolontairesMax !== null &&
+    nbVolontairesMax !== undefined &&
+    (nbEngages ?? 0) >= nbVolontairesMax
 
   if ((statut === 'pourvue' || isComplet) && !isUserVolunteer) {
     return (
@@ -87,7 +90,11 @@ export function MissionCta({
         </span>
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground hover:text-destructive"
+            >
               Me retirer
             </Button>
           </AlertDialogTrigger>

@@ -29,7 +29,13 @@ function makeUser(overrides: {
     role: 'utilisateur',
     archived: overrides.archived ?? false,
     notifPrefs: (overrides.notifPrefs ?? null) as Utilisateur['notifPrefs'],
-    paroisse: overrides.paroisse ? { id: 1, slug: overrides.paroisse, nom: overrides.paroisse } as unknown as Utilisateur['paroisse'] : null,
+    paroisse: overrides.paroisse
+      ? ({
+          id: 1,
+          slug: overrides.paroisse,
+          nom: overrides.paroisse,
+        } as unknown as Utilisateur['paroisse'])
+      : null,
     createdAt: '2024-01-01T00:00:00.000Z',
     updatedAt: '2024-01-01T00:00:00.000Z',
     collection: 'utilisateurs',
@@ -80,19 +86,25 @@ describe('shouldNotify', () => {
     ['vieParoisse', 'push', true],
     ['vieParoisse', 'email', false],
     ['vieParoisse', 'inApp', true],
-  ] as [NotificationType, 'push' | 'email' | 'inApp', boolean][])('type=%s channel=%s → %s', (type, channel, expected) => {
-    const user = makeUser({ notifPrefs: defaultV2Prefs })
-    expect(shouldNotify(user, { type, channel, at: new Date() })).toBe(expected)
-  })
+  ] as [NotificationType, 'push' | 'email' | 'inApp', boolean][])(
+    'type=%s channel=%s → %s',
+    (type, channel, expected) => {
+      const user = makeUser({ notifPrefs: defaultV2Prefs })
+      expect(shouldNotify(user, { type, channel, at: new Date() })).toBe(expected)
+    },
+  )
 
   it.each([
     ['push', false],
     ['email', false],
     ['inApp', false],
-  ] as ['push' | 'email' | 'inApp', boolean][])('archived users always false (channel=%s)', (channel) => {
-    const user = makeUser({ notifPrefs: defaultV2Prefs, archived: true })
-    expect(shouldNotify(user, { type: 'annonces', channel, at: new Date() })).toBe(false)
-  })
+  ] as ['push' | 'email' | 'inApp', boolean][])(
+    'archived users always false (channel=%s)',
+    (channel) => {
+      const user = makeUser({ notifPrefs: defaultV2Prefs, archived: true })
+      expect(shouldNotify(user, { type: 'annonces', channel, at: new Date() })).toBe(false)
+    },
+  )
 
   it('returns false when paroisse is disabled', () => {
     const user = makeUser({
@@ -102,7 +114,12 @@ describe('shouldNotify', () => {
       },
     })
     expect(
-      shouldNotify(user, { type: 'annonces', channel: 'push', paroisseSlug: 'bethleem', at: new Date() }),
+      shouldNotify(user, {
+        type: 'annonces',
+        channel: 'push',
+        paroisseSlug: 'bethleem',
+        at: new Date(),
+      }),
     ).toBe(false)
   })
 
@@ -114,7 +131,12 @@ describe('shouldNotify', () => {
       },
     })
     expect(
-      shouldNotify(user, { type: 'annonces', channel: 'push', paroisseSlug: 'bethleem', at: new Date() }),
+      shouldNotify(user, {
+        type: 'annonces',
+        channel: 'push',
+        paroisseSlug: 'bethleem',
+        at: new Date(),
+      }),
     ).toBe(true)
   })
 
@@ -125,15 +147,41 @@ describe('shouldNotify', () => {
         byParoisse: { bethleem: { enabled: false } },
       },
     })
-    expect(shouldNotify(user, { type: 'annonces', channel: 'push', paroisseSlug: 'bethleem', at: new Date() })).toBe(false)
-    expect(shouldNotify(user, { type: 'annonces', channel: 'email', paroisseSlug: 'bethleem', at: new Date() })).toBe(false)
-    expect(shouldNotify(user, { type: 'annonces', channel: 'inApp', paroisseSlug: 'bethleem', at: new Date() })).toBe(false)
+    expect(
+      shouldNotify(user, {
+        type: 'annonces',
+        channel: 'push',
+        paroisseSlug: 'bethleem',
+        at: new Date(),
+      }),
+    ).toBe(false)
+    expect(
+      shouldNotify(user, {
+        type: 'annonces',
+        channel: 'email',
+        paroisseSlug: 'bethleem',
+        at: new Date(),
+      }),
+    ).toBe(false)
+    expect(
+      shouldNotify(user, {
+        type: 'annonces',
+        channel: 'inApp',
+        paroisseSlug: 'bethleem',
+        at: new Date(),
+      }),
+    ).toBe(false)
   })
 
   it('returns true when paroisseSlug is not in byParoisse (default allow)', () => {
     const user = makeUser({ notifPrefs: defaultV2Prefs })
     expect(
-      shouldNotify(user, { type: 'annonces', channel: 'push', paroisseSlug: 'unknown-paroisse', at: new Date() }),
+      shouldNotify(user, {
+        type: 'annonces',
+        channel: 'push',
+        paroisseSlug: 'unknown-paroisse',
+        at: new Date(),
+      }),
     ).toBe(true)
   })
 
@@ -203,7 +251,13 @@ describe('shouldNotify', () => {
 
   it('returns false for unknown notification type', () => {
     const user = makeUser({ notifPrefs: defaultV2Prefs })
-    expect(shouldNotify(user, { type: 'moderation' as NotificationType, channel: 'push', at: new Date() })).toBe(false)
+    expect(
+      shouldNotify(user, {
+        type: 'moderation' as NotificationType,
+        channel: 'push',
+        at: new Date(),
+      }),
+    ).toBe(false)
   })
 
   it('returns false when inApp is explicitly disabled', () => {

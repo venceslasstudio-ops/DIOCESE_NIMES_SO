@@ -23,7 +23,9 @@ vi.mock('@/lib/missions/count-volontaires', () => ({
 }))
 
 vi.mock('@/lib/missions/with-mission-lock', () => ({
-  withMissionLock: vi.fn((_payload: unknown, _missionId: number, fn: () => Promise<unknown>) => fn()),
+  withMissionLock: vi.fn((_payload: unknown, _missionId: number, fn: () => Promise<unknown>) =>
+    fn(),
+  ),
 }))
 
 vi.mock('@/lib/analytics/plausible', () => ({
@@ -81,7 +83,9 @@ describe('retirerMission', () => {
       update: vi.fn(),
       create: vi.fn(),
     }
-    vi.mocked(payloadHMR.getPayload).mockResolvedValue(payloadApi as unknown as Awaited<ReturnType<typeof payloadHMR.getPayload>>)
+    vi.mocked(payloadHMR.getPayload).mockResolvedValue(
+      payloadApi as unknown as Awaited<ReturnType<typeof payloadHMR.getPayload>>,
+    )
   })
 
   it('devrait valider les entrées avec Zod', async () => {
@@ -114,7 +118,9 @@ describe('retirerMission', () => {
       findByID: vi.fn().mockResolvedValue(mission),
       update: vi.fn().mockResolvedValue({}),
     }
-    vi.mocked(payloadHMR.getPayload).mockResolvedValue(payloadApi as unknown as Awaited<ReturnType<typeof payloadHMR.getPayload>>)
+    vi.mocked(payloadHMR.getPayload).mockResolvedValue(
+      payloadApi as unknown as Awaited<ReturnType<typeof payloadHMR.getPayload>>,
+    )
     const result = await retirerMission({ missionId: 1 })
     expect(result).toEqual({
       success: false,
@@ -132,7 +138,9 @@ describe('retirerMission', () => {
       findByID: vi.fn().mockResolvedValue(mission),
       update: vi.fn().mockResolvedValue({}),
     }
-    vi.mocked(payloadHMR.getPayload).mockResolvedValue(payloadApi as unknown as Awaited<ReturnType<typeof payloadHMR.getPayload>>)
+    vi.mocked(payloadHMR.getPayload).mockResolvedValue(
+      payloadApi as unknown as Awaited<ReturnType<typeof payloadHMR.getPayload>>,
+    )
     vi.mocked(countVolontaires.countVolontaires).mockResolvedValue(2)
 
     const result = await retirerMission({ missionId: 1 })
@@ -154,7 +162,9 @@ describe('retirerMission', () => {
       findByID: vi.fn().mockResolvedValue(mission),
       update: vi.fn().mockResolvedValue({}),
     }
-    vi.mocked(payloadHMR.getPayload).mockResolvedValue(payloadApi as unknown as Awaited<ReturnType<typeof payloadHMR.getPayload>>)
+    vi.mocked(payloadHMR.getPayload).mockResolvedValue(
+      payloadApi as unknown as Awaited<ReturnType<typeof payloadHMR.getPayload>>,
+    )
     vi.mocked(countVolontaires.countVolontaires).mockResolvedValue(1)
 
     const result = await retirerMission({ missionId: 1 })

@@ -2,10 +2,7 @@
 
 import type { Where } from 'payload'
 import { getPayload } from '../payload/getPayloadHMR'
-import type {
-  PetiteAnnonceFeedCursor,
-  PetiteAnnonceFeedParams,
-} from './petites-annonces-params'
+import type { PetiteAnnonceFeedCursor, PetiteAnnonceFeedParams } from './petites-annonces-params'
 import { encodeCursor } from './petites-annonces-params'
 
 export const PETITES_ANNONCES_PAGE_SIZE = 12

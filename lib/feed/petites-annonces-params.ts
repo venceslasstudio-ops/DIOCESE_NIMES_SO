@@ -36,10 +36,7 @@ export const PetiteAnnonceFeedParamsSchema = z.object({
     ])
     .optional()
     .catch(undefined),
-  categorie: z
-    .enum(VALID_PETITES_ANNONCES_CATEGORIES)
-    .optional()
-    .catch(undefined),
+  categorie: z.enum(VALID_PETITES_ANNONCES_CATEGORIES).optional().catch(undefined),
 })
 
 export type PetiteAnnonceFeedParams = z.infer<typeof PetiteAnnonceFeedParamsSchema>

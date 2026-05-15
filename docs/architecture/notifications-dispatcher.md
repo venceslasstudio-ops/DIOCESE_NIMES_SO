@@ -35,18 +35,18 @@ export function detect(event: DispatchEvent): NotificationIntent | null
 
 ### Table de mapping
 
-| Collection       | Déclencheur           | Push | In-App | Digest | groupKey                    |
-|------------------|-----------------------|------|--------|--------|-----------------------------|
-| annonces         | draft → published     | ✓    | ✓      | ✓      | `annonce-{paroisseSlug}`    |
-| homelies         | create                | ✓    | ✓      | ✓      | `homelie-{paroisseSlug}`    |
-| evenements       | draft → published     | ✓    | ✓      | si ≤14j| `evenement-{paroisseSlug}`  |
-| missions         | → ouverte             | ✓    | ✓      | ✗      | `mission-{paroisseSlug}`    |
-| intentions-priere| → approved            | ✗    | ✗*     | ✗      | —                           |
-| vie-paroisse     | draft → published     | ✓    | ✓      | ✗      | `vieparoisse-{paroisseSlug}`|
-| commentaires     | create                | ✗    | ✓      | ✗      | `commentaire-{type}-{id}`   |
-| messages-prive   | create                | ✓    | ✓      | ✗      | `message-thread-{threadId}` |
+| Collection        | Déclencheur       | Push | In-App | Digest  | groupKey                     |
+| ----------------- | ----------------- | ---- | ------ | ------- | ---------------------------- |
+| annonces          | draft → published | ✓    | ✓      | ✓       | `annonce-{paroisseSlug}`     |
+| homelies          | create            | ✓    | ✓      | ✓       | `homelie-{paroisseSlug}`     |
+| evenements        | draft → published | ✓    | ✓      | si ≤14j | `evenement-{paroisseSlug}`   |
+| missions          | → ouverte         | ✓    | ✓      | ✗       | `mission-{paroisseSlug}`     |
+| intentions-priere | → approved        | ✗    | ✗\*    | ✗       | —                            |
+| vie-paroisse      | draft → published | ✓    | ✓      | ✗       | `vieparoisse-{paroisseSlug}` |
+| commentaires      | create            | ✗    | ✓      | ✗       | `commentaire-{type}-{id}`    |
+| messages-prive    | create            | ✓    | ✓      | ✗       | `message-thread-{threadId}`  |
 
-*IntentionsPriere : retourne `null` car pas de champ `paroisse` sur la collection. À connecter quand un champ paroisse sera ajouté.
+\*IntentionsPriere : retourne `null` car pas de champ `paroisse` sur la collection. À connecter quand un champ paroisse sera ajouté.
 
 ## Groupage v1 (upsertOrIncrement)
 
@@ -73,7 +73,12 @@ La story 5.5 (digest hebdo) lit directement les collections Payload sur la fenê
 Le dispatcher pose `notifDispatchedAt` (ISO date) sur chaque document source après dispatch réussi via :
 
 ```ts
-payload.update({ collection, id, data: { notifDispatchedAt: new Date().toISOString() }, context: { skipNotificationHook: true } })
+payload.update({
+  collection,
+  id,
+  data: { notifDispatchedAt: new Date().toISOString() },
+  context: { skipNotificationHook: true },
+})
 ```
 
 Le `skipNotificationHook: true` dans le contexte empêche la boucle infinie (hook → update → hook).
@@ -91,14 +96,14 @@ Chaque producteur vérifie `doc.notifDispatchedAt` en premier garde (retourne `n
 
 Tous les dispatches loggent avec Pino structuré :
 
-| op                              | payload                                         |
-|---------------------------------|-------------------------------------------------|
-| `notification.dispatch.start`   | collection, operation, docId, triggeredBy       |
-| `notification.dispatch.intent`  | type, paroisseSlug, channels                    |
+| op                                 | payload                                      |
+| ---------------------------------- | -------------------------------------------- |
+| `notification.dispatch.start`      | collection, operation, docId, triggeredBy    |
+| `notification.dispatch.intent`     | type, paroisseSlug, channels                 |
 | `notification.dispatch.recipients` | count, pushCount, inAppCount, emailCount     |
-| `notification.dispatch.done`    | durationMs                                      |
-| `notification.dispatch.error`   | err                                             |
-| `notification.grouped`          | userId, groupKey, notificationId, groupCount    |
+| `notification.dispatch.done`       | durationMs                                   |
+| `notification.dispatch.error`      | err                                          |
+| `notification.grouped`             | userId, groupKey, notificationId, groupCount |
 
 ## Fichiers concernés
 

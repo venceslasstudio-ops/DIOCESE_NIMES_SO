@@ -33,12 +33,19 @@ export async function renderDigest(
   const withTrackedLinks = addTrackingToSnapshot(filtered)
   const subject = subjectFor(withTrackedLinks, hydratedRecipient)
   const preheader = preheaderFor(withTrackedLinks, hydratedRecipient)
-  const element = createElement(DigestWeekEmail, { snapshot: withTrackedLinks, recipient: hydratedRecipient })
+  const element = createElement(DigestWeekEmail, {
+    snapshot: withTrackedLinks,
+    recipient: hydratedRecipient,
+  })
   const html = await render(element)
   const text = textDigest(withTrackedLinks, hydratedRecipient)
 
   logger.info(
-    { recipientId: recipient.id, htmlBytes: Buffer.byteLength(html, 'utf8'), isEmpty: withTrackedLinks.isEmpty },
+    {
+      recipientId: recipient.id,
+      htmlBytes: Buffer.byteLength(html, 'utf8'),
+      isEmpty: withTrackedLinks.isEmpty,
+    },
     'digest.render',
   )
 
@@ -51,11 +58,15 @@ export function filterSnapshotForRecipient(
 ): DigestSnapshot {
   const allowed = new Set(followedParoisseSlugs.filter(Boolean))
   const allowAll = allowed.size === 0
-  const grouped = <TItem extends DigestBaseItem>(groups: DigestParishGroup<TItem>[]): DigestParishGroup<TItem>[] =>
+  const grouped = <TItem extends DigestBaseItem>(
+    groups: DigestParishGroup<TItem>[],
+  ): DigestParishGroup<TItem>[] =>
     groups
       .map((group) => ({
         ...group,
-        items: group.items.filter((item) => allowAll || !item.paroisseSlug || allowed.has(item.paroisseSlug)),
+        items: group.items.filter(
+          (item) => allowAll || !item.paroisseSlug || allowed.has(item.paroisseSlug),
+        ),
       }))
       .filter((group) => group.items.length > 0)
   const flat = <TItem extends DigestBaseItem>(items: TItem[]): TItem[] =>
@@ -83,7 +94,10 @@ export function filterSnapshotForRecipient(
 
 export function makeUnsubscribeToken(userId: number | string, weekISO: string): string {
   const secret = getEnv().DIGEST_UNSUBSCRIBE_SECRET
-  return createHmac('sha256', secret).update(`${String(userId)}:${weekISO}`).digest('hex').slice(0, 24)
+  return createHmac('sha256', secret)
+    .update(`${String(userId)}:${weekISO}`)
+    .digest('hex')
+    .slice(0, 24)
 }
 
 export function verifyUnsubscribeToken(
@@ -109,12 +123,16 @@ export function absoluteUnsubscribeUrl(recipient: DigestRecipient, weekISO: stri
 }
 
 function addTrackingToSnapshot(snapshot: DigestSnapshot): DigestSnapshot {
-  const mapItem = (section: DigestSectionKey) => (item: DigestBaseItem): DigestBaseItem => ({
-    ...item,
-    url: withUtm(item.url, snapshot.weekISO, section, item.id),
-  })
-  const mapGroup = <TItem extends DigestBaseItem>(section: DigestSectionKey, groups: DigestParishGroup<TItem>[]) =>
-    groups.map((group) => ({ ...group, items: group.items.map(mapItem(section)) as TItem[] }))
+  const mapItem =
+    (section: DigestSectionKey) =>
+    (item: DigestBaseItem): DigestBaseItem => ({
+      ...item,
+      url: withUtm(item.url, snapshot.weekISO, section, item.id),
+    })
+  const mapGroup = <TItem extends DigestBaseItem>(
+    section: DigestSectionKey,
+    groups: DigestParishGroup<TItem>[],
+  ) => groups.map((group) => ({ ...group, items: group.items.map(mapItem(section)) as TItem[] }))
 
   return {
     ...snapshot,
@@ -129,7 +147,12 @@ function addTrackingToSnapshot(snapshot: DigestSnapshot): DigestSnapshot {
   }
 }
 
-function withUtm(url: string, weekISO: string, section: DigestSectionKey, itemId: number | string): string {
+function withUtm(
+  url: string,
+  weekISO: string,
+  section: DigestSectionKey,
+  itemId: number | string,
+): string {
   const parsed = new URL(url, getEnv().NEXT_PUBLIC_SITE_URL)
   parsed.searchParams.set('utm_source', 'digest')
   parsed.searchParams.set('utm_medium', 'email')
@@ -170,9 +193,14 @@ function textDigest(snapshot: DigestSnapshot, recipient: DigestRecipient): strin
   pushFlat(lines, 'Homélies', snapshot.sections.homeliesPubliees)
   pushFlat(lines, 'Missions ouvertes', snapshot.sections.missionsOuvertes)
   pushFlat(lines, 'Intentions de prière', snapshot.sections.intentionsRecentes)
-  lines.push('', `Se désabonner : ${recipient.unsubscribeUrl ?? absoluteUnsubscribeUrl(recipient, snapshot.weekISO)}`)
-  lines.push(`Préférences notifications : ${getEnv().NEXT_PUBLIC_SITE_URL}/parametres/notifications`)
-  lines.push('Adresse postale : Paroisse Nîmes Sud-Ouest, 1 rue de l\'Église, 30000 Nîmes')
+  lines.push(
+    '',
+    `Se désabonner : ${recipient.unsubscribeUrl ?? absoluteUnsubscribeUrl(recipient, snapshot.weekISO)}`,
+  )
+  lines.push(
+    `Préférences notifications : ${getEnv().NEXT_PUBLIC_SITE_URL}/parametres/notifications`,
+  )
+  lines.push("Adresse postale : Paroisse Nîmes Sud-Ouest, 1 rue de l'Église, 30000 Nîmes")
   return lines.join('\n')
 }
 

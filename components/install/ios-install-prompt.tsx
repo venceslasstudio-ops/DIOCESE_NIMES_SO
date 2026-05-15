@@ -98,7 +98,7 @@ export function IosInstallPrompt({ userId }: { userId?: string }) {
       <div
         role="region"
         aria-label="Installer l'application"
-        className="fixed bottom-[calc(64px+env(safe-area-inset-bottom))] left-0 right-0 z-40 mx-auto max-w-lg px-3"
+        className="fixed right-0 bottom-[calc(64px+env(safe-area-inset-bottom))] left-0 z-40 mx-auto max-w-lg px-3"
       >
         <div className="flex items-center gap-3 rounded-2xl border border-white/20 bg-white/90 p-3 shadow-lg backdrop-blur-md dark:bg-zinc-900/90">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -110,7 +110,7 @@ export function IosInstallPrompt({ userId }: { userId?: string }) {
           />
 
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium leading-tight text-zinc-900 dark:text-zinc-100">
+            <p className="text-sm leading-tight font-medium text-zinc-900 dark:text-zinc-100">
               Installe l&apos;app sur ton écran d&apos;accueil
             </p>
             <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
@@ -121,7 +121,7 @@ export function IosInstallPrompt({ userId }: { userId?: string }) {
           <div className="flex shrink-0 flex-col gap-1.5">
             <button
               onClick={handleTutorialOpen}
-              className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="bg-primary hover:bg-primary/90 focus-visible:outline-primary rounded-lg px-3 py-1.5 text-xs font-semibold text-white transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               Voir comment
             </button>
@@ -134,11 +134,20 @@ export function IosInstallPrompt({ userId }: { userId?: string }) {
           </div>
 
           <button
-            onClick={() => { void handleDismiss() }}
+            onClick={() => {
+              void handleDismiss()
+            }}
             aria-label="Fermer le bandeau d'installation"
             className="ml-1 shrink-0 rounded-full p-1 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
           >
-            <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg
+              aria-hidden="true"
+              className="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
@@ -148,13 +157,17 @@ export function IosInstallPrompt({ userId }: { userId?: string }) {
       {tutorialOpen ? (
         <IosInstallTutorial
           open={tutorialOpen}
-          onClose={() => { setTutorialOpen(false) }}
+          onClose={() => {
+            setTutorialOpen(false)
+          }}
         />
       ) : null}
       {digestOpen ? (
         <DigestOptInDialog
           open={digestOpen}
-          onClose={() => { setDigestOpen(false) }}
+          onClose={() => {
+            setDigestOpen(false)
+          }}
           userId={userId}
         />
       ) : null}

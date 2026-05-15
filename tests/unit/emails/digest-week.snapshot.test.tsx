@@ -7,10 +7,12 @@ import { goldenDigestRecipient, goldenDigestSnapshot } from '@/tests/fixtures/di
 
 describe('DigestWeekEmail snapshot', () => {
   it('rend un HTML stable pour la fixture goldenSnapshot', async () => {
-    const html = await render(createElement(DigestWeekEmail, {
-      snapshot: goldenDigestSnapshot,
-      recipient: goldenDigestRecipient,
-    }))
+    const html = await render(
+      createElement(DigestWeekEmail, {
+        snapshot: goldenDigestSnapshot,
+        recipient: goldenDigestRecipient,
+      }),
+    )
 
     expect(html).toContain('Adresse postale')
     expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(102 * 1024)

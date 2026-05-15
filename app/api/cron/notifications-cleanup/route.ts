@@ -46,18 +46,24 @@ export async function POST(req: NextRequest) {
     })
 
     const durationMs = Math.round(performance.now() - startMs)
-    logger.info(
-      { scanned: deleted, deleted, durationMs },
-      'notification.cleanup',
-    )
+    logger.info({ scanned: deleted, deleted, durationMs }, 'notification.cleanup')
 
     return NextResponse.json({ scanned: deleted, deleted, durationMs })
   } catch (err) {
     const durationMs = Math.round(performance.now() - startMs)
     logger.error(
-      { op: 'notification.cleanup', scanned: deleted, deleted, durationMs, err: err instanceof Error ? err.message : String(err) },
+      {
+        op: 'notification.cleanup',
+        scanned: deleted,
+        deleted,
+        durationMs,
+        err: err instanceof Error ? err.message : String(err),
+      },
       'notification.cleanup.error',
     )
-    return NextResponse.json({ error: 'Erreur interne', scanned: deleted, deleted, durationMs }, { status: 500 })
+    return NextResponse.json(
+      { error: 'Erreur interne', scanned: deleted, deleted, durationMs },
+      { status: 500 },
+    )
   }
 }

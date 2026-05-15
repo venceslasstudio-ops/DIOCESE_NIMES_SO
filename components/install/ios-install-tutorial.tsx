@@ -3,12 +3,7 @@
 import { useEffect, useRef } from 'react'
 
 import { trackEvent } from '@/lib/analytics/plausible'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 
 interface Props {
   open: boolean
@@ -31,12 +26,7 @@ function ShareIcon() {
         strokeLinejoin="round"
       />
       <rect x="14" y="26" width="32" height="20" rx="4" fill="#BFDBFE" />
-      <path
-        d="M24 32h12M24 37h8"
-        stroke="#3B82F6"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
+      <path d="M24 32h12M24 37h8" stroke="#3B82F6" strokeWidth="2" strokeLinecap="round" />
     </svg>
   )
 }
@@ -98,7 +88,7 @@ const STEPS = [
     icon: <AddHomeIcon />,
     title: '2. Choisis "Sur l\'écran d\'accueil"',
     description:
-      'Fais défiler le menu vers le bas et sélectionne « Sur l\'écran d\'accueil » puis confirme avec « Ajouter ».',
+      "Fais défiler le menu vers le bas et sélectionne « Sur l'écran d'accueil » puis confirme avec « Ajouter ».",
   },
   {
     icon: <ConfirmIcon />,
@@ -123,17 +113,20 @@ export function IosInstallTutorial({ open, onClose }: Props) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { if (!v) onClose() }}>
-      <DialogContent
-        className="max-w-sm"
-        aria-describedby="ios-tutorial-desc"
-      >
+    <Dialog
+      open={open}
+      onOpenChange={(v) => {
+        if (!v) onClose()
+      }}
+    >
+      <DialogContent className="max-w-sm" aria-describedby="ios-tutorial-desc">
         <DialogHeader>
           <DialogTitle>Comment installer l&apos;app</DialogTitle>
         </DialogHeader>
 
         <p id="ios-tutorial-desc" className="sr-only">
-          Guide étape par étape pour installer l&apos;application sur l&apos;écran d&apos;accueil de votre iPhone
+          Guide étape par étape pour installer l&apos;application sur l&apos;écran d&apos;accueil de
+          votre iPhone
         </p>
 
         <div className="space-y-6 py-2">
@@ -166,7 +159,7 @@ export function IosInstallTutorial({ open, onClose }: Props) {
         <button
           ref={confirmBtnRef}
           onClick={handleConfirm}
-          className="mt-4 w-full rounded-xl bg-primary py-3 text-sm font-semibold text-white transition hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="bg-primary hover:bg-primary/90 focus-visible:outline-primary mt-4 w-full rounded-xl py-3 text-sm font-semibold text-white transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           C&apos;est fait, j&apos;ai installé ✓
         </button>

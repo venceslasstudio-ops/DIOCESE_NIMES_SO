@@ -19,7 +19,11 @@ export async function sendNewsletterConfirmEmail(params: {
 
   const resend = new Resend(env.RESEND_API_KEY)
 
-  const template = NewsletterConfirmEmail({ prenom: prenom ?? undefined, confirmUrl, unsubscribeUrl })
+  const template = NewsletterConfirmEmail({
+    prenom: prenom ?? undefined,
+    confirmUrl,
+    unsubscribeUrl,
+  })
   const html = await render(template)
   const text = await render(template, { plainText: true })
 

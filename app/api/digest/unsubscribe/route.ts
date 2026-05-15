@@ -38,7 +38,10 @@ export async function GET(req: NextRequest) {
     logger.info({ userId: numericUserId, weekISO, op: 'digest.unsubscribe' }, 'digest.unsubscribe')
     return htmlResponse('Vous êtes désabonné du digest hebdomadaire.')
   } catch (err) {
-    logger.error({ err, userId: numericUserId, weekISO, op: 'digest.unsubscribe' }, 'digest.unsubscribe failed')
+    logger.error(
+      { err, userId: numericUserId, weekISO, op: 'digest.unsubscribe' },
+      'digest.unsubscribe failed',
+    )
     return htmlResponse('Erreur interne. Réessayez plus tard.', 500)
   }
 }
@@ -60,10 +63,12 @@ async function findUser(payload: UnsubscribePayload, id: number) {
 }
 
 function disableDigestPrefs(value: unknown): Record<string, unknown> {
-  const prefs: Record<string, unknown> = value && typeof value === 'object' ? { ...(value as Record<string, unknown>) } : { version: 2 }
-  const currentDigest = prefs.digestEmail && typeof prefs.digestEmail === 'object'
-    ? prefs.digestEmail as Record<string, unknown>
-    : {}
+  const prefs: Record<string, unknown> =
+    value && typeof value === 'object' ? { ...(value as Record<string, unknown>) } : { version: 2 }
+  const currentDigest =
+    prefs.digestEmail && typeof prefs.digestEmail === 'object'
+      ? (prefs.digestEmail as Record<string, unknown>)
+      : {}
   return {
     ...prefs,
     digestEmail: {
@@ -88,5 +93,8 @@ function htmlResponse(message: string, status = 200): NextResponse {
 }
 
 function escapeHtml(value: string): string {
-  return value.replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char] ?? char)
+  return value.replace(
+    /[&<>"]/g,
+    (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char] ?? char,
+  )
 }

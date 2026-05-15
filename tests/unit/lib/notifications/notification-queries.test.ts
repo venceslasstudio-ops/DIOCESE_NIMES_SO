@@ -79,8 +79,12 @@ describe('notification queries', () => {
     const query = vi.fn().mockResolvedValueOnce({ rowCount: 1, rows: [{ id: 1, read: true }] })
     const payload = makePayload(query)
 
-    await expect(markNotificationRead(payload, { userId: 7, notificationId: 1 })).resolves.toBe('updated')
-    expect(String(query.mock.calls[0]?.[0])).toContain('WHERE id = $1 AND user_id = $2 AND read = false')
+    await expect(markNotificationRead(payload, { userId: 7, notificationId: 1 })).resolves.toBe(
+      'updated',
+    )
+    expect(String(query.mock.calls[0]?.[0])).toContain(
+      'WHERE id = $1 AND user_id = $2 AND read = false',
+    )
   })
 
   it('retourne forbidden si une notification existe pour un autre user', async () => {
@@ -90,7 +94,9 @@ describe('notification queries', () => {
       .mockResolvedValueOnce({ rowCount: 1, rows: [{ user_id: 8, read: false }] })
     const payload = makePayload(query)
 
-    await expect(markNotificationRead(payload, { userId: 7, notificationId: 1 })).resolves.toBe('forbidden')
+    await expect(markNotificationRead(payload, { userId: 7, notificationId: 1 })).resolves.toBe(
+      'forbidden',
+    )
   })
 
   it('marque toutes les notifications non lues en une requête atomique', async () => {

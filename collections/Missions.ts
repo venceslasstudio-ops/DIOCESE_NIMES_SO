@@ -19,7 +19,9 @@ const canReadVolontairesField: FieldAccess = ({ req: { user } }) => {
   if (isSuperAdmin(user) || isPretre(user)) return true
   if (isContributeur(user)) {
     const slugs = (user.paroissesContrib ?? [])
-      .map((p) => (typeof p === 'object' && 'slug' in p ? (p as { slug?: string }).slug : undefined))
+      .map((p) =>
+        typeof p === 'object' && 'slug' in p ? (p as { slug?: string }).slug : undefined,
+      )
       .filter((s): s is string => typeof s === 'string')
     return slugs.length > 0
   }
@@ -211,12 +213,33 @@ export const Missions: CollectionConfig = {
       },
     },
     {
+      name: 'objectifEuros',
+      type: 'number',
+      label: 'Objectif de collecte (€)',
+      min: 0,
+      admin: {
+        position: 'sidebar',
+        description: 'Montant cible de la collecte en euros. Laisser vide si pas de collecte.',
+      },
+    },
+    {
+      name: 'collecteEuros',
+      type: 'number',
+      label: 'Montant collecté (€)',
+      min: 0,
+      defaultValue: 0,
+      admin: {
+        position: 'sidebar',
+        description: 'Montant déjà collecté en euros.',
+      },
+    },
+    {
       name: 'contactNom',
       type: 'text',
       label: 'Contact organisateur',
       admin: {
         position: 'sidebar',
-        description: 'Contact interne pour l’organisateur.',
+        description: "Contact interne pour l'organisateur.",
       },
     },
     {

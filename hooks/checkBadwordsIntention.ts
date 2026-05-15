@@ -12,12 +12,12 @@ export const checkBadwordsIntention: CollectionBeforeValidateHook = async ({ dat
   const badwordsList = (global.mots ?? [])
     .map((item: unknown) => {
       if (item && typeof item === 'object' && 'mot' in item) {
-        return String((item).mot)
+        return String(item.mot)
       }
       return ''
     })
     .filter(Boolean)
-  
+
   if (badwordsList.length === 0) {
     return data
   }
@@ -27,7 +27,7 @@ export const checkBadwordsIntention: CollectionBeforeValidateHook = async ({ dat
 
   let hasBadword = false
   let matches: string[] = []
-  
+
   try {
     const result = checkBadwords(textToCheck, badwordsList)
     hasBadword = result.hasBadword
@@ -40,12 +40,15 @@ export const checkBadwordsIntention: CollectionBeforeValidateHook = async ({ dat
   if (hasBadword) {
     data.flaggedForModeration = true
     data.statut = 'pending' // Forcer en attente si jamais
-    
+
     // Logger info (sans exposer les matches dans les logs centraux)
-    logger.info({
-      type: 'intention_priere',
-      matchCount: matches.length,
-    }, 'Intention de prière auto-flaggée')
+    logger.info(
+      {
+        type: 'intention_priere',
+        matchCount: matches.length,
+      },
+      'Intention de prière auto-flaggée',
+    )
   }
 
   return data

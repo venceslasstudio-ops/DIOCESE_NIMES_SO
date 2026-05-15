@@ -11,7 +11,9 @@ vi.mock('@/lib/env', () => ({
 }))
 
 vi.mock('@/lib/rate-limit/kv', () => ({
-  checkKVRateLimit: vi.fn().mockResolvedValue({ allowed: true, retryAfterSeconds: 0, remaining: 4 }),
+  checkKVRateLimit: vi
+    .fn()
+    .mockResolvedValue({ allowed: true, retryAfterSeconds: 0, remaining: 4 }),
 }))
 
 vi.mock('@/lib/newsletter/send-confirm', () => ({
@@ -52,7 +54,11 @@ function makeRequest(body: unknown, ip = '1.2.3.4'): NextRequest {
 describe('POST /api/newsletter/subscribe', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    ;(checkKVRateLimit as ReturnType<typeof vi.fn>).mockResolvedValue({ allowed: true, retryAfterSeconds: 0, remaining: 4 })
+    ;(checkKVRateLimit as ReturnType<typeof vi.fn>).mockResolvedValue({
+      allowed: true,
+      retryAfterSeconds: 0,
+      remaining: 4,
+    })
     mockFind.mockResolvedValue({ docs: [] })
     mockCreate.mockResolvedValue({ id: 1 })
     mockUpdate.mockResolvedValue({ id: 1 })
@@ -60,9 +66,13 @@ describe('POST /api/newsletter/subscribe', () => {
 
   it('cree un nouvel abonne', async () => {
     const { POST } = await import('@/app/api/newsletter/subscribe/route')
-    const req = makeRequest({ email: 'new@test.com', source: 'page newsletter', consentChecked: true })
+    const req = makeRequest({
+      email: 'new@test.com',
+      source: 'page newsletter',
+      consentChecked: true,
+    })
     const res = await POST(req)
-    const json = await res.json() as { ok: boolean; action: string }
+    const json = (await res.json()) as { ok: boolean; action: string }
 
     expect(res.status).toBe(200)
     expect(json).toEqual({ ok: true, action: 'created' })
@@ -72,18 +82,24 @@ describe('POST /api/newsletter/subscribe', () => {
 
   it('renvoie le mail si email pending_confirmation', async () => {
     mockFind.mockResolvedValue({
-      docs: [{
-        id: 42,
-        email: 'existing@test.com',
-        status: 'pending_confirmation',
-        subscribedAt: new Date().toISOString(),
-      }],
+      docs: [
+        {
+          id: 42,
+          email: 'existing@test.com',
+          status: 'pending_confirmation',
+          subscribedAt: new Date().toISOString(),
+        },
+      ],
     })
 
     const { POST } = await import('@/app/api/newsletter/subscribe/route')
-    const req = makeRequest({ email: 'existing@test.com', source: 'page newsletter', consentChecked: true })
+    const req = makeRequest({
+      email: 'existing@test.com',
+      source: 'page newsletter',
+      consentChecked: true,
+    })
     const res = await POST(req)
-    const json = await res.json() as { ok: boolean; action: string }
+    const json = (await res.json()) as { ok: boolean; action: string }
 
     expect(json).toEqual({ ok: true, action: 'resent' })
     expect(mockUpdate).toHaveBeenCalledOnce()
@@ -92,13 +108,24 @@ describe('POST /api/newsletter/subscribe', () => {
 
   it('retourne already_subscribed si confirme', async () => {
     mockFind.mockResolvedValue({
-      docs: [{ id: 1, email: 'confirmed@test.com', status: 'confirmed', subscribedAt: new Date().toISOString() }],
+      docs: [
+        {
+          id: 1,
+          email: 'confirmed@test.com',
+          status: 'confirmed',
+          subscribedAt: new Date().toISOString(),
+        },
+      ],
     })
 
     const { POST } = await import('@/app/api/newsletter/subscribe/route')
-    const req = makeRequest({ email: 'confirmed@test.com', source: 'page newsletter', consentChecked: true })
+    const req = makeRequest({
+      email: 'confirmed@test.com',
+      source: 'page newsletter',
+      consentChecked: true,
+    })
     const res = await POST(req)
-    const json = await res.json() as { ok: boolean; action: string }
+    const json = (await res.json()) as { ok: boolean; action: string }
 
     expect(json).toEqual({ ok: true, action: 'already_subscribed' })
     expect(mockCreate).not.toHaveBeenCalled()
@@ -107,11 +134,22 @@ describe('POST /api/newsletter/subscribe', () => {
 
   it('retourne 422 si email bounced', async () => {
     mockFind.mockResolvedValue({
-      docs: [{ id: 1, email: 'bounce@test.com', status: 'bounced', subscribedAt: new Date().toISOString() }],
+      docs: [
+        {
+          id: 1,
+          email: 'bounce@test.com',
+          status: 'bounced',
+          subscribedAt: new Date().toISOString(),
+        },
+      ],
     })
 
     const { POST } = await import('@/app/api/newsletter/subscribe/route')
-    const req = makeRequest({ email: 'bounce@test.com', source: 'page newsletter', consentChecked: true })
+    const req = makeRequest({
+      email: 'bounce@test.com',
+      source: 'page newsletter',
+      consentChecked: true,
+    })
     const res = await POST(req)
 
     expect(res.status).toBe(422)
@@ -126,7 +164,7 @@ describe('POST /api/newsletter/subscribe', () => {
       website_url: 'http://spam.com',
     })
     const res = await POST(req)
-    const json = await res.json() as { ok: boolean }
+    const json = (await res.json()) as { ok: boolean }
 
     expect(res.status).toBe(200)
     expect(json.ok).toBe(true)
@@ -135,10 +173,18 @@ describe('POST /api/newsletter/subscribe', () => {
   })
 
   it('rate-limit retourne 429', async () => {
-    ;(checkKVRateLimit as ReturnType<typeof vi.fn>).mockResolvedValueOnce({ allowed: false, retryAfterSeconds: 120, remaining: 0 })
+    ;(checkKVRateLimit as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+      allowed: false,
+      retryAfterSeconds: 120,
+      remaining: 0,
+    })
 
     const { POST } = await import('@/app/api/newsletter/subscribe/route')
-    const req = makeRequest({ email: 'ratelimited@test.com', source: 'page newsletter', consentChecked: true })
+    const req = makeRequest({
+      email: 'ratelimited@test.com',
+      source: 'page newsletter',
+      consentChecked: true,
+    })
     const res = await POST(req)
 
     expect(res.status).toBe(429)
@@ -146,18 +192,24 @@ describe('POST /api/newsletter/subscribe', () => {
 
   it('reactive un desabonne', async () => {
     mockFind.mockResolvedValue({
-      docs: [{
-        id: 5,
-        email: 'unsub@test.com',
-        status: 'unsubscribed',
-        subscribedAt: new Date().toISOString(),
-      }],
+      docs: [
+        {
+          id: 5,
+          email: 'unsub@test.com',
+          status: 'unsubscribed',
+          subscribedAt: new Date().toISOString(),
+        },
+      ],
     })
 
     const { POST } = await import('@/app/api/newsletter/subscribe/route')
-    const req = makeRequest({ email: 'unsub@test.com', source: 'page newsletter', consentChecked: true })
+    const req = makeRequest({
+      email: 'unsub@test.com',
+      source: 'page newsletter',
+      consentChecked: true,
+    })
     const res = await POST(req)
-    const json = await res.json() as { ok: boolean; action: string }
+    const json = (await res.json()) as { ok: boolean; action: string }
 
     expect(json).toEqual({ ok: true, action: 'reactivated' })
     expect(sendNewsletterConfirmEmail).toHaveBeenCalledOnce()

@@ -1022,7 +1022,15 @@ export interface Mission {
    */
   volontaires?: (number | Utilisateur)[] | null
   /**
-   * Contact interne pour l’organisateur.
+   * Montant cible de la collecte en euros. Laisser vide si pas de collecte.
+   */
+  objectifEuros?: number | null
+  /**
+   * Montant déjà collecté en euros.
+   */
+  collecteEuros?: number | null
+  /**
+   * Contact interne pour l'organisateur.
    */
   contactNom?: string | null
   /**
@@ -2256,6 +2264,8 @@ export interface MissionsSelect<T extends boolean = true> {
   nbVolontairesMax?: T
   statut?: T
   volontaires?: T
+  objectifEuros?: T
+  collecteEuros?: T
   contactNom?: T
   notifPushEnvoyee?: T
   updatedAt?: T

@@ -4,10 +4,12 @@ import { createElement } from 'react'
 import DigestWeekEmail from '../emails/digest-week'
 import { goldenDigestRecipient, goldenDigestSnapshot } from '../tests/fixtures/digest'
 
-const html = await render(createElement(DigestWeekEmail, {
-  snapshot: goldenDigestSnapshot,
-  recipient: goldenDigestRecipient,
-}))
+const html = await render(
+  createElement(DigestWeekEmail, {
+    snapshot: goldenDigestSnapshot,
+    recipient: goldenDigestRecipient,
+  }),
+)
 
 const bytes = Buffer.byteLength(html, 'utf8')
 if (bytes >= 102 * 1024) {

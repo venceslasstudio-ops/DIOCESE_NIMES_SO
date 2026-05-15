@@ -45,13 +45,13 @@ test.describe('Détail annonce — page, partage, 404', () => {
     }
   })
 
-  test("la page retourne 404 pour un slug inexistant", async ({ page }) => {
+  test('la page retourne 404 pour un slug inexistant', async ({ page }) => {
     const response = await page.goto('/annonces/slug-qui-nexiste-pas-xyz-123')
     // Next.js notFound() retourne 404
     expect(response?.status()).toBe(404)
   })
 
-  test('le fil d\'Ariane a les bons liens', async ({ page }) => {
+  test("le fil d'Ariane a les bons liens", async ({ page }) => {
     await page.goto('/annonces')
     const count = await page.getByRole('article').count()
 

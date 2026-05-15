@@ -78,7 +78,14 @@ describe('composeDigest', () => {
       publishedAt: `2026-05-${String(10 - index).padStart(2, '0')}T08:00:00.000Z`,
       paroisse: { slug: 'saint-pierre', nom: 'Saint-Pierre' },
     }))
-    const payload = payloadWith({ annonces, evenements: [], homelies: [], missions: [], 'intentions-priere': [], 'vie-paroisse': [] })
+    const payload = payloadWith({
+      annonces,
+      evenements: [],
+      homelies: [],
+      missions: [],
+      'intentions-priere': [],
+      'vie-paroisse': [],
+    })
 
     const snapshot = await composeDigest(payload, '2026-W19')
 
@@ -87,7 +94,14 @@ describe('composeDigest', () => {
   })
 
   it('retourne un snapshot vide si toutes les sections sont vides', async () => {
-    const payload = payloadWith({ annonces: [], evenements: [], homelies: [], missions: [], 'intentions-priere': [], 'vie-paroisse': [] })
+    const payload = payloadWith({
+      annonces: [],
+      evenements: [],
+      homelies: [],
+      missions: [],
+      'intentions-priere': [],
+      'vie-paroisse': [],
+    })
 
     const snapshot = await composeDigest(payload, '2026-W19')
 

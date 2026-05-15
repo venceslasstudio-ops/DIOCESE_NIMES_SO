@@ -29,11 +29,15 @@ describe('soumettreIntention', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockIp = `192.168.1.${String(Math.floor(Math.random() * 255))}`
-    
+
     vi.mocked(getPayload).mockResolvedValue({
       create: mockCreate,
     } as unknown as BasePayload)
-    vi.mocked(checkKVRateLimit).mockResolvedValue({ allowed: true, retryAfterSeconds: 0, remaining: 2 })
+    vi.mocked(checkKVRateLimit).mockResolvedValue({
+      allowed: true,
+      retryAfterSeconds: 0,
+      remaining: 2,
+    })
   })
 
   it('fails if validation fails', async () => {
@@ -60,12 +64,16 @@ describe('soumettreIntention', () => {
         anonyme: true,
         prenom: null,
         statut: 'pending',
-      }
+      },
     })
   })
 
   it('succeeds and creates an intention when valid (with prenom)', async () => {
-    const result = await soumettreIntention({ texte: 'Prière pour tous', anonyme: false, prenom: 'Paul' })
+    const result = await soumettreIntention({
+      texte: 'Prière pour tous',
+      anonyme: false,
+      prenom: 'Paul',
+    })
     expect(result.success).toBe(true)
     expect(mockCreate).toHaveBeenCalledWith({
       collection: 'intentions-priere',
@@ -74,16 +82,32 @@ describe('soumettreIntention', () => {
         anonyme: false,
         prenom: 'Paul',
         statut: 'pending',
-      }
+      },
     })
   })
 
   it('enforces rate limit of 3 submissions per IP', async () => {
-    vi.mocked(checkKVRateLimit).mockResolvedValueOnce({ allowed: true, retryAfterSeconds: 0, remaining: 2 })
-    vi.mocked(checkKVRateLimit).mockResolvedValueOnce({ allowed: true, retryAfterSeconds: 0, remaining: 1 })
-    vi.mocked(checkKVRateLimit).mockResolvedValueOnce({ allowed: true, retryAfterSeconds: 0, remaining: 0 })
-    vi.mocked(checkKVRateLimit).mockResolvedValue({ allowed: false, retryAfterSeconds: 100, remaining: 0 })
-    
+    vi.mocked(checkKVRateLimit).mockResolvedValueOnce({
+      allowed: true,
+      retryAfterSeconds: 0,
+      remaining: 2,
+    })
+    vi.mocked(checkKVRateLimit).mockResolvedValueOnce({
+      allowed: true,
+      retryAfterSeconds: 0,
+      remaining: 1,
+    })
+    vi.mocked(checkKVRateLimit).mockResolvedValueOnce({
+      allowed: true,
+      retryAfterSeconds: 0,
+      remaining: 0,
+    })
+    vi.mocked(checkKVRateLimit).mockResolvedValue({
+      allowed: false,
+      retryAfterSeconds: 100,
+      remaining: 0,
+    })
+
     // Call 3 times
     for (let i = 0; i < 3; i++) {
       const res = await soumettreIntention({ texte: `Prière ${String(i)}`, anonyme: true })

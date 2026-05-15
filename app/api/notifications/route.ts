@@ -80,7 +80,11 @@ export async function GET(req: NextRequest) {
     )
   } catch (err) {
     logger.error(
-      { op: 'notifications.list', userId: user.id, err: err instanceof Error ? err.message : String(err) },
+      {
+        op: 'notifications.list',
+        userId: user.id,
+        err: err instanceof Error ? err.message : String(err),
+      },
       'notifications.list.error',
     )
     return NextResponse.json(

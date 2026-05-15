@@ -17,11 +17,11 @@ export async function getBadwordList(payload: Payload): Promise<string[]> {
       cache = { mots: [], expiresAt: Date.now() + 5 * 60 * 1000 }
       return []
     }
-    
+
     const mots: string[] = (global.mots ?? [])
       .map((item: { id?: string | null; mot: string }) => item.mot)
       .filter((mot: string) => typeof mot === 'string' && mot.trim() !== '')
-      
+
     cache = { mots, expiresAt: Date.now() + 5 * 60 * 1000 }
     return mots
   } catch (err) {

@@ -16,9 +16,7 @@ export const DigestDeliveries: CollectionConfig = {
     update: () => false,
     delete: () => false,
   },
-  indexes: [
-    { fields: ['messageId'], unique: true },
-  ],
+  indexes: [{ fields: ['messageId'], unique: true }],
   fields: [
     {
       name: 'run',

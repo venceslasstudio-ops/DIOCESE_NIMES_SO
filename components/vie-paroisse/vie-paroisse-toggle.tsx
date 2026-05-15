@@ -53,11 +53,13 @@ export function VieParoisseToggle() {
         aria-checked={!hidden}
         onClick={toggle}
         className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] ${
-          hidden
-            ? 'bg-[var(--color-text-primary)]/20'
-            : 'bg-[var(--color-primary)]'
+          hidden ? 'bg-[var(--color-text-primary)]/20' : 'bg-[var(--color-primary)]'
         }`}
-        aria-label={hidden ? 'Afficher la section Vie de la Paroisse' : 'Masquer la section Vie de la Paroisse'}
+        aria-label={
+          hidden
+            ? 'Afficher la section Vie de la Paroisse'
+            : 'Masquer la section Vie de la Paroisse'
+        }
       >
         <span
           className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${

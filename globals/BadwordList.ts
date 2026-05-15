@@ -9,14 +9,14 @@ export const BadwordList: GlobalConfig = {
   label: 'Filtre mots interdits',
   access: {
     read: ({ req: { user } }) => {
-      if (!user) return false;
-      return canModerate(user) || user.role === 'super-admin' || user.role === 'pretre';
+      if (!user) return false
+      return canModerate(user) || user.role === 'super-admin' || user.role === 'pretre'
     }, // Block public access. Internal backend bypasses this by using req.payload.findGlobal
     update: ({ req: { user } }) => canModerate(user),
   },
   admin: {
     description:
-      "Configuration du filtre automatique de mots interdits pour les commentaires et annonces.",
+      'Configuration du filtre automatique de mots interdits pour les commentaires et annonces.',
   },
   hooks: {
     afterChange: [
@@ -38,7 +38,7 @@ export const BadwordList: GlobalConfig = {
       defaultValue: true,
       admin: {
         description:
-          "Si décoché, les contenus ne seront plus passés par le filtre de mots interdits.",
+          'Si décoché, les contenus ne seront plus passés par le filtre de mots interdits.',
       },
     },
     {
@@ -56,7 +56,7 @@ export const BadwordList: GlobalConfig = {
       label: 'Mots interdits',
       admin: {
         description:
-          "Chaque mot sera testé avec toutes ses variantes (accents, espaces). Utilisez des mots au singulier, en minuscules.",
+          'Chaque mot sera testé avec toutes ses variantes (accents, espaces). Utilisez des mots au singulier, en minuscules.',
       },
       fields: [
         {
@@ -68,7 +68,10 @@ export const BadwordList: GlobalConfig = {
               ({ value }: { value?: unknown }) => {
                 // Normalize casing for the bad word
                 if (typeof value === 'string') {
-                  return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                  return value
+                    .toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
                 }
                 return value as string
               },

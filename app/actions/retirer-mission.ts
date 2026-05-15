@@ -52,7 +52,7 @@ export async function retirerMission(
       return (v as { id?: number }).id === user.id
     })
     if (!isVolunteer) {
-      return { success: false as const, error: 'Vous n\'êtes pas inscrit à cette mission.' }
+      return { success: false as const, error: "Vous n'êtes pas inscrit à cette mission." }
     }
 
     const newVolontaires = currentVolontaires

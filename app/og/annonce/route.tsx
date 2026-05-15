@@ -54,10 +54,7 @@ export async function GET(req: Request): Promise<Response> {
     const result = await payload.find({
       collection: 'annonces',
       where: {
-        and: [
-          { slug: { equals: slug } },
-          { statut: { equals: 'published' } },
-        ],
+        and: [{ slug: { equals: slug } }, { statut: { equals: 'published' } }],
       },
       depth: 1,
       limit: 1,
@@ -101,119 +98,117 @@ export async function GET(req: Request): Promise<Response> {
   }
 
   return new ImageResponse(
-    (
+    <div
+      style={{
+        width: '1200px',
+        height: '630px',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: 'linear-gradient(135deg, #181C19 0%, #2C3B31 60%, #1a2a1e 100%)',
+        padding: '64px',
+        position: 'relative',
+      }}
+    >
+      {/* Overlay dégradé décoratif */}
       <div
         style={{
-          width: '1200px',
-          height: '630px',
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: `radial-gradient(ellipse at top right, ${paroisseColor}40 0%, transparent 60%)`,
           display: 'flex',
-          flexDirection: 'column',
+        }}
+      />
+
+      {/* Pastille paroisse */}
+      <div
+        style={{
+          display: 'flex',
           alignItems: 'center',
-          justifyContent: 'center',
-          background: 'linear-gradient(135deg, #181C19 0%, #2C3B31 60%, #1a2a1e 100%)',
-          padding: '64px',
-          position: 'relative',
+          gap: '10px',
+          marginBottom: '32px',
         }}
       >
-        {/* Overlay dégradé décoratif */}
         <div
           style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: `radial-gradient(ellipse at top right, ${paroisseColor}40 0%, transparent 60%)`,
-            display: 'flex',
+            width: '14px',
+            height: '14px',
+            borderRadius: '50%',
+            background: paroisseColor,
+            flexShrink: 0,
           }}
         />
-
-        {/* Pastille paroisse */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            marginBottom: '32px',
-          }}
-        >
-          <div
-            style={{
-              width: '14px',
-              height: '14px',
-              borderRadius: '50%',
-              background: paroisseColor,
-              flexShrink: 0,
-            }}
-          />
-          <span
-            style={{
-              fontFamily: font ? 'Playfair Display' : 'serif',
-              fontSize: '20px',
-              color: '#E1E5DF',
-              opacity: 0.85,
-              letterSpacing: '0.04em',
-            }}
-          >
-            {paroisseNom}
-          </span>
-        </div>
-
-        {/* Titre */}
-        <div
+        <span
           style={{
             fontFamily: font ? 'Playfair Display' : 'serif',
-            fontSize: titre.length > 50 ? '42px' : '54px',
-            fontWeight: 400,
+            fontSize: '20px',
             color: '#E1E5DF',
-            textAlign: 'center',
-            lineHeight: 1.25,
-            maxWidth: '900px',
-            letterSpacing: '-0.02em',
+            opacity: 0.85,
+            letterSpacing: '0.04em',
           }}
         >
-          {titre}
-        </div>
+          {paroisseNom}
+        </span>
+      </div>
 
-        {/* Footer */}
+      {/* Titre */}
+      <div
+        style={{
+          fontFamily: font ? 'Playfair Display' : 'serif',
+          fontSize: titre.length > 50 ? '42px' : '54px',
+          fontWeight: 400,
+          color: '#E1E5DF',
+          textAlign: 'center',
+          lineHeight: 1.25,
+          maxWidth: '900px',
+          letterSpacing: '-0.02em',
+        }}
+      >
+        {titre}
+      </div>
+
+      {/* Footer */}
+      <div
+        style={{
+          position: 'absolute',
+          bottom: '40px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+        }}
+      >
         <div
           style={{
-            position: 'absolute',
-            bottom: '40px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px',
+            width: '6px',
+            height: '6px',
+            borderRadius: '50%',
+            background: paroisseColor,
+          }}
+        />
+        <span
+          style={{
+            fontSize: '16px',
+            color: '#7A9E7E',
+            fontFamily: 'sans-serif',
+            letterSpacing: '0.06em',
           }}
         >
-          <div
-            style={{
-              width: '6px',
-              height: '6px',
-              borderRadius: '50%',
-              background: paroisseColor,
-            }}
-          />
-          <span
-            style={{
-              fontSize: '16px',
-              color: '#7A9E7E',
-              fontFamily: 'sans-serif',
-              letterSpacing: '0.06em',
-            }}
-          >
-            nimes-sud.catholique.fr
-          </span>
-          <div
-            style={{
-              width: '6px',
-              height: '6px',
-              borderRadius: '50%',
-              background: paroisseColor,
-            }}
-          />
-        </div>
+          nimes-sud.catholique.fr
+        </span>
+        <div
+          style={{
+            width: '6px',
+            height: '6px',
+            borderRadius: '50%',
+            background: paroisseColor,
+          }}
+        />
       </div>
-    ),
+    </div>,
     options,
   )
 }

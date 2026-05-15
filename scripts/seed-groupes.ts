@@ -125,7 +125,7 @@ async function seedGroupes() {
     try {
       await payload.create({
         collection: 'groupes',
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment
+
         data: data as any,
       })
       console.log(`Created groupe: ${data.nom}`)

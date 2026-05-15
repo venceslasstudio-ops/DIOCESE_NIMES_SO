@@ -30,10 +30,10 @@ Conserver la clé **publique** et **privée** dans un gestionnaire de mots de pa
 
 ### 3. Mettre à jour les variables d'environnement
 
-| Variable | Action |
-|----------|--------|
-| `VAPID_PUBLIC_KEY` | Remplacer par la nouvelle clé publique |
-| `VAPID_PRIVATE_KEY` | Remplacer par la nouvelle clé privée |
+| Variable            | Action                                 |
+| ------------------- | -------------------------------------- |
+| `VAPID_PUBLIC_KEY`  | Remplacer par la nouvelle clé publique |
+| `VAPID_PRIVATE_KEY` | Remplacer par la nouvelle clé privée   |
 
 Dans Cloudflare Pages → Production & Preview variables.
 
@@ -87,6 +87,6 @@ Si un problème survient après la rotation :
 
 ## Historique
 
-| Date | Raison | Clé publique prefix |
-|------|--------|---------------------|
-| _À remplir_ | _À remplir_ | _À remplir_ |
+| Date        | Raison      | Clé publique prefix |
+| ----------- | ----------- | ------------------- |
+| _À remplir_ | _À remplir_ | _À remplir_         |

@@ -16,10 +16,7 @@ export interface GroupesFeedResult {
 export async function getGroupesFeed(params: GroupesFilterParams): Promise<GroupesFeedResult> {
   const payload = await getPayload()
 
-  const conditions: Where[] = [
-    { statut: { equals: 'published' } },
-    { actif: { equals: true } },
-  ]
+  const conditions: Where[] = [{ statut: { equals: 'published' } }, { actif: { equals: true } }]
 
   if (params.paroisse && params.paroisse !== 'toutes') {
     conditions.push({ 'paroisse.slug': { equals: params.paroisse } })

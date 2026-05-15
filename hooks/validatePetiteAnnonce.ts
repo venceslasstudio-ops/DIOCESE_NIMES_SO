@@ -19,7 +19,11 @@ async function getKV(): Promise<MinimalKV | null> {
   }
 }
 
-export const validatePetiteAnnonce: CollectionBeforeChangeHook = async ({ data, req, operation }) => {
+export const validatePetiteAnnonce: CollectionBeforeChangeHook = async ({
+  data,
+  req,
+  operation,
+}) => {
   if (operation !== 'create') return data
 
   if (!req.user) {
@@ -52,10 +56,7 @@ export const validatePetiteAnnonce: CollectionBeforeChangeHook = async ({ data, 
   const existingPubliees = await req.payload.find({
     collection: 'petites-annonces',
     where: {
-      and: [
-        { auteur: { equals: req.user.id } },
-        { statut: { equals: 'publiee' } },
-      ],
+      and: [{ auteur: { equals: req.user.id } }, { statut: { equals: 'publiee' } }],
     },
     limit: 0,
     depth: 0,
@@ -130,7 +131,9 @@ export const validatePetiteAnnonce: CollectionBeforeChangeHook = async ({ data, 
         targetId: data.id ?? 'new',
         matchCount: matches.length,
         userId: String(req.user.id),
-        field: matches.some((m) => titre.toLowerCase().includes(m.toLowerCase())) ? 'titre' : 'description',
+        field: matches.some((m) => titre.toLowerCase().includes(m.toLowerCase()))
+          ? 'titre'
+          : 'description',
       },
       'Contenu auto-flaggé (petite annonce)',
     )

@@ -69,7 +69,12 @@ export async function POST(req: NextRequest, { params }: Params) {
     return NextResponse.json({ ok: true })
   } catch (err) {
     logger.error(
-      { op: 'notification.read', userId: user.id, id, err: err instanceof Error ? err.message : String(err) },
+      {
+        op: 'notification.read',
+        userId: user.id,
+        id,
+        err: err instanceof Error ? err.message : String(err),
+      },
       'notification.read.error',
     )
     return NextResponse.json(

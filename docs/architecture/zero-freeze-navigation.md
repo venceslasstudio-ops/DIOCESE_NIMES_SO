@@ -16,26 +16,26 @@ Couche 7: HTTP/CDN cache             2ème visite = 0 ms
 
 Chaque couche couvre une faille classique de la navigation :
 
-| # | Couche | Contre quel problème |
-|---|---|---|
-| 1 | `prefetch` (default Next 15) | Première nav lente |
-| 2 | `router.prefetch` on mount via `requestIdleCallback` | Latence au 1er clic post-boot |
-| 3 | Server Components | Hydration freeze |
-| 4 | Streaming + `loading.tsx` | Flash blanc / spinner brut |
-| 5 | View Transitions API | Saut de layout entre routes |
-| 6 | `useOptimistic` + `useTransition` | Délai onglet actif (50–200 ms) |
-| 7 | `Cache-Control: s-maxage=60, swr=600` | Re-fetch inutile en 2ème visite |
+| #   | Couche                                               | Contre quel problème            |
+| --- | ---------------------------------------------------- | ------------------------------- |
+| 1   | `prefetch` (default Next 15)                         | Première nav lente              |
+| 2   | `router.prefetch` on mount via `requestIdleCallback` | Latence au 1er clic post-boot   |
+| 3   | Server Components                                    | Hydration freeze                |
+| 4   | Streaming + `loading.tsx`                            | Flash blanc / spinner brut      |
+| 5   | View Transitions API                                 | Saut de layout entre routes     |
+| 6   | `useOptimistic` + `useTransition`                    | Délai onglet actif (50–200 ms)  |
+| 7   | `Cache-Control: s-maxage=60, swr=600`                | Re-fetch inutile en 2ème visite |
 
 ## Fichiers concernés
 
-| Fichier | Rôle |
-|---|---|
-| `lib/navbar/usePrefetchAllTabs.ts` | Hook : `router.prefetch` des 5 routes en `requestIdleCallback` |
-| `components/navbar/navbar-shell.tsx` | `useOptimistic` + `useTransition` pour l'onglet actif |
-| `app/(frontend)/loading.tsx` | Skeleton générique conforme Aura |
-| `app/(frontend)/layout.tsx` | `style={{ viewTransitionName: 'page-content' }}` sur `<main>` |
-| `app/globals.css` | `@view-transition { navigation: auto }` + animations 300ms |
-| `next.config.ts` | `experimental.viewTransition: true` + `headers()` cache-control |
+| Fichier                              | Rôle                                                            |
+| ------------------------------------ | --------------------------------------------------------------- |
+| `lib/navbar/usePrefetchAllTabs.ts`   | Hook : `router.prefetch` des 5 routes en `requestIdleCallback`  |
+| `components/navbar/navbar-shell.tsx` | `useOptimistic` + `useTransition` pour l'onglet actif           |
+| `app/(frontend)/loading.tsx`         | Skeleton générique conforme Aura                                |
+| `app/(frontend)/layout.tsx`          | `style={{ viewTransitionName: 'page-content' }}` sur `<main>`   |
+| `app/globals.css`                    | `@view-transition { navigation: auto }` + animations 300ms      |
+| `next.config.ts`                     | `experimental.viewTransition: true` + `headers()` cache-control |
 
 ## Détection View Transitions
 
@@ -85,13 +85,13 @@ async headers() {
 
 ## Performance budget
 
-| Métrique | Cible |
-|---|---|
-| Time to navigation visible | < 100 ms |
-| First content paint after click | < 200 ms |
-| Long tasks during nav (>50ms) | **0** |
-| FPS navbar during transition | ≥ 55 |
-| Bundle size first load | < 200 KB gzip |
+| Métrique                        | Cible         |
+| ------------------------------- | ------------- |
+| Time to navigation visible      | < 100 ms      |
+| First content paint after click | < 200 ms      |
+| Long tasks during nav (>50ms)   | **0**         |
+| FPS navbar during transition    | ≥ 55          |
+| Bundle size first load          | < 200 KB gzip |
 
 Ces seuils seront vérifiés en CI par le test Playwright `tests/e2e/navbar-perf.spec.ts` (story 1.15 met en place le runner Playwright ; le spec lui-même est ajouté par 1.18 puis renforcé par 9.2).
 

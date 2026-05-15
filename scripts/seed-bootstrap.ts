@@ -56,7 +56,7 @@ async function main() {
     }
 
     // sbUser is always set by this point (found or created)
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+
     if (!sbUser) throw new Error('Impossible de récupérer le super-admin Supabase.')
 
     // Le trigger Postgres a déjà créé la ligne Payload — on la trouve par supabase_uid.

@@ -13,9 +13,7 @@ export function formatTitreVieParoisse(item: TitreInput): string {
     case 'deces':
       return `Nous prions pour ${nom}`
     case 'mariage': {
-      const nom2 = item.nomSecondaire
-        ? getNomAffiche(item.nomSecondaire, consenti)
-        : 'leur famille'
+      const nom2 = item.nomSecondaire ? getNomAffiche(item.nomSecondaire, consenti) : 'leur famille'
       return `Félicitations à ${nom} et ${nom2}`
     }
     case 'bapteme':

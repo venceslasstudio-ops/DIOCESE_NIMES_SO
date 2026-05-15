@@ -93,8 +93,7 @@ export default async function GroupeDetailPage({ params }: Props) {
   const image = resolveMedia(groupe.image)
   const currentUser = await getCurrentUser()
 
-  const canEdit =
-    currentUser !== null && ['pretre', 'super-admin'].includes(currentUser.role)
+  const canEdit = currentUser !== null && ['pretre', 'super-admin'].includes(currentUser.role)
 
   const canSeeContact =
     currentUser !== null &&
@@ -451,8 +450,7 @@ export default async function GroupeDetailPage({ params }: Props) {
                         alignItems: 'center',
                         gap: 10,
                         padding: '8px 0',
-                        borderBottom:
-                          i < docsLength - 1 ? '1px solid var(--c-divider)' : 'none',
+                        borderBottom: i < docsLength - 1 ? '1px solid var(--c-divider)' : 'none',
                       }}
                     >
                       <div style={{ flex: 1, minWidth: 0 }}>

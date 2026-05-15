@@ -114,7 +114,7 @@ describe('expandEvenementOccurrences — Europe/Paris (DST safe)', () => {
     expect(occurrences).toHaveLength(3)
   })
 
-  it('RRULE avec UNTIL respecte la borne et garde l\'heure murale', () => {
+  it("RRULE avec UNTIL respecte la borne et garde l'heure murale", () => {
     const evenement = makeEvenement({
       dateDebut: '2026-10-04T08:00:00.000Z', // 10:00 Paris CEST
       rrule: 'FREQ=WEEKLY;UNTIL=20261108T235959Z',

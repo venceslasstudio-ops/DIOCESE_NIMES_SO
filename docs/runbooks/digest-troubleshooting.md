@@ -77,13 +77,13 @@ Rechercher les opérations suivantes dans Logtail/Pino :
 
 ## Incidents fréquents
 
-| Symptôme | Cause probable | Action |
-| --- | --- | --- |
-| Preview 401 | rôle utilisateur insuffisant | utiliser `super-admin` ou `pretre` |
-| Preview 429 | rate-limit KV | attendre le `Retry-After` |
-| Email vide pour un user | aucun contenu après filtre paroisse | skip attendu en story d'envoi |
-| Unsubscribe 403 | token invalide ou secret changé | vérifier `DIGEST_UNSUBSCRIBE_SECRET` |
-| Gmail clip | HTML > 102 kB | réduire `DIGEST_LIMITS` ou contenu rendu |
+| Symptôme                | Cause probable                      | Action                                   |
+| ----------------------- | ----------------------------------- | ---------------------------------------- |
+| Preview 401             | rôle utilisateur insuffisant        | utiliser `super-admin` ou `pretre`       |
+| Preview 429             | rate-limit KV                       | attendre le `Retry-After`                |
+| Email vide pour un user | aucun contenu après filtre paroisse | skip attendu en story d'envoi            |
+| Unsubscribe 403         | token invalide ou secret changé     | vérifier `DIGEST_UNSUBSCRIBE_SECRET`     |
+| Gmail clip              | HTML > 102 kB                       | réduire `DIGEST_LIMITS` ou contenu rendu |
 
 ## Rollback
 

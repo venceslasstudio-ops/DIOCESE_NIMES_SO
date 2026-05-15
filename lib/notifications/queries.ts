@@ -62,7 +62,12 @@ function toNotification(row: NotificationRow): Notification {
 
 export async function listNotifications(
   payload: BasePayload,
-  input: { userId: number; limit: number; filter: NotificationFilter; cursor?: NotificationCursor | null },
+  input: {
+    userId: number
+    limit: number
+    filter: NotificationFilter
+    cursor?: NotificationCursor | null
+  },
 ): Promise<{ items: Notification[]; totalCount: number; unreadCount: number }> {
   const pool = poolFromPayload(payload)
   const params: (string | number | boolean)[] = [input.userId]
@@ -99,7 +104,10 @@ export async function listNotifications(
        LIMIT $${String(limitParam)}`,
       params,
     ),
-    pool.query<{ count: string }>(`SELECT COUNT(*)::text AS count FROM notifications WHERE ${countWhere}`, countParams),
+    pool.query<{ count: string }>(
+      `SELECT COUNT(*)::text AS count FROM notifications WHERE ${countWhere}`,
+      countParams,
+    ),
     pool.query<{ count: string }>(
       'SELECT COUNT(*)::text AS count FROM notifications WHERE user_id = $1 AND read = false',
       [input.userId],
@@ -113,7 +121,10 @@ export async function listNotifications(
   }
 }
 
-export async function countUnreadNotifications(payload: BasePayload, userId: number): Promise<number> {
+export async function countUnreadNotifications(
+  payload: BasePayload,
+  userId: number,
+): Promise<number> {
   const pool = poolFromPayload(payload)
   const result = await pool.query<{ count: string }>(
     'SELECT COUNT(*)::text AS count FROM notifications WHERE user_id = $1 AND read = false',
@@ -148,7 +159,10 @@ export async function markNotificationRead(
   return 'already-read'
 }
 
-export async function markAllNotificationsRead(payload: BasePayload, userId: number): Promise<number> {
+export async function markAllNotificationsRead(
+  payload: BasePayload,
+  userId: number,
+): Promise<number> {
   const pool = poolFromPayload(payload)
   const now = new Date().toISOString()
   const result = await pool.query<{ id: number }>(

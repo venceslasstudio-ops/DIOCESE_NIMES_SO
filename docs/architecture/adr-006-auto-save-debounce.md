@@ -17,6 +17,7 @@ La page `/parametres/notifications` contient ~30 switches + time pickers. Un bou
 ## Décision
 
 Option B avec :
+
 - Debounce 600 ms (assez rapide pour sentir la réactivité, assez lent pour éviter le spam)
 - Optimistic update local immédiat
 - Indicateur discret « Modifications enregistrées » (aria-live)

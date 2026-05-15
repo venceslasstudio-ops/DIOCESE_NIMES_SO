@@ -58,10 +58,7 @@ export async function bloquerUtilisateur(
     return { success: false, error: 'Impossible de vous bloquer vous-même.' }
   }
 
-  await supabase
-    .from('conversations')
-    .update({ blocked_by: currentSupabaseUid })
-    .eq('id', conv.id)
+  await supabase.from('conversations').update({ blocked_by: currentSupabaseUid }).eq('id', conv.id)
 
   logger.info({
     op: 'moderation.blocage',

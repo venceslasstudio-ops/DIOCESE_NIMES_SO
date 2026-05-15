@@ -21,8 +21,7 @@ export const Branding: GlobalConfig = {
     update: ({ req: { user } }) => isSuperAdmin(user),
   },
   admin: {
-    description:
-      "Logos, icônes, image Open Graph par défaut, surcharges couleurs et nom d'app.",
+    description: "Logos, icônes, image Open Graph par défaut, surcharges couleurs et nom d'app.",
   },
   hooks: {
     afterChange: [
@@ -42,8 +41,7 @@ export const Branding: GlobalConfig = {
       type: 'text',
       label: 'Logo principal (URL ou path)',
       admin: {
-        description:
-          "Logo carré transparent. Sera converti en relation → medias en story 1.8.",
+        description: 'Logo carré transparent. Sera converti en relation → medias en story 1.8.',
       },
     },
     {
@@ -51,13 +49,13 @@ export const Branding: GlobalConfig = {
       type: 'text',
       label: 'Logo footer (URL ou path)',
       admin: {
-        description: "Variante footer (peut être identique au principal).",
+        description: 'Variante footer (peut être identique au principal).',
       },
     },
     {
       name: 'appIconSvgUrl',
       type: 'text',
-      label: "Icône PWA SVG source (URL ou path)",
+      label: 'Icône PWA SVG source (URL ou path)',
       admin: {
         description: 'SVG source pour la génération des icônes PWA (story 1.12).',
       },
@@ -72,8 +70,7 @@ export const Branding: GlobalConfig = {
       type: 'text',
       label: 'Surcharge couleur primaire (hex)',
       admin: {
-        description:
-          "Optionnel. Si vide, utilise design.md (#7A9E7E). Format attendu : #RRGGBB.",
+        description: 'Optionnel. Si vide, utilise design.md (#7A9E7E). Format attendu : #RRGGBB.',
       },
     },
     {
@@ -98,8 +95,7 @@ export const Branding: GlobalConfig = {
       type: 'text',
       label: 'Meta description par défaut (≤ 160 chars)',
       maxLength: 160,
-      defaultValue:
-        'Paroisse Nîmes Sud-Ouest — communauté des 5 paroisses catholiques.',
+      defaultValue: 'Paroisse Nîmes Sud-Ouest — communauté des 5 paroisses catholiques.',
     },
   ],
 }

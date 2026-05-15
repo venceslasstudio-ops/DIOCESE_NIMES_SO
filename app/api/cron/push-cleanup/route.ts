@@ -23,10 +23,7 @@ export async function POST(req: NextRequest) {
   const { docs } = await payload.find({
     collection: 'utilisateurs',
     where: {
-      and: [
-        { archived: { equals: false } },
-        { pushSubscription: { not_equals: null } },
-      ],
+      and: [{ archived: { equals: false } }, { pushSubscription: { not_equals: null } }],
     },
     limit: CLEANUP_LIMIT,
     select: { pushSubscription: true },
@@ -44,7 +41,10 @@ export async function POST(req: NextRequest) {
 
   for (const user of withSubscription) {
     scanned++
-    const sub = user.pushSubscription as { endpoint: string; keys: { p256dh: string; auth: string } }
+    const sub = user.pushSubscription as {
+      endpoint: string
+      keys: { p256dh: string; auth: string }
+    }
     const endpointHash = await hashEndpoint(sub.endpoint)
 
     try {
@@ -63,14 +63,25 @@ export async function POST(req: NextRequest) {
         })
         cleaned++
         logger.info(
-          { op: 'push.cleanup', userId: user.id, reason: result.reason, statusCode: result.statusCode, endpointHash },
+          {
+            op: 'push.cleanup',
+            userId: user.id,
+            reason: result.reason,
+            statusCode: result.statusCode,
+            endpointHash,
+          },
           'push.cleanup',
         )
       }
     } catch (err) {
       errors++
       logger.error(
-        { op: 'push.cleanup.error', userId: user.id, err: err instanceof Error ? err.message : String(err), endpointHash },
+        {
+          op: 'push.cleanup.error',
+          userId: user.id,
+          err: err instanceof Error ? err.message : String(err),
+          endpointHash,
+        },
         'push.cleanup.error',
       )
     }

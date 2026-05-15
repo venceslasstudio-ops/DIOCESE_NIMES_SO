@@ -3,7 +3,8 @@ import { urlBase64ToUint8Array, hashEndpoint, endpointPrefix } from './utils'
 
 describe('urlBase64ToUint8Array', () => {
   it('devrait convertir une clé base64url en Uint8Array', () => {
-    const input = 'BLHxR2iQvYyq4z9K1FXGqPnTjLmVwXyZAbCdEfGhIjKlMnOpQrStUvWxYz1234567890abcdefABCDEabcdefgh'
+    const input =
+      'BLHxR2iQvYyq4z9K1FXGqPnTjLmVwXyZAbCdEfGhIjKlMnOpQrStUvWxYz1234567890abcdefABCDEabcdefgh'
     const result = urlBase64ToUint8Array(input)
     expect(result).toBeInstanceOf(Uint8Array)
     expect(result.length).toBeGreaterThan(0)

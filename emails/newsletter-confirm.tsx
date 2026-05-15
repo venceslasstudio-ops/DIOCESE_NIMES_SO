@@ -58,8 +58,8 @@ export const NewsletterConfirmEmail = ({
               {greeting}
             </Text>
             <Text className="nl-text" style={paragraph}>
-              Tu as demandé à recevoir la newsletter de la Paroisse Nîmes Sud-Ouest.
-              Clique sur le bouton ci-dessous pour confirmer ton inscription.
+              Tu as demandé à recevoir la newsletter de la Paroisse Nîmes Sud-Ouest. Clique sur le
+              bouton ci-dessous pour confirmer ton inscription.
             </Text>
             <Button href={confirmUrl} style={button}>
               Je confirme mon inscription
@@ -68,8 +68,8 @@ export const NewsletterConfirmEmail = ({
 
           <Section style={rgpdSection}>
             <Text className="nl-text" style={rgpdText}>
-              En confirmant, tu acceptes de recevoir nos communications paroissiales.
-              Tu pourras te désabonner à tout moment en un clic.
+              En confirmant, tu acceptes de recevoir nos communications paroissiales. Tu pourras te
+              désabonner à tout moment en un clic.
             </Text>
             <Text className="nl-text" style={rgpdText}>
               Ce lien est valable 24 heures. Si tu n&apos;es pas à l&apos;origine de cette demande,

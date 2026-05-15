@@ -13,7 +13,10 @@ const mockFindGlobal = vi.fn()
 vi.mock('@/lib/moderation/badword-filter', () => ({
   checkBadwords: vi.fn((text: string, list: string[]) => {
     const hasBadword = list.some((w) => text.toLowerCase().includes(w.toLowerCase()))
-    return { hasBadword, matches: hasBadword ? [list.find((w) => text.toLowerCase().includes(w.toLowerCase()))!] : [] }
+    return {
+      hasBadword,
+      matches: hasBadword ? [list.find((w) => text.toLowerCase().includes(w.toLowerCase()))!] : [],
+    }
   }),
 }))
 
@@ -25,7 +28,10 @@ vi.mock('@/lib/logger', () => ({
   },
 }))
 
-async function runHook(data: Record<string, unknown>, user?: Partial<Utilisateur> & { id: number | string }) {
+async function runHook(
+  data: Record<string, unknown>,
+  user?: Partial<Utilisateur> & { id: number | string },
+) {
   const hook = validatePetiteAnnonce as CollectionBeforeChangeHook
   return hook({
     data,
@@ -57,7 +63,10 @@ describe('validatePetiteAnnonce hook', () => {
     const future = new Date()
     future.setDate(future.getDate() + 31)
     await expect(
-      runHook({ titre: 'Test', description: 'Desc', dateExpiration: future.toISOString() }, { id: 1, role: 'utilisateur-verifie' }),
+      runHook(
+        { titre: 'Test', description: 'Desc', dateExpiration: future.toISOString() },
+        { id: 1, role: 'utilisateur-verifie' },
+      ),
     ).rejects.toThrow('30 jours')
   })
 
@@ -65,7 +74,10 @@ describe('validatePetiteAnnonce hook', () => {
     const past = new Date()
     past.setDate(past.getDate() - 1)
     await expect(
-      runHook({ titre: 'Test', description: 'Desc', dateExpiration: past.toISOString() }, { id: 1, role: 'utilisateur-verifie' }),
+      runHook(
+        { titre: 'Test', description: 'Desc', dateExpiration: past.toISOString() },
+        { id: 1, role: 'utilisateur-verifie' },
+      ),
     ).rejects.toThrow('futur')
   })
 
@@ -74,7 +86,10 @@ describe('validatePetiteAnnonce hook', () => {
     const future = new Date()
     future.setDate(future.getDate() + 7)
     await expect(
-      runHook({ titre: 'Test', description: 'Desc', dateExpiration: future.toISOString() }, { id: 1, role: 'utilisateur-verifie' }),
+      runHook(
+        { titre: 'Test', description: 'Desc', dateExpiration: future.toISOString() },
+        { id: 1, role: 'utilisateur-verifie' },
+      ),
     ).rejects.toThrow('3 annonces')
   })
 

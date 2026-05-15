@@ -1,6 +1,11 @@
 import 'server-only'
 
-import { sendPush, type PushSubscription, type PushNotificationPayload, type SendPushResult } from './send-push'
+import {
+  sendPush,
+  type PushSubscription,
+  type PushNotificationPayload,
+  type SendPushResult,
+} from './send-push'
 
 export interface SendWithRetryOptions {
   maxRetries?: number

@@ -28,7 +28,9 @@ export function VieParoisseVisibility({ children }: VieParoisseVisibilityProps) 
       }
     }
     window.addEventListener('storage', onStorage)
-    return () => { window.removeEventListener('storage', onStorage); }
+    return () => {
+      window.removeEventListener('storage', onStorage)
+    }
   }, [])
 
   if (hidden) return null

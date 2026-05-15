@@ -14,12 +14,16 @@ describe('encodeCursor / decodeCursor', () => {
   })
 
   it('retourne null si publishedAt pas ISO8601', () => {
-    const bad = Buffer.from(JSON.stringify({ publishedAt: 'pas-une-date', id: 1 })).toString('base64url')
+    const bad = Buffer.from(JSON.stringify({ publishedAt: 'pas-une-date', id: 1 })).toString(
+      'base64url',
+    )
     expect(decodeCursor(bad)).toBeNull()
   })
 
   it('retourne null si id est negatif', () => {
-    const bad = Buffer.from(JSON.stringify({ publishedAt: '2026-05-08T10:00:00.000Z', id: -1 })).toString('base64url')
+    const bad = Buffer.from(
+      JSON.stringify({ publishedAt: '2026-05-08T10:00:00.000Z', id: -1 }),
+    ).toString('base64url')
     expect(decodeCursor(bad)).toBeNull()
   })
 
@@ -63,7 +67,14 @@ describe('parseFeedParams', () => {
   })
 
   it('accepte tous les slugs de paroisse valides', () => {
-    const slugs = ['toutes', 'bethleem', 'notre-dame-des-enfants', 'caissargues', 'saint-pierre', 'saint-cesaire']
+    const slugs = [
+      'toutes',
+      'bethleem',
+      'notre-dame-des-enfants',
+      'caissargues',
+      'saint-pierre',
+      'saint-cesaire',
+    ]
     for (const slug of slugs) {
       const result = parseFeedParams({ paroisse: slug })
       expect(result.paroisse).toBe(slug)

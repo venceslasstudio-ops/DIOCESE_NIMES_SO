@@ -40,7 +40,9 @@ async function sendOneWithRetry(
       const { data, error } = await Promise.race([
         resend.emails.send(args),
         new Promise<never>((_, reject) => {
-          setTimeout(() => { reject(new Error('resend_timeout')) }, 15_000)
+          setTimeout(() => {
+            reject(new Error('resend_timeout'))
+          }, 15_000)
         }),
       ])
 
@@ -165,7 +167,9 @@ export async function sendDigestBatch(
         batchFailed++
         result.errorCount++
         const reason =
-          item.reason instanceof Error ? item.reason.message.slice(0, 100) : String(item.reason).slice(0, 100)
+          item.reason instanceof Error
+            ? item.reason.message.slice(0, 100)
+            : String(item.reason).slice(0, 100)
         result.errorSummary[reason] = (result.errorSummary[reason] ?? 0) + 1
       }
     }

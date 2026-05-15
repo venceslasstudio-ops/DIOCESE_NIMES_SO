@@ -9,7 +9,8 @@ export const goldenDigestRecipient: DigestRecipient = {
   paroissePrincipaleCouleur: '#8B5CF6',
   followedParoisseSlugs: ['bethleem', 'saint-pierre'],
   unsubscribeToken: 'token-test',
-  unsubscribeUrl: 'https://nimes-sud.test/api/digest/unsubscribe?token=token-test&userId=7&weekISO=2026-W19',
+  unsubscribeUrl:
+    'https://nimes-sud.test/api/digest/unsubscribe?token=token-test&userId=7&weekISO=2026-W19',
   preferencesUrl: 'https://nimes-sud.test/parametres/notifications',
   legalUrl: 'https://nimes-sud.test/mentions-legales',
 }

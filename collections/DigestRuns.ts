@@ -7,7 +7,14 @@ export const DigestRuns: CollectionConfig = {
   labels: { singular: 'Run de digest', plural: 'Runs de digest' },
   admin: {
     useAsTitle: 'weekISO',
-    defaultColumns: ['weekISO', 'status', 'recipientsCount', 'successCount', 'errorCount', 'updatedAt'],
+    defaultColumns: [
+      'weekISO',
+      'status',
+      'recipientsCount',
+      'successCount',
+      'errorCount',
+      'updatedAt',
+    ],
     description: 'Runs hebdomadaires du digest email : composition, validation et suivi d’envoi.',
   },
   access: {
@@ -16,9 +23,7 @@ export const DigestRuns: CollectionConfig = {
     update: ({ req: { user } }) => isSuperAdmin(user),
     delete: () => false,
   },
-  indexes: [
-    { fields: ['weekISO'], unique: true },
-  ],
+  indexes: [{ fields: ['weekISO'], unique: true }],
   fields: [
     {
       name: 'weekISO',
@@ -106,7 +111,7 @@ export const DigestRuns: CollectionConfig = {
     {
       name: 'errorSummary',
       type: 'json',
-      admin: { description: 'Top 10 des raisons d\'erreur lors de l\'envoi (reason → count).' },
+      admin: { description: "Top 10 des raisons d'erreur lors de l'envoi (reason → count)." },
     },
     {
       name: 'pilotRecipientIds',

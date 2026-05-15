@@ -24,12 +24,12 @@ describe('InscriptionEvenementEmail', () => {
     expect(html.length).toBeGreaterThan(0)
   })
 
-  it('contient le titre de l\'événement', async () => {
+  it("contient le titre de l'événement", async () => {
     const html = await render(InscriptionEvenementEmail(baseProps))
     expect(html).toContain('Messe dominicale')
   })
 
-  it('contient le lien d\'annulation', async () => {
+  it("contient le lien d'annulation", async () => {
     const html = await render(InscriptionEvenementEmail(baseProps))
     expect(html).toContain('test-token')
   })
@@ -41,7 +41,7 @@ describe('InscriptionEvenementEmail', () => {
     expect(html).toContain('10h00')
   })
 
-  it('affiche le nombre d\'adultes et d\'enfants', async () => {
+  it("affiche le nombre d'adultes et d'enfants", async () => {
     const html = await render(InscriptionEvenementEmail(baseProps))
     // React Email insère des commentaires HTML entre les interpolations
     expect(html).toMatch(/2[\s\S]*?adulte/)
@@ -60,7 +60,7 @@ describe('InscriptionEvenementEmail', () => {
     expect(html).toContain('Église Saint-Pierre')
   })
 
-  it('affiche le bouton Voir l\'événement', async () => {
+  it("affiche le bouton Voir l'événement", async () => {
     const html = await render(InscriptionEvenementEmail(baseProps))
     expect(html).toMatch(/Voir l/)
   })
@@ -76,7 +76,7 @@ describe('InscriptionEvenementEmail', () => {
     expect(html).toContain('https://example.com/logo.png')
   })
 
-  it('n\'affiche pas le logo si logoUrl est absent', async () => {
+  it("n'affiche pas le logo si logoUrl est absent", async () => {
     const props = { ...baseProps, logoUrl: null }
     const html = await render(InscriptionEvenementEmail(props))
     expect(html).not.toContain('https://example.com/logo.png')

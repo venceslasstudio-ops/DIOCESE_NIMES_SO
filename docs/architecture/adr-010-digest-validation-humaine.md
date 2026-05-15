@@ -11,6 +11,7 @@ Le digest hebdomadaire est envoyé chaque mercredi à ~2000 abonnés. Une erreur
 ## Décision
 
 **La validation humaine est obligatoire** avant l'envoi de masse. Le flow est :
+
 1. 18h00 : composition + envoi pilote à un petit groupe (super-admins + prêtres)
 2. Fenêtre 18h–21h : relecture humaine
 3. 21h00 : envoi de masse seulement si `status = validated`
@@ -20,12 +21,15 @@ Par défaut, `digestAutoValidateAfterHours = 0` = validation strictement humaine
 ## Raisons
 
 ### Qualité éditoriale
+
 Le digest agrège du contenu créé par des contributeurs de niveaux variés. Une relecture humaine garantit le ton, l'orthographe et la pertinence.
 
 ### Légal / RGPD
+
 Envoyer un email à 2000 personnes sans vérification expose à des risques RGPD si des données personnelles mal anonymisées (vie paroissiale) se retrouvent dans le digest.
 
 ### Confiance communautaire
+
 La communauté catholique est sensible. Un message inapproprié détruirait la confiance des fidèles et des prêtres qui utilisent l'application.
 
 ## Alternatives rejetées

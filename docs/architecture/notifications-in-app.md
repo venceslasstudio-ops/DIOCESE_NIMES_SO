@@ -12,18 +12,18 @@ Collection Payload : `notifications`.
 
 Champs principaux :
 
-| Champ | Type | Rôle |
-| --- | --- | --- |
-| `user` | relationship `utilisateurs` | destinataire |
-| `type` | enum | catégorie fonctionnelle |
-| `title` | text max 80 | titre court |
-| `body` | text max 200 | détail optionnel |
-| `url` | text | chemin relatif interne |
-| `read` | checkbox | état lu/non lu |
-| `readAt` | date | date de lecture |
-| `groupKey` | text | groupage UI |
-| `meta` | json | contexte métier |
-| `deliveredVia` | json | canaux déjà utilisés |
+| Champ          | Type                        | Rôle                    |
+| -------------- | --------------------------- | ----------------------- |
+| `user`         | relationship `utilisateurs` | destinataire            |
+| `type`         | enum                        | catégorie fonctionnelle |
+| `title`        | text max 80                 | titre court             |
+| `body`         | text max 200                | détail optionnel        |
+| `url`          | text                        | chemin relatif interne  |
+| `read`         | checkbox                    | état lu/non lu          |
+| `readAt`       | date                        | date de lecture         |
+| `groupKey`     | text                        | groupage UI             |
+| `meta`         | json                        | contexte métier         |
+| `deliveredVia` | json                        | canaux déjà utilisés    |
 
 Index critique : `(user_id, read, created_at DESC)` pour la page et le badge.
 
@@ -49,13 +49,13 @@ sequenceDiagram
 
 ## APIs
 
-| Endpoint | Méthode | Cache | Description |
-| --- | --- | --- | --- |
-| `/api/notifications` | GET | `private, no-store` | liste paginée par cursor, filtre `all`/`unread` |
-| `/api/notifications/unread-count` | GET | `private, max-age=10, stale-while-revalidate=30` | compteur badge, plafonné `99+` |
-| `/api/notifications/[id]/read` | POST | `private, no-store` | marque une notification propriétaire comme lue |
-| `/api/notifications/read-all` | POST | `private, no-store` | marque toutes les notifications utilisateur comme lues |
-| `/api/cron/notifications-cleanup` | POST | n/a | purge notifications lues > 30 jours et non lues > 90 jours |
+| Endpoint                          | Méthode | Cache                                            | Description                                                |
+| --------------------------------- | ------- | ------------------------------------------------ | ---------------------------------------------------------- |
+| `/api/notifications`              | GET     | `private, no-store`                              | liste paginée par cursor, filtre `all`/`unread`            |
+| `/api/notifications/unread-count` | GET     | `private, max-age=10, stale-while-revalidate=30` | compteur badge, plafonné `99+`                             |
+| `/api/notifications/[id]/read`    | POST    | `private, no-store`                              | marque une notification propriétaire comme lue             |
+| `/api/notifications/read-all`     | POST    | `private, no-store`                              | marque toutes les notifications utilisateur comme lues     |
+| `/api/cron/notifications-cleanup` | POST    | n/a                                              | purge notifications lues > 30 jours et non lues > 90 jours |
 
 Les mutations POST vérifient `Origin === NEXT_PUBLIC_SITE_URL`. `read-all` est rate-limité à 5 requêtes / 60 s / utilisateur.
 

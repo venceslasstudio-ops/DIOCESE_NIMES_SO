@@ -9,7 +9,7 @@ test.describe('Signalement de modération', () => {
 
     // Click on Signaler button
     const signalerBtn = page.getByRole('button', { name: /signaler/i })
-    if (await signalerBtn.count() > 0) {
+    if ((await signalerBtn.count()) > 0) {
       await signalerBtn.click()
 
       // Modal appears
@@ -23,7 +23,7 @@ test.describe('Signalement de modération', () => {
       await page.getByLabel('Détails (optionnel)').fill('Test E2E de signalement')
 
       // Mock the API response to avoid creating real tickets during E2E if we just want to test UI
-      await page.route('/api/moderation/signaler', async route => {
+      await page.route('/api/moderation/signaler', async (route) => {
         await route.fulfill({ json: { success: true, message: 'Signalement envoyé.' } })
       })
 

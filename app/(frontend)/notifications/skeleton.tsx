@@ -4,7 +4,11 @@
  */
 export function NotificationsSkeleton() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8" aria-busy="true" aria-label="Chargement des notifications">
+    <div
+      className="mx-auto max-w-3xl px-4 py-8"
+      aria-busy="true"
+      aria-label="Chargement des notifications"
+    >
       <div className="mb-6 flex items-center justify-between">
         <div className="bg-muted h-8 w-40 animate-pulse rounded" />
         <div className="bg-muted h-9 w-32 animate-pulse rounded" />

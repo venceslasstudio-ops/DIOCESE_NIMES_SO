@@ -100,22 +100,25 @@ export const patchNotifPrefsSchema = z.object({
         .string()
         .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Heure attendue au format HH:MM (24h)')
         .optional(),
-      tz: z.string().refine(
-        (tz) => {
-          if (!tz) return true
-          try {
-            return Intl.supportedValuesOf('timeZone').includes(tz)
-          } catch {
+      tz: z
+        .string()
+        .refine(
+          (tz) => {
+            if (!tz) return true
             try {
-              Intl.DateTimeFormat(undefined, { timeZone: tz })
-              return true
+              return Intl.supportedValuesOf('timeZone').includes(tz)
             } catch {
-              return false
+              try {
+                Intl.DateTimeFormat(undefined, { timeZone: tz })
+                return true
+              } catch {
+                return false
+              }
             }
-          }
-        },
-        { message: 'Timezone IANA invalide' },
-      ).optional(),
+          },
+          { message: 'Timezone IANA invalide' },
+        )
+        .optional(),
     })
     .optional(),
 })

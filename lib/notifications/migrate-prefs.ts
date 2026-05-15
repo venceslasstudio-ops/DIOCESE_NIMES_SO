@@ -87,7 +87,11 @@ function isV2(value: unknown): value is NotifPrefs {
  * Enveloppe sûre pour la migration avec logging.
  * En cas de données malformées, retourne les défauts + log warn.
  */
-export function safeMigratePrefs(legacy: unknown, userId?: number | string, paroisseSlug?: string): NotifPrefs {
+export function safeMigratePrefs(
+  legacy: unknown,
+  userId?: number | string,
+  paroisseSlug?: string,
+): NotifPrefs {
   try {
     const result = migratePrefsV1toV2(legacy, paroisseSlug)
     const parsed = notifPrefsSchema.safeParse(result)

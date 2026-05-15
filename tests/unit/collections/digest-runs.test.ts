@@ -8,24 +8,30 @@ function reqUser(role?: string) {
 
 describe('Collection DigestRuns', () => {
   it('déclare les champs et index essentiels', () => {
-    const fields = DigestRuns.fields.map((field) => (typeof field === 'object' && 'name' in field ? field.name : ''))
+    const fields = DigestRuns.fields.map((field) =>
+      typeof field === 'object' && 'name' in field ? field.name : '',
+    )
 
     expect(DigestRuns.slug).toBe('digest-runs')
-    expect(DigestRuns.indexes).toEqual(expect.arrayContaining([{ fields: ['weekISO'], unique: true }]))
-    expect(fields).toEqual(expect.arrayContaining([
-      'weekISO',
-      'composedAt',
-      'validatedAt',
-      'sentAt',
-      'status',
-      'validatedBy',
-      'cancelledReason',
-      'recipientsCount',
-      'errorCount',
-      'successCount',
-      'previewSnapshot',
-      'pilotRecipientIds',
-    ]))
+    expect(DigestRuns.indexes).toEqual(
+      expect.arrayContaining([{ fields: ['weekISO'], unique: true }]),
+    )
+    expect(fields).toEqual(
+      expect.arrayContaining([
+        'weekISO',
+        'composedAt',
+        'validatedAt',
+        'sentAt',
+        'status',
+        'validatedBy',
+        'cancelledReason',
+        'recipientsCount',
+        'errorCount',
+        'successCount',
+        'previewSnapshot',
+        'pilotRecipientIds',
+      ]),
+    )
   })
 
   it('autorise read staff, update super-admin et interdit delete', () => {

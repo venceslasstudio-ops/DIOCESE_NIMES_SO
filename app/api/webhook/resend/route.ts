@@ -253,7 +253,10 @@ async function handleDigestBounce(
 
   if (recentBounces >= 2) {
     const existing = await payload.findByID({ collection: 'utilisateurs', id: userId, depth: 0 })
-    const prefs = ((existing as { notifPrefs?: unknown }).notifPrefs ?? {}) as Record<string, unknown>
+    const prefs = ((existing as { notifPrefs?: unknown }).notifPrefs ?? {}) as Record<
+      string,
+      unknown
+    >
     const digestEmail = (prefs.digestEmail ?? {}) as Record<string, unknown>
     await payload.update({
       collection: 'utilisateurs',

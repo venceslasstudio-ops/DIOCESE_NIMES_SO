@@ -50,7 +50,12 @@ export async function POST(req: NextRequest) {
         unsubscribedAt: new Date().toISOString(),
       },
     })
-    logger.info({ msg: 'newsletter.unsubscribe', subscriberId: subscriber.id, source: 'one-click', emailHash: hashEmailForLog(email) })
+    logger.info({
+      msg: 'newsletter.unsubscribe',
+      subscriberId: subscriber.id,
+      source: 'one-click',
+      emailHash: hashEmailForLog(email),
+    })
   }
 
   return new NextResponse(null, { status: 200 })

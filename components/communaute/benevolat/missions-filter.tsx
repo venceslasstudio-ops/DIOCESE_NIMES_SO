@@ -3,7 +3,13 @@
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTransition } from 'react'
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 
 const CATEGORIE_OPTIONS = [
   { value: 'all', label: 'Toutes les catégories' },
@@ -53,7 +59,12 @@ export function MissionsFilter({ paroisses }: Props) {
 
   return (
     <div className="mb-6 flex flex-wrap gap-3">
-      <Select value={currentParoisse} onValueChange={(v) => { updateParam('paroisse', v) }}>
+      <Select
+        value={currentParoisse}
+        onValueChange={(v) => {
+          updateParam('paroisse', v)
+        }}
+      >
         <SelectTrigger className="w-[200px]">
           <SelectValue placeholder="Paroisse" />
         </SelectTrigger>
@@ -67,7 +78,12 @@ export function MissionsFilter({ paroisses }: Props) {
         </SelectContent>
       </Select>
 
-      <Select value={currentStatut} onValueChange={(v) => { updateParam('statut', v) }}>
+      <Select
+        value={currentStatut}
+        onValueChange={(v) => {
+          updateParam('statut', v)
+        }}
+      >
         <SelectTrigger className="w-[160px]">
           <SelectValue placeholder="Statut" />
         </SelectTrigger>
@@ -80,7 +96,12 @@ export function MissionsFilter({ paroisses }: Props) {
         </SelectContent>
       </Select>
 
-      <Select value={currentCategorie} onValueChange={(v) => { updateParam('categorie', v) }}>
+      <Select
+        value={currentCategorie}
+        onValueChange={(v) => {
+          updateParam('categorie', v)
+        }}
+      >
         <SelectTrigger className="w-[200px]">
           <SelectValue placeholder="Catégorie" />
         </SelectTrigger>

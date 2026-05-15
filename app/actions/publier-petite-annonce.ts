@@ -31,9 +31,7 @@ export type PublierPetiteAnnonceResult =
   | { success: true; statut: 'publiee' | 'en_attente'; id: string | number }
   | { success: false; error: string }
 
-export async function publierPetiteAnnonce(
-  rawInput: unknown,
-): Promise<PublierPetiteAnnonceResult> {
+export async function publierPetiteAnnonce(rawInput: unknown): Promise<PublierPetiteAnnonceResult> {
   const ip = (await headers()).get('cf-connecting-ip') ?? 'unknown'
   const { allowed } = await checkKVRateLimit(`pa:publish:${ip}`, 2, 3600)
   if (!allowed) {

@@ -11,13 +11,7 @@ export const VALID_PAROISSES = [
   'saint-cesaire',
 ] as const
 
-export const VALID_CATEGORIES = [
-  'annonce',
-  'evenement',
-  'besoin',
-  'offre',
-  'urgence',
-] as const
+export const VALID_CATEGORIES = ['annonce', 'evenement', 'besoin', 'offre', 'urgence'] as const
 
 export type ParoisseSlug = (typeof VALID_PAROISSES)[number]
 export type CategorieValue = (typeof VALID_CATEGORIES)[number]
@@ -33,14 +27,8 @@ const CursorPayloadSchema = z.object({
 export type FeedCursor = z.infer<typeof CursorPayloadSchema>
 
 export const FeedParamsSchema = z.object({
-  paroisse: z
-    .enum(VALID_PAROISSES)
-    .optional()
-    .catch(undefined),
-  categorie: z
-    .enum(VALID_CATEGORIES)
-    .optional()
-    .catch(undefined),
+  paroisse: z.enum(VALID_PAROISSES).optional().catch(undefined),
+  categorie: z.enum(VALID_CATEGORIES).optional().catch(undefined),
 })
 
 export type FeedParams = z.infer<typeof FeedParamsSchema>

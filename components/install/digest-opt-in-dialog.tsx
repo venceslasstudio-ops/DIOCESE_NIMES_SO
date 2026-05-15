@@ -3,12 +3,7 @@
 import { useState } from 'react'
 
 import { trackEvent } from '@/lib/analytics/plausible'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 
 interface Props {
   open: boolean
@@ -75,13 +70,15 @@ export function DigestOptInDialog({ open, onClose, userId }: Props) {
     if (state === 'success') {
       return (
         <div className="flex flex-col items-center gap-3 py-4 text-center">
-          <span className="text-4xl" aria-label="Succès">✅</span>
+          <span className="text-4xl" aria-label="Succès">
+            ✅
+          </span>
           <p className="font-semibold text-zinc-900 dark:text-zinc-100">
             Tu recevras le digest chaque mercredi !
           </p>
           <a
             href="/parametres/notifications"
-            className="text-sm text-primary underline hover:no-underline"
+            className="text-primary text-sm underline hover:no-underline"
             onClick={onClose}
           >
             Gérer les paramètres
@@ -94,12 +91,16 @@ export function DigestOptInDialog({ open, onClose, userId }: Props) {
       return (
         <div className="py-2">
           {state === 'error' ? (
-            <p role="alert" className="mb-3 text-sm text-red-600 dark:text-red-400">{errorMsg}</p>
+            <p role="alert" className="mb-3 text-sm text-red-600 dark:text-red-400">
+              {errorMsg}
+            </p>
           ) : null}
           <button
-            onClick={() => { void handleConnectedOptIn() }}
+            onClick={() => {
+              void handleConnectedOptIn()
+            }}
             disabled={state === 'loading'}
-            className="w-full rounded-xl bg-primary py-3 text-sm font-semibold text-white transition hover:bg-primary/90 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="bg-primary hover:bg-primary/90 focus-visible:outline-primary w-full rounded-xl py-3 text-sm font-semibold text-white transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
           >
             {state === 'loading' ? 'Activation…' : 'Activer le digest'}
           </button>
@@ -108,12 +109,22 @@ export function DigestOptInDialog({ open, onClose, userId }: Props) {
     }
 
     return (
-      <form onSubmit={(e) => { void handleAnonymousOptIn(e) }} className="space-y-3 py-2">
+      <form
+        onSubmit={(e) => {
+          void handleAnonymousOptIn(e)
+        }}
+        className="space-y-3 py-2"
+      >
         {state === 'error' ? (
-          <p role="alert" className="text-sm text-red-600 dark:text-red-400">{errorMsg}</p>
+          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+            {errorMsg}
+          </p>
         ) : null}
         <div>
-          <label htmlFor="digest-nom" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          <label
+            htmlFor="digest-nom"
+            className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+          >
             Prénom ou nom
           </label>
           <input
@@ -121,13 +132,18 @@ export function DigestOptInDialog({ open, onClose, userId }: Props) {
             type="text"
             required
             value={nom}
-            onChange={(e) => { setNom(e.target.value) }}
+            onChange={(e) => {
+              setNom(e.target.value)
+            }}
             placeholder="Marie Dupont"
-            className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100"
+            className="focus:border-primary focus:ring-primary w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:ring-1 focus:outline-none dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100"
           />
         </div>
         <div>
-          <label htmlFor="digest-email" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          <label
+            htmlFor="digest-email"
+            className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+          >
             Adresse email
           </label>
           <input
@@ -135,15 +151,17 @@ export function DigestOptInDialog({ open, onClose, userId }: Props) {
             type="email"
             required
             value={email}
-            onChange={(e) => { setEmail(e.target.value) }}
+            onChange={(e) => {
+              setEmail(e.target.value)
+            }}
             placeholder="marie@example.com"
-            className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100"
+            className="focus:border-primary focus:ring-primary w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:ring-1 focus:outline-none dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100"
           />
         </div>
         <button
           type="submit"
           disabled={state === 'loading'}
-          className="w-full rounded-xl bg-primary py-3 text-sm font-semibold text-white transition hover:bg-primary/90 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="bg-primary hover:bg-primary/90 focus-visible:outline-primary w-full rounded-xl py-3 text-sm font-semibold text-white transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
         >
           {state === 'loading' ? 'Inscription…' : 'Recevoir le digest'}
         </button>
@@ -152,7 +170,12 @@ export function DigestOptInDialog({ open, onClose, userId }: Props) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { if (!v) onClose() }}>
+    <Dialog
+      open={open}
+      onOpenChange={(v) => {
+        if (!v) onClose()
+      }}
+    >
       <DialogContent className="max-w-sm" aria-describedby="digest-dialog-desc">
         <DialogHeader>
           <DialogTitle>Recevoir le digest hebdomadaire</DialogTitle>

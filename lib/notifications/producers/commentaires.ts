@@ -29,10 +29,7 @@ export function detect(event: DispatchEvent): NotificationIntent | null {
   // Ne pas notifier l'auteur de son propre commentaire
   if (doc.auteurId === parentAuteurId) return null
 
-  const url =
-    doc.parentType === 'homelie'
-      ? `/prier/homelies`
-      : `/communaute/annonces`
+  const url = doc.parentType === 'homelie' ? `/prier/homelies` : `/communaute/annonces`
 
   return {
     type: 'commentaire',

@@ -26,9 +26,11 @@ vi.mock('@/lib/payload/getBranding', () => ({
 }))
 
 vi.mock('@react-email/render', () => ({
-  render: vi.fn().mockImplementation((_, opts?: { plainText?: boolean }) =>
-    Promise.resolve(opts?.plainText ? 'Plain text' : '<html>test</html>'),
-  ),
+  render: vi
+    .fn()
+    .mockImplementation((_, opts?: { plainText?: boolean }) =>
+      Promise.resolve(opts?.plainText ? 'Plain text' : '<html>test</html>'),
+    ),
 }))
 
 vi.mock('@/lib/env', () => ({
@@ -94,7 +96,7 @@ describe('sendInscriptionConfirmation', () => {
     )
   })
 
-  it('skip l\'envoi et log un warn si le quota est dépassé', async () => {
+  it("skip l'envoi et log un warn si le quota est dépassé", async () => {
     vi.mocked(checkAndIncrementResendQuota).mockResolvedValue(false)
 
     await sendInscriptionConfirmation(baseParams)

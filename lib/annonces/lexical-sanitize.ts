@@ -7,13 +7,22 @@ import { JSDOM } from 'jsdom'
 import type { LexicalRoot, LexicalNode } from '../payload/lexical'
 
 const ALLOWED_TAGS = [
-  'h2', 'h3', 'h4',
-  'p', 'br',
-  'ul', 'ol', 'li',
+  'h2',
+  'h3',
+  'h4',
+  'p',
+  'br',
+  'ul',
+  'ol',
+  'li',
   'blockquote',
-  'strong', 'em', 'u',
-  'a', 'img',
-  'figure', 'figcaption',
+  'strong',
+  'em',
+  'u',
+  'a',
+  'img',
+  'figure',
+  'figcaption',
 ]
 
 const ALLOWED_ATTR = ['href', 'target', 'rel', 'src', 'alt', 'width', 'height', 'loading']

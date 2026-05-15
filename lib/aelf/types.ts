@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod'
 
 export const AelfLectureSchema = z.object({
   type: z.string(),
@@ -10,12 +10,12 @@ export const AelfLectureSchema = z.object({
   intro_lue: z.string().nullable().optional(),
   verset_evangile: z.string().nullable().optional(),
   ref_verset: z.string().nullable().optional(),
-});
+})
 
 export const AelfMesseSchema = z.object({
   nom: z.string(),
   lectures: z.array(AelfLectureSchema),
-});
+})
 
 export const AelfInformationsSchema = z.object({
   date: z.string(),
@@ -33,14 +33,14 @@ export const AelfInformationsSchema = z.object({
   ligne3: z.string().nullable().optional(),
   couleur2: z.string().nullable().optional(),
   couleur3: z.string().nullable().optional(),
-});
+})
 
 export const AelfResponseSchema = z.object({
   informations: AelfInformationsSchema,
   messes: z.array(AelfMesseSchema),
-});
+})
 
-export type AelfLecture = z.infer<typeof AelfLectureSchema>;
-export type AelfMesse = z.infer<typeof AelfMesseSchema>;
-export type AelfInformations = z.infer<typeof AelfInformationsSchema>;
-export type AelfResponse = z.infer<typeof AelfResponseSchema>;
+export type AelfLecture = z.infer<typeof AelfLectureSchema>
+export type AelfMesse = z.infer<typeof AelfMesseSchema>
+export type AelfInformations = z.infer<typeof AelfInformationsSchema>
+export type AelfResponse = z.infer<typeof AelfResponseSchema>

@@ -14,7 +14,11 @@ export async function up({ db: _db, payload: _payload, req: _req }: MigrateUpArg
   `)
 }
 
-export async function down({ db: _db, payload: _payload, req: _req }: MigrateDownArgs): Promise<void> {
+export async function down({
+  db: _db,
+  payload: _payload,
+  req: _req,
+}: MigrateDownArgs): Promise<void> {
   await _db.execute(sql`
     ALTER TABLE "medias" DROP CONSTRAINT IF EXISTS "medias_paroisse_id_paroisses_id_fk";
     DROP INDEX IF EXISTS "medias_paroisse_idx";

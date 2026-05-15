@@ -1,14 +1,14 @@
 export function MissionCardSkeleton() {
   return (
-    <article className="border-border bg-card rounded-xl border p-4 animate-pulse">
-      <div className="bg-muted h-4 w-20 rounded-full mb-3" />
-      <div className="bg-muted h-6 w-3/4 rounded mb-2" />
-      <div className="bg-muted h-4 w-1/2 rounded mb-4" />
-      <div className="flex gap-2 mb-4">
+    <article className="border-border bg-card animate-pulse rounded-xl border p-4">
+      <div className="bg-muted mb-3 h-4 w-20 rounded-full" />
+      <div className="bg-muted mb-2 h-6 w-3/4 rounded" />
+      <div className="bg-muted mb-4 h-4 w-1/2 rounded" />
+      <div className="mb-4 flex gap-2">
         <div className="bg-muted h-6 w-16 rounded-full" />
         <div className="bg-muted h-6 w-16 rounded-full" />
       </div>
-      <div className="bg-muted h-9 w-28 rounded ml-auto" />
+      <div className="bg-muted ml-auto h-9 w-28 rounded" />
     </article>
   )
 }

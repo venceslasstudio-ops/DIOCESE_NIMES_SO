@@ -94,7 +94,10 @@ test.describe('Réactions — utilisateur connecté (AC-2, AC-3, AC-4)', () => {
     const password = process.env.PLAYWRIGHT_TEST_USER_PASSWORD
 
     if (!email || !password) {
-      test.skip(true, 'Credentials de test non configurés (PLAYWRIGHT_TEST_USER_EMAIL / PLAYWRIGHT_TEST_USER_PASSWORD)')
+      test.skip(
+        true,
+        'Credentials de test non configurés (PLAYWRIGHT_TEST_USER_EMAIL / PLAYWRIGHT_TEST_USER_PASSWORD)',
+      )
       return
     }
 
@@ -155,7 +158,7 @@ test.describe('Réactions — utilisateur connecté (AC-2, AC-3, AC-4)', () => {
     const colombeBtn = page.getByRole('button', { name: /Réagir avec colombe/i })
 
     // S'assurer que la réaction n'est pas active
-    if (await colombeBtn.getAttribute('aria-pressed') === 'true') {
+    if ((await colombeBtn.getAttribute('aria-pressed')) === 'true') {
       await colombeBtn.click()
       await expect(colombeBtn).toHaveAttribute('aria-pressed', 'false', { timeout: 3_000 })
     }
@@ -171,7 +174,10 @@ test.describe('Réactions — utilisateur connecté (AC-2, AC-3, AC-4)', () => {
     await colombeBtn.click()
   })
 
-  test('Realtime : la réaction d\'un autre onglet apparaît sans reload (AC-3)', async ({ page, context }) => {
+  test("Realtime : la réaction d'un autre onglet apparaît sans reload (AC-3)", async ({
+    page,
+    context,
+  }) => {
     const href = await navigateToFirstAnnonce(page)
     if (!href) {
       test.skip(true, 'Aucune annonce disponible')
@@ -183,7 +189,7 @@ test.describe('Réactions — utilisateur connecté (AC-2, AC-3, AC-4)', () => {
 
     // S'assurer que ❤️ n'est pas actif
     const heartBtn = page.getByRole('button', { name: /Réagir avec cœur/i })
-    if (await heartBtn.getAttribute('aria-pressed') === 'true') {
+    if ((await heartBtn.getAttribute('aria-pressed')) === 'true') {
       await heartBtn.click()
       await expect(heartBtn).toHaveAttribute('aria-pressed', 'false', { timeout: 3_000 })
     }
@@ -200,7 +206,7 @@ test.describe('Réactions — utilisateur connecté (AC-2, AC-3, AC-4)', () => {
     await page2.getByRole('group', { name: /Réactions à l'annonce/i }).waitFor({ timeout: 5_000 })
 
     const heartBtn2 = page2.getByRole('button', { name: /Réagir avec cœur/i })
-    if (await heartBtn2.getAttribute('aria-pressed') === 'true') {
+    if ((await heartBtn2.getAttribute('aria-pressed')) === 'true') {
       // Déjà actif dans page2 → retirer et réajouter
       await heartBtn2.click()
       await expect(heartBtn2).toHaveAttribute('aria-pressed', 'false', { timeout: 3_000 })

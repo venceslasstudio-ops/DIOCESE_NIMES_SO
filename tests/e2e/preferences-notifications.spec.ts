@@ -53,7 +53,9 @@ test.describe('Préférences notifications /parametres/notifications', () => {
     await loginAsRole(page, 'utilisateur')
     await page.goto('/parametres/notifications')
 
-    const quietToggle = page.locator('button[role="switch"]').filter({ hasText: /Activer les heures silencieuses/i })
+    const quietToggle = page
+      .locator('button[role="switch"]')
+      .filter({ hasText: /Activer les heures silencieuses/i })
     // The quiet toggle is part of the quiet hours section; find by label
     const quietSection = page.locator('section', { hasText: 'Heures silencieuses' })
     await expect(quietSection).toBeVisible()

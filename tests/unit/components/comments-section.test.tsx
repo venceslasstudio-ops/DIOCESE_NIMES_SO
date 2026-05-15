@@ -61,7 +61,9 @@ const makeSupabaseMock = (overrides: Record<string, unknown> = {}) => {
     removeChannel: removeMock,
     ...overrides,
   }
-  vi.mocked(createBrowserClient).mockReturnValue(supabase as unknown as ReturnType<typeof createBrowserClient>)
+  vi.mocked(createBrowserClient).mockReturnValue(
+    supabase as unknown as ReturnType<typeof createBrowserClient>,
+  )
   return { supabase, channelMock, removeMock }
 }
 
@@ -129,7 +131,7 @@ describe('CommentsSection — rendu liste', () => {
     expect(await screen.findByText(/Aucun commentaire/)).toBeDefined()
   })
 
-  it('masque le contenu d\'un soft-deleted comment', async () => {
+  it("masque le contenu d'un soft-deleted comment", async () => {
     const deleted = makeComment({
       deleted_at: new Date().toISOString(),
       contenu: 'CONTENU_SECRET',
@@ -158,7 +160,7 @@ describe('CommentsSection — rendu liste', () => {
     expect(screen.queryByText('CONTENU_SECRET')).toBeNull()
   })
 
-  it('affiche le nom de l\'auteur', async () => {
+  it("affiche le nom de l'auteur", async () => {
     const comment = makeComment({ author_nom: 'Jean-Pierre Martin' })
 
     const { supabase } = makeSupabaseMock()
@@ -210,13 +212,20 @@ import { CommentForm } from '@/components/annonces/comment-form'
 
 describe('CommentForm', () => {
   it('affiche le message de connexion si non authentifié', () => {
-    render(<CommentForm annonceId="42" annonceSlug="test" paroisseSlug="bethleem" currentUser={null} />)
+    render(
+      <CommentForm annonceId="42" annonceSlug="test" paroisseSlug="bethleem" currentUser={null} />,
+    )
     expect(screen.getByText(/Connectez-vous/i)).toBeDefined()
   })
 
   it('affiche le formulaire si connecté', () => {
     render(
-      <CommentForm annonceId="42" annonceSlug="test" paroisseSlug="bethleem" currentUser={{ id: 'user-uuid' }} />,
+      <CommentForm
+        annonceId="42"
+        annonceSlug="test"
+        paroisseSlug="bethleem"
+        currentUser={{ id: 'user-uuid' }}
+      />,
     )
     expect(screen.getByRole('textbox')).toBeDefined()
     expect(screen.getByRole('button', { name: /Envoyer/i })).toBeDefined()
@@ -224,7 +233,12 @@ describe('CommentForm', () => {
 
   it('désactive le bouton si textarea vide', () => {
     render(
-      <CommentForm annonceId="42" annonceSlug="test" paroisseSlug="bethleem" currentUser={{ id: 'user-uuid' }} />,
+      <CommentForm
+        annonceId="42"
+        annonceSlug="test"
+        paroisseSlug="bethleem"
+        currentUser={{ id: 'user-uuid' }}
+      />,
     )
     const btn = screen.getByRole<HTMLButtonElement>('button', { name: /Envoyer/i })
     expect(btn.disabled).toBe(true)
@@ -233,7 +247,12 @@ describe('CommentForm', () => {
   it('désactive le bouton si > 500 chars', async () => {
     const user = userEvent.setup()
     render(
-      <CommentForm annonceId="42" annonceSlug="test" paroisseSlug="bethleem" currentUser={{ id: 'user-uuid' }} />,
+      <CommentForm
+        annonceId="42"
+        annonceSlug="test"
+        paroisseSlug="bethleem"
+        currentUser={{ id: 'user-uuid' }}
+      />,
     )
     const ta = screen.getByRole('textbox')
     await user.click(ta)
@@ -244,7 +263,12 @@ describe('CommentForm', () => {
 
   it('affiche le compteur de caractères', () => {
     render(
-      <CommentForm annonceId="42" annonceSlug="test" paroisseSlug="bethleem" currentUser={{ id: 'user-uuid' }} />,
+      <CommentForm
+        annonceId="42"
+        annonceSlug="test"
+        paroisseSlug="bethleem"
+        currentUser={{ id: 'user-uuid' }}
+      />,
     )
     expect(screen.getByText('0/500')).toBeDefined()
   })
@@ -276,7 +300,7 @@ describe('CommentItem', () => {
     expect(screen.queryByRole('button', { name: /Modifier/i })).toBeNull()
   })
 
-  it('affiche le bouton Supprimer pour l\'auteur', () => {
+  it("affiche le bouton Supprimer pour l'auteur", () => {
     const comment = makeComment({ user_id: 'me' })
     render(
       <ul>
@@ -356,7 +380,12 @@ describe('CommentForm — compteur couleur danger', () => {
   it('passe en rouge après 450 chars', async () => {
     const user = userEvent.setup()
     render(
-      <CommentForm annonceId="42" annonceSlug="test" paroisseSlug="bethleem" currentUser={{ id: 'user-uuid' }} />,
+      <CommentForm
+        annonceId="42"
+        annonceSlug="test"
+        paroisseSlug="bethleem"
+        currentUser={{ id: 'user-uuid' }}
+      />,
     )
     const ta = screen.getByRole('textbox')
     await user.type(ta, 'x'.repeat(451))

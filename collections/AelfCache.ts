@@ -1,5 +1,5 @@
-import type { CollectionConfig } from 'payload';
-import { isSuperAdmin } from '../lib/payload/access';
+import type { CollectionConfig } from 'payload'
+import { isSuperAdmin } from '../lib/payload/access'
 
 export const AelfCache: CollectionConfig = {
   slug: 'aelf-cache',
@@ -32,8 +32,8 @@ export const AelfCache: CollectionConfig = {
       type: 'json',
       required: true,
       admin: {
-        description: 'Réponse JSON complète de l\'API AELF',
+        description: "Réponse JSON complète de l'API AELF",
       },
     },
   ],
-};
+}

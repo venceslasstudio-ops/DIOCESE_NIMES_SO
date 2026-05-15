@@ -1,7 +1,11 @@
 import slugify from 'slugify'
 import type { CollectionBeforeValidateHook } from 'payload'
 
-export const autoSlugPetiteAnnonce: CollectionBeforeValidateHook = async ({ data, req, operation }) => {
+export const autoSlugPetiteAnnonce: CollectionBeforeValidateHook = async ({
+  data,
+  req,
+  operation,
+}) => {
   const titre = data?.titre as string | undefined
 
   if (!titre || (operation === 'update' && data?.slug)) return data

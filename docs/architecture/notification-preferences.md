@@ -6,15 +6,15 @@ Story 5.4 — Les utilisateurs peuvent paramétrer finement quelles notification
 
 ## Matrice channels × types
 
-| Type | Push | Email | In-app |
-|------|------|-------|--------|
-| Annonces | ✅ défaut | ❌ opt-in | ✅ toujours |
-| Homélies | ✅ défaut | ❌ opt-in | ✅ toujours |
-| Événements | ✅ défaut | ❌ opt-in | ✅ toujours |
-| Missions | ✅ défaut | ❌ opt-in | ✅ toujours |
-| Intentions | ✅ défaut | ❌ opt-in | ✅ toujours |
-| Commentaires | ❌ défaut | ❌ opt-in | ✅ toujours |
-| Messages | ✅ défaut | ❌ opt-in | ✅ toujours |
+| Type            | Push      | Email     | In-app      |
+| --------------- | --------- | --------- | ----------- |
+| Annonces        | ✅ défaut | ❌ opt-in | ✅ toujours |
+| Homélies        | ✅ défaut | ❌ opt-in | ✅ toujours |
+| Événements      | ✅ défaut | ❌ opt-in | ✅ toujours |
+| Missions        | ✅ défaut | ❌ opt-in | ✅ toujours |
+| Intentions      | ✅ défaut | ❌ opt-in | ✅ toujours |
+| Commentaires    | ❌ défaut | ❌ opt-in | ✅ toujours |
+| Messages        | ✅ défaut | ❌ opt-in | ✅ toujours |
 | Vie de paroisse | ✅ défaut | ❌ opt-in | ✅ toujours |
 
 > **Règle d'or** : `inApp` est toujours `true` par défaut — c'est le filet de sécurité gratuit. Seul le push et l'email sont désactivables.

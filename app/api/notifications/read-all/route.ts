@@ -55,7 +55,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, count })
   } catch (err) {
     logger.error(
-      { op: 'notification.read_all', userId: user.id, err: err instanceof Error ? err.message : String(err) },
+      {
+        op: 'notification.read_all',
+        userId: user.id,
+        err: err instanceof Error ? err.message : String(err),
+      },
       'notification.read_all.error',
     )
     return NextResponse.json(

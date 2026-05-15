@@ -36,10 +36,7 @@ export async function getAnnoncesFeed(
       or: [
         { publishedAt: { less_than: cursor.publishedAt } },
         {
-          and: [
-            { publishedAt: { equals: cursor.publishedAt } },
-            { id: { less_than: cursor.id } },
-          ],
+          and: [{ publishedAt: { equals: cursor.publishedAt } }, { id: { less_than: cursor.id } }],
         },
       ],
     })

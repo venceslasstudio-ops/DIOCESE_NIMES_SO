@@ -27,10 +27,7 @@ export async function verifyCancelToken(
 ): Promise<{ inscriptionId: string; utilisateurId: string }> {
   const secret = getSecret()
   const { payload } = await jwtVerify(token, secret, { clockTolerance: 60 })
-  if (
-    typeof payload.inscriptionId !== 'string' ||
-    typeof payload.utilisateurId !== 'string'
-  ) {
+  if (typeof payload.inscriptionId !== 'string' || typeof payload.utilisateurId !== 'string') {
     throw new Error('Payload JWT invalide')
   }
   return { inscriptionId: payload.inscriptionId, utilisateurId: payload.utilisateurId }

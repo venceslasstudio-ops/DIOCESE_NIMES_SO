@@ -34,7 +34,9 @@ describe('Collection Missions', () => {
   })
 
   it('le champ slug est unique et indexé', () => {
-    const slugField = Missions.fields.find((f) => typeof f === 'object' && 'name' in f && f.name === 'slug')
+    const slugField = Missions.fields.find(
+      (f) => typeof f === 'object' && 'name' in f && f.name === 'slug',
+    )
     expect(slugField).toBeDefined()
     if (typeof slugField === 'object' && 'unique' in slugField) {
       expect(slugField.unique).toBe(true)
@@ -45,7 +47,9 @@ describe('Collection Missions', () => {
   })
 
   it('le champ titre a maxLength 100', () => {
-    const titreField = Missions.fields.find((f) => typeof f === 'object' && 'name' in f && f.name === 'titre')
+    const titreField = Missions.fields.find(
+      (f) => typeof f === 'object' && 'name' in f && f.name === 'titre',
+    )
     expect(titreField).toBeDefined()
     if (typeof titreField === 'object' && 'maxLength' in titreField) {
       expect(titreField.maxLength).toBe(100)
@@ -53,10 +57,18 @@ describe('Collection Missions', () => {
   })
 
   it('le champ statut a les bonnes options', () => {
-    const statutField = Missions.fields.find((f) => typeof f === 'object' && 'name' in f && f.name === 'statut')
+    const statutField = Missions.fields.find(
+      (f) => typeof f === 'object' && 'name' in f && f.name === 'statut',
+    )
     expect(statutField).toBeDefined()
-    if (typeof statutField === 'object' && 'options' in statutField && Array.isArray(statutField.options)) {
-      const values = statutField.options.map((o: unknown) => (typeof o === 'object' && o !== null && 'value' in o ? (o as { value: string }).value : ''))
+    if (
+      typeof statutField === 'object' &&
+      'options' in statutField &&
+      Array.isArray(statutField.options)
+    ) {
+      const values = statutField.options.map((o: unknown) =>
+        typeof o === 'object' && o !== null && 'value' in o ? (o as { value: string }).value : '',
+      )
       expect(values).toContain('ouverte')
       expect(values).toContain('pourvue')
       expect(values).toContain('annulee')
@@ -65,10 +77,18 @@ describe('Collection Missions', () => {
   })
 
   it('le champ urgence a les bonnes options', () => {
-    const urgenceField = Missions.fields.find((f) => typeof f === 'object' && 'name' in f && f.name === 'urgence')
+    const urgenceField = Missions.fields.find(
+      (f) => typeof f === 'object' && 'name' in f && f.name === 'urgence',
+    )
     expect(urgenceField).toBeDefined()
-    if (typeof urgenceField === 'object' && 'options' in urgenceField && Array.isArray(urgenceField.options)) {
-      const values = urgenceField.options.map((o: unknown) => (typeof o === 'object' && o !== null && 'value' in o ? (o as { value: string }).value : ''))
+    if (
+      typeof urgenceField === 'object' &&
+      'options' in urgenceField &&
+      Array.isArray(urgenceField.options)
+    ) {
+      const values = urgenceField.options.map((o: unknown) =>
+        typeof o === 'object' && o !== null && 'value' in o ? (o as { value: string }).value : '',
+      )
       expect(values).toContain('normale')
       expect(values).toContain('urgente')
     }

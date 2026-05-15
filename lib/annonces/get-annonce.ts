@@ -12,10 +12,7 @@ export async function getAnnonceBySlug(slug: string): Promise<AnnonceDetailResul
   const result = await payload.find({
     collection: 'annonces',
     where: {
-      and: [
-        { slug: { equals: slug } },
-        { statut: { equals: 'published' } },
-      ],
+      and: [{ slug: { equals: slug } }, { statut: { equals: 'published' } }],
     },
     depth: 2,
     limit: 1,
@@ -31,8 +28,7 @@ export async function getAnnonceBySlug(slug: string): Promise<AnnonceDetailResul
     return null
   }
 
-  const paroisseId =
-    typeof annonce.paroisse === 'number' ? annonce.paroisse : annonce.paroisse.id
+  const paroisseId = typeof annonce.paroisse === 'number' ? annonce.paroisse : annonce.paroisse.id
 
   const autresResult = await payload.find({
     collection: 'annonces',

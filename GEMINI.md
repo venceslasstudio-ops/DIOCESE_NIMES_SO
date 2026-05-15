@@ -1,9 +1,11 @@
 # Project Context: Paroisse Nîmes Sud-Ouest (DIOCESE_NIMES_SO_PLATEFORME)
 
 ## Project Overview
+
 This project is a Progressive Web App (PWA) community platform for the 5 Catholic parishes of the Nîmes Sud-Ouest group (Bethléem, Notre-Dame des Enfants, Caissargues, Saint-Pierre, Saint-Césaire). It serves as a modern community portal with a built-in CMS for local contributors (priests and volunteers).
 
 ### Architecture & Tech Stack
+
 - **Framework:** Next.js 15 (App Router) with strict TypeScript. Server Components by default.
 - **CMS:** Payload CMS v3, embedded directly into the Next.js app (accessible at `/admin`).
 - **Database & Auth:** Supabase **online only** (PostgreSQL 17, region `eu-west-3`). **No local Postgres instance**.
@@ -20,6 +22,7 @@ This project is a Progressive Web App (PWA) community platform for the 5 Catholi
 **Important:** This project strictly uses `pnpm` (>= v9) and Node.js (>= v20). `npm` and `yarn` are blocked by engine-strict.
 
 ### Prerequisites & Setup
+
 1. Copy the environment variables: `cp .env.example .env.local` and populate it (Requires Supabase and Payload secrets).
 2. Install dependencies: `pnpm install`
 3. Run database migrations: `pnpm payload:migrate`
@@ -27,6 +30,7 @@ This project is a Progressive Web App (PWA) community platform for the 5 Catholi
 5. Start the development server: `pnpm dev` (App runs on `http://localhost:3000`)
 
 ### Key Commands
+
 - `pnpm dev` - Start local development server.
 - `pnpm build` - Standard Next.js build.
 - `pnpm build:cf` - Build for Cloudflare Pages (Next-on-Pages).
@@ -37,17 +41,20 @@ This project is a Progressive Web App (PWA) community platform for the 5 Catholi
 ## Development Conventions & Guidelines
 
 ### General & Git
+
 - **Réponds TOUJOURS en français à l'utilisateur**
 - **Package Manager:** Always use `pnpm`.
 - **Git Commits:** Conventional commits (`feat:`, `fix:`, `chore:`). Branches: `feat/xxx`, `fix/xxx`.
 - **Git Signature:** NEVER co-sign GitHub pushes. Only the `venceslas studio` account should sign.
 
 ### Code & Types
+
 - **TypeScript:** Strict mode. No `any` (use `unknown` and type guards). Prefer `satisfies` over `as`.
 - **Naming:** Kebab-case for files (`parish-selector.tsx`) and routes. PascalCase for React components, Collections (singular, e.g., `Annonces`). camelCase for variables/functions.
 - **React Components:** Functional components only. Max 200 lines per file (split them up). No business logic in components (extract to `lib/` or `hooks/`).
 
 ### Styling & Design System (Aura)
+
 - **Framework:** Tailwind CSS (v4) with collocated styles in JSX.
 - **Colors:** Primary/Accent: `#7A9E7E`, Background: `#181C19`, Surface/Neutral: `#E1E5DF`, Text-Secondary: `#2C3B31`. Dark mode via `dark:` class.
 - **Typography:** `Playfair Display` for headlines, `Geist` for body.
@@ -58,6 +65,7 @@ This project is a Progressive Web App (PWA) community platform for the 5 Catholi
 - **Performance:** Target Lighthouse 90+ on mobile. No bare spinners (use skeleton screens). Lazy load images.
 
 ### Database & CMS (Payload)
+
 - **Postgres:** ALL DB operations target the remote Supabase DB. Do NOT alter Postgres schema directly via SQL.
 - **Migrations:** Change Payload collections (`collections/`), run `pnpm payload:migrate:create`, commit, then `pnpm payload:migrate`.
 - **Access Control:** Defined per collection (not globally).
@@ -65,6 +73,7 @@ This project is a Progressive Web App (PWA) community platform for the 5 Catholi
 - **Env Vars:** Validated by Zod in `lib/env.ts`. Never use `process.env.*` directly; use `getEnv()`.
 
 ### Domain Logic & Features
+
 - **5 Parishes:** Bethléem, Notre-Dame des Enfants, Caissargues, Saint-Pierre, Saint-Césaire. Content can belong to multiple.
 - **User Roles:** `super-admin`, `pretre`, `contributeur`, `moderateur`, `utilisateur-verifie`, `utilisateur`.
 - **AELF API:** Fetches daily readings/saints (cached 24h).

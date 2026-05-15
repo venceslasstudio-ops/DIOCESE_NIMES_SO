@@ -26,8 +26,8 @@ export function detectWebgl(): WebglCapability {
     canvas.height = 1
 
     gl =
-      (canvas.getContext('webgl2')) ??
-      (canvas.getContext('webgl')) ??
+      canvas.getContext('webgl2') ??
+      canvas.getContext('webgl') ??
       (canvas.getContext('experimental-webgl') as WebGLRenderingContext | null)
 
     if (!gl) {

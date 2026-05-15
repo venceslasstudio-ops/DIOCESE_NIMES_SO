@@ -11,11 +11,7 @@ import { getSnapshot, subscribe, initStore, teardownStore } from './notification
  * La navbar (NavbarShell) ne re-render JAMAIS.
  */
 export function useNotificationCount() {
-  return useSyncExternalStore(
-    subscribe,
-    getSnapshot,
-    () => ({ count: 0, plus: false }),
-  )
+  return useSyncExternalStore(subscribe, getSnapshot, () => ({ count: 0, plus: false }))
 }
 
 /**

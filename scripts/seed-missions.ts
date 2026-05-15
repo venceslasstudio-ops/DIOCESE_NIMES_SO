@@ -24,14 +24,19 @@ async function seed() {
 
   const missions = [
     {
-      titre: 'Nettoyage de l\'église — Urgent',
+      titre: "Nettoyage de l'église — Urgent",
       description: {
         root: {
           type: 'root',
           children: [
             {
               type: 'paragraph',
-              children: [{ type: 'text', text: 'Nous avons besoin de volontaires pour nettoyer l\'église avant les fêtes de Pâques.' }],
+              children: [
+                {
+                  type: 'text',
+                  text: "Nous avons besoin de volontaires pour nettoyer l'église avant les fêtes de Pâques.",
+                },
+              ],
             },
           ],
         },
@@ -54,7 +59,12 @@ async function seed() {
           children: [
             {
               type: 'paragraph',
-              children: [{ type: 'text', text: 'Accueillir les nouveaux visiteurs après la messe dominicale.' }],
+              children: [
+                {
+                  type: 'text',
+                  text: 'Accueillir les nouveaux visiteurs après la messe dominicale.',
+                },
+              ],
             },
           ],
         },
@@ -95,7 +105,7 @@ async function seed() {
     try {
       await payload.create({
         collection: 'missions',
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment
+
         data: mission as any,
         overrideAccess: true,
       })

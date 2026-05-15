@@ -613,12 +613,8 @@
           "name": "medias_paroisse_id_paroisses_id_fk",
           "tableFrom": "medias",
           "tableTo": "paroisses",
-          "columnsFrom": [
-            "paroisse_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["paroisse_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -626,12 +622,8 @@
           "name": "medias_uploaded_by_id_utilisateurs_id_fk",
           "tableFrom": "medias",
           "tableTo": "utilisateurs",
-          "columnsFrom": [
-            "uploaded_by_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["uploaded_by_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1109,12 +1101,8 @@
           "name": "payload_locked_documents_rels_parent_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "payload_locked_documents",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["parent_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1122,12 +1110,8 @@
           "name": "payload_locked_documents_rels_utilisateurs_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "utilisateurs",
-          "columnsFrom": [
-            "utilisateurs_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["utilisateurs_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1135,12 +1119,8 @@
           "name": "payload_locked_documents_rels_medias_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "medias",
-          "columnsFrom": [
-            "medias_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["medias_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1148,12 +1128,8 @@
           "name": "payload_locked_documents_rels_paroisses_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "paroisses",
-          "columnsFrom": [
-            "paroisses_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["paroisses_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1357,12 +1333,8 @@
           "name": "payload_preferences_rels_parent_fk",
           "tableFrom": "payload_preferences_rels",
           "tableTo": "payload_preferences",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["parent_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1370,12 +1342,8 @@
           "name": "payload_preferences_rels_utilisateurs_fk",
           "tableFrom": "payload_preferences_rels",
           "tableTo": "utilisateurs",
-          "columnsFrom": [
-            "utilisateurs_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["utilisateurs_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1574,12 +1542,8 @@
           "name": "settings_default_parish_id_paroisses_id_fk",
           "tableFrom": "settings",
           "tableTo": "paroisses",
-          "columnsFrom": [
-            "default_parish_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["default_parish_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1785,10 +1749,7 @@
     "public.enum_paroisses_horaires_actifs": {
       "name": "enum_paroisses_horaires_actifs",
       "schema": "public",
-      "values": [
-        "ete",
-        "hiver"
-      ]
+      "values": ["ete", "hiver"]
     }
   },
   "schemas": {},

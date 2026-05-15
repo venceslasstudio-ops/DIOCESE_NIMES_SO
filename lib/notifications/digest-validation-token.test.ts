@@ -12,7 +12,8 @@ vi.mock('@/lib/env', () => ({
 }))
 
 // Import AFTER mock setup
-const { makeValidationToken, verifyValidationToken, makeValidationUrl } = await import('./digest-validation-token')
+const { makeValidationToken, verifyValidationToken, makeValidationUrl } =
+  await import('./digest-validation-token')
 
 describe('makeValidationToken', () => {
   it('retourne un token au format exp.sig', () => {

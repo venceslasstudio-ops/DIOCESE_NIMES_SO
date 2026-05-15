@@ -19,10 +19,7 @@ export async function GET(req: Request) {
   const { docs } = await payload.find({
     collection: 'petites-annonces',
     where: {
-      and: [
-        { statut: { equals: 'publiee' } },
-        { dateExpiration: { less_than: now } },
-      ],
+      and: [{ statut: { equals: 'publiee' } }, { dateExpiration: { less_than: now } }],
     },
     limit: 100,
     depth: 0,

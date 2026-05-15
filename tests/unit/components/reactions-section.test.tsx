@@ -55,13 +55,15 @@ import { toast } from 'sonner'
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-function makeReaction(overrides: Partial<{
-  id: string
-  annonce_id: string
-  user_id: string
-  emoji: string
-  created_at: string
-}> = {}) {
+function makeReaction(
+  overrides: Partial<{
+    id: string
+    annonce_id: string
+    user_id: string
+    emoji: string
+    created_at: string
+  }> = {},
+) {
   return {
     id: crypto.randomUUID(),
     annonce_id: '42',
@@ -110,7 +112,9 @@ function buildSupabaseMock(reactionsData: ReturnType<typeof makeReaction>[] = []
 
 describe('ReactionsSection', () => {
   beforeEach(() => {
-    mockOnAuthStateChange.mockReturnValue({ data: { subscription: { unsubscribe: mockUnsubscribe } } })
+    mockOnAuthStateChange.mockReturnValue({
+      data: { subscription: { unsubscribe: mockUnsubscribe } },
+    })
     // Défaut : pas de session (utilisateur non connecté)
     mockGetSession.mockResolvedValue({ data: { session: null }, error: null })
   })
@@ -122,7 +126,9 @@ describe('ReactionsSection', () => {
   describe('render initial', () => {
     it('affiche le skeleton au chargement puis 4 boutons emoji', async () => {
       const mock = buildSupabaseMock()
-      vi.mocked(createBrowserClient).mockReturnValue(mock as unknown as ReturnType<typeof createBrowserClient>)
+      vi.mocked(createBrowserClient).mockReturnValue(
+        mock as unknown as ReturnType<typeof createBrowserClient>,
+      )
 
       render(<ReactionsSection annonceId={42} />)
 
@@ -141,7 +147,9 @@ describe('ReactionsSection', () => {
 
     it('affiche les aria-labels corrects sur chaque bouton (AC-8)', async () => {
       const mock = buildSupabaseMock()
-      vi.mocked(createBrowserClient).mockReturnValue(mock as unknown as ReturnType<typeof createBrowserClient>)
+      vi.mocked(createBrowserClient).mockReturnValue(
+        mock as unknown as ReturnType<typeof createBrowserClient>,
+      )
 
       render(<ReactionsSection annonceId={42} />)
 
@@ -156,7 +164,9 @@ describe('ReactionsSection', () => {
 
     it('n\'affiche pas "0" pour les emojis sans réaction (AC-6)', async () => {
       const mock = buildSupabaseMock([])
-      vi.mocked(createBrowserClient).mockReturnValue(mock as unknown as ReturnType<typeof createBrowserClient>)
+      vi.mocked(createBrowserClient).mockReturnValue(
+        mock as unknown as ReturnType<typeof createBrowserClient>,
+      )
 
       render(<ReactionsSection annonceId={42} />)
 
@@ -174,7 +184,9 @@ describe('ReactionsSection', () => {
         makeReaction({ emoji: '❤️', user_id: 'other-1' }),
       ]
       const mock = buildSupabaseMock(reactions)
-      vi.mocked(createBrowserClient).mockReturnValue(mock as unknown as ReturnType<typeof createBrowserClient>)
+      vi.mocked(createBrowserClient).mockReturnValue(
+        mock as unknown as ReturnType<typeof createBrowserClient>,
+      )
 
       render(<ReactionsSection annonceId={42} />)
 
@@ -188,10 +200,16 @@ describe('ReactionsSection', () => {
   describe('état non connecté (AC-5)', () => {
     it('l\'action toast "Connexion →" navigue vers /connexion', async () => {
       const locationSpy = { href: '' }
-      Object.defineProperty(window, 'location', { value: locationSpy, writable: true, configurable: true })
+      Object.defineProperty(window, 'location', {
+        value: locationSpy,
+        writable: true,
+        configurable: true,
+      })
 
       const mock = buildSupabaseMock()
-      vi.mocked(createBrowserClient).mockReturnValue(mock as unknown as ReturnType<typeof createBrowserClient>)
+      vi.mocked(createBrowserClient).mockReturnValue(
+        mock as unknown as ReturnType<typeof createBrowserClient>,
+      )
 
       render(<ReactionsSection annonceId={42} />)
 
@@ -213,7 +231,9 @@ describe('ReactionsSection', () => {
 
     it('affiche un toast avec action connexion au clic sur emoji', async () => {
       const mock = buildSupabaseMock()
-      vi.mocked(createBrowserClient).mockReturnValue(mock as unknown as ReturnType<typeof createBrowserClient>)
+      vi.mocked(createBrowserClient).mockReturnValue(
+        mock as unknown as ReturnType<typeof createBrowserClient>,
+      )
 
       render(<ReactionsSection annonceId={42} />)
 
@@ -235,7 +255,9 @@ describe('ReactionsSection', () => {
 
     it('trackEvent "Reaction Login Prompt" (AC-5)', async () => {
       const mock = buildSupabaseMock()
-      vi.mocked(createBrowserClient).mockReturnValue(mock as unknown as ReturnType<typeof createBrowserClient>)
+      vi.mocked(createBrowserClient).mockReturnValue(
+        mock as unknown as ReturnType<typeof createBrowserClient>,
+      )
 
       render(<ReactionsSection annonceId={42} />)
 
@@ -252,9 +274,11 @@ describe('ReactionsSection', () => {
       )
     })
 
-    it('ne fait pas d\'appel DB quand non connecté', async () => {
+    it("ne fait pas d'appel DB quand non connecté", async () => {
       const mock = buildSupabaseMock()
-      vi.mocked(createBrowserClient).mockReturnValue(mock as unknown as ReturnType<typeof createBrowserClient>)
+      vi.mocked(createBrowserClient).mockReturnValue(
+        mock as unknown as ReturnType<typeof createBrowserClient>,
+      )
 
       render(<ReactionsSection annonceId={42} />)
 
@@ -276,7 +300,9 @@ describe('ReactionsSection', () => {
 
     it('insert une réaction et met à jour le compteur (optimistic)', async () => {
       const mock = buildSupabaseMock([])
-      vi.mocked(createBrowserClient).mockReturnValue(mock as unknown as ReturnType<typeof createBrowserClient>)
+      vi.mocked(createBrowserClient).mockReturnValue(
+        mock as unknown as ReturnType<typeof createBrowserClient>,
+      )
 
       render(<ReactionsSection annonceId={42} />)
 
@@ -301,7 +327,9 @@ describe('ReactionsSection', () => {
 
     it('trackEvent "Reaction Added" après insert réussi', async () => {
       const mock = buildSupabaseMock([])
-      vi.mocked(createBrowserClient).mockReturnValue(mock as unknown as ReturnType<typeof createBrowserClient>)
+      vi.mocked(createBrowserClient).mockReturnValue(
+        mock as unknown as ReturnType<typeof createBrowserClient>,
+      )
 
       render(<ReactionsSection annonceId={42} />)
 
@@ -323,7 +351,9 @@ describe('ReactionsSection', () => {
     it('retire une réaction existante et appelle DELETE', async () => {
       const existing = makeReaction({ emoji: '🙏', user_id: SESSION_USER_ID })
       const mock = buildSupabaseMock([existing])
-      vi.mocked(createBrowserClient).mockReturnValue(mock as unknown as ReturnType<typeof createBrowserClient>)
+      vi.mocked(createBrowserClient).mockReturnValue(
+        mock as unknown as ReturnType<typeof createBrowserClient>,
+      )
 
       render(<ReactionsSection annonceId={42} />)
 
@@ -349,11 +379,17 @@ describe('ReactionsSection', () => {
 
     it('erreur JWT (PGRST301) → efface session et redirige vers /connexion', async () => {
       const locationSpy = { href: '' }
-      Object.defineProperty(window, 'location', { value: locationSpy, writable: true, configurable: true })
+      Object.defineProperty(window, 'location', {
+        value: locationSpy,
+        writable: true,
+        configurable: true,
+      })
 
       const eqFn = vi.fn().mockResolvedValue({ data: [], error: null })
       const selectFn = vi.fn().mockReturnValue({ eq: eqFn })
-      const insertFn = vi.fn().mockResolvedValue({ error: { message: 'JWT expired', code: 'PGRST301' } })
+      const insertFn = vi
+        .fn()
+        .mockResolvedValue({ error: { message: 'JWT expired', code: 'PGRST301' } })
 
       const mock = {
         auth: {
@@ -368,7 +404,9 @@ describe('ReactionsSection', () => {
           insert: insertFn,
         }),
       }
-      vi.mocked(createBrowserClient).mockReturnValue(mock as unknown as ReturnType<typeof createBrowserClient>)
+      vi.mocked(createBrowserClient).mockReturnValue(
+        mock as unknown as ReturnType<typeof createBrowserClient>,
+      )
 
       render(<ReactionsSection annonceId={42} />)
 
@@ -388,7 +426,9 @@ describe('ReactionsSection', () => {
       // Le mock du insert retourne une erreur
       const eqFn = vi.fn().mockResolvedValue({ data: [], error: null })
       const selectFn = vi.fn().mockReturnValue({ eq: eqFn })
-      const insertFn = vi.fn().mockResolvedValue({ error: { message: 'DB error', code: 'PGRST400' } })
+      const insertFn = vi
+        .fn()
+        .mockResolvedValue({ error: { message: 'DB error', code: 'PGRST400' } })
 
       const mock = {
         auth: {
@@ -403,7 +443,9 @@ describe('ReactionsSection', () => {
           insert: insertFn,
         }),
       }
-      vi.mocked(createBrowserClient).mockReturnValue(mock as unknown as ReturnType<typeof createBrowserClient>)
+      vi.mocked(createBrowserClient).mockReturnValue(
+        mock as unknown as ReturnType<typeof createBrowserClient>,
+      )
 
       render(<ReactionsSection annonceId={42} />)
 
@@ -430,7 +472,9 @@ describe('ReactionsSection', () => {
         makeReaction({ emoji: '🕊️', user_id: 'a' }),
       ]
       const mock = buildSupabaseMock(reactions)
-      vi.mocked(createBrowserClient).mockReturnValue(mock as unknown as ReturnType<typeof createBrowserClient>)
+      vi.mocked(createBrowserClient).mockReturnValue(
+        mock as unknown as ReturnType<typeof createBrowserClient>,
+      )
 
       render(<ReactionsSection annonceId={42} />)
 
@@ -444,7 +488,9 @@ describe('ReactionsSection', () => {
   describe('accessibilité (AC-8)', () => {
     it('tous les boutons ont aria-pressed', async () => {
       const mock = buildSupabaseMock()
-      vi.mocked(createBrowserClient).mockReturnValue(mock as unknown as ReturnType<typeof createBrowserClient>)
+      vi.mocked(createBrowserClient).mockReturnValue(
+        mock as unknown as ReturnType<typeof createBrowserClient>,
+      )
 
       render(<ReactionsSection annonceId={42} />)
 
@@ -459,7 +505,9 @@ describe('ReactionsSection', () => {
 
     it('les emojis ont role="img" et aria-hidden="true" (AC-8)', async () => {
       const mock = buildSupabaseMock()
-      vi.mocked(createBrowserClient).mockReturnValue(mock as unknown as ReturnType<typeof createBrowserClient>)
+      vi.mocked(createBrowserClient).mockReturnValue(
+        mock as unknown as ReturnType<typeof createBrowserClient>,
+      )
 
       render(<ReactionsSection annonceId={42} />)
 
@@ -473,7 +521,9 @@ describe('ReactionsSection', () => {
   describe('cleanup Realtime (AC-3)', () => {
     it('appelle removeChannel au unmount', async () => {
       const mock = buildSupabaseMock()
-      vi.mocked(createBrowserClient).mockReturnValue(mock as unknown as ReturnType<typeof createBrowserClient>)
+      vi.mocked(createBrowserClient).mockReturnValue(
+        mock as unknown as ReturnType<typeof createBrowserClient>,
+      )
 
       const { unmount } = render(<ReactionsSection annonceId={42} />)
 

@@ -4,12 +4,13 @@
 
 Chaque mercredi, deux crons orchestrent l'envoi du digest hebdomadaire :
 
-| Heure | Endpoint | Rôle |
-|-------|----------|------|
+| Heure | Endpoint                       | Rôle                                                        |
+| ----- | ------------------------------ | ----------------------------------------------------------- |
 | 18h00 | `/api/cron/newsletter-compose` | Compose le digest + envoie la version pilote aux relecteurs |
-| 21h00 | `/api/cron/newsletter-send` | Envoie le digest à tous les abonnés (si validé) |
+| 21h00 | `/api/cron/newsletter-send`    | Envoie le digest à tous les abonnés (si validé)             |
 
 La fenêtre 18h–21h est la **fenêtre de validation humaine**. L'équipe rédaction dispose de 3 heures pour :
+
 1. Lire la version pilote reçue par email
 2. Vérifier le contenu (pas de bug, pas de contenu mal modéré, ton juste)
 3. Cliquer « Valider » ou « Annuler »
@@ -17,6 +18,7 @@ La fenêtre 18h–21h est la **fenêtre de validation humaine**. L'équipe réda
 ## Groupe pilote
 
 Le groupe pilote est composé de :
+
 - Tous les **super-admins** et **prêtres** actifs dans l'application
 - Les **emails additionnels** configurés dans `Settings > digestPilotEmails` (max 10 au total)
 
@@ -25,10 +27,12 @@ Le groupe pilote est composé de :
 ## Validation 1-click
 
 L'email pilote contient deux boutons :
+
 - **✅ Valider l'envoi** — lien HMAC signé vers `/api/digest/validate`
 - **❌ Annuler** — lien HMAC signé vers `/api/digest/cancel`
 
 Le token est valide **24 heures**. Si personne n'a validé avant 21h00, le cron `newsletter-send` (story 5.10) vérifie `digestAutoValidateAfterHours` dans Settings :
+
 - **0 (défaut)** : l'envoi est bloqué — envoyer un message à l'équipe.
 - **> 0** : validation automatique si `composedAt + N heures < 21h00`.
 
@@ -39,15 +43,15 @@ Chaque run a une page détail : `/admin/digest/[runId]`
 
 Statuts possibles :
 
-| Statut | Description |
-|--------|-------------|
-| `composing` | Composition en cours |
-| `awaiting_validation` | En attente de validation humaine |
-| `validated` | Validé — sera envoyé à 21h00 |
-| `sending` | Envoi en cours |
-| `sent` | Envoyé avec succès |
-| `cancelled` | Annulé (manuellement ou cause technique) |
-| `error` | Erreur lors de la composition |
+| Statut                | Description                              |
+| --------------------- | ---------------------------------------- |
+| `composing`           | Composition en cours                     |
+| `awaiting_validation` | En attente de validation humaine         |
+| `validated`           | Validé — sera envoyé à 21h00             |
+| `sending`             | Envoi en cours                           |
+| `sent`                | Envoyé avec succès                       |
+| `cancelled`           | Annulé (manuellement ou cause technique) |
+| `error`               | Erreur lors de la composition            |
 
 ## Annuler en urgence
 
@@ -57,16 +61,17 @@ Si le digest a été validé mais qu'une erreur a été détectée avant 21h00 :
 2. Cliquer **❌ Annuler malgré tout**
 
 Si le cron 21h a déjà démarré (`status: sending`) :
+
 - Il n'est **plus possible d'annuler depuis le dashboard**
 - Contacter Samy pour stopper le cron CF Worker en urgence
 
 ## Variables d'environnement
 
-| Variable | Description | Obligatoire |
-|----------|-------------|-------------|
+| Variable                         | Description                                              | Obligatoire |
+| -------------------------------- | -------------------------------------------------------- | ----------- |
 | `DIGEST_VALIDATION_TOKEN_SECRET` | Secret HMAC pour les tokens validate/cancel (≥ 32 chars) | Oui en prod |
-| `CRON_INTERNAL_TOKEN` | Bearer token pour authentifier les crons CF Workers | Oui |
-| `DISABLE_PILOT_SEND` | `true` pour désactiver l'envoi pilote (dev/test) | Non |
+| `CRON_INTERNAL_TOKEN`            | Bearer token pour authentifier les crons CF Workers      | Oui         |
+| `DISABLE_PILOT_SEND`             | `true` pour désactiver l'envoi pilote (dev/test)         | Non         |
 
 Générer le secret : `openssl rand -hex 32`
 

@@ -55,34 +55,27 @@ export default async function ModerationMessageriePage({
 
   return (
     <div className="p-6">
-      <h1 className="text-2xl font-bold mb-6">Modération — Messages signalés</h1>
+      <h1 className="mb-6 text-2xl font-bold">Modération — Messages signalés</h1>
 
-      {error ? (
-        <p className="text-destructive">Erreur lors du chargement des messages.</p>
-      ) : null}
+      {error ? <p className="text-destructive">Erreur lors du chargement des messages.</p> : null}
 
       {!messages || messages.length === 0 ? (
         <p className="text-muted-foreground">Aucun message signalé à traiter.</p>
       ) : (
         <div className="space-y-4">
           {messages.map((msg) => (
-            <div
-              key={msg.id}
-              className="border rounded-lg p-4 bg-card"
-            >
+            <div key={msg.id} className="bg-card rounded-lg border p-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium mb-1">
+                <div className="min-w-0 flex-1">
+                  <p className="mb-1 text-sm font-medium">
                     {msg.nb_signalements} signalement{msg.nb_signalements > 1 ? 's' : ''}
                   </p>
-                  <p className="text-sm text-muted-foreground line-clamp-2">
-                    {msg.content}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1">
+                  <p className="text-muted-foreground line-clamp-2 text-sm">{msg.content}</p>
+                  <p className="text-muted-foreground mt-1 text-xs">
                     {new Date(msg.created_at).toLocaleString('fr-FR')}
                   </p>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex shrink-0 items-center gap-2">
                   <form
                     action={async () => {
                       'use server'
@@ -91,7 +84,7 @@ export default async function ModerationMessageriePage({
                   >
                     <button
                       type="submit"
-                      className="text-sm px-3 py-1.5 rounded-md border hover:bg-muted transition-colors"
+                      className="hover:bg-muted rounded-md border px-3 py-1.5 text-sm transition-colors"
                     >
                       Ignorer
                     </button>
@@ -104,7 +97,7 @@ export default async function ModerationMessageriePage({
                   >
                     <button
                       type="submit"
-                      className="text-sm px-3 py-1.5 rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors"
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-md px-3 py-1.5 text-sm transition-colors"
                     >
                       Supprimer
                     </button>
@@ -117,22 +110,22 @@ export default async function ModerationMessageriePage({
       )}
 
       {totalPages > 1 ? (
-        <div className="flex items-center justify-center gap-2 mt-6">
+        <div className="mt-6 flex items-center justify-center gap-2">
           {page > 1 ? (
             <Link
               href={`/admin/moderation-messagerie?page=${String(page - 1)}`}
-              className="text-sm px-3 py-1.5 rounded-md border hover:bg-muted transition-colors"
+              className="hover:bg-muted rounded-md border px-3 py-1.5 text-sm transition-colors"
             >
               Précédent
             </Link>
           ) : null}
-          <span className="text-sm text-muted-foreground">
+          <span className="text-muted-foreground text-sm">
             Page {page} sur {totalPages}
           </span>
           {page < totalPages ? (
             <Link
               href={`/admin/moderation-messagerie?page=${String(page + 1)}`}
-              className="text-sm px-3 py-1.5 rounded-md border hover:bg-muted transition-colors"
+              className="hover:bg-muted rounded-md border px-3 py-1.5 text-sm transition-colors"
             >
               Suivant
             </Link>

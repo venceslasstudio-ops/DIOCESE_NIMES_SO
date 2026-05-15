@@ -24,12 +24,17 @@ export default async function HomeliesPage({ searchParams }: Props) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
-      <nav className="mb-4 flex items-center text-sm text-muted-foreground" aria-label="Fil d'ariane">
+      <nav
+        className="text-muted-foreground mb-4 flex items-center text-sm"
+        aria-label="Fil d'ariane"
+      >
         <Link href="/prier" className="hover:text-foreground transition-colors">
           Prier
         </Link>
         <ChevronRight className="mx-2 h-4 w-4" />
-        <span className="font-medium text-foreground" aria-current="page">Homélies</span>
+        <span className="text-foreground font-medium" aria-current="page">
+          Homélies
+        </span>
       </nav>
 
       <h1 className="font-display mb-2 text-3xl font-semibold tracking-tight sm:text-4xl">

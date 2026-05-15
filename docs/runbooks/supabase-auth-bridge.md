@@ -151,7 +151,7 @@ server components, scripts node). Voir `lib/env.ts:getSupabaseSecretKey`.
   rester en runtime Node.js (Payload requis). `export const runtime = 'nodejs'`.
 - Le middleware racine ne charge PAS Payload (Edge incompatible) — la
   vérification fine de rôle est déléguée au server (auth strategy Payload
-  + helpers `requireRole`).
+  - helpers `requireRole`).
 - Le trigger Postgres `on_auth_user_created` est SECURITY DEFINER. Si vous
   modifiez la table `utilisateurs`, vérifiez que le trigger fonctionne
   toujours via `pnpm supabase:test-bridge`.

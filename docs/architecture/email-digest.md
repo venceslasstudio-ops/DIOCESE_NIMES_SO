@@ -31,20 +31,20 @@ sequenceDiagram
 
 Collection Payload : `digest-runs`.
 
-| Champ | Rôle |
-| --- | --- |
-| `weekISO` | Semaine ISO unique, ex. `2026-W19` |
-| `composedAt` | Date de composition |
-| `validatedAt` | Date de validation humaine |
-| `sentAt` | Date d'envoi final |
-| `status` | `composing`, `awaiting_validation`, `validated`, `sending`, `sent`, `cancelled`, `error` |
-| `validatedBy` | Utilisateur staff ayant validé |
-| `cancelledReason` | Motif d'annulation |
-| `recipientsCount` | Nombre de destinataires prévus |
-| `successCount` | Envois réussis |
-| `errorCount` | Erreurs d'envoi |
-| `previewSnapshot` | Snapshot JSON rejouable |
-| `pilotRecipientIds` | Groupe pilote pour story 5.9 |
+| Champ               | Rôle                                                                                     |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| `weekISO`           | Semaine ISO unique, ex. `2026-W19`                                                       |
+| `composedAt`        | Date de composition                                                                      |
+| `validatedAt`       | Date de validation humaine                                                               |
+| `sentAt`            | Date d'envoi final                                                                       |
+| `status`            | `composing`, `awaiting_validation`, `validated`, `sending`, `sent`, `cancelled`, `error` |
+| `validatedBy`       | Utilisateur staff ayant validé                                                           |
+| `cancelledReason`   | Motif d'annulation                                                                       |
+| `recipientsCount`   | Nombre de destinataires prévus                                                           |
+| `successCount`      | Envois réussis                                                                           |
+| `errorCount`        | Erreurs d'envoi                                                                          |
+| `previewSnapshot`   | Snapshot JSON rejouable                                                                  |
+| `pilotRecipientIds` | Groupe pilote pour story 5.9                                                             |
 
 Accès : lecture `super-admin`, `pretre`, `moderateur`; création/mise à jour `super-admin`; suppression interdite.
 

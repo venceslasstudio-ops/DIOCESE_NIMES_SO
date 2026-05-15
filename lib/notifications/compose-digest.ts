@@ -42,7 +42,10 @@ const FALLBACK_PARISH = {
   nom: 'Nîmes Sud-Ouest',
 }
 
-export async function composeDigest(payload: DigestPayload, weekISO: string): Promise<DigestSnapshot> {
+export async function composeDigest(
+  payload: DigestPayload,
+  weekISO: string,
+): Promise<DigestSnapshot> {
   const range = buildWeekRange(weekISO)
 
   try {
@@ -177,7 +180,10 @@ export async function composeDigest(payload: DigestPayload, weekISO: string): Pr
     if (snapshot.isEmpty) {
       logger.warn({ weekISO, op: 'digest.empty_snapshot' }, 'digest.empty_snapshot')
     } else {
-      logger.info({ weekISO, totalItems: totalCount, byCategoryCounts: sectionCounts(sections) }, 'digest.compose')
+      logger.info(
+        { weekISO, totalItems: totalCount, byCategoryCounts: sectionCounts(sections) },
+        'digest.compose',
+      )
     }
 
     return snapshot
@@ -227,7 +233,11 @@ export function buildWeekRange(weekISO: string): WeekRange {
   return { weekISO, start, end, futureStart, futureEnd, weekLabel: formatWeekLabel(start, end) }
 }
 
-async function findDocs(payload: DigestPayload, collection: string, args: Record<string, unknown>): Promise<unknown[]> {
+async function findDocs(
+  payload: DigestPayload,
+  collection: string,
+  args: Record<string, unknown>,
+): Promise<unknown[]> {
   const result = await payload.find({ collection, ...args })
   return Array.isArray(result.docs) ? result.docs : []
 }
@@ -294,7 +304,9 @@ function mapIntention(doc: unknown): IntentionDigestItem | null {
     date: stringField(d.createdAt),
     parish: undefined,
   })
-  return item ? { ...item, authorLabel: d.anonyme === false ? stringField(d.prenom) : 'Anonyme' } : null
+  return item
+    ? { ...item, authorLabel: d.anonyme === false ? stringField(d.prenom) : 'Anonyme' }
+    : null
 }
 
 function mapVieParoisse(doc: unknown): VieParoisseDigestItem | null {
@@ -379,7 +391,10 @@ function countSections(sections: DigestSnapshot['sections']): number {
 
 function sectionCounts(sections: DigestSnapshot['sections']): Record<DigestSectionKey, number> {
   return {
-    annoncesNouvelles: sections.annoncesNouvelles.reduce((sum, group) => sum + group.items.length, 0),
+    annoncesNouvelles: sections.annoncesNouvelles.reduce(
+      (sum, group) => sum + group.items.length,
+      0,
+    ),
     evenementsAVenir: sections.evenementsAVenir.reduce((sum, group) => sum + group.items.length, 0),
     homeliesPubliees: sections.homeliesPubliees.length,
     missionsOuvertes: sections.missionsOuvertes.length,
@@ -398,8 +413,18 @@ function formatWeekLabel(start: Date, end: Date): string {
   if (startMonth === endMonth && startYear === endYear) {
     return `Semaine du ${String(startDay)} au ${String(endDay)} ${endMonth} ${String(endYear)}`
   }
-  const startLabel = start.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-  const endLabel = end.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  const startLabel = start.toLocaleDateString('fr-FR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+  const endLabel = end.toLocaleDateString('fr-FR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
   return `Semaine du ${startLabel} au ${endLabel}`
 }
 

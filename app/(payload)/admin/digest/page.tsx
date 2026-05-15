@@ -46,9 +46,10 @@ export default async function AdminDigestPage() {
   })
   const currentRun = runs.find((run) => run.status === 'awaiting_validation')
   const recipient = digestRecipientFromUser(user, { requireOptIn: false })
-  const previewHtml = currentRun?.previewSnapshot && recipient
-    ? (await renderDigest(currentRun.previewSnapshot as DigestSnapshot, recipient)).html
-    : null
+  const previewHtml =
+    currentRun?.previewSnapshot && recipient
+      ? (await renderDigest(currentRun.previewSnapshot as DigestSnapshot, recipient)).html
+      : null
 
   async function validateRun(formData: FormData) {
     'use server'
@@ -90,21 +91,28 @@ export default async function AdminDigestPage() {
   }
 
   return (
-    <div className="p-6 space-y-8">
+    <div className="space-y-8 p-6">
       <div>
-        <h1 className="text-2xl font-bold mb-2">Digest hebdomadaire</h1>
-        <p className="text-sm text-muted-foreground">Prévisualisation et validation humaine avant envoi.</p>
+        <h1 className="mb-2 text-2xl font-bold">Digest hebdomadaire</h1>
+        <p className="text-muted-foreground text-sm">
+          Prévisualisation et validation humaine avant envoi.
+        </p>
       </div>
 
       {currentRun ? (
         <section className="space-y-4">
-          <div className="rounded-lg border bg-card p-4">
+          <div className="bg-card rounded-lg border p-4">
             <h2 className="text-lg font-semibold">Run en attente — {currentRun.weekISO}</h2>
-            <p className="text-sm text-muted-foreground">{currentRun.recipientsCount ?? 0} destinataire(s) prévus.</p>
+            <p className="text-muted-foreground text-sm">
+              {currentRun.recipientsCount ?? 0} destinataire(s) prévus.
+            </p>
             <div className="mt-4 flex gap-3">
               <form action={validateRun}>
                 <input type="hidden" name="id" value={currentRun.id} />
-                <button type="submit" className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+                <button
+                  type="submit"
+                  className="bg-primary text-primary-foreground rounded-md px-4 py-2 text-sm font-medium"
+                >
                   Valider l&apos;envoi
                 </button>
               </form>
@@ -117,17 +125,23 @@ export default async function AdminDigestPage() {
             </div>
           </div>
           {previewHtml ? (
-            <iframe title="Prévisualisation digest" className="h-[720px] w-full rounded-lg border bg-white" srcDoc={previewHtml} />
+            <iframe
+              title="Prévisualisation digest"
+              className="h-[720px] w-full rounded-lg border bg-white"
+              srcDoc={previewHtml}
+            />
           ) : (
-            <p className="text-sm text-muted-foreground">Aucun aperçu disponible pour ce run.</p>
+            <p className="text-muted-foreground text-sm">Aucun aperçu disponible pour ce run.</p>
           )}
         </section>
       ) : (
-        <p className="rounded-lg border bg-card p-4 text-sm text-muted-foreground">Aucun run en attente de validation.</p>
+        <p className="bg-card text-muted-foreground rounded-lg border p-4 text-sm">
+          Aucun run en attente de validation.
+        </p>
       )}
 
       <section>
-        <h2 className="text-lg font-semibold mb-4">10 derniers runs</h2>
+        <h2 className="mb-4 text-lg font-semibold">10 derniers runs</h2>
         <div className="overflow-hidden rounded-lg border">
           <table className="w-full text-sm">
             <thead className="bg-muted text-left">
@@ -148,7 +162,9 @@ export default async function AdminDigestPage() {
                   <td className="p-3">{run.recipientsCount ?? 0}</td>
                   <td className="p-3">{run.successCount ?? 0}</td>
                   <td className="p-3">{run.errorCount ?? 0}</td>
-                  <td className="p-3">{run.sentAt ? new Date(run.sentAt).toLocaleString('fr-FR') : '—'}</td>
+                  <td className="p-3">
+                    {run.sentAt ? new Date(run.sentAt).toLocaleString('fr-FR') : '—'}
+                  </td>
                 </tr>
               ))}
             </tbody>

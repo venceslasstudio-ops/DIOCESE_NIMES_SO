@@ -7,7 +7,7 @@ afterEach(() => vi.restoreAllMocks())
 describe('formatDateRelative', () => {
   const fixedNow = new Date('2026-05-08T12:00:00.000Z')
 
-  it("retourne \"aujourd'hui\" pour une date du même jour", () => {
+  it('retourne "aujourd\'hui" pour une date du même jour', () => {
     vi.setSystemTime(fixedNow)
     expect(formatDateRelative('2026-05-08T08:00:00.000Z')).toBe("aujourd'hui")
   })

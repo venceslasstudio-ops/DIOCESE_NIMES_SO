@@ -23,11 +23,7 @@ const ALLOWED_AUDIO_MIMES = [
 
 const ALLOWED_PDF_MIMES = ['application/pdf'] as const
 
-const ALLOWED_MIMES = [
-  ...ALLOWED_IMAGE_MIMES,
-  ...ALLOWED_AUDIO_MIMES,
-  ...ALLOWED_PDF_MIMES,
-]
+const ALLOWED_MIMES = [...ALLOWED_IMAGE_MIMES, ...ALLOWED_AUDIO_MIMES, ...ALLOWED_PDF_MIMES]
 
 interface AuthedUser {
   id: number | string
@@ -43,10 +39,8 @@ const canPublish = (user: AuthedUser | null | undefined): boolean =>
 const canModerate = (user: AuthedUser | null | undefined): boolean =>
   !!user && ['super-admin', 'moderateur'].includes(user.role ?? '')
 
-const isImage = (mime?: string | null): boolean =>
-  !!mime && mime.startsWith('image/')
-const isAudio = (mime?: string | null): boolean =>
-  !!mime && mime.startsWith('audio/')
+const isImage = (mime?: string | null): boolean => !!mime && mime.startsWith('image/')
+const isAudio = (mime?: string | null): boolean => !!mime && mime.startsWith('audio/')
 const isPdf = (mime?: string | null): boolean => mime === 'application/pdf'
 
 const getMaxBytes = (mime?: string | null): number => {
@@ -99,11 +93,43 @@ export const Medias: CollectionConfig = {
     // Sharp génère ces variantes au moment de l'upload (dev). En prod
     // serverless, on basculera sur Supabase Image Transformations (story 1.13).
     imageSizes: [
-      { name: 'thumbnail', width: 200, height: 200, fit: 'cover', position: 'centre', formatOptions: { format: 'webp', options: { quality: 80 } } },
-      { name: 'card', width: 400, height: 300, fit: 'cover', position: 'centre', formatOptions: { format: 'webp', options: { quality: 85 } } },
-      { name: 'feature', width: 800, height: 600, fit: 'cover', formatOptions: { format: 'webp', options: { quality: 88 } } },
-      { name: 'hero', width: 1600, height: 900, fit: 'cover', formatOptions: { format: 'webp', options: { quality: 90 } } },
-      { name: 'og', width: 1200, height: 630, fit: 'cover', formatOptions: { format: 'jpeg', options: { quality: 85 } } },
+      {
+        name: 'thumbnail',
+        width: 200,
+        height: 200,
+        fit: 'cover',
+        position: 'centre',
+        formatOptions: { format: 'webp', options: { quality: 80 } },
+      },
+      {
+        name: 'card',
+        width: 400,
+        height: 300,
+        fit: 'cover',
+        position: 'centre',
+        formatOptions: { format: 'webp', options: { quality: 85 } },
+      },
+      {
+        name: 'feature',
+        width: 800,
+        height: 600,
+        fit: 'cover',
+        formatOptions: { format: 'webp', options: { quality: 88 } },
+      },
+      {
+        name: 'hero',
+        width: 1600,
+        height: 900,
+        fit: 'cover',
+        formatOptions: { format: 'webp', options: { quality: 90 } },
+      },
+      {
+        name: 'og',
+        width: 1200,
+        height: 630,
+        fit: 'cover',
+        formatOptions: { format: 'jpeg', options: { quality: 85 } },
+      },
     ],
     adminThumbnail: 'thumbnail',
     crop: true,
@@ -117,7 +143,7 @@ export const Medias: CollectionConfig = {
       label: 'Texte alternatif',
       admin: {
         description:
-          'Description accessibilité (WCAG AAA). Décrire le contenu visuel pour les lecteurs d\'écran.',
+          "Description accessibilité (WCAG AAA). Décrire le contenu visuel pour les lecteurs d'écran.",
       },
     },
     {
@@ -147,8 +173,7 @@ export const Medias: CollectionConfig = {
       relationTo: 'paroisses',
       hasMany: false,
       admin: {
-        description:
-          'Rattachement paroisse (utile pour quotas + access control multi-paroisse).',
+        description: 'Rattachement paroisse (utile pour quotas + access control multi-paroisse).',
         position: 'sidebar',
       },
     },
@@ -176,8 +201,7 @@ export const Medias: CollectionConfig = {
   hooks: {
     beforeValidate: [
       ({ req, data }) => {
-        const file = (req as PayloadRequest & { file?: { mimetype?: string; size?: number } })
-          .file
+        const file = (req as PayloadRequest & { file?: { mimetype?: string; size?: number } }).file
         if (!file) return data
         const mime = file.mimetype
         if (!mime || !ALLOWED_MIMES.includes(mime as (typeof ALLOWED_MIMES)[number])) {
@@ -197,9 +221,11 @@ export const Medias: CollectionConfig = {
     ],
     beforeChange: [
       async ({ req, data, operation }) => {
-        const file = (req as PayloadRequest & {
-          file?: { mimetype?: string; data?: Buffer; tempFilePath?: string; size?: number }
-        }).file
+        const file = (
+          req as PayloadRequest & {
+            file?: { mimetype?: string; data?: Buffer; tempFilePath?: string; size?: number }
+          }
+        ).file
 
         if (file?.mimetype === 'image/svg+xml') {
           // Read SVG content — may be in-memory Buffer or a temp file for large uploads
@@ -248,21 +274,19 @@ export const Medias: CollectionConfig = {
           const getRelId = (val: unknown): string | null => {
             if (val === null || val === undefined) return null
             if (typeof val === 'string' || typeof val === 'number') return String(val)
-            if (typeof val === 'object' && 'id' in (val))
-              return String((val).id)
+            if (typeof val === 'object' && 'id' in val) return String(val.id)
             return null
           }
           const paroisseId = getRelId((doc as { paroisse?: unknown }).paroisse)
 
           // Raw aggregate query — avoids loading all docs into memory
-          const pool = (req.payload.db as unknown as {
-            pool: {
-              query: (
-                sql: string,
-                values?: unknown[],
-              ) => Promise<{ rows: { total: string }[] }>
+          const pool = (
+            req.payload.db as unknown as {
+              pool: {
+                query: (sql: string, values?: unknown[]) => Promise<{ rows: { total: string }[] }>
+              }
             }
-          }).pool
+          ).pool
           const sql = paroisseId
             ? 'SELECT COALESCE(SUM(filesize), 0)::bigint AS total FROM medias WHERE paroisse_id = $1'
             : 'SELECT COALESCE(SUM(filesize), 0)::bigint AS total FROM medias WHERE paroisse_id IS NULL'

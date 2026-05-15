@@ -47,10 +47,7 @@ export async function GET(
       const usedRaw = await kv.get('used_cancel_tokens')
       const usedSet = new Set<string>(usedRaw ? (JSON.parse(usedRaw) as string[]) : [])
       if (usedSet.has(inscriptionId)) {
-        return NextResponse.json(
-          { error: 'Ce lien a déjà été utilisé.' },
-          { status: 400 },
-        )
+        return NextResponse.json({ error: 'Ce lien a déjà été utilisé.' }, { status: 400 })
       }
     }
 
@@ -79,10 +76,7 @@ export async function GET(
         { op: 'cancel.token.mismatch', inscriptionId, utilisateurId },
         'mismatch utilisateur dans token annulation',
       )
-      return NextResponse.json(
-        { error: 'Token invalide.' },
-        { status: 400 },
-      )
+      return NextResponse.json({ error: 'Token invalide.' }, { status: 400 })
     }
 
     // Annuler l'inscription
@@ -111,16 +105,10 @@ export async function GET(
     const slug = evenement.slug ?? String(evenement.id)
     const baseUrl = getEnv().NEXT_PUBLIC_SITE_URL
 
-    return NextResponse.redirect(
-      `${baseUrl}/communaute/calendrier/${slug}?cancelled=1`,
-      302,
-    )
+    return NextResponse.redirect(`${baseUrl}/communaute/calendrier/${slug}?cancelled=1`, 302)
   } catch (err) {
     const errMessage = err instanceof Error ? err.message : String(err)
     logger.warn({ op: 'cancel.failed', err: errMessage }, 'échec annulation via token')
-    return NextResponse.json(
-      { error: 'Lien invalide ou expiré.' },
-      { status: 400 },
-    )
+    return NextResponse.json({ error: 'Lien invalide ou expiré.' }, { status: 400 })
   }
 }

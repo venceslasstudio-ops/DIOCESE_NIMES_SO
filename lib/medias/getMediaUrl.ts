@@ -2,8 +2,7 @@ import type { Media } from '@/payload-types'
 
 export type MediaSize = 'thumbnail' | 'card' | 'feature' | 'hero' | 'og'
 
-const isImageMime = (mime?: string | null): boolean =>
-  !!mime && mime.startsWith('image/')
+const isImageMime = (mime?: string | null): boolean => !!mime && mime.startsWith('image/')
 
 /**
  * Résout l'URL CDN d'un média Payload.
@@ -16,10 +15,7 @@ const isImageMime = (mime?: string | null): boolean =>
  * Retourne `null` si le média n'a pas d'URL publique (cas drafts ou docs
  * sans upload terminé).
  */
-export function getMediaUrl(
-  media: Media | null | undefined,
-  size?: MediaSize,
-): string | null {
+export function getMediaUrl(media: Media | null | undefined, size?: MediaSize): string | null {
   if (!media) return null
 
   if (size && isImageMime(media.mimeType) && media.mimeType !== 'image/svg+xml') {

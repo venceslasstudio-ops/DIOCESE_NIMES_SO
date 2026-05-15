@@ -13,9 +13,9 @@ import { getEnv } from '@/lib/env'
  * On conserve 5 % de marge pour éviter de toucher la limite dure.
  */
 const DAILY_LIMITS: Record<string, number> = {
-  trial: 47,   // 50 × 0.95
-  free: 95,    // 100 × 0.95
-  pro: 47500,  // 50 000 × 0.95
+  trial: 47, // 50 × 0.95
+  free: 95, // 100 × 0.95
+  pro: 47500, // 50 000 × 0.95
   premium: 950000, // 1 000 000 × 0.95
 }
 

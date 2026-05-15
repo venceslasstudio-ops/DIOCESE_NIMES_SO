@@ -11,12 +11,7 @@ describe('EvenementCard', () => {
   it('rendu avec le titre, date et catégorie', () => {
     const date = new Date('2026-05-10T10:30:00Z')
     render(
-      <EvenementCard
-        id="evt-1"
-        titre="Messe des familles"
-        dateDebut={date}
-        categorie="messe"
-      />
+      <EvenementCard id="evt-1" titre="Messe des familles" dateDebut={date} categorie="messe" />,
     )
 
     expect(screen.getByText('Messe des familles')).toBeDefined()
@@ -33,7 +28,7 @@ describe('EvenementCard', () => {
         dateDebut={date}
         categorie="reunion"
         lieu="Salles paroissiales, Bethléem"
-      />
+      />,
     )
 
     expect(screen.getByText('Salles paroissiales, Bethléem')).toBeDefined()
@@ -48,7 +43,7 @@ describe('EvenementCard', () => {
         dateDebut={date}
         categorie="messe"
         categorieSpeciale="messe-chrismale"
-      />
+      />,
     )
 
     expect(screen.getByText('messe chrismale')).toBeDefined()
@@ -63,7 +58,7 @@ describe('EvenementCard', () => {
         titre="Messe spéciale"
         dateDebut={date}
         categorie="messe"
-      />
+      />,
     )
 
     const link = screen.getByRole('link')

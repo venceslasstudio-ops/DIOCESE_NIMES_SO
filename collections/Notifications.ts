@@ -69,9 +69,7 @@ export const Notifications: CollectionConfig = {
     },
     delete: ({ req: { user } }) => isSuperAdmin(user),
   },
-  indexes: [
-    { fields: ['user', 'read', 'createdAt'] },
-  ],
+  indexes: [{ fields: ['user', 'read', 'createdAt'] }],
   hooks: {
     beforeChange: [setDerivedNotificationFields],
   },

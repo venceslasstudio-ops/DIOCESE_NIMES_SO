@@ -68,18 +68,18 @@ describe('checkAndIncrementResendQuota', () => {
   })
 
   it('retourne true si KV est indisponible (dev/test)', async () => {
-    vi.mocked(
-      await import('@cloudflare/next-on-pages'),
-    ).getRequestContext.mockImplementation(() => {
-      throw new Error('No CF context')
-    })
+    vi.mocked(await import('@cloudflare/next-on-pages')).getRequestContext.mockImplementation(
+      () => {
+        throw new Error('No CF context')
+      },
+    )
 
     const result = await checkAndIncrementResendQuota()
     expect(result).toBe(true)
 
     // Restore for other tests
-    vi.mocked(
-      await import('@cloudflare/next-on-pages'),
-    ).getRequestContext.mockImplementation(() => ({ env: { RATE_LIMIT_KV: mockKV } }) as never)
+    vi.mocked(await import('@cloudflare/next-on-pages')).getRequestContext.mockImplementation(
+      () => ({ env: { RATE_LIMIT_KV: mockKV } }) as never,
+    )
   })
 })

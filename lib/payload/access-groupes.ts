@@ -1,6 +1,12 @@
 import type { Access, Where } from 'payload'
 
-import { isContributeur, isModerateur, isPretre, isSuperAdmin, paroissesContribSlugs } from './access'
+import {
+  isContributeur,
+  isModerateur,
+  isPretre,
+  isSuperAdmin,
+  paroissesContribSlugs,
+} from './access'
 
 export const groupeRead: Access = ({ req: { user } }) => {
   if (!user) {

@@ -65,8 +65,19 @@ beforeEach(() => {
   mocks.getCurrentUser.mockResolvedValue({ id: 1, role: 'super-admin' })
   mocks.checkKVRateLimit.mockResolvedValue({ allowed: true, retryAfterSeconds: 0, remaining: 29 })
   mocks.currentWeekISO.mockReturnValue('2026-W19')
-  mocks.composeDigest.mockResolvedValue({ weekISO: '2026-W19', totalCount: 0, isEmpty: true, sections: {}, hiddenCounts: {} })
-  mocks.renderDigest.mockResolvedValue({ subject: 'Sujet', preheader: 'Preheader', html: '<p>ok</p>', text: 'ok' })
+  mocks.composeDigest.mockResolvedValue({
+    weekISO: '2026-W19',
+    totalCount: 0,
+    isEmpty: true,
+    sections: {},
+    hiddenCounts: {},
+  })
+  mocks.renderDigest.mockResolvedValue({
+    subject: 'Sujet',
+    preheader: 'Preheader',
+    html: '<p>ok</p>',
+    text: 'ok',
+  })
   mocks.getPayload.mockResolvedValue({
     find: vi.fn(() => Promise.resolve({ docs: [recipientUser] })),
     update: vi.fn(() => Promise.resolve({})),
@@ -78,18 +89,22 @@ describe('digest API routes', () => {
   it('POST /api/digest/preview refuse les non staff autorisés', async () => {
     mocks.getCurrentUser.mockResolvedValue({ id: 2, role: 'moderateur' })
 
-    const res = await previewRoute(nextReq('http://localhost:3000/api/digest/preview', { method: 'POST', body: '{}' }))
+    const res = await previewRoute(
+      nextReq('http://localhost:3000/api/digest/preview', { method: 'POST', body: '{}' }),
+    )
 
     expect(res.status).toBe(401)
     expect(mocks.composeDigest).not.toHaveBeenCalled()
   })
 
   it('POST /api/digest/preview retourne le rendu sans envoyer de mail', async () => {
-    const res = await previewRoute(nextReq('http://localhost:3000/api/digest/preview', {
-      method: 'POST',
-      body: JSON.stringify({ weekISO: '2026-W19', recipientId: 7 }),
-    }))
-    const json = await res.json() as PreviewJson
+    const res = await previewRoute(
+      nextReq('http://localhost:3000/api/digest/preview', {
+        method: 'POST',
+        body: JSON.stringify({ weekISO: '2026-W19', recipientId: 7 }),
+      }),
+    )
+    const json = (await res.json()) as PreviewJson
 
     expect(res.status).toBe(200)
     expect(json.subject).toBe('Sujet')
@@ -102,7 +117,9 @@ describe('digest API routes', () => {
   it('GET /api/digest/unsubscribe refuse une signature invalide', async () => {
     mocks.verifyUnsubscribeToken.mockReturnValue(false)
 
-    const res = await unsubscribeRoute(nextReq('http://localhost:3000/api/digest/unsubscribe?token=bad&userId=7&weekISO=2026-W19'))
+    const res = await unsubscribeRoute(
+      nextReq('http://localhost:3000/api/digest/unsubscribe?token=bad&userId=7&weekISO=2026-W19'),
+    )
 
     expect(res.status).toBe(403)
   })
@@ -114,19 +131,23 @@ describe('digest API routes', () => {
     }
     mocks.getPayload.mockResolvedValue(payload)
 
-    const res = await unsubscribeRoute(nextReq('http://localhost:3000/api/digest/unsubscribe?token=valid&userId=7&weekISO=2026-W19'))
+    const res = await unsubscribeRoute(
+      nextReq('http://localhost:3000/api/digest/unsubscribe?token=valid&userId=7&weekISO=2026-W19'),
+    )
 
     expect(res.status).toBe(200)
-    expect(payload.update).toHaveBeenCalledWith(expect.objectContaining({
-      collection: 'utilisateurs',
-      id: 7,
-      data: expect.objectContaining({
-        emailDigestOptIn: false,
-        notifPrefs: expect.objectContaining({
-          digestEmail: expect.objectContaining({ enabled: false }) as unknown,
+    expect(payload.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        collection: 'utilisateurs',
+        id: 7,
+        data: expect.objectContaining({
+          emailDigestOptIn: false,
+          notifPrefs: expect.objectContaining({
+            digestEmail: expect.objectContaining({ enabled: false }) as unknown,
+          }) as unknown,
         }) as unknown,
-      }) as unknown,
-      overrideAccess: true,
-    }))
+        overrideAccess: true,
+      }),
+    )
   })
 })

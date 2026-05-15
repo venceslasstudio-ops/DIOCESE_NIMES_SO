@@ -6,7 +6,8 @@ import { NextRequest } from 'next/server'
 import { SignJWT } from 'jose'
 
 // Définir les variables d'environnement avant d'importer les modules qui l'utilisent
-process.env.INSCRIPTION_CANCEL_SECRET = 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6a7b8c9d0e1f2a3b4c5d6a7b8c9d0e1f2'
+process.env.INSCRIPTION_CANCEL_SECRET =
+  'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6a7b8c9d0e1f2a3b4c5d6a7b8c9d0e1f2'
 process.env.NEXT_PUBLIC_SITE_URL = 'http://localhost:3000'
 process.env.DATABASE_URL = 'postgresql://localhost:5432/test'
 process.env.PAYLOAD_SECRET = 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6a7b8c9d0e1f2a3b4c5d6a7b8c9d0e1f2'
@@ -25,7 +26,9 @@ const { mockPayload } = vi.hoisted(() => ({
 
 // Mock rate-limit
 vi.mock('@/lib/rate-limit/kv', () => ({
-  checkKVRateLimit: vi.fn().mockResolvedValue({ allowed: true, remaining: 5, retryAfterSeconds: 0 }),
+  checkKVRateLimit: vi
+    .fn()
+    .mockResolvedValue({ allowed: true, remaining: 5, retryAfterSeconds: 0 }),
 }))
 
 // Mock getRequestContext + KV
@@ -68,7 +71,9 @@ describe('cancel token', () => {
   })
 
   it('rejete un token avec une mauvaise signature', async () => {
-    await expect(verifyCancelToken('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0ZXN0IjoxfQ.wrong-signature')).rejects.toThrow()
+    await expect(
+      verifyCancelToken('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0ZXN0IjoxfQ.wrong-signature'),
+    ).rejects.toThrow()
   })
 
   it('annule une inscription avec un token valide', async () => {
