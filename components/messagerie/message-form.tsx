@@ -1,8 +1,8 @@
 'use client'
 
 import { useState, useTransition, useCallback } from 'react'
-import { Send } from 'lucide-react'
 
+import { I } from '@/components/design-system/primitives'
 import { envoyerMessage } from '@/app/actions/envoyer-message'
 
 interface MessageFormProps {
@@ -70,32 +70,118 @@ export function MessageForm({
     }
   }
 
+  const hasText = inputValue.trim().length > 0
+
   return (
-    <div className="bg-background border-t px-4 py-3">
-      {error ? <p className="text-destructive mb-2 text-xs">{error}</p> : null}
-      <div className="flex items-end gap-2">
+    <div
+      style={{
+        padding: '8px 12px 12px',
+        borderTop: '1px solid var(--c-divider)',
+        background: 'var(--c-bg)',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 8,
+      }}
+    >
+      {/* Error */}
+      {error ? (
+        <p
+          style={{
+            position: 'absolute',
+            bottom: '100%',
+            left: 12,
+            right: 12,
+            fontSize: 11,
+            color: 'var(--c-urgent)',
+            margin: 0,
+            paddingBottom: 4,
+          }}
+        >
+          {error}
+        </p>
+      ) : null}
+
+      {/* Attachment button */}
+      <button
+        aria-label="Joindre une image ou un fichier"
+        style={{
+          width: 36,
+          height: 36,
+          borderRadius: 18,
+          border: 'none',
+          background: 'var(--c-neutral-100)',
+          color: 'var(--c-text-muted)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+          flexShrink: 0,
+        }}
+      >
+        <I.plus size={18} />
+      </button>
+
+      {/* Text input */}
+      <div
+        style={{
+          flex: 1,
+          minHeight: 38,
+          borderRadius: 'var(--r-pill)',
+          background: 'var(--c-neutral-100)',
+          display: 'flex',
+          alignItems: 'center',
+          padding: '0 14px',
+        }}
+      >
         <textarea
           value={inputValue}
           onChange={(e) => {
             setInputValue(e.target.value)
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Écrivez un message..."
+          placeholder="Message…"
           rows={1}
           maxLength={2000}
-          className="bg-muted/50 focus:ring-primary min-h-[40px] flex-1 resize-none rounded-xl border px-3 py-2 text-sm outline-none focus:ring-1"
           disabled={isPending}
+          aria-label="Écrire un message"
+          style={{
+            flex: 1,
+            background: 'transparent',
+            border: 'none',
+            outline: 'none',
+            resize: 'none',
+            fontSize: 13.5,
+            color: 'var(--c-text)',
+            lineHeight: 1.4,
+            padding: '10px 0',
+            fontFamily: 'inherit',
+          }}
         />
-        <button
-          onClick={handleSend}
-          disabled={!inputValue.trim() || isPending || inputValue.length > 2000}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-50"
-          aria-label="Envoyer"
-        >
-          <Send className="h-4 w-4" />
-        </button>
       </div>
-      <p className="text-muted-foreground mt-1 text-right text-[10px]">{inputValue.length}/2000</p>
+
+      {/* Send / mic button */}
+      <button
+        onClick={hasText ? handleSend : undefined}
+        disabled={isPending || (hasText && inputValue.length > 2000)}
+        aria-label={hasText ? 'Envoyer' : 'Message vocal'}
+        style={{
+          width: 36,
+          height: 36,
+          borderRadius: 18,
+          border: 'none',
+          background: 'var(--c-secondary)',
+          color: '#fff',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: hasText ? 'pointer' : 'default',
+          flexShrink: 0,
+          opacity: isPending ? 0.6 : 1,
+          transition: 'opacity 0.15s',
+        }}
+      >
+        {hasText ? <I.send size={16} /> : <I.mic size={16} />}
+      </button>
     </div>
   )
 }

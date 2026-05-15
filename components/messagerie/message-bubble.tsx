@@ -1,7 +1,6 @@
 'use client'
 
-import { formatDistanceToNow } from 'date-fns'
-import { fr } from 'date-fns/locale'
+import { Avatar, I } from '@/components/design-system/primitives'
 
 interface MessageBubbleProps {
   message: {
@@ -10,15 +9,45 @@ interface MessageBubbleProps {
     content: string
     created_at: string
     deleted_at: string | null
+    _optimistic?: true
   }
   isMe: boolean
+  interlocuteurName?: string
+  /** Show delivered timestamp + check icon */
+  showTimestamp?: boolean
 }
 
-export function MessageBubble({ message, isMe }: MessageBubbleProps) {
+function formatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+}
+
+export function MessageBubble({
+  message,
+  isMe,
+  interlocuteurName = 'P',
+  showTimestamp = false,
+}: MessageBubbleProps) {
   if (message.deleted_at) {
     return (
-      <div className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-        <div className="bg-muted text-muted-foreground max-w-[80%] rounded-2xl px-4 py-2 text-sm italic">
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: isMe ? 'flex-end' : 'flex-start',
+          marginBottom: 6,
+        }}
+      >
+        <div
+          style={{
+            maxWidth: '72%',
+            padding: '8px 12px',
+            borderRadius: 18,
+            background: 'var(--c-neutral-100)',
+            color: 'var(--c-text-muted)',
+            fontSize: 13.5,
+            lineHeight: 1.4,
+            fontStyle: 'italic',
+          }}
+        >
           Message retiré
         </div>
       </div>
@@ -26,24 +55,49 @@ export function MessageBubble({ message, isMe }: MessageBubbleProps) {
   }
 
   return (
-    <div className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
+    <div
+      style={{
+        display: 'flex',
+        justifyContent: isMe ? 'flex-end' : 'flex-start',
+        marginBottom: 6,
+        gap: 6,
+        alignItems: 'flex-end',
+      }}
+    >
+      {isMe ? null : <Avatar name={interlocuteurName} size={26} color="var(--c-secondary)" />}
       <div
         data-sensitive
-        className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm ${
-          isMe
-            ? 'bg-primary text-primary-foreground rounded-br-sm'
-            : 'bg-muted text-foreground rounded-bl-sm'
-        }`}
+        style={{
+          maxWidth: '72%',
+          padding: '8px 12px',
+          borderRadius: 18,
+          background: isMe ? 'var(--c-secondary)' : 'var(--c-surface)',
+          color: isMe ? '#fff' : 'var(--c-text)',
+          border: isMe ? 'none' : '1px solid var(--c-border)',
+          fontSize: 13.5,
+          lineHeight: 1.4,
+          borderBottomRightRadius: isMe ? 4 : 18,
+          borderBottomLeftRadius: isMe ? 18 : 4,
+          opacity: message._optimistic ? 0.7 : 1,
+        }}
       >
-        <p className="whitespace-pre-wrap">{message.content}</p>
-        <span
-          className={`mt-1 block text-[10px] ${isMe ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}
-        >
-          {formatDistanceToNow(new Date(message.created_at), {
-            addSuffix: false,
-            locale: fr,
-          })}
-        </span>
+        <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{message.content}</p>
+        {isMe && showTimestamp ? (
+          <div
+            style={{
+              fontSize: 10,
+              opacity: 0.7,
+              marginTop: 4,
+              textAlign: 'right',
+              display: 'flex',
+              justifyContent: 'flex-end',
+              gap: 3,
+              alignItems: 'center',
+            }}
+          >
+            {formatTime(message.created_at)} <I.check size={12} />
+          </div>
+        ) : null}
       </div>
     </div>
   )

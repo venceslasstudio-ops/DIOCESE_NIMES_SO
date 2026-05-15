@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { createBrowserClient } from '@/lib/supabase/client'
+import { I } from '@/components/design-system/primitives'
 import { ConversationItem } from '@/components/messagerie/conversation-item'
 import { ConversationSkeleton } from '@/components/messagerie/conversation-skeleton'
 import { InboxEmpty } from '@/components/messagerie/inbox-empty'
@@ -21,12 +22,14 @@ interface Conversation {
 interface Profile {
   nom: string
   photoUrl?: string | null
+  photoSaintSlug?: string | null
 }
 
 export default function MessageriePage() {
   const [conversations, setConversations] = useState<Conversation[] | null>(null)
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
   const [profiles, setProfiles] = useState<Record<string, Profile>>({})
+  const [search, setSearch] = useState('')
   const supabase = createBrowserClient()
 
   // Fetch initial conversations and current user
@@ -158,41 +161,120 @@ export default function MessageriePage() {
     }
   }, [currentUserId, supabase])
 
+  // Loading state
   if (conversations === null) {
     return (
-      <div className="mx-auto max-w-2xl">
-        <h1 className="font-display px-4 py-4 text-xl font-semibold">Messagerie</h1>
+      <div style={{ maxWidth: 640, margin: '0 auto' }}>
+        {/* AppBar */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            padding: '8px 12px 12px',
+            minHeight: 48,
+          }}
+        >
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2 }}>Messages</div>
+          </div>
+          <I.search size={20} color="var(--c-text-muted)" />
+        </div>
         <ConversationSkeleton />
       </div>
     )
   }
 
-  if (conversations.length === 0) {
-    return (
-      <div className="mx-auto max-w-2xl">
-        <h1 className="font-display px-4 py-4 text-xl font-semibold">Messagerie</h1>
-        <InboxEmpty />
-      </div>
-    )
-  }
+  const totalConversations = conversations.length
+  const filtered = search.trim()
+    ? conversations.filter((c) => {
+        const otherId =
+          c.participant_1_id === currentUserId ? c.participant_2_id : c.participant_1_id
+        const name = profiles[otherId]?.nom ?? ''
+        const preview = c.last_message_preview ?? ''
+        const q = search.toLowerCase()
+        return name.toLowerCase().includes(q) || preview.toLowerCase().includes(q)
+      })
+    : conversations
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <h1 className="font-display px-4 py-4 text-xl font-semibold">Messagerie</h1>
-      <div className="border-t">
-        {conversations.map((c) => {
-          const otherId =
-            c.participant_1_id === currentUserId ? c.participant_2_id : c.participant_1_id
-          return (
-            <ConversationItem
-              key={c.id}
-              conversation={c}
-              currentUserId={currentUserId ?? ''}
-              interlocuteur={profiles[otherId]}
-            />
-          )
-        })}
+    <div style={{ maxWidth: 640, margin: '0 auto', paddingBottom: 90 }}>
+      {/* AppBar */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          padding: '8px 12px 12px',
+          minHeight: 48,
+        }}
+      >
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2 }}>Messages</div>
+          <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>
+            {totalConversations === 0
+              ? 'Aucune conversation'
+              : totalConversations === 1
+                ? '1 conversation'
+                : `${totalConversations} conversations`}
+          </div>
+        </div>
+        <I.search size={20} color="var(--c-text-muted)" />
       </div>
+
+      {/* Search bar */}
+      <div style={{ padding: '6px 16px 0' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            padding: '10px 14px',
+            borderRadius: 'var(--r-3)',
+            background: 'var(--c-neutral-100)',
+          }}
+        >
+          <I.search size={16} color="var(--c-text-muted)" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value)
+            }}
+            placeholder="Rechercher"
+            aria-label="Rechercher une conversation"
+            style={{
+              flex: 1,
+              fontSize: 13.5,
+              color: search ? 'var(--c-text)' : 'var(--c-text-muted)',
+              background: 'transparent',
+              border: 'none',
+              outline: 'none',
+              fontFamily: 'inherit',
+            }}
+          />
+        </div>
+      </div>
+
+      {/* List */}
+      {filtered.length === 0 ? (
+        <InboxEmpty />
+      ) : (
+        <div style={{ padding: '6px 0' }}>
+          {filtered.map((c) => {
+            const otherId =
+              c.participant_1_id === currentUserId ? c.participant_2_id : c.participant_1_id
+            return (
+              <ConversationItem
+                key={c.id}
+                conversation={c}
+                currentUserId={currentUserId ?? ''}
+                interlocuteur={profiles[otherId]}
+              />
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

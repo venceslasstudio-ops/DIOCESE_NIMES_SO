@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, Ban, MoreVertical, ShieldOff, AlertTriangle } from 'lucide-react'
 import { format, isSameDay } from 'date-fns'
 import { fr } from 'date-fns/locale'
 import { createBrowserClient } from '@/lib/supabase/client'
+import { I, Avatar, ChevLeft } from '@/components/design-system/primitives'
 import { MessageBubble } from '@/components/messagerie/message-bubble'
 import { MessageForm } from '@/components/messagerie/message-form'
 import { getProfilInterlocuteurs } from '@/app/actions/get-profil-interlocuteur'
@@ -50,6 +50,8 @@ export default function ConversationPage({ params }: { params: { conversationId:
   const [loading, setLoading] = useState(true)
   const [hasMore, setHasMore] = useState(true)
   const [interlocuteurName, setInterlocuteurName] = useState('Paroissien anonyme')
+  const [interlocuteurId, setInterlocuteurId] = useState<string | null>(null)
+  const [isOnline, setIsOnline] = useState(false)
   const [blockedBy, setBlockedBy] = useState<string | null>(null)
   const [isBlocking, setIsBlocking] = useState(false)
   const [blockDialogOpen, setBlockDialogOpen] = useState(false)
@@ -95,6 +97,8 @@ export default function ConversationPage({ params }: { params: { conversationId:
       // Load interlocutor profile
       const otherId =
         conv.participant_1_id === user.id ? conv.participant_2_id : conv.participant_1_id
+      setInterlocuteurId(otherId)
+
       try {
         const profs = await getProfilInterlocuteurs([otherId])
         /* eslint-disable-next-line @typescript-eslint/no-unnecessary-condition */
@@ -148,6 +152,33 @@ export default function ConversationPage({ params }: { params: { conversationId:
       bottomRef.current?.scrollIntoView()
     }
   }, [loading, messages.length])
+
+  // Presence subscription (interlocuteur online status)
+  useEffect(() => {
+    if (!interlocuteurId || !currentUserId) return
+
+    const presenceChannel = supabase.channel(`presence:${conversationId}`, {
+      config: { presence: { key: currentUserId } },
+    })
+
+    presenceChannel
+      .on('presence', { event: 'sync' }, () => {
+        const state = presenceChannel.presenceState<{ user_id: string }>()
+        const online = Object.values(state).some((presences) =>
+          presences.some((p) => p.user_id === interlocuteurId),
+        )
+        setIsOnline(online)
+      })
+      .subscribe((status) => {
+        if ((status as string) === 'SUBSCRIBED') {
+          void presenceChannel.track({ user_id: currentUserId })
+        }
+      })
+
+    return () => {
+      void supabase.removeChannel(presenceChannel)
+    }
+  }, [interlocuteurId, currentUserId, conversationId, supabase])
 
   // Realtime subscription
   useEffect(() => {
@@ -282,16 +313,78 @@ export default function ConversationPage({ params }: { params: { conversationId:
     })
   }, [conversationId])
 
+  // Loading skeleton
   if (!conversationId || loading) {
     return (
-      <div className="mx-auto flex max-w-2xl flex-col" style={{ height: 'calc(100svh - 72px)' }}>
-        <div className="border-b px-4 py-3">
-          <div className="bg-muted h-5 w-32 rounded" />
+      <div
+        style={{
+          maxWidth: 640,
+          margin: '0 auto',
+          display: 'flex',
+          flexDirection: 'column',
+          height: 'calc(100svh - 72px)',
+        }}
+      >
+        {/* Header skeleton */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            padding: '8px 12px 12px',
+            borderBottom: '1px solid var(--c-divider)',
+          }}
+        >
+          <div
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 18,
+              background: 'var(--c-neutral-100)',
+            }}
+          />
+          <div
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: '50%',
+              background: 'var(--c-neutral-100)',
+            }}
+          />
+          <div style={{ flex: 1 }}>
+            <div
+              style={{
+                height: 13,
+                width: 120,
+                borderRadius: 6,
+                background: 'var(--c-neutral-100)',
+                marginBottom: 6,
+              }}
+            />
+            <div
+              style={{ height: 11, width: 80, borderRadius: 6, background: 'var(--c-neutral-100)' }}
+            />
+          </div>
         </div>
-        <div className="flex-1 space-y-4 p-4">
+        {/* Bubble skeletons */}
+        <div style={{ flex: 1, padding: '16px 12px', overflow: 'hidden' }}>
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className={`flex ${i % 2 === 0 ? 'justify-start' : 'justify-end'}`}>
-              <div className="bg-muted h-10 w-48 rounded-2xl" />
+            <div
+              key={i}
+              style={{
+                display: 'flex',
+                justifyContent: i % 2 === 0 ? 'flex-start' : 'flex-end',
+                marginBottom: 8,
+              }}
+            >
+              <div
+                style={{
+                  height: 40,
+                  width: 160,
+                  borderRadius: 18,
+                  background: 'var(--c-neutral-100)',
+                }}
+              />
             </div>
           ))}
         </div>
@@ -299,18 +392,37 @@ export default function ConversationPage({ params }: { params: { conversationId:
     )
   }
 
+  // Not authorized
   if (!isParticipant) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-12 text-center">
-        <p className="text-lg font-medium">Accès non autorisé</p>
-        <p className="text-muted-foreground mt-2 text-sm">
+      <div
+        style={{
+          maxWidth: 640,
+          margin: '0 auto',
+          padding: '48px 16px',
+          textAlign: 'center',
+        }}
+      >
+        <p style={{ fontSize: 16, fontWeight: 600, color: 'var(--c-text)', margin: 0 }}>
+          Accès non autorisé
+        </p>
+        <p style={{ fontSize: 13, color: 'var(--c-text-muted)', marginTop: 8 }}>
           Vous n&apos;avez pas accès à cette conversation.
         </p>
         <Link
           href="/messagerie"
-          className="text-primary mt-4 inline-flex items-center gap-1 text-sm font-medium"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 4,
+            marginTop: 16,
+            fontSize: 13,
+            color: 'var(--c-secondary)',
+            fontWeight: 500,
+            textDecoration: 'none',
+          }}
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ChevLeft size={16} />
           Retour à l&apos;inbox
         </Link>
       </div>
@@ -329,45 +441,123 @@ export default function ConversationPage({ params }: { params: { conversationId:
     }
   }
 
+  // Determine which "me" messages are the last in their sequence (show timestamp)
+  const lastMyMessageId =
+    [...messages].reverse().find((m) => m.sender_id === currentUserId)?.id ?? null
+
   return (
-    <div className="mx-auto flex max-w-2xl flex-col" style={{ height: 'calc(100svh - 72px)' }}>
+    <div
+      style={{
+        maxWidth: 640,
+        margin: '0 auto',
+        display: 'flex',
+        flexDirection: 'column',
+        height: 'calc(100svh - 72px)',
+      }}
+    >
       {/* Header */}
-      <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/messagerie"
-            className="text-muted-foreground hover:text-foreground inline-flex items-center transition-colors"
-            aria-label="Retour à l'inbox"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Link>
-          <span className="text-foreground text-sm font-medium">{interlocuteurName}</span>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          padding: '8px 12px 12px',
+          borderBottom: '1px solid var(--c-divider)',
+          flexShrink: 0,
+        }}
+      >
+        {/* Back button */}
+        <Link
+          href="/messagerie"
+          aria-label="Retour à l'inbox"
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: 18,
+            border: 'none',
+            background: 'transparent',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'var(--c-text)',
+            flexShrink: 0,
+            textDecoration: 'none',
+          }}
+        >
+          <ChevLeft size={20} />
+        </Link>
+
+        {/* Interlocuteur avatar */}
+        <Avatar name={interlocuteurName} size={36} color="var(--c-secondary)" />
+
+        {/* Name + presence meta */}
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--c-text)', lineHeight: 1.2 }}>
+            {interlocuteurName}
+          </div>
+          <div style={{ fontSize: 11, color: 'var(--c-text-muted)' }}>
+            {isOnline ? 'en ligne' : 'hors ligne'}
+          </div>
         </div>
+
+        {/* Phone action */}
+        <button
+          aria-label="Lancer un appel"
+          style={{
+            background: 'transparent',
+            border: 'none',
+            padding: 4,
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'var(--c-text-muted)',
+          }}
+        >
+          <I.phone size={20} />
+        </button>
+
+        {/* Kebab menu */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
               aria-label="Options de la conversation"
-              className="text-muted-foreground hover:text-foreground inline-flex items-center rounded-full p-1 transition-colors"
+              style={{
+                background: 'transparent',
+                border: 'none',
+                padding: 4,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'var(--c-text-muted)',
+              }}
             >
-              <MoreVertical className="h-5 w-5" />
+              <I.kebab size={20} />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             {blockedBy && blockedBy === currentUserId ? (
               <DropdownMenuItem onSelect={handleUnblock} disabled={isBlocking}>
-                <ShieldOff size={14} className="mr-2" />
+                <I.ban size={14} style={{ marginRight: 8 }} />
                 Débloquer cet utilisateur
               </DropdownMenuItem>
             ) : (
-              <DropdownMenuItem
-                onSelect={() => {
-                  setBlockDialogOpen(true)
-                }}
-                disabled={isBlocking || !!blockedBy}
-              >
-                <Ban size={14} className="text-destructive mr-2" />
-                Bloquer cet utilisateur
-              </DropdownMenuItem>
+              <>
+                <DropdownMenuItem
+                  onSelect={() => {
+                    setBlockDialogOpen(true)
+                  }}
+                  disabled={isBlocking || !!blockedBy}
+                >
+                  <I.ban size={14} style={{ marginRight: 8, color: 'var(--c-urgent)' }} />
+                  Bloquer cet utilisateur
+                </DropdownMenuItem>
+                <DropdownMenuItem disabled>
+                  <I.flag size={14} style={{ marginRight: 8 }} />
+                  Signaler
+                </DropdownMenuItem>
+              </>
             )}
           </DropdownMenuContent>
         </DropdownMenu>
@@ -378,8 +568,8 @@ export default function ConversationPage({ params }: { params: { conversationId:
         <Dialog open={blockDialogOpen} onOpenChange={setBlockDialogOpen}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <AlertTriangle className="text-destructive h-5 w-5" />
+              <DialogTitle style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <I.warning size={20} color="var(--c-urgent)" />
                 Bloquer cet utilisateur ?
               </DialogTitle>
               <DialogDescription>
@@ -407,31 +597,75 @@ export default function ConversationPage({ params }: { params: { conversationId:
 
       {/* Block banner */}
       {blockedBy && blockedBy === currentUserId ? (
-        <div className="bg-destructive/10 border-destructive/20 flex items-center justify-between border-y px-4 py-2 text-xs">
-          <span className="text-destructive">
+        <div
+          style={{
+            background: 'rgba(184,59,59,0.08)',
+            borderBottom: '1px solid rgba(184,59,59,0.15)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '8px 16px',
+            fontSize: 12,
+          }}
+        >
+          <span style={{ color: 'var(--c-urgent)' }}>
             Vous avez bloqué cet utilisateur. Il ne peut plus vous répondre.
           </span>
           <button
             onClick={handleUnblock}
             disabled={isBlocking}
-            className="text-primary ml-2 text-xs font-medium underline underline-offset-2"
+            style={{
+              marginLeft: 8,
+              fontSize: 12,
+              fontWeight: 500,
+              color: 'var(--c-secondary)',
+              background: 'transparent',
+              border: 'none',
+              cursor: 'pointer',
+              textDecoration: 'underline',
+              textUnderlineOffset: 2,
+            }}
           >
             Débloquer
           </button>
         </div>
       ) : blockedBy && blockedBy !== currentUserId ? (
-        <div className="bg-muted text-muted-foreground border-y px-4 py-2 text-xs">
+        <div
+          style={{
+            background: 'var(--c-neutral-100)',
+            borderBottom: '1px solid var(--c-divider)',
+            padding: '8px 16px',
+            fontSize: 12,
+            color: 'var(--c-text-muted)',
+          }}
+        >
           Vous avez été bloqué par cet utilisateur.
         </div>
       ) : null}
 
-      {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-4 py-4">
+      {/* Messages zone */}
+      <div
+        style={{
+          flex: 1,
+          overflowY: 'auto',
+          padding: '16px 12px',
+          background: 'var(--c-bg)',
+        }}
+      >
         {hasMore ? (
           <button
             onClick={() => void handleLoadMore()}
             disabled={loadingMore}
-            className="text-muted-foreground hover:text-foreground mx-auto mb-4 block text-xs font-medium transition-colors disabled:opacity-50"
+            style={{
+              display: 'block',
+              margin: '0 auto 16px',
+              fontSize: 12,
+              color: 'var(--c-text-muted)',
+              background: 'transparent',
+              border: 'none',
+              cursor: loadingMore ? 'default' : 'pointer',
+              opacity: loadingMore ? 0.5 : 1,
+            }}
           >
             {loadingMore ? 'Chargement…' : 'Charger plus'}
           </button>
@@ -439,22 +673,33 @@ export default function ConversationPage({ params }: { params: { conversationId:
 
         {groups.map((group, gi) => (
           <div key={gi}>
-            <div className="my-4 flex items-center justify-center">
-              <span className="bg-muted text-muted-foreground rounded-full px-3 py-1 text-[10px] font-medium">
-                {format(group.date, 'dd MMMM yyyy', { locale: fr })}
-              </span>
+            {/* Date separator */}
+            <div
+              style={{
+                textAlign: 'center',
+                fontSize: 11,
+                color: 'var(--c-text-faint)',
+                margin: '8px 0 16px',
+              }}
+            >
+              {format(group.date, 'dd MMM · HH:mm', { locale: fr })}
             </div>
-            <div className="space-y-3">
-              {group.messages.map((msg) => (
-                <MessageBubble key={msg.id} message={msg} isMe={msg.sender_id === currentUserId} />
-              ))}
-            </div>
+
+            {group.messages.map((msg) => (
+              <MessageBubble
+                key={msg.id}
+                message={msg}
+                isMe={msg.sender_id === currentUserId}
+                interlocuteurName={interlocuteurName}
+                showTimestamp={msg.id === lastMyMessageId ? msg._optimistic !== true : false}
+              />
+            ))}
           </div>
         ))}
         <div ref={bottomRef} />
       </div>
 
-      {/* Form */}
+      {/* Composer */}
       {currentUserId && !blockedBy ? (
         <MessageForm
           conversationId={conversationId}
