@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react'
 
+import { I, Logo } from '@/components/design-system/primitives'
 import { detectPlatform } from '@/lib/push/platform-detection'
 import { trackEvent } from '@/lib/analytics/plausible'
-import { IosInstallMini } from './ios-install-mini'
 import type { NotifPermissionState } from './onboarding-flow-reducer'
 
 interface StepNotifsProps {
@@ -14,13 +14,20 @@ interface StepNotifsProps {
   onPrev: () => void
 }
 
-export function OnboardingStepNotifs({
-  permission,
-  onSetPermission,
-  onNext,
-  onPrev,
-}: StepNotifsProps) {
+function urlBase64ToUint8Array(base64String: string): Uint8Array {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/')
+  const rawData = atob(base64)
+  const outputArray = new Uint8Array(rawData.length)
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i)
+  }
+  return outputArray
+}
+
+export function OnboardingStepNotifs({ permission, onSetPermission, onNext }: StepNotifsProps) {
   const [platform, setPlatform] = useState<ReturnType<typeof detectPlatform>>(null)
+  const [digestEnabled, setDigestEnabled] = useState(true)
 
   useEffect(() => {
     const p = detectPlatform()
@@ -47,16 +54,11 @@ export function OnboardingStepNotifs({
     if (result === 'granted') {
       onSetPermission('granted')
       trackEvent('Onboarding Notifications Enabled')
-      // Subscribe push + set default prefs
       try {
         const vapidRes = await fetch('/api/push/vapid-public-key')
-        if (!vapidRes.ok) {
-          return
-        }
+        if (!vapidRes.ok) return
         const { publicKey }: { publicKey?: string } = await vapidRes.json()
-        if (!publicKey) {
-          return
-        }
+        if (!publicKey) return
         const reg = await navigator.serviceWorker.ready
         const sub = await reg.pushManager.subscribe({
           userVisibleOnly: true,
@@ -91,97 +93,265 @@ export function OnboardingStepNotifs({
     }
   }
 
-  const showGranted = permission === 'granted'
-  const showDenied = permission === 'denied'
-  const showUnsupported = permission === 'unsupported'
+  function handleSkipNotifs() {
+    onSetPermission('skipped')
+    onNext()
+  }
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h2 className="font-display text-xl font-semibold text-[var(--color-text-primary)]">
-          Reste connecté
-        </h2>
-        <p className="mt-1 text-sm text-[var(--color-text-primary)]/60">
-          Reçois les annonces importantes de ta paroisse. Tu choisis quoi recevoir.
-        </p>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        minHeight: '100%',
+        padding: '20px 0 0',
+      }}
+    >
+      {/* Bell icon */}
+      <div
+        style={{
+          width: 84,
+          height: 84,
+          borderRadius: 'var(--r-5)',
+          background: 'var(--c-neutral-100)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          alignSelf: 'center',
+          marginTop: 12,
+          marginBottom: 24,
+          color: 'var(--c-secondary)',
+        }}
+        aria-hidden="true"
+      >
+        <I.bell size={36} />
       </div>
 
-      {isIosUninstalled ? (
-        <>
-          <IosInstallMini />
+      {/* Heading */}
+      <h2
+        id="onboarding-step-3-heading"
+        style={{
+          fontFamily: 'var(--ff-display)',
+          fontSize: 24,
+          fontWeight: 600,
+          lineHeight: 1.1,
+          letterSpacing: '-0.02em',
+          color: 'var(--c-text)',
+          margin: 0,
+        }}
+      >
+        Ne rien manquer
+        <br />
+        de ta paroisse.
+      </h2>
+      <p style={{ color: 'var(--c-text-muted)', fontSize: 14, marginTop: 10, lineHeight: 1.5 }}>
+        Reçois une notification quand une annonce, homélie ou événement important est publié.
+      </p>
+
+      {/* Push permission card */}
+      <div
+        style={{
+          marginTop: 24,
+          padding: 16,
+          borderRadius: 'var(--r-3)',
+          background: 'var(--c-surface)',
+          border: '1px solid var(--c-border)',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <Logo size={32} />
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 12.5, color: 'var(--c-text-muted)' }}>Nîmes Sud-Ouest</div>
+            <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--c-text)' }}>
+              Souhaite vous envoyer des notifications
+            </div>
+          </div>
+        </div>
+
+        {permission === 'granted' ? (
+          <p
+            style={{
+              fontSize: 12,
+              color: 'var(--c-secondary)',
+              marginTop: 8,
+              fontWeight: 500,
+            }}
+          >
+            Notifications déjà activées ✓
+          </p>
+        ) : permission === 'denied' ? (
+          <p style={{ fontSize: 12, color: 'var(--c-text-muted)', marginTop: 8 }}>
+            Bloquées par le navigateur. Active-les dans{' '}
+            <a
+              href="/parametres/notifications"
+              style={{ color: 'var(--c-secondary)', textDecoration: 'underline' }}
+            >
+              Paramètres
+            </a>
+            .
+          </p>
+        ) : permission === 'unsupported' ? (
+          <p style={{ fontSize: 12, color: 'var(--c-text-muted)', marginTop: 8 }}>
+            Non supportées sur ce navigateur.
+          </p>
+        ) : isIosUninstalled ? (
+          <p style={{ fontSize: 12, color: 'var(--c-text-muted)', marginTop: 8 }}>
+            Ajoute l&apos;app à l&apos;écran d&apos;accueil pour activer les notifications.
+          </p>
+        ) : (
+          <p style={{ fontSize: 12, color: 'var(--c-text-muted)', marginTop: 8 }}>
+            Tu peux personnaliser par type et paroisse plus tard.
+          </p>
+        )}
+
+        {/* Action buttons inside the card — only show when pending/ios */}
+        {permission === 'pending' && !isIosUninstalled ? (
+          <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+            <button
+              type="button"
+              onClick={handleSkipNotifs}
+              style={{
+                flex: 1,
+                padding: '10px 12px',
+                fontSize: 13,
+                borderRadius: 'var(--r-3)',
+                border: '1px solid var(--c-border)',
+                background: 'var(--c-surface)',
+                color: 'var(--c-text)',
+                cursor: 'pointer',
+                fontWeight: 500,
+              }}
+            >
+              Pas maintenant
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                void handleEnable()
+              }}
+              style={{
+                flex: 1.4,
+                padding: '10px 12px',
+                fontSize: 13,
+                fontWeight: 600,
+                borderRadius: 'var(--r-3)',
+                border: 'none',
+                background: 'var(--c-secondary)',
+                color: '#fff',
+                cursor: 'pointer',
+              }}
+            >
+              Activer
+            </button>
+          </div>
+        ) : null}
+
+        {isIosUninstalled ? (
           <button
             type="button"
-            onClick={() => {
-              onSetPermission('skipped')
-              onNext()
+            onClick={handleSkipNotifs}
+            style={{
+              marginTop: 12,
+              width: '100%',
+              padding: '10px 12px',
+              fontSize: 13,
+              borderRadius: 'var(--r-3)',
+              border: '1px solid var(--c-border)',
+              background: 'var(--c-surface)',
+              color: 'var(--c-text)',
+              cursor: 'pointer',
+              fontWeight: 500,
             }}
-            className="h-12 w-full rounded-xl border border-[var(--color-border)]/40 bg-transparent text-sm font-medium text-[var(--color-text-primary)] transition hover:bg-[var(--color-border)]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
           >
             Je le ferai plus tard
           </button>
-        </>
-      ) : showGranted ? (
-        <div className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-200">
-          Notifications déjà activées ✓
-        </div>
-      ) : showDenied ? (
-        <div className="space-y-3">
-          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
-            Tu pourras activer les notifications dans{' '}
-            <a
-              href="/parametres/notifications"
-              className="underline"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Paramètres &gt; Notifications
-            </a>
-            .
-          </div>
-        </div>
-      ) : showUnsupported ? (
-        <div className="rounded-xl border border-[var(--color-border)]/40 bg-[var(--color-border)]/5 p-4 text-sm text-[var(--color-text-primary)]/70">
-          Les notifications ne sont pas supportées sur ce navigateur.
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => {
-            void handleEnable()
-          }}
-          className="h-12 w-full rounded-xl bg-[var(--color-primary)] text-sm font-semibold text-[var(--color-background)] transition hover:bg-[var(--color-primary)]/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
-        >
-          Activer les notifications
-        </button>
-      )}
-
-      <div className="flex gap-3">
-        <button
-          type="button"
-          onClick={onPrev}
-          className="h-12 flex-1 rounded-xl border border-[var(--color-border)]/40 bg-transparent text-sm font-medium text-[var(--color-text-primary)] transition hover:bg-[var(--color-border)]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
-        >
-          Précédent
-        </button>
-        <button
-          type="button"
-          onClick={onNext}
-          className="h-12 flex-1 rounded-xl bg-[var(--color-primary)] text-sm font-semibold text-[var(--color-background)] transition hover:bg-[var(--color-primary)]/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
-        >
-          Suivant
-        </button>
+        ) : null}
       </div>
+
+      {/* Digest hebdo card */}
+      <div
+        style={{
+          marginTop: 18,
+          padding: '14px',
+          borderRadius: 'var(--r-3)',
+          background: 'var(--c-neutral-100)',
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>
+            <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--c-text)' }}>
+              Digest hebdo par email
+            </div>
+            <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>
+              Chaque mercredi à 21 h.
+            </div>
+          </div>
+          {/* Toggle switch */}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={digestEnabled}
+            aria-label="Activer le digest hebdomadaire par email"
+            onClick={() => {
+              setDigestEnabled((v) => !v)
+            }}
+            style={{
+              width: 38,
+              height: 22,
+              borderRadius: 'var(--r-pill)',
+              background: digestEnabled ? 'var(--c-secondary)' : 'var(--c-neutral-300)',
+              position: 'relative',
+              border: 'none',
+              cursor: 'pointer',
+              padding: 0,
+              transition: 'background .2s',
+              flexShrink: 0,
+            }}
+          >
+            <span
+              style={{
+                position: 'absolute',
+                top: 2,
+                left: digestEnabled ? 'calc(100% - 20px)' : 2,
+                width: 18,
+                height: 18,
+                borderRadius: '50%',
+                background: '#fff',
+                transition: 'left .2s',
+                display: 'block',
+              }}
+            />
+          </button>
+        </div>
+      </div>
+
+      <div style={{ flex: 1 }} />
+
+      {/* Continue CTA */}
+      <button
+        type="button"
+        onClick={onNext}
+        style={{
+          marginTop: 24,
+          width: '100%',
+          height: 48,
+          borderRadius: 'var(--r-3)',
+          background: 'var(--c-secondary)',
+          color: '#fff',
+          border: 'none',
+          fontSize: 15,
+          fontWeight: 600,
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+        }}
+        aria-label="Continuer vers l'étape suivante"
+      >
+        Continuer
+        <I.arrowRight size={18} />
+      </button>
     </div>
   )
-}
-
-function urlBase64ToUint8Array(base64String: string): Uint8Array {
-  const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
-  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/')
-  const rawData = atob(base64)
-  const outputArray = new Uint8Array(rawData.length)
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i)
-  }
-  return outputArray
 }

@@ -1,9 +1,8 @@
 'use client'
 
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { useCallback, useEffect, useReducer, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 
-import { cn } from '@/lib/utils/cn'
 import { trackEvent } from '@/lib/analytics/plausible'
 import { OnboardingStepValeur } from './step-valeur'
 import { OnboardingStepParoisse } from './step-paroisse'
@@ -32,8 +31,8 @@ export function OnboardingFlow({
 }: OnboardingFlowProps) {
   const router = useRouter()
   const [state, dispatch] = useReducer(onboardingReducer, getInitialState(initialStep))
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useReducerLike(false)
+  const [error, setError] = useReducerLike<string | null>(null)
   const startedTracked = useRef(false)
   const prefersReducedMotion =
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -128,6 +127,8 @@ export function OnboardingFlow({
     next,
     router,
     userId,
+    setLoading,
+    setError,
   ])
 
   const stepTitles: Record<OnboardingStep, string> = {
@@ -138,21 +139,47 @@ export function OnboardingFlow({
   }
 
   return (
-    <div className="space-y-5">
-      {/* Header : progress + skip */}
-      <div className="flex items-center justify-between">
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        width: '100%',
+        maxWidth: 420,
+        margin: '0 auto',
+        minHeight: '100%',
+        background: 'var(--c-bg)',
+        padding: '0 24px',
+        boxSizing: 'border-box',
+      }}
+    >
+      {/* Header: progress dots + skip */}
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          padding: '16px 0 8px',
+        }}
+      >
         <StepProgressDots current={state.step} />
         {showSkip ? (
           <button
             type="button"
             onClick={handleSkip}
             aria-label="Passer cette étape et continuer plus tard"
-            className="text-xs font-medium text-[var(--color-text-primary)]/60 underline-offset-2 hover:text-[var(--color-primary)] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+            style={{
+              fontSize: 13,
+              color: 'var(--c-text-muted)',
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              padding: '4px 0',
+            }}
           >
             Passer
           </button>
         ) : (
-          <span className="invisible text-xs">Passer</span>
+          <span style={{ visibility: 'hidden', fontSize: 13 }}>Passer</span>
         )}
       </div>
 
@@ -160,30 +187,43 @@ export function OnboardingFlow({
         Onboarding — étape {state.step}/4 : {stepTitles[state.step]}
       </h1>
 
-      <div className="relative overflow-hidden">
+      {/* Slide container */}
+      <div
+        style={{
+          flex: 1,
+          position: 'relative',
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
         <div
-          className={cn(
-            'flex w-full',
-            prefersReducedMotion ? '' : 'transition-transform duration-[280ms]',
-          )}
           style={{
+            display: 'flex',
+            width: '100%',
+            flex: 1,
             transform: `translateX(-${String((state.step - 1) * 100)}%)`,
-            transitionTimingFunction: prefersReducedMotion
+            transition: prefersReducedMotion
               ? undefined
-              : 'cubic-bezier(0.22, 1, 0.36, 1)',
+              : 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
         >
-          {[1, 2, 3, 4].map((n) => (
+          {([1, 2, 3, 4] as const).map((n) => (
             <div
               key={n}
-              className="min-w-full"
               role="group"
               aria-labelledby={`onboarding-step-${String(n)}-heading`}
               aria-hidden={state.step !== n}
               inert={state.step !== n}
+              style={{
+                minWidth: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                flex: 1,
+              }}
             >
               <h2 id={`onboarding-step-${String(n)}-heading`} className="sr-only">
-                {stepTitles[n as OnboardingStep]}
+                {stepTitles[n]}
               </h2>
               {n === 1 ? (
                 <OnboardingStepValeur onNext={handleNext} />
@@ -231,10 +271,24 @@ export function OnboardingFlow({
       </div>
 
       {error !== null ? (
-        <p role="alert" className="text-center text-sm text-red-400">
+        <p
+          role="alert"
+          style={{
+            textAlign: 'center',
+            fontSize: 14,
+            color: 'var(--c-urgent)',
+            padding: '8px 0 16px',
+          }}
+        >
           {error}
         </p>
       ) : null}
     </div>
   )
+}
+
+// Minimal useState-like helper to avoid extra imports
+function useReducerLike<T>(initial: T): [T, (v: T) => void] {
+  const [state, dispatch] = useReducer((_prev: T, next: T) => next, initial)
+  return [state, dispatch]
 }

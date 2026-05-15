@@ -6,17 +6,18 @@ interface StepProgressDotsProps {
 
 export function StepProgressDots({ current }: StepProgressDotsProps) {
   return (
-    <nav aria-label="Progression onboarding" className="flex items-center justify-center gap-2">
-      {[1, 2, 3, 4].map((n) => (
-        <button
+    <nav aria-label="Progression onboarding" style={{ display: 'flex', gap: 4 }}>
+      {([1, 2, 3, 4] as const).map((n) => (
+        <span
           key={n}
-          type="button"
-          disabled
           aria-current={n === current ? 'step' : undefined}
-          className="block h-2 w-2 rounded-full transition-colors disabled:cursor-default"
           style={{
-            backgroundColor: n === current ? 'var(--color-primary)' : 'var(--color-text-primary)',
-            opacity: n === current ? 1 : 0.15,
+            height: 3,
+            borderRadius: 'var(--r-pill)',
+            width: n === current ? 20 : 12,
+            background: n <= current ? 'var(--c-secondary)' : 'var(--c-neutral-200)',
+            transition: 'all .3s',
+            display: 'inline-block',
           }}
         />
       ))}

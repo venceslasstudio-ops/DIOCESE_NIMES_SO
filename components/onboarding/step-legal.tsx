@@ -1,5 +1,7 @@
 'use client'
 
+import { I } from '@/components/design-system/primitives'
+
 interface StepLegalProps {
   cguVersion: string
   confidentialiteVersion: string
@@ -20,96 +22,181 @@ export function OnboardingStepLegal({
   onSetCgu,
   onSetConf,
   onComplete,
-  onPrev,
   loading = false,
 }: StepLegalProps) {
   const canFinish = cguChecked && confChecked
 
+  const checkboxes = [
+    {
+      id: 'cgu-check',
+      label: "J'accepte les Conditions générales d'utilisation",
+      href: '/cgu',
+      version: cguVersion,
+      checked: cguChecked,
+      onChange: onSetCgu,
+    },
+    {
+      id: 'conf-check',
+      label: "J'accepte la politique de confidentialité",
+      href: '/politique-de-confidentialite',
+      version: confidentialiteVersion,
+      checked: confChecked,
+      onChange: onSetConf,
+    },
+  ]
+
   return (
-    <div className="space-y-5">
-      <div>
-        <h2 className="font-display text-xl font-semibold text-[var(--color-text-primary)]">
-          Quelques règles pour vivre ensemble
-        </h2>
-        <p className="mt-1 text-sm text-[var(--color-text-primary)]/60">
-          Avant de continuer, prends connaissance de nos engagements.
-        </p>
-      </div>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        minHeight: '100%',
+        padding: '24px 0 0',
+      }}
+    >
+      {/* Heading */}
+      <h2
+        id="onboarding-step-4-heading"
+        style={{
+          fontFamily: 'var(--ff-display)',
+          fontSize: 24,
+          fontWeight: 600,
+          lineHeight: 1.1,
+          letterSpacing: '-0.02em',
+          color: 'var(--c-text)',
+          margin: 0,
+        }}
+      >
+        Avant de commencer.
+      </h2>
+      <p style={{ color: 'var(--c-text-muted)', fontSize: 14, marginTop: 10, lineHeight: 1.5 }}>
+        Pour participer, tu dois accepter nos conditions. Nous respectons strictement le RGPD : zéro
+        tracking individuel, suppression de compte en un clic.
+      </p>
 
-      <div className="space-y-4">
-        <label className="flex cursor-pointer items-start gap-3">
-          <input
-            type="checkbox"
-            checked={cguChecked}
-            onChange={(e) => {
-              onSetCgu(e.target.checked)
+      {/* Checkboxes */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 24 }}>
+        {checkboxes.map((c) => (
+          <label
+            key={c.id}
+            htmlFor={c.id}
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              gap: 12,
+              padding: 14,
+              borderRadius: 'var(--r-3)',
+              background: 'var(--c-surface)',
+              border: '1px solid var(--c-border)',
+              cursor: 'pointer',
             }}
-            aria-required="true"
-            className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded border-[var(--color-border)] accent-[var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:outline-none"
-          />
-          <span className="text-sm leading-relaxed text-[var(--color-text-primary)]/80">
-            J&apos;ai lu et j&apos;accepte les{' '}
-            <a
-              href="/cgu"
-              target="_blank"
-              rel="noopener noreferrer ugc"
-              className="text-[var(--color-primary)] underline-offset-2 hover:underline"
-              onClick={(e) => {
-                e.stopPropagation()
+          >
+            {/* Visually hidden native checkbox for a11y */}
+            <input
+              id={c.id}
+              type="checkbox"
+              checked={c.checked}
+              onChange={(e) => {
+                c.onChange(e.target.checked)
+              }}
+              aria-required="true"
+              style={{
+                position: 'absolute',
+                opacity: 0,
+                width: 1,
+                height: 1,
+                overflow: 'hidden',
+                whiteSpace: 'nowrap',
+                clip: 'rect(0,0,0,0)',
+              }}
+            />
+            {/* Custom visual checkbox */}
+            <span
+              aria-hidden="true"
+              style={{
+                width: 22,
+                height: 22,
+                borderRadius: 6,
+                border: c.checked ? 'none' : '1.5px solid var(--c-border-strong)',
+                background: c.checked ? 'var(--c-secondary)' : 'transparent',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+                marginTop: 1,
+                transition: 'background .15s, border .15s',
               }}
             >
-              Conditions Générales d&apos;Utilisation
-            </a>{' '}
-            (version {cguVersion})
-          </span>
-        </label>
+              {c.checked ? <I.check size={14} color="#fff" /> : null}
+            </span>
 
-        <label className="flex cursor-pointer items-start gap-3">
-          <input
-            type="checkbox"
-            checked={confChecked}
-            onChange={(e) => {
-              onSetConf(e.target.checked)
-            }}
-            aria-required="true"
-            className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded border-[var(--color-border)] accent-[var(--color-primary)] focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:outline-none"
-          />
-          <span className="text-sm leading-relaxed text-[var(--color-text-primary)]/80">
-            J&apos;ai lu et j&apos;accepte la{' '}
-            <a
-              href="/politique-de-confidentialite"
-              target="_blank"
-              rel="noopener noreferrer ugc"
-              className="text-[var(--color-primary)] underline-offset-2 hover:underline"
-              onClick={(e) => {
-                e.stopPropagation()
-              }}
-            >
-              Politique de Confidentialité
-            </a>{' '}
-            (version {confidentialiteVersion})
-          </span>
-        </label>
+            {/* Label text */}
+            <span style={{ flex: 1, fontSize: 13.5, lineHeight: 1.45, color: 'var(--c-text)' }}>
+              {c.label} (v{c.version}){' · '}
+              <a
+                href={c.href}
+                target="_blank"
+                rel="noopener noreferrer ugc"
+                style={{
+                  color: 'var(--c-secondary)',
+                  textDecoration: 'underline',
+                  textUnderlineOffset: 3,
+                }}
+                onClick={(e) => {
+                  e.stopPropagation()
+                }}
+              >
+                Lire
+              </a>
+            </span>
+          </label>
+        ))}
       </div>
 
-      <div className="flex gap-3">
-        <button
-          type="button"
-          onClick={onPrev}
-          disabled={loading}
-          className="h-12 flex-1 rounded-xl border border-[var(--color-border)]/40 bg-transparent text-sm font-medium text-[var(--color-text-primary)] transition hover:bg-[var(--color-border)]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
-        >
-          Précédent
-        </button>
-        <button
-          type="button"
-          disabled={!canFinish || loading}
-          onClick={onComplete}
-          className="h-12 flex-1 rounded-xl bg-[var(--color-primary)] text-sm font-semibold text-[var(--color-background)] transition hover:bg-[var(--color-primary)]/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          {loading ? 'Enregistrement…' : 'Terminer'}
-        </button>
-      </div>
+      {/* Footnote */}
+      <p
+        style={{
+          fontSize: 12,
+          color: 'var(--c-text-faint)',
+          marginTop: 20,
+          lineHeight: 1.5,
+          fontFamily: 'var(--ff-mono)',
+        }}
+      >
+        nimes-catholique.fr
+      </p>
+
+      <div style={{ flex: 1 }} />
+
+      {/* Terminer button */}
+      <button
+        type="button"
+        disabled={!canFinish || loading}
+        onClick={onComplete}
+        style={{
+          marginTop: 24,
+          marginBottom: 32,
+          width: '100%',
+          height: 48,
+          borderRadius: 'var(--r-3)',
+          background: 'var(--c-secondary)',
+          color: '#fff',
+          border: 'none',
+          fontSize: 15,
+          fontWeight: 600,
+          cursor: canFinish && !loading ? 'pointer' : 'not-allowed',
+          opacity: canFinish && !loading ? 1 : 0.55,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+          transition: 'opacity .15s',
+        }}
+        aria-label="Terminer l'inscription"
+      >
+        {loading ? 'Enregistrement…' : 'Terminer'}
+        {!loading ? <I.check size={18} /> : null}
+      </button>
     </div>
   )
 }

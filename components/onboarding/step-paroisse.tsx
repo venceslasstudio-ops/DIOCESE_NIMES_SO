@@ -1,6 +1,7 @@
 'use client'
 
-import { ParishRadioList, type ParishRadioItem } from './parish-radio-list'
+import { I } from '@/components/design-system/primitives'
+import type { ParishRadioItem } from './parish-radio-list'
 
 interface StepParoisseProps {
   items: ParishRadioItem[]
@@ -10,46 +11,167 @@ interface StepParoisseProps {
   onPrev: () => void
 }
 
-export function OnboardingStepParoisse({
-  items,
-  selectedId,
-  onSelect,
-  onNext,
-  onPrev,
-}: StepParoisseProps) {
+// id=-1 is the sentinel for "Toutes"
+const ALL_ID = -1
+
+export function OnboardingStepParoisse({ items, selectedId, onSelect, onNext }: StepParoisseProps) {
   const canContinue = selectedId !== null
 
+  // Build the grid: real paroisses + "Toutes" card at end
+  const cards = [
+    ...items,
+    {
+      id: ALL_ID,
+      slug: 'toutes',
+      nom: 'Toutes',
+      couleur: 'var(--c-secondary)',
+      adresse: 'Ne pas filtrer',
+    },
+  ]
+
   return (
-    <div className="space-y-5">
-      <div>
-        <h2 className="font-display text-xl font-semibold text-[var(--color-text-primary)]">
-          Quelle est ta paroisse principale ?
-        </h2>
-        <p className="mt-1 text-sm text-[var(--color-text-primary)]/60">
-          Tu pourras la changer à tout moment. Tu peux aussi suivre les 5 paroisses depuis la page
-          d&apos;accueil.
-        </p>
+    <div
+      style={{ display: 'flex', flexDirection: 'column', minHeight: '100%', padding: '20px 0 0' }}
+    >
+      {/* Heading */}
+      <h2
+        id="onboarding-step-2-heading"
+        style={{
+          fontFamily: 'var(--ff-display)',
+          fontSize: 24,
+          fontWeight: 600,
+          lineHeight: 1.1,
+          letterSpacing: '-0.02em',
+          color: 'var(--c-text)',
+          margin: 0,
+        }}
+      >
+        Quelle paroisse fréquentes-tu&nbsp;?
+      </h2>
+      <p style={{ color: 'var(--c-text-muted)', fontSize: 14, marginTop: 8, lineHeight: 1.5 }}>
+        Tu pourras la changer à tout moment.
+      </p>
+
+      {/* 2×3 grid */}
+      <div
+        role="radiogroup"
+        aria-label="Sélectionner votre paroisse principale"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          gap: 10,
+          marginTop: 20,
+        }}
+      >
+        {cards.map((p) => {
+          const sel = selectedId === p.id
+          const color = p.couleur ?? 'var(--c-secondary)'
+          const isAll = p.id === ALL_ID
+
+          return (
+            <button
+              key={p.id}
+              type="button"
+              role="radio"
+              aria-checked={sel}
+              onClick={() => {
+                onSelect(p.id)
+              }}
+              style={{
+                padding: 14,
+                borderRadius: 'var(--r-3)',
+                background: sel ? 'var(--c-neutral-100)' : 'var(--c-surface)',
+                border: sel ? `1.5px solid ${color}` : '1px solid var(--c-border)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 8,
+                minHeight: 110,
+                cursor: 'pointer',
+                textAlign: 'left',
+                transition: 'border-color .15s, background .15s',
+                outline: 'none',
+              }}
+            >
+              {/* Top row: color circle + optional check */}
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'flex-start',
+                }}
+              >
+                <div
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: '50%',
+                    background: color,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                  aria-hidden="true"
+                >
+                  {isAll ? <I.people size={18} color="#fff" /> : <I.cross size={16} color="#fff" />}
+                </div>
+                {sel ? <I.check size={18} color={color} /> : null}
+              </div>
+
+              {/* Parish name + description */}
+              <div>
+                <div
+                  style={{
+                    fontSize: 13,
+                    fontWeight: 600,
+                    fontFamily: 'var(--ff-display)',
+                    lineHeight: 1.2,
+                    color: 'var(--c-text)',
+                  }}
+                >
+                  {p.nom}
+                </div>
+                {p.adresse ? (
+                  <div style={{ fontSize: 11, color: 'var(--c-text-muted)', marginTop: 2 }}>
+                    {p.adresse}
+                  </div>
+                ) : null}
+              </div>
+            </button>
+          )
+        })}
       </div>
 
-      <ParishRadioList items={items} selectedId={selectedId} onSelect={onSelect} />
+      <div style={{ flex: 1 }} />
 
-      <div className="flex gap-3">
-        <button
-          type="button"
-          onClick={onPrev}
-          className="h-12 flex-1 rounded-xl border border-[var(--color-border)]/40 bg-transparent text-sm font-medium text-[var(--color-text-primary)] transition hover:bg-[var(--color-border)]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
-        >
-          Précédent
-        </button>
-        <button
-          type="button"
-          disabled={!canContinue}
-          onClick={onNext}
-          className="h-12 flex-1 rounded-xl bg-[var(--color-primary)] text-sm font-semibold text-[var(--color-background)] transition hover:bg-[var(--color-primary)]/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Suivant
-        </button>
-      </div>
+      {/* CTA */}
+      <button
+        type="button"
+        disabled={!canContinue}
+        onClick={onNext}
+        style={{
+          marginTop: 24,
+          width: '100%',
+          height: 48,
+          borderRadius: 'var(--r-3)',
+          background: 'var(--c-secondary)',
+          color: '#fff',
+          border: 'none',
+          fontSize: 15,
+          fontWeight: 600,
+          cursor: canContinue ? 'pointer' : 'not-allowed',
+          opacity: canContinue ? 1 : 0.4,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+          transition: 'opacity .15s',
+        }}
+        aria-label="Continuer vers l'étape suivante"
+      >
+        Continuer
+        <I.arrowRight size={18} />
+      </button>
     </div>
   )
 }

@@ -69,27 +69,22 @@ export default async function OnboardingPage({
   })
 
   return (
-    <div className="flex min-h-[calc(100svh-72px)] items-center justify-center px-4 py-8">
-      <div className="w-full max-w-[420px]">
-        <div
-          className="rounded-2xl p-px"
-          style={{
-            background:
-              'linear-gradient(135deg, var(--color-primary), var(--color-tertiary), var(--color-secondary))',
-          }}
-        >
-          <div className="rounded-2xl bg-[var(--color-background)] px-6 py-8">
-            <OnboardingFlow
-              userId={String(user.id)}
-              paroisses={paroisseList}
-              initialStep={initialStep}
-              next={safeNext}
-              cguVersion={cguVersion}
-              confidentialiteVersion={confidentialiteVersion}
-            />
-          </div>
-        </div>
-      </div>
+    <div
+      style={{
+        minHeight: '100svh',
+        background: 'var(--c-bg)',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
+      <OnboardingFlow
+        userId={String(user.id)}
+        paroisses={paroisseList}
+        initialStep={initialStep}
+        next={safeNext}
+        cguVersion={cguVersion}
+        confidentialiteVersion={confidentialiteVersion}
+      />
     </div>
   )
 }
