@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Playfair_Display } from 'next/font/google'
+import { Geist, Geist_Mono, Playfair_Display } from 'next/font/google'
 import { cookies, headers } from 'next/headers'
 import Script from 'next/script'
 import type { ReactNode } from 'react'
@@ -27,6 +27,7 @@ import { getSetting } from '../../lib/payload/getSettings'
 import { appleSplashScreens } from '../../lib/pwa/apple-splash-screens'
 import { verifyCookieValue } from '../../lib/security/sign-cookie'
 import '../globals.css'
+import './cloud-tokens.css'
 
 const playfair = Playfair_Display({
   variable: '--font-display',
@@ -41,6 +42,13 @@ const geist = Geist({
   weight: ['300', '400', '500'],
   display: 'swap',
   preload: true,
+})
+
+const geistMono = Geist_Mono({
+  variable: '--font-mono',
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  display: 'swap',
 })
 
 const HEX_RE = /^#[0-9a-fA-F]{6}$/
@@ -149,7 +157,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
     <html
       lang="fr"
       suppressHydrationWarning
-      className={`${playfair.variable} ${geist.variable}`}
+      className={`${playfair.variable} ${geist.variable} ${geistMono.variable}`}
       data-theme={htmlDataset.theme}
       data-text-size={htmlDataset['text-size']}
       data-density={htmlDataset.density}

@@ -1,0 +1,107 @@
+/* Cloud Design — Aura Curation Flow tokens
+   Globally exposed to the frontend (--c-*, --p-*, --s-*, --r-*, --ff-*, --sh-*).
+   Source: app/(canvas)/design-canvas/tokens.css (variable blocks only — chrome
+   classes like .app/.navbar/.parish-bar/.btn stay scoped to /design-canvas
+   to avoid clashing with shadcn/ui and the global liquid-glass navbar).
+   Fonts are loaded via next/font in app/(frontend)/layout.tsx and surfaced
+   through --font-display / --font-sans / --font-mono. */
+
+:root {
+  /* Aura palette */
+  --c-primary: #7a9e7e;
+  --c-primary-dim: #6a8e6e;
+  --c-secondary: #4a634d;
+  --c-tertiary: #79a9a0;
+  --c-neutral: #e1e5df;
+  --c-neutral-50: #f4f6f2;
+  --c-neutral-100: #ecefe9;
+  --c-neutral-200: #d7dcd4;
+  --c-neutral-300: #bac2b6;
+  --c-text: #1b221c;
+  --c-text-secondary: #2c3b31;
+  --c-text-muted: #5c6b5f;
+  --c-text-faint: #8d9a8f;
+  --c-bg: #f8faf5;
+  --c-bg-warm: #fbfaf4;
+  --c-surface: #ffffff;
+  --c-surface-elev: #ffffff;
+  --c-border: rgba(122, 158, 126, 0.22);
+  --c-border-strong: rgba(122, 158, 126, 0.45);
+  --c-divider: rgba(28, 50, 45, 0.08);
+
+  /* Diocese brand */
+  --c-diocese-orange: #e84e0f;
+  --c-diocese-orange-soft: #fce6da;
+  --c-diocese-green: #6cb23e;
+  --c-diocese-green-soft: #e3f1d5;
+
+  /* Liturgical / accents */
+  --c-violet: #6c5da8;
+  --c-violet-soft: #ece7fa;
+  --c-rouge: #b14b4b;
+  --c-rouge-soft: #f8e4e1;
+  --c-rose: #e8a6b3;
+  --c-rose-soft: #fbebee;
+  --c-or: #c99a4d;
+  --c-or-soft: #f6ecd3;
+  --c-bleu: #4a6e94;
+  --c-bleu-soft: #e5ebf4;
+  --c-urgent: #b83b3b;
+
+  /* Paroisse colors */
+  --p-bethleem: #c58a3d;
+  --p-nde: #4a6e94;
+  --p-caissargues: #8e4a6e;
+  --p-stpierre: #b14b4b;
+  --p-stcesaire: #5e8b6f;
+
+  /* Spacing scale (4px base) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+
+  /* Radii */
+  --r-1: 2px;
+  --r-2: 6px;
+  --r-3: 10px;
+  --r-4: 14px;
+  --r-5: 20px;
+  --r-6: 28px;
+  --r-pill: 9999px;
+
+  /* Type — fed by next/font (variables set on <html>) with literal fallbacks */
+  --ff-display: var(--font-display, 'Playfair Display'), Georgia, serif;
+  --ff-ui:
+    var(--font-sans, 'Geist'), 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --ff-mono: var(--font-mono, 'Geist Mono'), ui-monospace, Menlo, monospace;
+
+  /* Shadows */
+  --sh-1: 0 1px 2px rgba(28, 50, 45, 0.06);
+  --sh-2: 0 1px 3px rgba(28, 50, 45, 0.06), 0 4px 12px rgba(28, 50, 45, 0.04);
+  --sh-3: 0 4px 24px rgba(28, 50, 45, 0.08), 0 1px 2px rgba(28, 50, 45, 0.04);
+  --sh-hero: 0 40px 80px -20px rgba(28, 50, 45, 0.15);
+}
+
+/* Dark variant — applied alongside the existing globals.css dark theme.
+   Only touches Cloud tokens (--c-*), so it does not interfere with shadcn
+   tokens (--color-*, --background, etc.) defined in globals.css. */
+:root[data-theme='dark'] {
+  --c-bg: #14181a;
+  --c-bg-warm: #181c19;
+  --c-surface: #1f2421;
+  --c-surface-elev: #262c28;
+  --c-text: #ecefe9;
+  --c-text-secondary: #c7cfc8;
+  --c-text-muted: #8d9a8f;
+  --c-text-faint: #6c7770;
+  --c-border: rgba(122, 158, 126, 0.18);
+  --c-border-strong: rgba(122, 158, 126, 0.4);
+  --c-divider: rgba(225, 229, 223, 0.06);
+}
