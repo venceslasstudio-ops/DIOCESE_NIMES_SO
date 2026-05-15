@@ -1,6 +1,5 @@
 import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { migrateAppearancePrefs, APPEARANCE_DEFAULTS } from '@/lib/appearance/schema'
-import { SettingsShell } from '@/components/parametres/settings-shell'
 import { AppearanceProvider } from '@/components/appearance/appearance-provider'
 import { getCurrentSeason } from '@/lib/liturgique/get-current-season'
 
@@ -9,7 +8,6 @@ import { TextSizeSection } from './text-size-section'
 import { DensitySection } from './density-section'
 import { ReducedMotionSection } from './reduced-motion-section'
 import { LiturgicalPaletteSection } from './liturgical-palette-section'
-import { ResetButton } from './reset-button'
 
 export const dynamic = 'force-dynamic'
 
@@ -41,22 +39,46 @@ export default async function ApparencePage() {
     }
   }
 
-  // Story 3.3 livrée → getCurrentSeason() retourne une saison, sinon null
   const currentSeason = getCurrentSeason()
   const liturgicalAvailable = currentSeason !== null
 
   return (
-    <SettingsShell title="Apparence" subtitle="Thème, taille du texte, densité, animations">
-      <AppearanceProvider initialPrefs={initialPrefs}>
+    <AppearanceProvider initialPrefs={initialPrefs}>
+      <div style={{ padding: '0 16px 90px' }}>
+        {/* Thème */}
         <ThemeSection />
+
+        {/* Taille du texte */}
         <TextSizeSection />
+
+        {/* Densité */}
         <DensitySection />
-        <ReducedMotionSection />
-        <LiturgicalPaletteSection liturgicalAvailable={liturgicalAvailable} />
-        <div className="border-t border-[var(--color-border)]/20 pt-6">
-          <ResetButton />
-        </div>
-      </AppearanceProvider>
-    </SettingsShell>
+
+        {/* Plus — Réduire mouvements + Couleur liturgique */}
+        <section aria-labelledby="more-heading">
+          <div style={{ padding: '20px 0 8px' }}>
+            <span
+              id="more-heading"
+              style={{
+                fontSize: 11,
+                fontWeight: 600,
+                textTransform: 'uppercase',
+                letterSpacing: '0.08em',
+                color: 'var(--c-text-muted)',
+              }}
+            >
+              Plus
+            </span>
+          </div>
+          <div
+            className="card"
+            style={{ padding: 0, overflow: 'hidden', borderRadius: 'var(--r-3)' }}
+          >
+            <ReducedMotionSection />
+            <LiturgicalPaletteSection liturgicalAvailable={liturgicalAvailable} />
+          </div>
+        </section>
+      </div>
+    </AppearanceProvider>
   )
 }

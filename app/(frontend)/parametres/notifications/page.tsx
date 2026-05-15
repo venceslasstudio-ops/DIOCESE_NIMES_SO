@@ -12,20 +12,47 @@ export default async function NotificationsPreferencesPage() {
 
   if (!user) {
     return (
-      <section className="mx-auto max-w-3xl px-4 py-8">
-        <h1 className="font-display mb-6 text-2xl font-semibold text-[var(--color-text-primary)]">
-          Préférences de notification
-        </h1>
-        <p className="text-[var(--color-text-primary)]/80">
-          Connectez-vous pour accéder à vos paramètres.
-        </p>
-        <a
-          href="/connexion"
-          className="mt-4 inline-block rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-background)]"
+      <div style={{ padding: '0 16px 90px' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'baseline',
+            padding: '20px 0 8px',
+          }}
         >
-          Se connecter
-        </a>
-      </section>
+          <span
+            style={{
+              fontSize: 11,
+              fontWeight: 600,
+              textTransform: 'uppercase',
+              letterSpacing: '0.08em',
+              color: 'var(--c-text-muted)',
+            }}
+          >
+            Connexion requise
+          </span>
+        </div>
+        <div className="card" style={{ padding: 16, borderRadius: 'var(--r-3)' }}>
+          <p style={{ fontSize: 13.5, color: 'var(--c-text-muted)', marginBottom: 12 }}>
+            Connectez-vous pour accéder à vos préférences de notification.
+          </p>
+          <a
+            href="/connexion"
+            style={{
+              display: 'inline-block',
+              padding: '10px 20px',
+              borderRadius: 'var(--r-pill)',
+              background: 'var(--c-secondary)',
+              color: '#fff',
+              fontSize: 13,
+              fontWeight: 600,
+              textDecoration: 'none',
+            }}
+          >
+            Se connecter
+          </a>
+        </div>
+      </div>
     )
   }
 
@@ -40,11 +67,8 @@ export default async function NotificationsPreferencesPage() {
   const initialPrefs = (user.notifPrefs ?? null) as unknown
 
   return (
-    <section className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="font-display mb-6 text-2xl font-semibold text-[var(--color-text-primary)]">
-        Préférences de notification
-      </h1>
+    <div style={{ padding: '0 16px 90px' }}>
       <NotifPrefsForm initialPrefs={initialPrefs} paroisses={paroisses} />
-    </section>
+    </div>
   )
 }

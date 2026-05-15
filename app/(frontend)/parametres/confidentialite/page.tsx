@@ -2,7 +2,6 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 
 import { getCurrentUser } from '@/lib/auth/getCurrentUser'
-import { SettingsShell } from '@/components/parametres/settings-shell'
 import { normalizePrivacyPrefs, type PrivacyPrefs } from '@/lib/privacy/privacy-schema'
 import { PrivacySettingsClient } from './privacy-settings-client'
 
@@ -99,7 +98,6 @@ async function getInitialData(): Promise<{
     paroisseNom,
     acceptedCguVersion: user.acceptedCguVersion ?? null,
     acceptedConfidentialiteVersion: user.acceptedConfidentialiteVersion ?? null,
-    // Story 9.7 : champs détaillés
     cguAcceptedAt: (user as unknown as Record<string, unknown>).cguAcceptedAt as
       | string
       | null
@@ -133,10 +131,7 @@ export default async function ConfidentialitePage() {
   } = await getInitialData()
 
   return (
-    <SettingsShell
-      title="Confidentialité"
-      subtitle="Visibilité du profil, messagerie, blocages et consentements"
-    >
+    <div style={{ padding: '0 16px 90px' }}>
       <PrivacySettingsClient
         initialPrefs={prefs}
         initialBlocked={blocked}
@@ -148,6 +143,6 @@ export default async function ConfidentialitePage() {
         confAcceptedAt={confAcceptedAt}
         confAcceptedVersion={confAcceptedVersion}
       />
-    </SettingsShell>
+    </div>
   )
 }
