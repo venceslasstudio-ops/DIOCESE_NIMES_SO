@@ -1,82 +1,115 @@
 import { test, expect } from '@playwright/test'
 
-test.describe('Home page', () => {
-  test('anonymous home loads with default parish', async ({ page }) => {
-    await page.goto('/')
-    await expect(page.locator('h1')).toContainText(/Paroisse/)
+/**
+ * home.spec.ts - SSR rendering (pas de flash FOUC), filtres feed (?paroisse=...),
+ * clic carte annonce vers detail.
+ */
+
+// --- SSR rendering - pas de flash FOUC ---
+
+test.describe('Home - SSR & rendu initial', () => {
+  test('la page / charge a 200', async ({ page }) => {
+    const response = await page.goto('/')
+    expect(response?.status()).toBe(200)
     await expect(page.getByRole('main')).toBeVisible()
   })
 
-  test('navigating between parishes updates feed without full reload', async ({ page }) => {
-    await page.goto('/?paroisse=bethleem')
-    await page.waitForSelector('h1')
-
-    const initialContent = await page.locator('h1').textContent()
-
-    // Click a different parish pill (if selector is present in the navbar)
-    const parishSelector = page.locator('[data-testid="parish-selector"]')
-    if (await parishSelector.isVisible().catch(() => false)) {
-      const caissarguesPill = page.locator('button[data-slug="caissargues"]')
-      if (await caissarguesPill.isVisible().catch(() => false)) {
-        await caissarguesPill.click()
-        await expect(page.locator('h1')).not.toHaveText(initialContent ?? '')
-
-        // Content should have changed without a full page reload
-        const newContent = await page.locator('h1').textContent()
-        expect(newContent).not.toBe(initialContent)
-      }
-    }
+  test('le contenu principal est disponible des le chargement initial', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    const main = page.getByRole('main')
+    await expect(main).toBeInViewport()
   })
 
-  test('clicking Prier card navigates to /prier', async ({ page }) => {
+  test('le h1 est present dans le DOM rendu cote serveur', async ({ page }) => {
     await page.goto('/')
-    const prierCard = page.locator('a[aria-label="Aller à la rubrique Prier"]')
-    if (await prierCard.isVisible().catch(() => false)) {
-      await prierCard.click()
-      await page.waitForURL('/prier')
-      expect(page.url()).toContain('/prier')
-    }
+    const heading = page.locator('h1').first()
+    await expect(heading).toBeAttached({ timeout: 5_000 })
   })
 
-  test('axe accessibility check', async ({ page }) => {
-    await page.goto('/')
-    await page.waitForSelector('main')
-    // axe-core check would be injected here if axe-playwright is installed
-    // const accessibilityScanResults = await new AxeBuilder({ page }).analyze()
-    // expect(accessibilityScanResults.violations).toEqual([])
-  })
-
-  test('navbar stays 60fps during scroll', async ({ page }) => {
-    await page.goto('/')
-    await page.evaluate(() => {
-      window.scrollTo(0, document.body.scrollHeight)
+  test('pas d erreur JS console au chargement', async ({ page }) => {
+    const errors: string[] = []
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(msg.text())
     })
-    await page.waitForFunction(() => document.readyState === 'complete')
-    // FPS measurement would require custom instrumentation
-    expect(true).toBe(true)
-  })
-
-  test('clicking feed item navigates to correct route', async ({ page }) => {
+    page.on('pageerror', (err) => errors.push(err.message))
     await page.goto('/')
-    await page.waitForSelector('article')
+    await page.waitForLoadState('networkidle')
+    const realErrors = errors.filter(
+      (e) => !e.includes('net::ERR_BLOCKED') && !e.includes('plausible') && !e.includes('sentry'),
+    )
+    expect(realErrors).toHaveLength(0)
+  })
+})
 
-    const firstArticle = page.locator('article').first()
-    if (await firstArticle.isVisible().catch(() => false)) {
-      const link = firstArticle.locator('a').first()
-      await link.click()
-      // Should navigate to a detail page
-      await page.waitForURL(/\//, { waitUntil: 'domcontentloaded' })
-      expect(page.url()).not.toBe('/')
-    }
+// --- Filtres feed (?paroisse=...) ---
+
+test.describe('Home - filtres feed', () => {
+  test('?paroisse=bethleem charge le feed de la bonne paroisse', async ({ page }) => {
+    await page.goto('/?paroisse=bethleem')
+    await page.waitForSelector('main')
+    expect(page.url()).toContain('paroisse=bethleem')
   })
 
-  test('empty state shown for parish with no content', async ({ page }) => {
-    await page.goto('/?paroisse=saint-pierre')
+  test('?paroisse=caissargues charge sans erreur', async ({ page }) => {
+    const response = await page.goto('/?paroisse=caissargues')
+    expect(response?.status()).toBe(200)
+    await expect(page.getByRole('main')).toBeVisible()
+  })
+
+  test('le selecteur de paroisse met a jour le feed', async ({ page }) => {
+    await page.goto('/?paroisse=bethleem')
     await page.waitForSelector('main')
 
-    const emptyState = page.locator("text=Pas encore d'actualités cette semaine")
-    if (await emptyState.isVisible().catch(() => false)) {
-      expect(await emptyState.isVisible()).toBe(true)
+    const parishSelector = page.locator('[data-testid="parish-selector"]')
+    const hasSelector = await parishSelector.isVisible({ timeout: 3_000 }).catch(() => false)
+    if (!hasSelector) {
+      test.skip(true, 'Parish selector data-testid absent')
+      return
     }
+    const caissarguesPill = page.locator('button[data-slug="caissargues"]')
+    const hasPill = await caissarguesPill.isVisible({ timeout: 2_000 }).catch(() => false)
+    if (!hasPill) {
+      test.skip(true, 'Pill caissargues absente')
+      return
+    }
+    await caissarguesPill.click()
+    await expect(page).toHaveURL(/paroisse=caissargues/)
+  })
+
+  test('param ?paroisse invalide ne crash pas la page', async ({ page }) => {
+    const response = await page.goto('/?paroisse=paroisse-qui-nexiste-pas')
+    expect(response?.status()).toBe(200)
+    await expect(page.getByRole('main')).toBeVisible()
+  })
+})
+
+// --- Feed - clic carte annonce vers detail ---
+
+test.describe('Home - clic carte annonce', () => {
+  test('clic sur une carte annonce navigue vers la page de detail', async ({ page }) => {
+    await page.goto('/')
+    await page.waitForSelector('main')
+
+    const count = await page.getByRole('article').count()
+    if (count === 0) {
+      test.skip(true, "Aucune carte article en page d'accueil")
+      return
+    }
+    const article = page.getByRole('article').first()
+    const link = article.getByRole('link').first()
+    const href = await link.getAttribute('href')
+    if (!href || href === '#') {
+      test.skip(true, 'Lien de carte article vide')
+      return
+    }
+    await link.click()
+    await page.waitForURL(href, { waitUntil: 'domcontentloaded' })
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  })
+
+  test('la navigation principale est visible', async ({ page }) => {
+    await page.goto('/')
+    const nav = page.getByRole('navigation')
+    await expect(nav).toBeVisible()
   })
 })

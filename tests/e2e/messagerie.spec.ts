@@ -175,3 +175,58 @@ test.describe('Messagerie — bouton Contacter', () => {
     await expect(button).toBeVisible()
   })
 })
+
+// ─── Real-time entre 2 browser contexts ───────────────────────────────────────
+
+test.describe('Messagerie - real-time (2 contexts)', () => {
+  test('message envoye dans context A apparait dans context B sans refresh', async ({
+    browser,
+  }) => {
+    const contextA = await browser.newContext()
+    const contextB = await browser.newContext()
+    const pageA = await contextA.newPage()
+    const pageB = await contextB.newPage()
+
+    try {
+      await loginAsRole(pageA, 'utilisateur-verifie').catch(() => {
+        test.skip(true, 'Endpoint login dev non disponible')
+      })
+      await loginAsRole(pageB, 'contributeur').catch(() => {
+        test.skip(true, 'Endpoint login dev non disponible')
+      })
+
+      await pageA.goto('/messagerie')
+      const heading = pageA.getByRole('heading', { name: /Messagerie/i })
+      const hasHeading = await heading.isVisible({ timeout: 5_000 }).catch(() => false)
+      if (!hasHeading) {
+        test.skip(true, 'Page messagerie non accessible')
+        return
+      }
+
+      const items = pageA.locator('a[href^="/messagerie/"]')
+      const count = await items.count()
+      if (count === 0) {
+        test.skip(true, 'Aucune conversation partagee pour le test real-time')
+        return
+      }
+
+      const href = await items.first().getAttribute('href')
+      if (!href) return
+
+      await pageA.goto(href)
+      await pageB.goto(href)
+
+      await expect(pageA.getByRole('textbox')).toBeVisible({ timeout: 5_000 })
+      await expect(pageB.getByRole('textbox')).toBeVisible({ timeout: 5_000 })
+
+      const msg = `RT-E2E-${String(Date.now())}`
+      await pageA.getByRole('textbox').fill(msg)
+      await pageA.getByRole('button', { name: /Envoyer/i }).click()
+
+      await expect(pageB.getByText(msg)).toBeVisible({ timeout: 10_000 })
+    } finally {
+      await contextA.close()
+      await contextB.close()
+    }
+  })
+})

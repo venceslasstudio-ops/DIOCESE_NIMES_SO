@@ -31,7 +31,7 @@ export default defineConfig({
     screenshot: 'on',
   },
   projects: [
-    { name: 'setup', testMatch: /\.auth\/setup\.ts/ },
+    { name: 'setup', testMatch: /\.auth\/setup\.ts/, fullyParallel: false },
     {
       name: 'Desktop Chrome',
       use: { ...devices['Desktop Chrome'] },
