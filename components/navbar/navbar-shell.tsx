@@ -49,7 +49,7 @@ const TABS: readonly Tab[] = [
   { href: '/', label: 'Accueil', Icon: I.home },
   { href: '/prier', label: 'Prier', Icon: I.candle },
   { href: '/communaute', label: 'Communauté', Icon: I.people },
-  { href: '/notifications', label: 'Notifications', Icon: I.bell },
+  { href: '/notifications', label: 'Notifs', Icon: I.bell },
   { href: '/parametres', label: 'Paramètres', Icon: I.user },
 ]
 

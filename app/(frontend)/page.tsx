@@ -246,7 +246,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
       {/* ── HomeHero ── */}
       {paroisse ? (
-        <HomeHero paroisse={paroisse} user={user} initialNextMass={initialNextMass} isIOS={isIOS} />
+        <HomeHero paroisse={paroisse} initialNextMass={initialNextMass} isIOS={isIOS} />
       ) : null}
 
       {!user ? (

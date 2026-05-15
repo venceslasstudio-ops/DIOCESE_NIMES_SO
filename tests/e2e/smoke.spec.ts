@@ -17,7 +17,7 @@ const TABS = [
   { href: '/', label: 'Accueil' },
   { href: '/prier', label: 'Prier' },
   { href: '/communaute', label: 'Communauté' },
-  { href: '/notifications', label: 'Notifications' },
+  { href: '/notifications', label: 'Notifs' },
   { href: '/parametres', label: 'Paramètres' },
 ] as const
 

@@ -39,7 +39,10 @@ export class AelfClient {
 
       const parsedData = AelfResponseSchema.safeParse(data)
       if (!parsedData.success) {
-        logger.error(`AELF JSON validation error for date ${date}`)
+        logger.error(
+          { issues: parsedData.error.issues.slice(0, 5) },
+          `AELF JSON validation error for date ${date}`,
+        )
         return null
       }
 

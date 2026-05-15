@@ -1,8 +1,5 @@
-/**
- * Retourne la saison liturgique courante.
- * Stub story 6.4 — sera connecté à lib/liturgique/ complet quand story 3.3 sera livrée.
- * Retourne null si la story 3.3 n'est pas disponible.
- */
+import { getCurrentLiturgicalSeason } from '../utils/liturgical-calendar'
+
 export type LiturgicalSeason =
   | 'avent'
   | 'noel'
@@ -11,9 +8,13 @@ export type LiturgicalSeason =
   | 'pentecote'
   | 'temps-ordinaire'
 
-export function getCurrentSeason(): LiturgicalSeason | null {
-  // TODO story 3.3 : brancher sur lib/liturgique/calendar.ts quand disponible
-  return null
+export function getCurrentSeason(date: Date = new Date()): LiturgicalSeason | null {
+  try {
+    const season = getCurrentLiturgicalSeason(date).season
+    return season === 'ordinaire' ? 'temps-ordinaire' : season
+  } catch {
+    return null
+  }
 }
 
 export const LITURGICAL_SEASON_COLORS: Record<LiturgicalSeason, string> = {

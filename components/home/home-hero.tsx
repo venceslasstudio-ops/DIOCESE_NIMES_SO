@@ -5,8 +5,6 @@ import { HomeHeroCountdown } from './home-hero-countdown'
 
 interface HomeHeroProps {
   paroisse: Paroisse
-  /** kept for type-compat with page.tsx caller */
-  user?: unknown
   initialNextMass: NextMassInfo | null
   isIOS?: boolean
 }

@@ -1,11 +1,11 @@
 import { z } from 'zod'
 
 export const AelfLectureSchema = z.object({
-  type: z.string(),
+  type: z.string().optional().default('lecture'),
   refrain_psalmique: z.string().nullable().optional(),
   ref_refrain: z.string().nullable().optional(),
-  titre: z.string(),
-  contenu: z.string(),
+  titre: z.string().optional().default(''),
+  contenu: z.string().optional().default(''),
   ref: z.string().nullable().optional(),
   intro_lue: z.string().nullable().optional(),
   verset_evangile: z.string().nullable().optional(),
@@ -13,8 +13,8 @@ export const AelfLectureSchema = z.object({
 })
 
 export const AelfMesseSchema = z.object({
-  nom: z.string(),
-  lectures: z.array(AelfLectureSchema),
+  nom: z.string().optional().default('Messe'),
+  lectures: z.array(AelfLectureSchema).optional().default([]),
 })
 
 export const AelfInformationsSchema = z.object({
@@ -37,7 +37,7 @@ export const AelfInformationsSchema = z.object({
 
 export const AelfResponseSchema = z.object({
   informations: AelfInformationsSchema,
-  messes: z.array(AelfMesseSchema),
+  messes: z.array(AelfMesseSchema).optional().default([]),
 })
 
 export type AelfLecture = z.infer<typeof AelfLectureSchema>
