@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { format } from 'date-fns'
 import { fr } from 'date-fns/locale'
 
@@ -12,9 +13,6 @@ import { getEnv } from '@/lib/env'
 import { LexicalContent } from '@/components/annonces/lexical-content'
 import { EventInscriptionPanel } from '@/components/communaute/calendrier/event-inscription-panel'
 import { CopyLinkItem } from '@/components/communaute/calendrier/copy-link-item'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { CalendarIcon, MapPinIcon, ChevronLeftIcon, CalendarPlusIcon } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -35,6 +33,19 @@ interface Props {
 }
 
 const APP_URL = getEnv().NEXT_PUBLIC_SITE_URL
+
+// Paroisse slug → CSS variable
+const PAROISSE_COLOR: Record<string, string> = {
+  bethleem: 'var(--p-bethleem)',
+  'notre-dame-des-enfants': 'var(--p-nde)',
+  caissargues: 'var(--p-caissargues)',
+  'saint-pierre': 'var(--p-stpierre)',
+  'saint-cesaire': 'var(--p-stcesaire)',
+}
+
+function getParoisseColor(slug: string): string {
+  return PAROISSE_COLOR[slug] ?? 'var(--c-secondary)'
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
@@ -66,14 +77,14 @@ function buildGoogleCalendarLink(evenement: Evenement): string {
   const end = evenement.dateFin
     ? format(new Date(evenement.dateFin), "yyyyMMdd'T'HHmmss")
     : format(new Date(new Date(evenement.dateDebut).getTime() + 3600000), "yyyyMMdd'T'HHmmss")
-  const params = new URLSearchParams({
+  const urlParams = new URLSearchParams({
     action: 'TEMPLATE',
     text: evenement.titre,
     dates: `${start}/${end}`,
     details: evenement.lieu ?? '',
     location: evenement.lieu ?? '',
   })
-  return `https://calendar.google.com/calendar/render?${params.toString()}`
+  return `https://calendar.google.com/calendar/render?${urlParams.toString()}`
 }
 
 function buildIcsContent(evenement: Evenement): string {
@@ -154,6 +165,19 @@ export default async function EvenementDetailPage({ params }: Props) {
   const canonicalUrl = `${APP_URL}/communaute/calendrier/${slug}`
 
   const firstParoisse = paroisses[0]
+  // slug is non-nullable on Paroisse
+  const paroisseColor = firstParoisse ? getParoisseColor(firstParoisse.slug) : 'var(--c-secondary)'
+
+  const imageUrl =
+    evenement.image && typeof evenement.image === 'object' && 'url' in evenement.image
+      ? evenement.image.url
+      : null
+
+  const imageAlt =
+    evenement.image && typeof evenement.image === 'object' && 'alt' in evenement.image
+      ? ((evenement.image.alt as string | null | undefined) ?? evenement.titre)
+      : evenement.titre
+
   const eventLd = buildEvent({
     name: evenement.titre,
     startDate: evenement.dateDebut,
@@ -166,10 +190,7 @@ export default async function EvenementDetailPage({ params }: Props) {
             : null,
         }
       : null,
-    image:
-      evenement.image && typeof evenement.image === 'object' && 'url' in evenement.image
-        ? evenement.image.url
-        : null,
+    image: imageUrl ?? null,
     description: evenement.lieu ?? null,
     organizer: firstParoisse
       ? { name: firstParoisse.nom, url: `${APP_URL}/paroisses/${firstParoisse.slug}` }
@@ -190,112 +211,264 @@ export default async function EvenementDetailPage({ params }: Props) {
     <>
       <JsonLd data={eventLd} />
       <JsonLd data={breadcrumbLd} />
-      <div className="container mx-auto max-w-3xl px-4 py-8">
+
+      {/* AppBar avec back + share */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          padding: '12px 12px 8px',
+          minHeight: 52,
+        }}
+      >
         <Link
           href="/communaute/calendrier"
-          className="text-muted-foreground hover:text-primary mb-6 inline-flex items-center text-sm"
+          aria-label="Retour au calendrier"
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: 18,
+            border: 'none',
+            background: 'transparent',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'var(--c-text)',
+            textDecoration: 'none',
+            flexShrink: 0,
+          }}
         >
-          <ChevronLeftIcon className="mr-1 h-4 w-4" /> Retour au calendrier
+          <svg
+            width={22}
+            height={22}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="m15 6-6 6 6 6" />
+          </svg>
         </Link>
+        <div style={{ flex: 1 }} />
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              aria-label="Partager"
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 18,
+                border: 'none',
+                background: 'transparent',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                color: 'var(--c-text)',
+              }}
+            >
+              <svg
+                width={20}
+                height={20}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.6}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="6" r="3" />
+                <circle cx="18" cy="18" r="3" />
+                <path d="m9 11 6-3.5M9 13l6 3.5" />
+              </svg>
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <CopyLinkItem url={canonicalUrl} />
+            <DropdownMenuItem asChild>
+              <a
+                href={buildGoogleCalendarLink(evenement)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="cursor-pointer"
+              >
+                Ajouter à Google Calendar
+              </a>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <a
+                href={`data:text/calendar;charset=utf8,${encodeURIComponent(buildIcsContent(evenement))}`}
+                download={`${String(evenement.slug)}.ics`}
+                className="cursor-pointer"
+              >
+                Télécharger .ics
+              </a>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
 
-        <div className="space-y-6">
-          <div>
-            <div className="mb-3 flex flex-wrap gap-2">
-              <Badge variant="secondary" className="capitalize">
+      <div style={{ paddingBottom: 90 }}>
+        {/* Image hero */}
+        <div style={{ padding: '0 16px' }}>
+          {imageUrl ? (
+            <div
+              style={{
+                height: 160,
+                borderRadius: 'var(--r-4)',
+                overflow: 'hidden',
+                position: 'relative',
+              }}
+            >
+              <Image
+                src={imageUrl}
+                alt={imageAlt}
+                fill
+                style={{ objectFit: 'cover' }}
+                sizes="(max-width: 768px) calc(100vw - 32px), 700px"
+                priority
+              />
+            </div>
+          ) : (
+            <div
+              style={{
+                height: 160,
+                borderRadius: 'var(--r-4)',
+                background: `repeating-linear-gradient(135deg, var(--c-neutral-100), var(--c-neutral-100) 8px, transparent 8px, transparent 16px), var(--c-neutral-100)`,
+                border: '1px solid var(--c-border)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <span
+                style={{
+                  fontFamily: 'var(--ff-mono)',
+                  fontSize: 10.5,
+                  color: 'var(--c-text-muted)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.08em',
+                  background: 'rgba(255,255,255,0.85)',
+                  padding: '3px 8px',
+                  borderRadius: 4,
+                }}
+              >
                 {evenement.categorie}
-              </Badge>
-              {evenement.categorieSpeciale ? (
-                <Badge variant="outline" className="border-primary/50 text-primary">
-                  {evenement.categorieSpeciale}
-                </Badge>
-              ) : null}
-              {paroisses.map((p) => (
-                <Badge key={p.id} variant="outline">
-                  {p.nom}
-                </Badge>
-              ))}
-              {isAnnule ? <Badge variant="destructive">Annulé</Badge> : null}
-              {isPast && !isAnnule ? <Badge variant="secondary">Passé</Badge> : null}
+              </span>
             </div>
+          )}
+        </div>
 
-            <h1 className="font-display mb-4 text-3xl font-semibold sm:text-4xl">
-              {evenement.titre}
-            </h1>
+        {/* Titre + métadonnées */}
+        <div style={{ padding: '14px 20px 0' }}>
+          <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
+            <span
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: '50%',
+                background: paroisseColor,
+                flexShrink: 0,
+              }}
+            />
+            <span
+              style={{
+                fontSize: 11.5,
+                color: 'var(--c-text-muted)',
+                textTransform: 'uppercase',
+                letterSpacing: '0.08em',
+                fontWeight: 600,
+              }}
+            >
+              {paroisses.map((p) => p.nom).join(', ')}
+              {` · ${evenement.categorie}`}
+            </span>
+          </div>
 
-            <div className="text-muted-foreground flex flex-col gap-2">
-              <div className="flex items-center gap-2">
-                <CalendarIcon className="text-primary/70 h-5 w-5" />
-                <span>
-                  {format(new Date(evenement.dateDebut), "EEEE d MMMM yyyy 'à' HH'h'mm", {
-                    locale: fr,
-                  })}
-                  {evenement.dateFin
-                    ? ` - ${format(new Date(evenement.dateFin), "HH'h'mm")}`
-                    : null}
-                </span>
+          <h1
+            style={{
+              fontFamily: 'var(--ff-display)',
+              fontSize: 26,
+              fontWeight: 600,
+              lineHeight: 1.1,
+              letterSpacing: '-0.02em',
+              color: 'var(--c-text)',
+              margin: '6px 0 0',
+            }}
+          >
+            {evenement.titre}
+          </h1>
+
+          {isAnnule ? (
+            <div style={{ marginTop: 8 }}>
+              <span
+                style={{
+                  fontSize: 11,
+                  fontWeight: 500,
+                  padding: '2px 8px',
+                  borderRadius: 'var(--r-pill)',
+                  background: 'var(--c-rouge-soft)',
+                  color: 'var(--c-rouge)',
+                }}
+              >
+                Annulé
+              </span>
+            </div>
+          ) : null}
+
+          {/* Quand / Où */}
+          <div style={{ display: 'flex', gap: 16, marginTop: 14, flexWrap: 'wrap' }}>
+            <div>
+              <div
+                style={{
+                  fontSize: 10,
+                  fontWeight: 600,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.08em',
+                  color: 'var(--c-text-muted)',
+                }}
+              >
+                Quand
               </div>
-
-              {evenement.lieu ? (
-                <div className="flex items-center gap-2">
-                  <MapPinIcon className="text-primary/70 h-5 w-5" />
-                  {evenement.lieuGps?.lat ? (
-                    <a
-                      href={`https://maps.google.com/?q=${String(evenement.lieuGps.lat)},${String(evenement.lieuGps.lng)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:text-primary hover:underline"
-                    >
-                      {evenement.lieu}
-                    </a>
-                  ) : (
-                    <span>{evenement.lieu}</span>
-                  )}
-                </div>
-              ) : null}
+              <div style={{ fontSize: 14, fontWeight: 500, marginTop: 2, color: 'var(--c-text)' }}>
+                {format(new Date(evenement.dateDebut), "EEE. d MMM · HH'h'mm", { locale: fr })}
+                {evenement.dateFin ? `–${format(new Date(evenement.dateFin), "HH'h'mm")}` : null}
+              </div>
             </div>
+            {evenement.lieu ? (
+              <div>
+                <div
+                  style={{
+                    fontSize: 10,
+                    fontWeight: 600,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.08em',
+                    color: 'var(--c-text-muted)',
+                  }}
+                >
+                  Où
+                </div>
+                <div
+                  style={{ fontSize: 14, fontWeight: 500, marginTop: 2, color: 'var(--c-text)' }}
+                >
+                  {evenement.lieu}
+                </div>
+              </div>
+            ) : null}
           </div>
 
-          <div className="flex flex-wrap gap-3 pt-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline">
-                  <CalendarPlusIcon className="mr-2 h-4 w-4" />
-                  Ajouter au calendrier
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
-                <DropdownMenuItem asChild>
-                  <a
-                    href={buildGoogleCalendarLink(evenement)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="cursor-pointer"
-                  >
-                    Google Calendar
-                  </a>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <a
-                    href={`data:text/calendar;charset=utf8,${encodeURIComponent(buildIcsContent(evenement))}`}
-                    download={`${String(evenement.slug)}.ics`}
-                    className="cursor-pointer"
-                  >
-                    Apple / Outlook (.ics)
-                  </a>
-                </DropdownMenuItem>
-                <CopyLinkItem
-                  url={`${getEnv().NEXT_PUBLIC_SITE_URL}/communaute/calendrier/${String(evenement.slug)}`}
-                />
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-
+          {/* Description */}
           {evenement.description ? (
-            <div className="prose dark:prose-invert max-w-none border-t pt-4">
+            <div style={{ marginTop: 16 }}>
               <LexicalContent data={evenement.description} />
             </div>
           ) : null}
 
+          {/* Card inscription */}
           {canRegister ? (
             <EventInscriptionPanel
               evenementId={evenement.id}
@@ -314,6 +487,177 @@ export default async function EvenementDetailPage({ params }: Props) {
               isAuthenticated={isAuthenticated}
               isVerified={isVerified}
             />
+          ) : null}
+
+          {/* Bouton Ajouter à mon calendrier */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 8,
+                  width: '100%',
+                  marginTop: 10,
+                  padding: '12px 16px',
+                  borderRadius: 'var(--r-3)',
+                  border: '1px solid var(--c-border)',
+                  background: 'var(--c-surface)',
+                  color: 'var(--c-text)',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                }}
+              >
+                <svg
+                  width={16}
+                  height={16}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.6}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <rect x="3" y="5" width="18" height="16" rx="2" />
+                  <path d="M3 9h18M8 3v4M16 3v4" />
+                </svg>
+                Ajouter à mon calendrier
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="center">
+              <DropdownMenuItem asChild>
+                <a
+                  href={buildGoogleCalendarLink(evenement)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cursor-pointer"
+                >
+                  Google Calendar
+                </a>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <a
+                  href={`data:text/calendar;charset=utf8,${encodeURIComponent(buildIcsContent(evenement))}`}
+                  download={`${String(evenement.slug)}.ics`}
+                  className="cursor-pointer"
+                >
+                  Apple / Outlook (.ics)
+                </a>
+              </DropdownMenuItem>
+              <CopyLinkItem url={canonicalUrl} />
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Card map */}
+          {evenement.lieu ? (
+            <div
+              style={{
+                marginTop: 18,
+                borderRadius: 'var(--r-3)',
+                border: '1px solid var(--c-border)',
+                background: 'var(--c-surface)',
+                overflow: 'hidden',
+              }}
+            >
+              {evenement.lieuGps?.lat ? (
+                <a
+                  href={`https://maps.google.com/?q=${String(evenement.lieuGps.lat)},${String(evenement.lieuGps.lng)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Ouvrir ${evenement.lieu} dans Google Maps`}
+                  style={{ display: 'block' }}
+                >
+                  <div
+                    style={{
+                      height: 120,
+                      background: 'var(--c-bleu-soft)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <svg
+                      width={32}
+                      height={32}
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="var(--c-bleu)"
+                      strokeWidth={1.4}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M12 21s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z" />
+                      <circle cx="12" cy="9" r="2.5" />
+                    </svg>
+                  </div>
+                </a>
+              ) : (
+                <div
+                  style={{
+                    height: 120,
+                    background: 'var(--c-neutral-100)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <svg
+                    width={32}
+                    height={32}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="var(--c-text-faint)"
+                    strokeWidth={1.4}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M12 21s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z" />
+                    <circle cx="12" cy="9" r="2.5" />
+                  </svg>
+                </div>
+              )}
+              <div style={{ padding: 12 }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    fontSize: 12.5,
+                    fontWeight: 600,
+                    color: 'var(--c-text)',
+                  }}
+                >
+                  <svg
+                    width={14}
+                    height={14}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1.6}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M12 21s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z" />
+                    <circle cx="12" cy="9" r="2.5" />
+                  </svg>
+                  {evenement.lieu}
+                </div>
+                {evenement.lieuGps?.lat ? (
+                  <div
+                    style={{
+                      color: 'var(--c-text-muted)',
+                      marginTop: 2,
+                      marginLeft: 20,
+                      fontSize: 12.5,
+                    }}
+                  >
+                    {String(evenement.lieuGps.lat)}, {String(evenement.lieuGps.lng)}
+                  </div>
+                ) : null}
+              </div>
+            </div>
           ) : null}
         </div>
       </div>
