@@ -13,6 +13,8 @@ import { getNomAffiche } from '../../../lib/vie-paroisse/nom-affiche'
 import { buildPageMetadata } from '../../../lib/seo/build-page-metadata'
 import { JsonLd } from '../../../components/seo/json-ld'
 
+// ─── validation ───────────────────────────────────────────────────────────────
+
 const typeSchema = z.enum(['deces', 'mariage', 'bapteme']).optional()
 const paroisseSchema = z
   .enum(['bethleem', 'notre-dame-des-enfants', 'caissargues', 'saint-pierre', 'saint-cesaire'])
@@ -21,6 +23,8 @@ const paroisseSchema = z
 interface PageProps {
   searchParams: Promise<{ type?: string; paroisse?: string; cursor?: string }>
 }
+
+// ─── metadata ────────────────────────────────────────────────────────────────
 
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const params = await searchParams
@@ -37,6 +41,184 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
     robots: hasFilter ? 'noindex, follow' : 'index, follow',
   }
 }
+
+// ─── helpers ──────────────────────────────────────────────────────────────────
+
+function startOfWeek(date: Date): Date {
+  const d = new Date(date)
+  const day = d.getDay() // 0=dim
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1) // lundi
+  d.setDate(diff)
+  d.setHours(0, 0, 0, 0)
+  return d
+}
+
+function endOfWeek(date: Date): Date {
+  const start = startOfWeek(date)
+  const end = new Date(start)
+  end.setDate(start.getDate() + 6)
+  end.setHours(23, 59, 59, 999)
+  return end
+}
+
+function groupByWeekAndMonth(
+  docs: VieParoisseItem[],
+  now: Date,
+): { thisWeek: VieParoisseItem[]; rest: VieParoisseItem[] } {
+  const weekStart = startOfWeek(now)
+  const weekEnd = endOfWeek(now)
+  const thisWeek: VieParoisseItem[] = []
+  const rest: VieParoisseItem[] = []
+  for (const doc of docs) {
+    const d = new Date(doc.dateEvenement)
+    if (d >= weekStart && d <= weekEnd) {
+      thisWeek.push(doc)
+    } else {
+      rest.push(doc)
+    }
+  }
+  return { thisWeek, rest }
+}
+
+function formatMonthLabel(now: Date): string {
+  return now.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+}
+
+/** Compute display name for a VieParoisseItem, applying RGPD anonymisation. */
+function computeDisplayName(item: VieParoisseItem): string {
+  const consenti = item.consentementPublication ?? false
+  const nom = getNomAffiche(item.nomPrincipal, consenti)
+  if (item.type === 'mariage') {
+    const nom2 = item.nomSecondaire ? getNomAffiche(item.nomSecondaire, consenti) : null
+    return nom2 ? `${nom} & ${nom2}` : nom
+  }
+  return nom
+}
+
+// ─── AppBar — server component (no back button in Next.js header, uses link) ──
+
+function VieParoisseAppBar() {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
+        padding: '8px 12px 12px',
+        minHeight: 52,
+      }}
+      role="banner"
+    >
+      {/* Back button */}
+      <Link
+        href="/"
+        aria-label="Retour à l'accueil"
+        style={{
+          width: 36,
+          height: 36,
+          borderRadius: 18,
+          border: 'none',
+          background: 'transparent',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: 'var(--c-text)',
+          textDecoration: 'none',
+          flexShrink: 0,
+        }}
+      >
+        <svg
+          width={22}
+          height={22}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.6}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m15 6-6 6 6 6" />
+        </svg>
+      </Link>
+
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <h1
+          style={{
+            fontFamily: 'var(--ff-display)',
+            fontSize: 18,
+            fontWeight: 600,
+            lineHeight: 1.2,
+            color: 'var(--c-text)',
+            margin: 0,
+          }}
+        >
+          Vie de la paroisse
+        </h1>
+      </div>
+    </div>
+  )
+}
+
+// ─── SectionHead ──────────────────────────────────────────────────────────────
+
+function SectionHead({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      style={{
+        padding: '20px 16px 8px',
+      }}
+    >
+      <div
+        style={{
+          fontSize: 10,
+          fontWeight: 600,
+          letterSpacing: '0.1em',
+          textTransform: 'uppercase',
+          color: 'var(--c-text-muted)',
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  )
+}
+
+// ─── card list ────────────────────────────────────────────────────────────────
+
+function CardList({ items, showParoisse }: { items: VieParoisseItem[]; showParoisse: boolean }) {
+  return (
+    <div style={{ padding: '0 16px' }}>
+      {items.map((item) => (
+        <VieParoisseCard
+          key={item.id}
+          item={item}
+          displayName={computeDisplayName(item)}
+          showParoisse={showParoisse}
+        />
+      ))}
+    </div>
+  )
+}
+
+// ─── empty state ─────────────────────────────────────────────────────────────
+
+function EmptyState() {
+  return (
+    <div
+      style={{
+        padding: '32px 16px',
+        textAlign: 'center',
+        color: 'var(--c-text-muted)',
+        fontSize: 14,
+      }}
+    >
+      Aucun événement pour ces critères.
+    </div>
+  )
+}
+
+// ─── page ────────────────────────────────────────────────────────────────────
 
 export default async function VieParoissePage({ searchParams }: PageProps) {
   const params = await searchParams
@@ -59,57 +241,105 @@ export default async function VieParoissePage({ searchParams }: PageProps) {
   if (paroisse) nextParams.set('paroisse', paroisse)
   if (nextCursor) nextParams.set('cursor', nextCursor)
 
+  const now = new Date()
+  const { thisWeek, rest } = groupByWeekAndMonth(docs, now)
+  const monthLabel = formatMonthLabel(now)
+  const showParoisse = !paroisse
+
   return (
     <>
       <JsonLd data={jsonLd} />
 
-      <section className="mx-auto max-w-3xl px-4 py-8">
-        <h1 className="font-display mb-6 text-2xl font-semibold text-[var(--color-text-primary)]">
-          <span aria-hidden="true">✝️</span> Vie de la Paroisse
-        </h1>
+      <div style={{ paddingBottom: 90 }}>
+        {/* AppBar */}
+        <VieParoisseAppBar />
 
-        <div className="mb-6">
-          <Suspense>
-            <VieParoisseTypeFilters currentType={type ?? null} />
-          </Suspense>
-        </div>
+        {/* Type filter chips */}
+        <Suspense fallback={<div style={{ height: 56 }} />}>
+          <VieParoisseTypeFilters currentType={type ?? null} />
+        </Suspense>
 
         {docs.length === 0 ? (
-          <p className="text-sm text-[var(--color-text-primary)]/60">
-            Aucun événement pour ces critères.
-          </p>
+          <EmptyState />
         ) : (
-          <ul className="divide-y divide-[var(--color-border)] rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4">
-            {docs.map((item) => (
-              <VieParoisseCard key={item.id} item={item} showParoisse={!paroisse} />
-            ))}
-          </ul>
+          <>
+            {/* Cette semaine */}
+            {thisWeek.length > 0 ? (
+              <>
+                <SectionHead>Cette semaine</SectionHead>
+                <CardList items={thisWeek} showParoisse={showParoisse} />
+              </>
+            ) : null}
+
+            {/* Current month (rest of items) */}
+            {rest.length > 0 ? (
+              <>
+                <SectionHead>
+                  {monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1)}
+                </SectionHead>
+                <CardList items={rest} showParoisse={showParoisse} />
+              </>
+            ) : null}
+
+            {/* If no week items and no rest but has docs (edge case) */}
+            {thisWeek.length === 0 && rest.length === 0 && docs.length > 0 ? (
+              <>
+                <SectionHead>
+                  {monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1)}
+                </SectionHead>
+                <CardList items={docs} showParoisse={showParoisse} />
+              </>
+            ) : null}
+          </>
         )}
 
+        {/* Pagination */}
         {hasMore && nextCursor ? (
-          <div className="mt-6 flex justify-center">
+          <div style={{ padding: '16px 16px 0', display: 'flex', justifyContent: 'center' }}>
             <Link
               href={`/vie-paroisse?${nextParams.toString()}`}
-              className="min-h-[44px] rounded-lg border border-[var(--color-border)] px-6 py-2 text-sm font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-surface-secondary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                minHeight: 44,
+                padding: '10px 24px',
+                borderRadius: 'var(--r-pill)',
+                border: '1px solid var(--c-border)',
+                background: 'var(--c-surface)',
+                color: 'var(--c-text-secondary)',
+                fontSize: 14,
+                fontWeight: 500,
+                textDecoration: 'none',
+              }}
             >
               Charger plus
             </Link>
           </div>
         ) : null}
 
-        <p className="mt-6 text-xs text-[var(--color-text-primary)]/40">
+        {/* Privacy notice */}
+        <p
+          style={{
+            margin: '24px 16px 0',
+            fontSize: 11,
+            color: 'var(--c-text-faint)',
+            lineHeight: 1.5,
+          }}
+        >
           Ces informations sont publiées avec le consentement des familles.{' '}
           <Link
             href="/politique-de-confidentialite"
-            className="underline underline-offset-2 hover:text-[var(--color-text-primary)]/60"
+            style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: 2 }}
           >
             Politique de confidentialité
           </Link>
         </p>
-      </section>
+      </div>
     </>
   )
 }
+
+// ─── JSON-LD ──────────────────────────────────────────────────────────────────
 
 function buildJsonLd(docs: VieParoisseItem[]) {
   const consenti = (item: VieParoisseItem) => item.consentementPublication ?? false

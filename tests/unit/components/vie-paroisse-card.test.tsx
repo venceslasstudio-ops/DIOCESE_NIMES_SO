@@ -45,191 +45,123 @@ const makeItem = (overrides: Partial<VieParoisseItem> = {}): VieParoisseItem =>
   }) as unknown as VieParoisseItem
 
 describe('VieParoisseCard', () => {
-  describe('titres formatés par type', () => {
-    it('décès : "Nous prions pour Marie Dupont"', () => {
+  describe('affichage du type', () => {
+    it('décès : affiche le micro-tag "Décès"', () => {
       render(
-        <ul>
-          <VieParoisseCard item={makeItem({ type: 'deces' })} />
-        </ul>,
+        <div>
+          <VieParoisseCard item={makeItem({ type: 'deces' })} displayName="Marie Dupont" />
+        </div>,
       )
-      expect(screen.getByText(/Nous prions pour Marie Dupont/)).toBeDefined()
+      // Le label apparaît deux fois : micro-tag (aria-hidden) + sr-only — on prend tous
+      expect(screen.getAllByText(/Décès/i).length).toBeGreaterThan(0)
     })
 
-    it('mariage : "Félicitations à..."', () => {
+    it('mariage : affiche le micro-tag "Mariage"', () => {
       render(
-        <ul>
+        <div>
           <VieParoisseCard
             item={makeItem({
               type: 'mariage',
               nomPrincipal: 'Paul Martin',
               nomSecondaire: 'Sophie Leblanc',
             })}
+            displayName="Paul Martin & Sophie Leblanc"
           />
-        </ul>,
+        </div>,
       )
-      expect(screen.getByText(/Félicitations à Paul Martin et Sophie Leblanc/)).toBeDefined()
+      expect(screen.getAllByText(/Mariage/i).length).toBeGreaterThan(0)
     })
 
-    it('baptême : "Bienvenue à Lucas Girard"', () => {
+    it('baptême : affiche le micro-tag "Baptême"', () => {
       render(
-        <ul>
-          <VieParoisseCard item={makeItem({ type: 'bapteme', nomPrincipal: 'Lucas Girard' })} />
-        </ul>,
+        <div>
+          <VieParoisseCard
+            item={makeItem({ type: 'bapteme', nomPrincipal: 'Lucas Girard' })}
+            displayName="Lucas Girard"
+          />
+        </div>,
       )
-      expect(screen.getByText(/Bienvenue à Lucas Girard/)).toBeDefined()
+      expect(screen.getAllByText(/Baptême/i).length).toBeGreaterThan(0)
     })
   })
 
-  describe('masquage photo RGPD', () => {
-    const photoObj = {
-      id: 2,
-      url: 'https://example.com/photo.jpg',
-      alt: 'Portrait',
-      width: 100,
-      height: 100,
-    }
-
-    it("n'affiche PAS l'image si consentementPhoto === false", () => {
+  describe('displayName', () => {
+    it('affiche le displayName passé en prop', () => {
       render(
-        <ul>
-          <VieParoisseCard
-            item={makeItem({
-              consentementPhoto: false,
-              photo: photoObj as unknown as VieParoisseItem['photo'],
-            })}
-          />
-        </ul>,
+        <div>
+          <VieParoisseCard item={makeItem({ type: 'deces' })} displayName="Marie Dupont" />
+        </div>,
       )
-      expect(screen.queryByTestId('next-image')).toBeNull()
+      expect(screen.getByText(/Marie Dupont/)).toBeDefined()
     })
 
-    it("n'affiche PAS l'image si photo est null (même consentement true)", () => {
+    it('affiche le nom anonymisé si passé depuis le parent', () => {
       render(
-        <ul>
-          <VieParoisseCard item={makeItem({ consentementPhoto: true, photo: null })} />
-        </ul>,
+        <div>
+          <VieParoisseCard item={makeItem({ type: 'deces' })} displayName="Marie D." />
+        </div>,
       )
-      expect(screen.queryByTestId('next-image')).toBeNull()
-    })
-
-    it("affiche l'image si consentementPhoto === true et photo présente", () => {
-      render(
-        <ul>
-          <VieParoisseCard
-            item={makeItem({
-              consentementPhoto: true,
-              photo: photoObj as unknown as VieParoisseItem['photo'],
-            })}
-          />
-        </ul>,
-      )
-      expect(screen.getByTestId('next-image')).toBeDefined()
-    })
-
-    it("n'expose JAMAIS l'URL photo dans le DOM si consentementPhoto === false", () => {
-      const { container } = render(
-        <ul>
-          <VieParoisseCard
-            item={makeItem({
-              consentementPhoto: false,
-              photo: photoObj as unknown as VieParoisseItem['photo'],
-            })}
-          />
-        </ul>,
-      )
-      expect(container.innerHTML).not.toContain('example.com/photo.jpg')
-    })
-  })
-
-  describe('nomAffiche — consentementPublication', () => {
-    it('masque le nom si consentementPublication === false', () => {
-      render(
-        <ul>
-          <VieParoisseCard
-            item={makeItem({ consentementPublication: false, nomPrincipal: 'Marie Dupont' })}
-          />
-        </ul>,
-      )
-      expect(screen.getByText(/Nous prions pour Marie D\./)).toBeDefined()
+      expect(screen.getByText(/Marie D\./)).toBeDefined()
       expect(screen.queryByText(/Marie Dupont/)).toBeNull()
+    })
+
+    it('affiche un tiret si displayName est vide', () => {
+      render(
+        <div>
+          <VieParoisseCard item={makeItem({ type: 'deces' })} displayName="" />
+        </div>,
+      )
+      // aria-label="Nom confidentiel" quand displayName est vide
+      expect(screen.getByLabelText('Nom confidentiel')).toBeDefined()
     })
   })
 
   describe('pastille paroisse', () => {
-    it('affiche la pastille paroisse si showParoisse === true', () => {
+    it('affiche le nom de la paroisse si showParoisse === true', () => {
       render(
-        <ul>
-          <VieParoisseCard item={makeItem()} showParoisse />
-        </ul>,
+        <div>
+          <VieParoisseCard item={makeItem()} displayName="Marie Dupont" showParoisse />
+        </div>,
       )
-      expect(screen.getByText('Bethléem')).toBeDefined()
+      expect(screen.getByText(/Bethléem/)).toBeDefined()
     })
 
-    it('ne pas afficher la pastille paroisse si showParoisse === false', () => {
+    it('ne pas afficher la paroisse si showParoisse === false', () => {
       render(
-        <ul>
-          <VieParoisseCard item={makeItem()} showParoisse={false} />
-        </ul>,
+        <div>
+          <VieParoisseCard item={makeItem()} displayName="Marie Dupont" showParoisse={false} />
+        </div>,
       )
-      expect(screen.queryByText('Bethléem')).toBeNull()
+      expect(screen.queryByText(/Bethléem/)).toBeNull()
     })
   })
 
-  describe('sanitisation couleur (CSS injection)', () => {
-    it('refuse une couleur non-hex et naffiche pas de style inline dangereux', () => {
-      const { container } = render(
-        <ul>
+  describe('mariage avec deux noms', () => {
+    it('affiche les deux noms séparés par &', () => {
+      render(
+        <div>
           <VieParoisseCard
             item={makeItem({
-              paroisse: { id: 1, nom: 'Bethléem', slug: 'bethleem', couleur: 'red; color:pink' },
+              type: 'mariage',
+              nomPrincipal: 'Paul Martin',
+              nomSecondaire: 'Sophie Leblanc',
             })}
-            showParoisse
+            displayName="Paul Martin & Sophie Leblanc"
           />
-        </ul>,
+        </div>,
       )
-      expect(container.innerHTML).not.toContain('red; color:pink')
-    })
-
-    it('accepte une couleur hex valide et applique un style inline', () => {
-      const { container } = render(
-        <ul>
-          <VieParoisseCard
-            item={makeItem({
-              paroisse: { id: 1, nom: 'Bethléem', slug: 'bethleem', couleur: '#4A90D9' },
-            })}
-            showParoisse
-          />
-        </ul>,
-      )
-      // jsdom convertit #hex en rgb() — on vérifie juste qu'un style background-color est appliqué
-      const badge = container.querySelector('span[style]')
-      expect(badge).not.toBeNull()
-      expect(badge?.getAttribute('style')).toMatch(/background-color/)
+      expect(screen.getByText(/Paul Martin & Sophie Leblanc/)).toBeDefined()
     })
   })
 
-  describe('alt photo fallback', () => {
-    it('utilise le label du type comme alt si photo.alt est vide', () => {
-      const photoObj = {
-        id: 2,
-        url: 'https://example.com/photo.jpg',
-        alt: '',
-        width: 100,
-        height: 100,
-      }
-      render(
-        <ul>
-          <VieParoisseCard
-            item={makeItem({
-              consentementPhoto: true,
-              photo: photoObj as unknown as VieParoisseItem['photo'],
-            })}
-          />
-        </ul>,
+  describe('icône de type', () => {
+    it('rend un SVG pour chaque type', () => {
+      const { container } = render(
+        <div>
+          <VieParoisseCard item={makeItem({ type: 'mariage' })} displayName="Léa & Thomas" />
+        </div>,
       )
-      const img = screen.getByTestId('next-image')
-      expect(img.getAttribute('alt')).toBeTruthy()
-      expect(img.getAttribute('alt')).not.toBe('')
+      expect(container.querySelector('svg')).not.toBeNull()
     })
   })
 })

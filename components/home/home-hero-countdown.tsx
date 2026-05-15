@@ -1,0 +1,151 @@
+'use client'
+
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { NextMassInfo } from '../../lib/horaires/types'
+
+interface HomeHeroCountdownProps {
+  initial: NextMassInfo | null
+  isIOS?: boolean
+}
+
+const MASSE_DUREE_MS = 75 * 60_000
+
+function parseTarget(iso: string): number {
+  const plain = iso.replace(/([+-]\d{2}):(\d{2})$/, '$1$2')
+  return new Date(plain).getTime()
+}
+
+function formatCountdownText(diffMs: number): string {
+  if (diffMs <= 0) return 'Messe en cours'
+
+  const totalSeconds = Math.floor(diffMs / 1000)
+  const days = Math.floor(totalSeconds / 86_400)
+  const hours = Math.floor((totalSeconds % 86_400) / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+
+  if (days > 0) {
+    const h = hours > 0 ? ` ${String(hours)} h` : ''
+    return `dans ${String(days)} j${h}`
+  }
+  if (hours > 0) {
+    const m = minutes > 0 ? ` ${String(minutes)} min` : ''
+    return `dans ${String(hours)} h${m}`
+  }
+  const seconds = totalSeconds % 60
+  if (minutes > 0) {
+    const s = seconds > 0 ? ` ${String(seconds)} s` : ''
+    return `dans ${String(minutes)} min${s}`
+  }
+  return `dans ${String(seconds)} s`
+}
+
+function getItineraryUrl(
+  lat: number | null | undefined,
+  lng: number | null | undefined,
+  address?: string | null,
+  isIOS = false,
+): string {
+  const dest = lat != null && lng != null ? `${String(lat)},${String(lng)}` : address
+  if (!dest) return '#'
+  const encoded = encodeURIComponent(dest)
+  if (isIOS) return `maps://?daddr=${encoded}`
+  return `https://www.google.com/maps/dir/?api=1&destination=${encoded}`
+}
+
+export function HomeHeroCountdown({ initial, isIOS = false }: HomeHeroCountdownProps) {
+  const [massInfo, setMassInfo] = useState<NextMassInfo | null>(initial)
+  const [remainingMs, setRemainingMs] = useState<number>(() => {
+    if (!initial) return 0
+    return Math.max(0, parseTarget(initial.dateTime) - Date.now())
+  })
+  const refreshTriggeredRef = useRef(false)
+
+  const target = massInfo ? parseTarget(massInfo.dateTime) : 0
+  const countdownText = useMemo(() => formatCountdownText(remainingMs), [remainingMs])
+  const imminent = remainingMs > 0 && remainingMs <= 90 * 60_000
+
+  useEffect(() => {
+    if (!massInfo || target === 0) return
+
+    let timeoutId: ReturnType<typeof setTimeout>
+
+    const tick = () => {
+      const diff = target - Date.now()
+
+      if (diff <= -MASSE_DUREE_MS) {
+        if (!refreshTriggeredRef.current) {
+          refreshTriggeredRef.current = true
+          const slug = massInfo.paroisseSlug
+          fetch(`/api/horaires/next-mass?paroisse=${encodeURIComponent(slug)}`)
+            .then((r): Promise<NextMassInfo | null> => r.json())
+            .then((data) => {
+              if (data) {
+                setMassInfo(data)
+                setRemainingMs(Math.max(0, parseTarget(data.dateTime) - Date.now()))
+                refreshTriggeredRef.current = false
+              }
+            })
+            .catch(() => undefined)
+        }
+        return
+      }
+
+      setRemainingMs(Math.max(0, diff))
+      const nextDelay = diff <= 5 * 60_000 ? 1000 : diff <= 60 * 60_000 ? 5000 : 60_000
+      timeoutId = setTimeout(tick, nextDelay)
+    }
+
+    tick()
+    return () => {
+      clearTimeout(timeoutId)
+    }
+  }, [massInfo, target])
+
+  if (!massInfo) {
+    return (
+      <span
+        style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--c-text-secondary)' }}
+        aria-live="polite"
+      >
+        Horaires indisponibles
+      </span>
+    )
+  }
+
+  const fete = massInfo.fete ?? null
+
+  return (
+    <>
+      <span
+        style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--c-secondary)' }}
+        aria-live="polite"
+        data-testid="hero-countdown-text"
+      >
+        {countdownText}
+      </span>
+      <span style={{ fontSize: 11.5, color: 'var(--c-text-muted)' }}>{fete ?? ' '}</span>
+      {imminent ? (
+        <a
+          href={getItineraryUrl(
+            massInfo.paroisseLat,
+            massInfo.paroisseLng,
+            massInfo.paroisseAdresse,
+            isIOS,
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            fontSize: 11,
+            fontWeight: 600,
+            color: 'var(--c-secondary)',
+            textDecoration: 'underline',
+            textUnderlineOffset: 2,
+          }}
+          aria-label={`Itinéraire vers ${massInfo.paroisseNom}`}
+        >
+          Itinéraire
+        </a>
+      ) : null}
+    </>
+  )
+}

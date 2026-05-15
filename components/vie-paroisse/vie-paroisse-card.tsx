@@ -1,81 +1,170 @@
-import Image from 'next/image'
-
-import { formatDateRelative } from '../../lib/vie-paroisse/format-date'
-import { formatTitreVieParoisse } from '../../lib/vie-paroisse/format-titre'
 import type { VieParoisseItem } from '../../lib/vie-paroisse/get-vie-paroisse'
 
-const TYPE_ICONS: Record<VieParoisseItem['type'], { emoji: string; label: string }> = {
-  deces: { emoji: '🕊️', label: 'Décès' },
-  mariage: { emoji: '💍', label: 'Mariage' },
-  bapteme: { emoji: '🕯️', label: 'Baptême' },
+// ─── type config ────────────────────────────────────────────────────────────
+
+type TypeKey = VieParoisseItem['type']
+
+interface TypeConfig {
+  label: string
+  circleBg: string
+  circleColor: string
+  iconPath: React.ReactNode
 }
 
-const FALLBACK_ICON = { emoji: '✝️', label: 'Événement' }
-
-const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/
-
-function sanitizeCouleur(couleur: string | null | undefined): string | null {
-  if (!couleur || !HEX_COLOR_RE.test(couleur)) return null
-  return couleur
+const TYPE_CONFIG: Record<TypeKey, TypeConfig> = {
+  mariage: {
+    label: 'Mariage',
+    circleBg: 'var(--c-rose-soft)',
+    circleColor: 'var(--c-rouge)',
+    iconPath: <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" />,
+  },
+  bapteme: {
+    label: 'Baptême',
+    circleBg: 'var(--c-bleu-soft)',
+    circleColor: 'var(--c-bleu)',
+    iconPath: <path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z" />,
+  },
+  deces: {
+    label: 'Décès',
+    circleBg: 'var(--c-neutral-100)',
+    circleColor: 'var(--c-text-secondary)',
+    iconPath: <path d="M12 2v20M5 9h14" />,
+  },
 }
+
+const FALLBACK_CONFIG: TypeConfig = {
+  label: 'Événement',
+  circleBg: 'var(--c-neutral-100)',
+  circleColor: 'var(--c-text-secondary)',
+  iconPath: <path d="M12 2v20M5 9h14" />,
+}
+
+// ─── helpers ─────────────────────────────────────────────────────────────────
+
+function formatMetaDate(dateStr: string): string {
+  const d = new Date(dateStr)
+  if (isNaN(d.getTime())) return dateStr
+  return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+}
+
+function paroisseAbrev(nom: string): string {
+  const map: Record<string, string> = {
+    'Notre-Dame des Enfants': 'NDE',
+    Bethléem: 'Bethléem',
+    Caissargues: 'Caissargues',
+    'Saint-Pierre': 'St-Pierre',
+    'Saint-Césaire': 'St-Césaire',
+  }
+  return map[nom] ?? nom
+}
+
+// ─── icon svg ────────────────────────────────────────────────────────────────
+
+function TypeIcon({
+  paths,
+  color,
+  size = 20,
+}: {
+  paths: React.ReactNode
+  color: string
+  size?: number
+}) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {paths}
+    </svg>
+  )
+}
+
+// ─── component ───────────────────────────────────────────────────────────────
 
 interface VieParoisseCardProps {
   item: VieParoisseItem
+  /** Nom already computed (privacy applied) */
+  displayName: string
   showParoisse?: boolean
 }
 
-export function VieParoisseCard({ item, showParoisse = false }: VieParoisseCardProps) {
-  const icon = TYPE_ICONS[item.type] ?? FALLBACK_ICON // eslint-disable-line @typescript-eslint/no-unnecessary-condition
-  const titre = formatTitreVieParoisse(item)
-  const dateAffichee = formatDateRelative(item.dateEvenement)
+export function VieParoisseCard({ item, displayName, showParoisse = false }: VieParoisseCardProps) {
+  const cfg = TYPE_CONFIG[item.type] ?? FALLBACK_CONFIG // eslint-disable-line @typescript-eslint/no-unnecessary-condition
 
-  const photo = item.photo !== null && item.consentementPhoto === true ? item.photo : null
-
-  const paroisse = showParoisse ? item.paroisse : null
+  const metaDate = formatMetaDate(item.dateEvenement)
+  const paroisseSuffix =
+    showParoisse && item.paroisse.nom ? ` · ${paroisseAbrev(item.paroisse.nom)}` : ''
+  const meta = `${metaDate}${paroisseSuffix}`
 
   return (
-    <li className="flex items-start gap-3 py-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--color-primary)]">
-      {photo?.url ? (
-        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full">
-          <Image
-            src={photo.url}
-            alt={photo.alt || icon.label}
-            fill
-            sizes="48px"
-            className="object-cover"
-            loading="lazy"
-          />
-        </div>
-      ) : (
+    <div
+      className="card"
+      style={{
+        display: 'flex',
+        gap: 12,
+        padding: 14,
+        marginBottom: 8,
+        alignItems: 'center',
+      }}
+    >
+      {/* Circle icon */}
+      <div
+        style={{
+          width: 42,
+          height: 42,
+          borderRadius: '50%',
+          background: cfg.circleBg,
+          color: cfg.circleColor,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexShrink: 0,
+        }}
+        aria-hidden="true"
+      >
+        <TypeIcon paths={cfg.iconPath} color={cfg.circleColor} size={20} />
+      </div>
+
+      {/* Text */}
+      <div style={{ flex: 1, minWidth: 0 }}>
+        {/* Micro type tag */}
         <div
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--color-surface-secondary)] text-xl"
+          style={{
+            fontSize: 10,
+            fontWeight: 600,
+            letterSpacing: '0.06em',
+            textTransform: 'uppercase' as const,
+            color: cfg.circleColor,
+          }}
           aria-hidden="true"
         >
-          <span aria-hidden="true">{icon.emoji}</span>
+          {cfg.label}
         </div>
-      )}
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-[var(--color-text-primary)]">
-          <span aria-hidden="true">{icon.emoji}</span>
-          <span className="sr-only">{icon.label} —</span> {titre}
-        </p>
-        <p className="mt-0.5 text-xs text-[var(--color-text-primary)]/60">
-          {dateAffichee}
-          {paroisse
-            ? (() => {
-                const couleur = sanitizeCouleur(paroisse.couleur)
-                return (
-                  <span
-                    className="ml-2 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium"
-                    style={couleur ? { backgroundColor: `${couleur}22`, color: couleur } : {}}
-                  >
-                    {paroisse.nom}
-                  </span>
-                )
-              })()
-            : null}
-        </p>
+        {/* Name — Playfair */}
+        <div
+          style={{
+            fontFamily: 'var(--ff-display)',
+            fontSize: 16,
+            fontWeight: 500,
+            marginTop: 2,
+            lineHeight: 1.2,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap' as const,
+          }}
+        >
+          {displayName || <span aria-label="Nom confidentiel">—</span>}
+        </div>
+        {/* Meta */}
+        <div style={{ fontSize: 12, color: 'var(--c-text-muted)', marginTop: 1 }}>{meta}</div>
       </div>
-    </li>
+    </div>
   )
 }

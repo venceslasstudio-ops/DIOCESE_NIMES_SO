@@ -1,7 +1,19 @@
 import Link from 'next/link'
 
 import { getRecentVieParoisse } from '../../lib/vie-paroisse/get-vie-paroisse'
+import { getNomAffiche } from '../../lib/vie-paroisse/nom-affiche'
+import type { VieParoisseItem } from '../../lib/vie-paroisse/get-vie-paroisse'
 import { VieParoisseCard } from './vie-paroisse-card'
+
+function computeDisplayName(item: VieParoisseItem): string {
+  const consenti = item.consentementPublication ?? false
+  const nom = getNomAffiche(item.nomPrincipal, consenti)
+  if (item.type === 'mariage') {
+    const nom2 = item.nomSecondaire ? getNomAffiche(item.nomSecondaire, consenti) : null
+    return nom2 ? `${nom} & ${nom2}` : nom
+  }
+  return nom
+}
 
 interface VieParoisseSectionProps {
   paroisse?: string | null
@@ -33,11 +45,20 @@ export async function VieParoisseSection({ paroisse }: VieParoisseSectionProps) 
         </p>
       ) : (
         <>
-          <ul className="divide-y divide-[var(--color-border)] rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4">
+          <div
+            role="list"
+            aria-label="Événements récents de la paroisse"
+            style={{ padding: '0 16px' }}
+          >
             {items.map((item) => (
-              <VieParoisseCard key={item.id} item={item} showParoisse={!paroisse} />
+              <VieParoisseCard
+                key={item.id}
+                item={item}
+                displayName={computeDisplayName(item)}
+                showParoisse={!paroisse}
+              />
             ))}
-          </ul>
+          </div>
 
           <p className="mt-3 text-xs text-[var(--color-text-primary)]/40">
             Ces informations sont publiées avec le consentement des familles.{' '}

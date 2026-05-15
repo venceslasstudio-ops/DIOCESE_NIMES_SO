@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { Suspense } from 'react'
 import { headers } from 'next/headers'
 
@@ -21,13 +22,14 @@ import { HomeHero } from '../../components/home/home-hero'
 import { TodayLiturgicalStrip } from '../../components/home/today-strip'
 import { HomeFeed } from '../../components/home/home-feed'
 import { HomeFeedSkeleton } from '../../components/home/home-feed-skeleton'
-import { HomeEntryCard } from '../../components/home/entry-card'
 import { HomeFeedFilter } from '../../components/home/home-feed-filter'
 import { VieParoisseSectionGuarded } from '../../components/home/vie-paroisse-section-guarded'
 import { SiteFooter } from '../../components/footer/site-footer'
 import { NotifBanner } from '../../components/home/notif-banner'
 import { SigninBanner } from '../../components/home/signin-banner'
 import { WelcomeToast } from '../../components/home/welcome-toast'
+import { Wordmark } from '../../components/design-system/primitives'
+import { I } from '../../components/design-system/primitives'
 
 import type { FeedType } from '../../lib/home/types'
 import { VALID_PAROISSES } from '../../lib/feed/params'
@@ -164,11 +166,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const liturgicalSeason = getCurrentSeason()
 
   const prierAccent = (() => {
-    if (!liturgicalSeason) return '#7b5ea7'
-    if (liturgicalSeason === 'avent' || liturgicalSeason === 'careme') return '#7b5ea7'
-    if (liturgicalSeason === 'paques' || liturgicalSeason === 'noel') return '#c9a84c'
-    if (liturgicalSeason === 'temps-ordinaire') return '#7a9e7e'
-    return '#7b5ea7'
+    if (!liturgicalSeason) return 'var(--c-violet)'
+    if (liturgicalSeason === 'avent' || liturgicalSeason === 'careme') return 'var(--c-violet)'
+    if (liturgicalSeason === 'paques' || liturgicalSeason === 'noel') return 'var(--c-or)'
+    if (liturgicalSeason === 'temps-ordinaire') return 'var(--c-secondary)'
+    return 'var(--c-violet)'
   })()
 
   const durationMs = Date.now() - start
@@ -204,6 +206,40 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </Suspense>
       ) : null}
 
+      {/* ── Canvas header: Wordmark + search ── */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '4px 16px 4px',
+        }}
+      >
+        <Wordmark />
+        <button
+          type="button"
+          aria-label="Rechercher"
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: 18,
+            border: 'none',
+            background: 'var(--c-neutral-100)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+          }}
+        >
+          <I.search size={18} color="var(--c-text-secondary)" />
+        </button>
+      </div>
+
+      {/* Note: ParishBar is rendered globally by layout via ParishSelector (mode="default" returns null on "/"
+          and mode="hero" is only used within HomeHero in old implementation).
+          The sticky parish bar on home is provided by the ParishSelector rendered by layout.tsx at top level. */}
+
+      {/* ── HomeHero ── */}
       {paroisse ? (
         <HomeHero paroisse={paroisse} user={user} initialNextMass={initialNextMass} isIOS={isIOS} />
       ) : null}
@@ -214,23 +250,80 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </Suspense>
       ) : null}
 
-      <main id="home-main" className="mx-auto max-w-6xl space-y-8 px-4 py-6">
-        <Suspense
-          fallback={
-            <div className="bg-muted h-32 animate-pulse rounded-xl md:h-32" aria-hidden="true" />
-          }
-        >
-          <TodayLiturgicalStrip intention={intention} />
-        </Suspense>
+      {/* ── Today strip ── */}
+      <Suspense fallback={<div style={{ height: 8 }} aria-hidden="true" />}>
+        <TodayLiturgicalStrip intention={intention} />
+      </Suspense>
 
-        <section aria-labelledby="home-feed-heading" className="space-y-4">
-          <h2
-            id="home-feed-heading"
-            className="text-xl font-semibold text-[var(--color-text-primary)]"
+      {/* ── Vie de la paroisse ── */}
+      <div>
+        {/* Section heading */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+            padding: '20px 16px 8px',
+          }}
+        >
+          <span
+            style={{
+              fontFamily: 'var(--ff-ui)',
+              fontSize: 11,
+              fontWeight: 600,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: 'var(--c-text-muted)',
+            }}
           >
-            Actualités
-          </h2>
-          <HomeFeedFilter />
+            Vie de la paroisse
+          </span>
+          <Link
+            href="/vie-paroisse"
+            style={{
+              fontSize: 12,
+              color: 'var(--c-secondary)',
+              textDecoration: 'none',
+            }}
+          >
+            Voir tout
+          </Link>
+        </div>
+        <div style={{ padding: '0 16px 6px' }}>
+          <Suspense fallback={null}>
+            <VieParoisseSectionGuarded user={user} paroisseSlug={paroisseSlug} />
+          </Suspense>
+        </div>
+      </div>
+
+      {/* ── Annonces récentes ── */}
+      <div>
+        {/* Section heading */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+            padding: '20px 16px 8px',
+          }}
+        >
+          <span
+            style={{
+              fontFamily: 'var(--ff-ui)',
+              fontSize: 11,
+              fontWeight: 600,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: 'var(--c-text-muted)',
+            }}
+          >
+            Annonces récentes
+          </span>
+          <Suspense fallback={null}>
+            <HomeFeedFilter />
+          </Suspense>
+        </div>
+        <div style={{ padding: '0 16px' }}>
           <Suspense fallback={<HomeFeedSkeleton />}>
             <HomeFeed
               initialItems={feedResult.docs}
@@ -240,50 +333,162 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               type={feedType}
             />
           </Suspense>
-        </section>
+        </div>
+      </div>
 
-        <Suspense fallback={null}>
-          <VieParoisseSectionGuarded user={user} paroisseSlug={paroisseSlug} />
-        </Suspense>
-
-        <section aria-labelledby="home-entry-heading">
-          <h2
-            id="home-entry-heading"
-            className="mb-4 text-xl font-semibold text-[var(--color-text-primary)]"
+      {/* ── Explorer ── */}
+      <div>
+        {/* Section heading */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'baseline',
+            padding: '20px 16px 8px',
+          }}
+        >
+          <span
+            style={{
+              fontFamily: 'var(--ff-ui)',
+              fontSize: 11,
+              fontWeight: 600,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: 'var(--c-text-muted)',
+            }}
           >
-            Accès rapide
-          </h2>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <HomeEntryCard
-              title="Prier"
-              description="Lectures du jour, homélies, intentions de prière."
-              cta="Lectures, homélies, intentions →"
-              href="/prier"
-              accentColor={prierAccent}
-              icon="prayer"
-              ariaLabel="Aller à la rubrique Prier"
-            />
-            <HomeEntryCard
-              title="Communauté"
-              description="Calendrier, groupes, missions de bénévolat."
-              cta="Calendrier, groupes, bénévolat →"
-              href="/communaute"
-              accentColor="var(--color-primary)"
-              icon="community"
-              ariaLabel="Aller à la rubrique Communauté"
-            />
-            <HomeEntryCard
-              title="Démarches"
-              description="Baptême, mariage, confession…"
-              cta="Voir les démarches →"
-              href="/demarches"
-              accentColor="var(--color-tertiary)"
-              icon="procedures"
-              ariaLabel="Aller à la rubrique Démarches"
-            />
-          </div>
-        </section>
-      </main>
+            Explorer
+          </span>
+        </div>
+        <div
+          style={{
+            padding: '0 16px 24px',
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr 1fr',
+            gap: 8,
+          }}
+        >
+          {/* Prier */}
+          <Link
+            href="/prier"
+            style={{ textDecoration: 'none', color: 'inherit' }}
+            aria-label="Aller à la rubrique Prier"
+          >
+            <div
+              style={{
+                padding: 14,
+                borderRadius: 'var(--r-3)',
+                background: 'var(--c-violet-soft)',
+                border: '1px solid var(--c-border)',
+                minHeight: 96,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+              }}
+            >
+              <I.candle size={22} color={prierAccent} />
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--c-violet)' }}>Prier</div>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="var(--c-violet)"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{ marginTop: 4 }}
+                  aria-hidden="true"
+                >
+                  <path d="m9 6 6 6-6 6" />
+                </svg>
+              </div>
+            </div>
+          </Link>
+
+          {/* Communauté */}
+          <Link
+            href="/communaute"
+            style={{ textDecoration: 'none', color: 'inherit' }}
+            aria-label="Aller à la rubrique Communauté"
+          >
+            <div
+              style={{
+                padding: 14,
+                borderRadius: 'var(--r-3)',
+                background: 'var(--c-neutral-100)',
+                border: '1px solid var(--c-border)',
+                minHeight: 96,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+              }}
+            >
+              <I.people size={22} color="var(--c-secondary)" />
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--c-secondary)' }}>
+                  Communauté
+                </div>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="var(--c-secondary)"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{ marginTop: 4 }}
+                  aria-hidden="true"
+                >
+                  <path d="m9 6 6 6-6 6" />
+                </svg>
+              </div>
+            </div>
+          </Link>
+
+          {/* Démarches */}
+          <Link
+            href="/demarches"
+            style={{ textDecoration: 'none', color: 'inherit' }}
+            aria-label="Aller à la rubrique Démarches"
+          >
+            <div
+              style={{
+                padding: 14,
+                borderRadius: 'var(--r-3)',
+                background: 'var(--c-diocese-orange-soft)',
+                border: '1px solid var(--c-border)',
+                minHeight: 96,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+              }}
+            >
+              <I.door size={22} color="var(--c-diocese-orange)" />
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--c-diocese-orange)' }}>
+                  Démarches
+                </div>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="var(--c-diocese-orange)"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{ marginTop: 4 }}
+                  aria-hidden="true"
+                >
+                  <path d="m9 6 6 6-6 6" />
+                </svg>
+              </div>
+            </div>
+          </Link>
+        </div>
+      </div>
 
       <SiteFooter />
 
