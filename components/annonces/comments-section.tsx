@@ -12,7 +12,11 @@ interface Props {
   paroisseSlug?: string
 }
 
-interface Profile { user_id: string; nom: string | null; photo: string | null }
+interface Profile {
+  user_id: string
+  nom: string | null
+  photo: string | null
+}
 
 const PAGE_SIZE = 20
 
@@ -85,7 +89,7 @@ export function CommentsSection({ annonceId, annonceSlug = '', paroisseSlug = ''
     // Oldest = last in DESC list = cursor for next "load previous"
     setOldestCreatedAt(rowsDesc.at(-1)?.created_at ?? null)
 
-    // Display total thread size (includes soft-deleted, shown as "[Commentaire supprimé]")
+    // Display total thread size (includes soft-deleted, shown as "[Commentaire supprime]")
     setVisibleCount(total)
 
     setLoading(false)
@@ -132,9 +136,7 @@ export function CommentsSection({ annonceId, annonceSlug = '', paroisseSlug = ''
         },
         (payload) => {
           const updated = payload.new as CommentRow
-          setComments((prev) =>
-            prev.map((c) => (c.id === updated.id ? { ...c, ...updated } : c)),
-          )
+          setComments((prev) => prev.map((c) => (c.id === updated.id ? { ...c, ...updated } : c)))
           // visibleCount = total thread size (includes deleted), no decrement needed
         },
       )
@@ -172,23 +174,33 @@ export function CommentsSection({ annonceId, annonceSlug = '', paroisseSlug = ''
   }, [oldestCreatedAt, loadingMore, annonceIdStr, supabase, fetchProfiles])
 
   return (
-    <section aria-label="Commentaires" className="border-border mt-8 border-t pt-6">
-      {/* Header */}
-      <div className="mb-4 flex items-baseline gap-2">
-        <h2 className="font-display text-lg font-semibold">Commentaires</h2>
-        <span
-          role="status"
-          aria-live="polite"
-          aria-atomic="true"
-          className="text-muted-foreground text-sm"
-        >
-          {visibleCount} commentaire{visibleCount !== 1 ? 's' : ''}
+    <section aria-label="Commentaires" style={{ marginTop: 24 }}>
+      {/* Header canvas "micro" style : "Commentaires · N" */}
+      <div
+        style={{
+          fontSize: 11,
+          fontWeight: 600,
+          letterSpacing: '0.08em',
+          textTransform: 'uppercase',
+          color: 'var(--c-text-muted)',
+          marginBottom: 10,
+        }}
+        role="heading"
+        aria-level={2}
+      >
+        Commentaires
+        {/* role="status" toujours rendu — requis par les tests a11y */}
+        <span role="status" aria-live="polite" aria-atomic="true">
+          {visibleCount > 0 ? <> &middot; {visibleCount}</> : null}
         </span>
       </div>
 
       {loading ? (
-        <p className="text-muted-foreground py-4 text-sm" aria-busy="true">
-          Chargement des commentaires…
+        <p
+          style={{ fontSize: 13, color: 'var(--c-text-muted)', padding: '8px 0' }}
+          aria-busy="true"
+        >
+          Chargement des commentaires...
         </p>
       ) : (
         <>
@@ -197,20 +209,29 @@ export function CommentsSection({ annonceId, annonceSlug = '', paroisseSlug = ''
               type="button"
               onClick={() => void loadMorePrevious()}
               disabled={loadingMore}
-              className="text-primary mb-4 text-sm hover:underline disabled:opacity-50"
+              style={{
+                fontSize: 13,
+                color: 'var(--c-secondary)',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                padding: 0,
+                marginBottom: 12,
+                opacity: loadingMore ? 0.5 : 1,
+              }}
             >
               {loadingMore
-                ? 'Chargement…'
-                : `Voir les ${String(previousAvailable)} commentaires précédents`}
+                ? 'Chargement...'
+                : `Voir les ${String(previousAvailable)} commentaires precedents`}
             </button>
           ) : null}
 
           {comments.length === 0 ? (
-            <p className="text-muted-foreground py-4 text-sm">
-              {"Aucun commentaire pour l'instant. Soyez le premier à réagir !"}
+            <p style={{ fontSize: 13, color: 'var(--c-text-muted)', padding: '8px 0' }}>
+              Aucun commentaire pour l&apos;instant. Soyez le premier a reagir !
             </p>
           ) : (
-            <ol className="space-y-4">
+            <ol style={{ listStyle: 'none', padding: 0, margin: '0 0 8px' }}>
               {comments.map((comment) => (
                 <CommentItem
                   key={comment.id}
@@ -223,8 +244,8 @@ export function CommentsSection({ annonceId, annonceSlug = '', paroisseSlug = ''
         </>
       )}
 
-      {/* Comment form */}
-      <div className="mt-6">
+      {/* Composer canvas style */}
+      <div style={{ marginTop: 8 }}>
         <CommentForm
           annonceId={annonceIdStr}
           annonceSlug={annonceSlug}

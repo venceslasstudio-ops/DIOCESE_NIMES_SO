@@ -6,9 +6,11 @@ interface Props {
   url: string
   title: string
   text: string
+  /** Affiche uniquement l'icône sans label texte (usage AppBar) */
+  iconOnly?: boolean
 }
 
-export function ShareButton({ url, title, text }: Props) {
+export function ShareButton({ url, title, text, iconOnly = false }: Props) {
   const [copied, setCopied] = useState(false)
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -69,16 +71,38 @@ export function ShareButton({ url, title, text }: Props) {
     }
   }, [open])
 
+  const iconBtnStyle: React.CSSProperties = iconOnly
+    ? {
+        width: 36,
+        height: 36,
+        borderRadius: 18,
+        border: 'none',
+        background: 'transparent',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        cursor: 'pointer',
+        color: 'var(--c-text-secondary)',
+      }
+    : {}
+
   if (canNativeShare) {
     return (
       <button
         type="button"
-        onClick={() => { void handleNativeShare() }}
-        className="border-border text-foreground hover:bg-accent focus-visible:outline-ring inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+        onClick={() => {
+          void handleNativeShare()
+        }}
         aria-label="Partager cette annonce"
+        className={
+          iconOnly
+            ? ''
+            : 'border-border text-foreground hover:bg-accent focus-visible:outline-ring inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
+        }
+        style={iconOnly ? iconBtnStyle : undefined}
       >
-        <ShareIcon />
-        Partager
+        <ShareIcon size={iconOnly ? 20 : 16} />
+        {iconOnly ? null : 'Partager'}
       </button>
     )
   }
@@ -93,10 +117,15 @@ export function ShareButton({ url, title, text }: Props) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="Partager cette annonce"
-        className="border-border text-foreground hover:bg-accent focus-visible:outline-ring inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+        className={
+          iconOnly
+            ? ''
+            : 'border-border text-foreground hover:bg-accent focus-visible:outline-ring inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
+        }
+        style={iconOnly ? iconBtnStyle : undefined}
       >
-        <ShareIcon />
-        {copied ? 'Lien copié !' : 'Partager'}
+        <ShareIcon size={iconOnly ? 20 : 16} />
+        {iconOnly ? null : copied ? 'Lien copie !' : 'Partager'}
       </button>
 
       {open ? (
@@ -129,12 +158,12 @@ export function ShareButton({ url, title, text }: Props) {
   )
 }
 
-function ShareIcon() {
+function ShareIcon({ size = 16 }: { size?: number }) {
   return (
     <svg
       aria-hidden="true"
-      width="16"
-      height="16"
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

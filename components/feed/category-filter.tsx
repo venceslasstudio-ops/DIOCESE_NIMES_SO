@@ -5,35 +5,53 @@ import { useCallback } from 'react'
 import type { CategorieValue } from '../../lib/feed/params'
 import { trackEvent } from '../../lib/analytics/plausible'
 
-const CATEGORIES: { value: CategorieValue | 'tout'; label: string }[] = [
-  { value: 'tout', label: 'Tout' },
-  { value: 'annonce', label: 'Annonces' },
-  { value: 'evenement', label: 'Événements' },
-  { value: 'besoin', label: 'Besoins' },
-  { value: 'offre', label: 'Offres' },
-  { value: 'urgence', label: 'Urgences' },
+// Chips du canvas : "Récentes" (tri par date desc), "Toutes" (toutes catégories),
+// "Cette semaine" (filter dernière semaine). On conserve aussi les catégories fines
+// via le paramètre "categorie" pour la compatibilité.
+
+type ChipValue = 'recentes' | 'toutes' | 'semaine'
+
+const CHIPS: { value: ChipValue; label: string }[] = [
+  { value: 'recentes', label: 'Récentes' },
+  { value: 'toutes', label: 'Toutes' },
+  { value: 'semaine', label: 'Cette semaine' },
 ]
+
+function getActiveChip(params: ReturnType<typeof useSearchParams>): ChipValue {
+  const semaine = params.get('semaine')
+  const tri = params.get('tri')
+  if (semaine === '1') return 'semaine'
+  if (tri === 'toutes') return 'toutes'
+  return 'recentes'
+}
 
 export function CategoryFilter() {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const current = searchParams.get('categorie') ?? 'tout'
+  const active = getActiveChip(searchParams)
 
   const handleSelect = useCallback(
-    (value: string) => {
+    (value: ChipValue) => {
       const params = new URLSearchParams(searchParams.toString())
-      if (value === 'tout') {
-        params.delete('categorie')
-      } else {
-        params.set('categorie', value)
+      // Réinitialise les params de filtre temps
+      params.delete('semaine')
+      params.delete('tri')
+      params.delete('categorie')
+
+      if (value === 'semaine') {
+        params.set('semaine', '1')
+      } else if (value === 'toutes') {
+        params.set('tri', 'toutes')
       }
+      // 'recentes' = défaut, pas de param spécial
+
       const qs = params.toString()
       router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
 
       trackEvent('Feed View', {
         paroisse: searchParams.get('paroisse') ?? 'toutes',
-        categorie: value,
+        categorie: value as string as CategorieValue,
         cursor: 'initial',
       })
     },
@@ -42,21 +60,42 @@ export function CategoryFilter() {
 
   return (
     <nav
-      aria-label="Filtrer par catégorie"
-      className="mt-4 mb-6 flex gap-2 overflow-x-auto pb-1"
+      id="annonces-filter-chips"
+      aria-label="Filtrer les annonces"
+      style={{
+        display: 'flex',
+        gap: 6,
+        padding: '10px 16px 6px',
+        overflowX: 'auto',
+        scrollbarWidth: 'none',
+      }}
     >
-      {CATEGORIES.map(({ value, label }) => {
-        const isActive = current === value
+      {CHIPS.map(({ value, label }) => {
+        const isActive = active === value
         return (
           <button
             key={value}
-            onClick={() => { handleSelect(value) }}
+            type="button"
+            onClick={() => {
+              handleSelect(value)
+            }}
             aria-pressed={isActive}
-            className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-              isActive
-                ? 'border-primary bg-primary text-primary-foreground'
-                : 'border-border bg-card text-card-foreground hover:bg-muted'
-            }`}
+            style={{
+              flexShrink: 0,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              padding: '5px 14px',
+              borderRadius: 9999,
+              border: isActive ? `1px solid var(--c-secondary)` : '1px solid var(--c-border)',
+              background: isActive ? 'var(--c-secondary)' : 'var(--c-surface)',
+              color: isActive ? '#fff' : 'var(--c-text-secondary)',
+              fontSize: 13,
+              fontWeight: 500,
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+              transition: 'background 0.15s, color 0.15s',
+            }}
           >
             {label}
           </button>

@@ -17,6 +17,8 @@ interface Props {
       children?: LexNode[]
     }
   }
+  /** Couleur de la paroisse — utilisee pour la border-left des blockquotes (canvas style) */
+  paroisseColor?: string
 }
 
 // URL allowlist : https, http, mailto, tel, ancres
@@ -32,11 +34,11 @@ function renderTextNode(node: LexNode): React.ReactNode {
   return out
 }
 
-function kids(children: LexNode[], prefix: string): React.ReactNode[] {
-  return children.map((child, i) => renderLexNode(child, `${prefix}-${String(i)}`))
+function kids(children: LexNode[], prefix: string, paroisseColor: string): React.ReactNode[] {
+  return children.map((child, i) => renderLexNode(child, `${prefix}-${String(i)}`, paroisseColor))
 }
 
-function renderLexNode(node: LexNode, key: string): React.ReactNode {
+function renderLexNode(node: LexNode, key: string, paroisseColor: string): React.ReactNode {
   const type = node.type ?? ''
   const children = node.children ?? []
 
@@ -49,48 +51,80 @@ function renderLexNode(node: LexNode, key: string): React.ReactNode {
 
     case 'paragraph':
       return (
-        <p key={key} className="text-foreground/90 mb-4 leading-relaxed">
-          {kids(children, key)}
+        <p
+          key={key}
+          style={{ marginBottom: 16, color: 'var(--c-text)', lineHeight: 1.6, fontSize: 15 }}
+        >
+          {kids(children, key, paroisseColor)}
         </p>
       )
 
     case 'heading': {
       const rawTag = node.tag ?? 'h2'
       const Tag = (['h2', 'h3', 'h4'].includes(rawTag) ? rawTag : 'h2') as 'h2' | 'h3' | 'h4'
-      const cls =
+      const style: React.CSSProperties =
         Tag === 'h2'
-          ? 'font-display text-2xl font-semibold mt-8 mb-3'
+          ? {
+              fontFamily: 'var(--ff-display)',
+              fontSize: 22,
+              fontWeight: 600,
+              marginTop: 28,
+              marginBottom: 10,
+            }
           : Tag === 'h3'
-            ? 'font-display text-xl font-semibold mt-6 mb-2'
-            : 'font-semibold mt-5 mb-2'
+            ? {
+                fontFamily: 'var(--ff-display)',
+                fontSize: 18,
+                fontWeight: 600,
+                marginTop: 20,
+                marginBottom: 8,
+              }
+            : { fontWeight: 600, marginTop: 16, marginBottom: 6 }
       return (
-        <Tag key={key} className={cls}>
-          {kids(children, key)}
+        <Tag key={key} style={style}>
+          {kids(children, key, paroisseColor)}
         </Tag>
       )
     }
 
     case 'list': {
       const Tag = node.listType === 'number' ? 'ol' : 'ul'
-      const cls =
-        Tag === 'ol' ? 'list-decimal pl-5 mb-4 space-y-1' : 'list-disc pl-5 mb-4 space-y-1'
+      const style: React.CSSProperties =
+        Tag === 'ol'
+          ? { listStyleType: 'decimal', paddingLeft: 20, marginBottom: 16 }
+          : { listStyleType: 'disc', paddingLeft: 20, marginBottom: 16 }
       return (
-        <Tag key={key} className={cls}>
-          {kids(children, key)}
+        <Tag key={key} style={style}>
+          {kids(children, key, paroisseColor)}
         </Tag>
       )
     }
 
     case 'listitem':
-      return <li key={key}>{kids(children, key)}</li>
+      return (
+        <li key={key} style={{ marginBottom: 4 }}>
+          {kids(children, key, paroisseColor)}
+        </li>
+      )
 
     case 'quote':
+      // Canvas blockquote : marge 16 0, padding 12 16, border-left 3px couleur paroisse,
+      // background neutral-100, r-2, italic text-secondary
       return (
         <blockquote
           key={key}
-          className="border-primary/40 text-muted-foreground my-4 border-l-4 pl-4 italic"
+          style={{
+            margin: '16px 0',
+            padding: '12px 16px',
+            borderLeft: `3px solid ${paroisseColor}`,
+            background: 'var(--c-neutral-100)',
+            borderRadius: 'var(--r-2)',
+            fontStyle: 'italic',
+            color: 'var(--c-text-secondary)',
+            fontSize: 14,
+          }}
         >
-          {kids(children, key)}
+          {kids(children, key, paroisseColor)}
         </blockquote>
       )
 
@@ -103,9 +137,13 @@ function renderLexNode(node: LexNode, key: string): React.ReactNode {
           key={key}
           href={safe}
           {...(ext ? { target: '_blank', rel: 'noopener noreferrer nofollow' } : {})}
-          className="text-primary underline underline-offset-2 hover:opacity-80"
+          style={{
+            color: 'var(--c-secondary)',
+            textDecoration: 'underline',
+            textUnderlineOffset: 2,
+          }}
         >
-          {kids(children, key)}
+          {kids(children, key, paroisseColor)}
         </a>
       )
     }
@@ -116,29 +154,31 @@ function renderLexNode(node: LexNode, key: string): React.ReactNode {
       const w = typeof media.width === 'number' ? media.width : 800
       const h = typeof media.height === 'number' ? media.height : 450
       return (
-        <figure key={key} className="my-4">
+        <figure key={key} style={{ margin: '16px 0' }}>
           <Image
             src={media.url}
             alt={typeof media.alt === 'string' ? media.alt : ''}
             width={w}
             height={h}
-            className="max-w-full rounded-lg"
+            style={{ maxWidth: '100%', borderRadius: 'var(--r-3)' }}
           />
         </figure>
       )
     }
 
     default:
-      return children.length > 0 ? <span key={key}>{kids(children, key)}</span> : null
+      return children.length > 0 ? (
+        <span key={key}>{kids(children, key, paroisseColor)}</span>
+      ) : null
   }
 }
 
-export function LexicalContent({ data }: Props) {
+export function LexicalContent({ data, paroisseColor = 'var(--c-secondary)' }: Props) {
   const nodes = data.root?.children ?? []
   if (nodes.length === 0) return null
   return (
-    <div className="max-w-none text-base leading-relaxed">
-      {nodes.map((node: LexNode, i: number) => renderLexNode(node, String(i)))}
+    <div style={{ fontSize: 15, lineHeight: 1.6, color: 'var(--c-text)' }}>
+      {nodes.map((node: LexNode, i: number) => renderLexNode(node, String(i), paroisseColor))}
     </div>
   )
 }

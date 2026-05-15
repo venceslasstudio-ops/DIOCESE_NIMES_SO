@@ -268,51 +268,95 @@ export function ReactionsSection({ annonceId, paroisseSlug }: Props) {
 
   if (loading) {
     return (
-      <div
-        className="mt-6 flex flex-wrap gap-2"
-        aria-label="Chargement des réactions"
-        aria-busy="true"
-      >
-        {EMOJIS.map((e) => (
-          <div key={e} className="bg-muted h-9 w-14 animate-pulse rounded-full" />
-        ))}
+      <div aria-label="Chargement des réactions" aria-busy="true">
+        <div
+          style={{
+            fontSize: 11,
+            fontWeight: 600,
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            color: 'var(--c-text-muted)',
+            marginBottom: 10,
+          }}
+        >
+          Réactions
+        </div>
+        <div style={{ display: 'flex', gap: 6 }}>
+          {EMOJIS.map((e) => (
+            <div
+              key={e}
+              style={{
+                height: 36,
+                width: 60,
+                borderRadius: 9999,
+                background: 'var(--c-neutral-100)',
+                animation: 'pulse 1.5s ease-in-out infinite',
+              }}
+            />
+          ))}
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Réactions à l'annonce">
-      {EMOJIS.map((emoji) => {
-        const count = counts[emoji] ?? 0
-        const isActive = userReactions.has(emoji)
-        const name = EMOJI_NAMES[emoji]
+    <div role="group" aria-label="Réactions à l'annonce">
+      {/* Section label — canvas "micro" style */}
+      <div
+        style={{
+          fontSize: 11,
+          fontWeight: 600,
+          letterSpacing: '0.08em',
+          textTransform: 'uppercase',
+          color: 'var(--c-text-muted)',
+          marginBottom: 10,
+        }}
+      >
+        Réactions
+      </div>
 
-        return (
-          <button
-            key={emoji}
-            type="button"
-            onClick={() => void handleReaction(emoji)}
-            aria-label={`Réagir avec ${name}`}
-            aria-pressed={isActive}
-            className={[
-              'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-all',
-              'focus-visible:outline-primary focus-visible:outline-2 focus-visible:outline-offset-2',
-              isActive
-                ? 'bg-primary/10 border-primary/30 text-primary ring-primary/20 ring-1'
-                : 'border-border bg-background text-foreground hover:bg-muted',
-            ].join(' ')}
-          >
-            <span role="img" aria-hidden="true">
-              {emoji}
-            </span>
-            {count > 0 ? (
-              <span aria-label={`${String(count)} réaction${count > 1 ? 's' : ''} ${name}`}>
-                {count}
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        {EMOJIS.map((emoji) => {
+          const count = counts[emoji] ?? 0
+          const isActive = userReactions.has(emoji)
+          const name = EMOJI_NAMES[emoji]
+
+          return (
+            <button
+              key={emoji}
+              type="button"
+              onClick={() => void handleReaction(emoji)}
+              aria-label={`Réagir avec ${name}`}
+              aria-pressed={isActive}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '8px 12px',
+                borderRadius: 9999,
+                background: isActive ? 'rgba(122,158,126,0.16)' : 'var(--c-surface)',
+                border: isActive ? '1.5px solid var(--c-secondary)' : '1px solid var(--c-border)',
+                fontSize: 14,
+                fontWeight: 500,
+                cursor: 'pointer',
+                transition: 'all 0.15s',
+              }}
+            >
+              <span role="img" aria-hidden="true" style={{ fontSize: 16 }}>
+                {emoji}
               </span>
-            ) : null}
-          </button>
-        )
-      })}
+              {count > 0 ? (
+                <span
+                  aria-label={`${String(count)} réaction${count > 1 ? 's' : ''} ${name}`}
+                  style={{ fontSize: 12, color: 'var(--c-text-secondary)' }}
+                >
+                  {count}
+                </span>
+              ) : null}
+            </button>
+          )
+        })}
+      </div>
     </div>
   )
 }
