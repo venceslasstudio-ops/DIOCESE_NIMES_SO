@@ -47,6 +47,8 @@
     "test:e2e:a11y": "playwright test tests/e2e/a11y --project=chromium",
     "test:e2e:smoke": "playwright test --grep '@smoke' --project=chromium",
     "test:perf": "playwright test --grep '@perf'",
+    "test:cross-browser": "playwright test --config=playwright.cross-browser.config.ts",
+    "test:pwa": "lighthouse http://localhost:3000 --preset=desktop --only-categories=pwa --output=json --output-path=tmp/lh-pwa.json --quiet --chrome-flags='--headless'",
     "test:all": "pnpm test:cov && pnpm test:e2e",
     "email:check": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/check-digest-email.ts",
     "search:reindex": "tsx --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/search/reindex-all.ts",
