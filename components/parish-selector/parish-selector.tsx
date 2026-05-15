@@ -1,6 +1,13 @@
 'use client'
 
-import React, { memo, useCallback, useMemo, useRef, type KeyboardEvent } from 'react'
+import React, {
+  memo,
+  useCallback,
+  useMemo,
+  useRef,
+  type CSSProperties,
+  type KeyboardEvent,
+} from 'react'
 import { usePathname } from 'next/navigation'
 
 void React
@@ -89,26 +96,36 @@ function ParishSelectorImpl({ mode = 'default' }: ParishSelectorProps) {
 
   const isHero = mode === 'hero'
 
+  const wrapperStyle: CSSProperties = isHero
+    ? {
+        position: 'relative',
+        width: '100%',
+      }
+    : {
+        position: 'sticky',
+        top: 0,
+        zIndex: 30,
+        width: '100%',
+        background: 'var(--c-bg, #f8faf5)',
+        borderBottom: '0.5px solid var(--c-divider, rgba(28,50,45,0.08))',
+      }
+
+  const listStyle: CSSProperties = {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 6,
+    padding: isHero ? '4px 0' : '10px 16px',
+    overflowX: 'auto',
+    scrollbarWidth: 'none',
+  }
+
   return (
-    <div
-      className={[
-        isHero
-          ? 'relative w-full md:w-auto'
-          : 'bg-background/85 border-border/40 sticky top-0 z-30 w-full border-b backdrop-blur',
-        'before:pointer-events-none before:absolute before:inset-y-0 before:left-0 before:z-10 before:w-6',
-        'before:from-background before:bg-gradient-to-r before:to-transparent md:before:hidden',
-        'after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:z-10 after:w-6',
-        'after:from-background after:bg-gradient-to-l after:to-transparent md:after:hidden',
-      ].join(' ')}
-      data-testid="parish-selector"
-    >
+    <div style={wrapperStyle} data-testid="parish-selector" className="parish-selector-root">
       <div
         role="tablist"
         aria-label="Sélecteur de paroisse"
-        className={[
-          'flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-          isHero ? 'px-0 py-1 md:justify-start' : 'px-4 py-2 md:justify-center md:overflow-visible',
-        ].join(' ')}
+        style={listStyle}
+        className="parish-selector-list [&::-webkit-scrollbar]:hidden"
       >
         {items.map((item, idx) => (
           <ParishPill
