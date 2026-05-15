@@ -3,8 +3,8 @@ import { Suspense } from 'react'
 import Link from 'next/link'
 import PetitesAnnoncesFeed from '../../../../components/communaute/annonces/petites-annonces-feed'
 import { CategorieFilter } from '../../../../components/communaute/annonces/categorie-filter'
-import { PetiteAnnonceCardSkeleton } from '../../../../components/communaute/annonces/petite-annonce-card-skeleton'
 import { getCurrentUser } from '../../../../lib/auth/getCurrentUser'
+import { I } from '../../../../components/design-system/primitives'
 
 export const metadata: Metadata = {
   title: 'Petites Annonces — Entre paroissiens',
@@ -33,46 +33,106 @@ export default async function PetitesAnnoncesPage({ searchParams }: Props) {
   const justPublished = resolvedParams.published === '1'
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
-      {justPublished ? (
-        <div className="bg-primary/10 text-primary mb-4 rounded-lg border border-primary/20 px-4 py-3 text-sm font-medium">
-          Votre annonce a été soumise avec succès. Elle sera visible après validation si nécessaire.
-        </div>
-      ) : null}
-
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-            Petites Annonces
-          </h1>
-          <p className="text-muted-foreground mt-1 text-sm">Entre paroissiens</p>
+    <div style={{ background: 'var(--c-bg)', minHeight: '100%' }}>
+      {/* AppBar */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          padding: '8px 12px 12px',
+          minHeight: 48,
+        }}
+      >
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2, color: 'var(--c-text)' }}>
+            Petites annonces
+          </div>
+          <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>Entre paroissiens</div>
         </div>
         {canPublish ? (
           <Link
             href="/communaute/annonces/publier"
-            className="bg-primary text-primary-foreground focus-visible:outline-primary inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold shadow transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+            aria-label="Publier une annonce"
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 18,
+              border: 'none',
+              background: 'var(--c-secondary)',
+              color: '#fff',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+              textDecoration: 'none',
+            }}
           >
-            Publier une annonce
+            <I.plus size={18} />
           </Link>
         ) : null}
       </div>
 
-      <Suspense fallback={<div className="mt-4 mb-6 h-9" />}>
+      {justPublished ? (
+        <div
+          style={{
+            margin: '0 16px 10px',
+            background: 'color-mix(in srgb, var(--c-secondary) 12%, transparent)',
+            color: 'var(--c-secondary)',
+            borderRadius: 'var(--r-3)',
+            border: '1px solid color-mix(in srgb, var(--c-secondary) 25%, transparent)',
+            padding: '10px 14px',
+            fontSize: 13,
+            fontWeight: 500,
+          }}
+        >
+          Votre annonce a été soumise. Elle sera visible après validation si nécessaire.
+        </div>
+      ) : null}
+
+      {/* Chips row */}
+      <Suspense fallback={<div style={{ height: 40 }} />}>
         <CategorieFilter />
       </Suspense>
 
-      <Suspense
-        key={JSON.stringify(resolvedParams)}
-        fallback={
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <PetiteAnnonceCardSkeleton key={i} />
-            ))}
-          </div>
-        }
-      >
-        <PetitesAnnoncesFeed searchParams={resolvedParams} />
-      </Suspense>
+      {/* Feed */}
+      <div style={{ padding: '14px 16px 96px' }}>
+        <Suspense
+          key={JSON.stringify(resolvedParams)}
+          fallback={
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div
+                  key={i}
+                  style={{
+                    background: 'var(--c-surface)',
+                    borderRadius: 'var(--r-3)',
+                    border: '1px solid var(--c-border)',
+                    padding: 12,
+                    display: 'flex',
+                    gap: 12,
+                    height: 114,
+                  }}
+                  aria-hidden="true"
+                >
+                  <div
+                    style={{
+                      width: 90,
+                      height: 90,
+                      borderRadius: 'var(--r-2)',
+                      background: 'var(--c-neutral-100)',
+                      flexShrink: 0,
+                    }}
+                  />
+                  <div style={{ flex: 1 }} />
+                </div>
+              ))}
+            </div>
+          }
+        >
+          <PetitesAnnoncesFeed searchParams={resolvedParams} />
+        </Suspense>
+      </div>
     </div>
   )
 }

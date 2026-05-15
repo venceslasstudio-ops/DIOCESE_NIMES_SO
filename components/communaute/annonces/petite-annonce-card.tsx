@@ -11,53 +11,26 @@ interface Props {
   showParoisse?: boolean
 }
 
-interface CategorieStyle {
-  bg: string
-  text: string
-  label: string
+const CATEGORIE_COLORS: Record<string, string> = {
+  don: 'var(--c-diocese-green)',
+  vente: 'var(--c-bleu)',
+  recherche: 'var(--c-or)',
+  service: 'var(--c-violet)',
+  covoiturage: 'var(--c-tertiary)',
+  'colocation-temporaire': 'var(--c-rose)',
+  'aide-bricolage': 'var(--c-diocese-orange)',
+  autre: 'var(--c-text-muted)',
 }
 
-const CATEGORIE_STYLES: Record<string, CategorieStyle> = {
-  don: {
-    bg: 'bg-emerald-100 dark:bg-emerald-900/30',
-    text: 'text-emerald-700 dark:text-emerald-300',
-    label: 'Don',
-  },
-  vente: {
-    bg: 'bg-blue-100 dark:bg-blue-900/30',
-    text: 'text-blue-700 dark:text-blue-300',
-    label: 'Vente',
-  },
-  recherche: {
-    bg: 'bg-amber-100 dark:bg-amber-900/30',
-    text: 'text-amber-700 dark:text-amber-300',
-    label: 'Recherche',
-  },
-  service: {
-    bg: 'bg-purple-100 dark:bg-purple-900/30',
-    text: 'text-purple-700 dark:text-purple-300',
-    label: 'Service',
-  },
-  covoiturage: {
-    bg: 'bg-cyan-100 dark:bg-cyan-900/30',
-    text: 'text-cyan-700 dark:text-cyan-300',
-    label: 'Covoiturage',
-  },
-  'colocation-temporaire': {
-    bg: 'bg-pink-100 dark:bg-pink-900/30',
-    text: 'text-pink-700 dark:text-pink-300',
-    label: 'Coloc.',
-  },
-  'aide-bricolage': {
-    bg: 'bg-orange-100 dark:bg-orange-900/30',
-    text: 'text-orange-700 dark:text-orange-300',
-    label: 'Bricolage',
-  },
-  autre: {
-    bg: 'bg-gray-100 dark:bg-gray-800',
-    text: 'text-gray-700 dark:text-gray-300',
-    label: 'Autre',
-  },
+const CATEGORIE_LABELS: Record<string, string> = {
+  don: 'DON',
+  vente: 'VENTE',
+  recherche: 'RECHERCHE',
+  service: 'SERVICE',
+  covoiturage: 'COVOIT',
+  'colocation-temporaire': 'COLOC',
+  'aide-bricolage': 'BRICOLAGE',
+  autre: 'AUTRE',
 }
 
 function resolveParoisse(paroisse: unknown): Paroisse | null {
@@ -69,78 +42,168 @@ export function PetiteAnnonceCard({ annonce, priority = false, showParoisse = tr
   const imageUrl =
     typeof annonce.image === 'string' && annonce.image.length > 0 ? annonce.image : null
   const paroisse = resolveParoisse(annonce.paroisse)
-  const categorie: CategorieStyle =
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    (CATEGORIE_STYLES[annonce.categorie] ?? CATEGORIE_STYLES.autre)!
+
+  const catColor = CATEGORIE_COLORS[annonce.categorie] ?? 'var(--c-text-muted)'
+  const catLabel = CATEGORIE_LABELS[annonce.categorie] ?? annonce.categorie.toUpperCase()
 
   const dateRelative = annonce.datePublication
     ? formatDistanceToNow(new Date(annonce.datePublication), { addSuffix: true, locale: fr })
     : null
 
-  const imageAlt = annonce.titre
   const href = `/communaute/annonces/${annonce.slug ?? String(annonce.id)}`
 
   const prixLabel =
-    annonce.prix === 0 ? 'Gratuit' : annonce.prix != null ? `${annonce.prix} €` : 'Prix à convenir'
+    annonce.prix === 0 ? 'Gratuit' : annonce.prix != null ? `${annonce.prix} €` : null
 
   return (
-    <article className="group border-border bg-card flex flex-col overflow-hidden rounded-xl border shadow-sm transition-shadow hover:shadow-md">
-      <Link
-        href={href}
-        className="focus-visible:ring-ring flex flex-1 flex-col focus:outline-none focus-visible:ring-2"
-        aria-label={annonce.titre}
+    <Link
+      href={href}
+      style={{ textDecoration: 'none', display: 'block' }}
+      aria-label={annonce.titre}
+    >
+      <article
+        style={{
+          background: 'var(--c-surface)',
+          borderRadius: 'var(--r-3)',
+          border: '1px solid var(--c-border)',
+          boxShadow: 'var(--sh-1)',
+          padding: 12,
+          marginBottom: 10,
+          display: 'flex',
+          gap: 12,
+        }}
       >
-        {imageUrl ? (
-          <div className="relative aspect-video w-full overflow-hidden">
+        {/* Image */}
+        <div
+          style={{
+            width: 90,
+            height: 90,
+            borderRadius: 'var(--r-2)',
+            flexShrink: 0,
+            overflow: 'hidden',
+            background: imageUrl
+              ? 'transparent'
+              : `color-mix(in srgb, ${catColor} 12%, var(--c-neutral-100))`,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {imageUrl ? (
             <Image
               src={imageUrl}
-              alt={imageAlt}
-              fill
-              className="object-cover transition-transform duration-300 group-hover:scale-105"
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              alt={annonce.titre}
+              width={90}
+              height={90}
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               priority={priority}
               loading={priority ? 'eager' : 'lazy'}
             />
-          </div>
-        ) : null}
-
-        <div className="flex flex-1 flex-col gap-2 p-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${categorie.bg} ${categorie.text}`}
+          ) : (
+            <svg
+              width={28}
+              height={28}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke={catColor}
+              strokeWidth={1.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
             >
-              {categorie.label}
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <circle cx="8.5" cy="10" r="1.5" />
+              <path d="m3 17 5-5 4 4 3-3 6 6" />
+            </svg>
+          )}
+        </div>
+
+        {/* Content */}
+        <div
+          style={{
+            flex: 1,
+            minWidth: 0,
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          {/* Category badge */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+            <span
+              style={{
+                background: `color-mix(in srgb, ${catColor} 14%, transparent)`,
+                color: catColor,
+                padding: '1px 6px',
+                borderRadius: 'var(--r-pill)',
+                fontSize: 9.5,
+                fontWeight: 600,
+                textTransform: 'uppercase' as const,
+                letterSpacing: 0.04,
+              }}
+            >
+              {catLabel}
             </span>
-            {showParoisse && paroisse ? (
+            {showParoisse && paroisse?.couleur ? (
               <span
-                className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
-                style={
-                  paroisse.couleur
-                    ? { backgroundColor: `${paroisse.couleur}20`, color: paroisse.couleur }
-                    : undefined
-                }
+                style={{
+                  background: `color-mix(in srgb, ${paroisse.couleur} 14%, transparent)`,
+                  color: paroisse.couleur,
+                  padding: '1px 6px',
+                  borderRadius: 'var(--r-pill)',
+                  fontSize: 9.5,
+                  fontWeight: 600,
+                }}
               >
                 {paroisse.nom}
               </span>
             ) : null}
           </div>
 
-          <h2 className="font-display text-card-foreground line-clamp-2 text-lg leading-snug font-semibold">
+          {/* Title */}
+          <div
+            style={{
+              fontSize: 13.5,
+              fontWeight: 600,
+              lineHeight: 1.25,
+              marginTop: 5,
+              color: 'var(--c-text)',
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical' as const,
+              overflow: 'hidden',
+            }}
+          >
             {annonce.titre}
-          </h2>
-
-          <p className="text-muted-foreground line-clamp-2 flex-1 text-sm leading-relaxed">
-            {annonce.description}
-          </p>
-
-          <div className="text-muted-foreground mt-auto flex items-center justify-between pt-2 text-xs">
-            <span className="text-foreground font-medium">{prixLabel}</span>
-            {dateRelative ? (
-              <time dateTime={String(annonce.datePublication)}>{dateRelative}</time>
-            ) : null}
           </div>
+
+          {/* Meta */}
+          <div
+            style={{
+              fontSize: 11,
+              color: 'var(--c-text-muted)',
+              marginTop: 'auto',
+            }}
+          >
+            {showParoisse && paroisse
+              ? `${paroisse.nom} · ${dateRelative ?? ''}`
+              : (dateRelative ?? '')}
+          </div>
+
+          {/* Prix */}
+          {prixLabel ? (
+            <div
+              style={{
+                fontSize: 13,
+                fontWeight: 700,
+                color: 'var(--c-text)',
+                marginTop: 4,
+              }}
+            >
+              {prixLabel}
+            </div>
+          ) : null}
         </div>
-      </Link>
-    </article>
+      </article>
+    </Link>
   )
 }

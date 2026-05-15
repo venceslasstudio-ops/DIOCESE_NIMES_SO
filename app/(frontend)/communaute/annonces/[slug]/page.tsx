@@ -9,6 +9,7 @@ import { retirerPetiteAnnonce } from '../../../../../app/actions/retirer-petite-
 import { ContactButton } from '../../../../../components/messagerie/contact-button'
 import { SignalerButton } from '../../../../../components/communaute/signaler-button'
 import { PlausiblePetiteAnnonceView } from '../../../../../components/communaute/annonces/plausible-tracker'
+import { I } from '../../../../../components/design-system/primitives'
 import type { Paroisse, PetitesAnnonce } from '../../../../../payload-types'
 
 export const revalidate = 60
@@ -53,6 +54,17 @@ const CATEGORIE_LABELS: Record<string, string> = {
   autre: 'Autre',
 }
 
+const CATEGORIE_COLORS: Record<string, string> = {
+  don: 'var(--c-diocese-green)',
+  vente: 'var(--c-bleu)',
+  recherche: 'var(--c-or)',
+  service: 'var(--c-violet)',
+  covoiturage: 'var(--c-tertiary)',
+  'colocation-temporaire': 'var(--c-rose)',
+  'aide-bricolage': 'var(--c-diocese-orange)',
+  autre: 'var(--c-text-muted)',
+}
+
 function resolveParoisse(paroisse: unknown): Paroisse | null {
   if (!paroisse || typeof paroisse === 'number') return null
   return paroisse as Paroisse
@@ -86,81 +98,73 @@ export default async function PetiteAnnonceDetailPage({ params }: Props) {
     typeof annonce.image === 'string' && annonce.image.length > 0 ? annonce.image : null
   const paroisse = resolveParoisse(annonce.paroisse)
   const categorieLabel = CATEGORIE_LABELS[annonce.categorie] ?? annonce.categorie
+  const catColor = CATEGORIE_COLORS[annonce.categorie] ?? 'var(--c-text-muted)'
 
   const prixLabel =
-    annonce.prix === 0
-      ? 'Gratuit'
-      : annonce.prix != null
-        ? `${String(annonce.prix)} €`
-        : 'Prix à convenir'
+    annonce.prix === 0 ? 'Gratuit' : annonce.prix != null ? `${String(annonce.prix)} €` : null
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6">
+    <div style={{ background: 'var(--c-bg)', minHeight: '100%' }}>
       <PlausiblePetiteAnnonceView slug={slug} categorie={annonce.categorie} />
-      <nav aria-label="Fil d'Ariane" className="text-muted-foreground mb-4 text-sm">
-        <ol className="flex items-center gap-1.5">
-          <li>
-            <Link href="/" className="hover:text-foreground transition-colors">
-              Accueil
-            </Link>
-          </li>
-          <li aria-hidden="true">/</li>
-          <li>
-            <Link href="/communaute/annonces" className="hover:text-foreground transition-colors">
-              Petites Annonces
-            </Link>
-          </li>
-          <li aria-hidden="true">/</li>
-          <li className="text-foreground max-w-[200px] truncate font-medium" aria-current="page">
-            {annonce.titre}
-          </li>
-        </ol>
-      </nav>
 
-      <div className="mb-6">
+      {/* AppBar */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          padding: '8px 12px 12px',
+          minHeight: 48,
+        }}
+      >
         <Link
           href="/communaute/annonces"
-          className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-sm transition-colors"
+          aria-label="Retour aux petites annonces"
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: 18,
+            border: 'none',
+            background: 'transparent',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'var(--c-text)',
+            textDecoration: 'none',
+          }}
         >
-          <span aria-hidden="true">←</span>
-          Retour aux petites annonces
+          <I.arrowLeft size={22} />
         </Link>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div
+            style={{
+              fontSize: 16,
+              fontWeight: 600,
+              lineHeight: 1.2,
+              color: 'var(--c-text)',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Petite annonce
+          </div>
+        </div>
       </div>
 
-      <article>
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="bg-primary/10 text-primary inline-flex items-center rounded-full px-3 py-1 text-xs font-medium">
-            {categorieLabel}
-          </span>
-          {paroisse ? (
-            <span
-              className="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium"
-              style={
-                paroisse.couleur
-                  ? { backgroundColor: `${paroisse.couleur}20`, color: paroisse.couleur }
-                  : undefined
-              }
-            >
-              {paroisse.nom}
-            </span>
-          ) : null}
-        </div>
-
-        <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-          {annonce.titre}
-        </h1>
-
-        <div className="text-muted-foreground mt-2 text-sm">
-          <span className="text-foreground text-base font-medium">{prixLabel}</span>
-          {annonce.datePublication ? (
-            <span className="ml-3">
-              Publiée le {new Date(annonce.datePublication).toLocaleDateString('fr-FR')}
-            </span>
-          ) : null}
-        </div>
-
+      <article style={{ padding: '0 16px 96px' }}>
+        {/* Image */}
         {imageUrl ? (
-          <div className="relative mt-6 aspect-video w-full overflow-hidden rounded-xl">
+          <div
+            style={{
+              position: 'relative',
+              width: '100%',
+              borderRadius: 'var(--r-4)',
+              overflow: 'hidden',
+              marginBottom: 18,
+              aspectRatio: '4/3',
+            }}
+          >
             <Image
               src={imageUrl}
               alt={annonce.titre}
@@ -172,11 +176,120 @@ export default async function PetiteAnnonceDetailPage({ params }: Props) {
           </div>
         ) : null}
 
-        <div className="mt-6 text-base leading-relaxed whitespace-pre-wrap">
-          {annonce.description}
+        {/* Badges */}
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
+          <span
+            style={{
+              background: `color-mix(in srgb, ${catColor} 14%, transparent)`,
+              color: catColor,
+              padding: '2px 8px',
+              borderRadius: 'var(--r-pill)',
+              fontSize: 11,
+              fontWeight: 600,
+              textTransform: 'uppercase' as const,
+              letterSpacing: 0.04,
+            }}
+          >
+            {categorieLabel}
+          </span>
+          {paroisse ? (
+            <span
+              style={{
+                background: paroisse.couleur
+                  ? `color-mix(in srgb, ${paroisse.couleur} 14%, transparent)`
+                  : 'var(--c-neutral-100)',
+                color: paroisse.couleur ?? 'var(--c-text-muted)',
+                padding: '2px 8px',
+                borderRadius: 'var(--r-pill)',
+                fontSize: 11,
+                fontWeight: 600,
+              }}
+            >
+              {paroisse.nom}
+            </span>
+          ) : null}
         </div>
 
-        <div className="border-border mt-8 flex flex-wrap items-center gap-3 border-t pt-6">
+        {/* Title */}
+        <h1
+          style={{
+            fontFamily: 'var(--ff-display)',
+            fontSize: 26,
+            fontWeight: 600,
+            lineHeight: 1.2,
+            color: 'var(--c-text)',
+            margin: '0 0 8px',
+          }}
+        >
+          {annonce.titre}
+        </h1>
+
+        {/* Prix + date */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            marginBottom: 18,
+            flexWrap: 'wrap',
+          }}
+        >
+          {prixLabel ? (
+            <span
+              style={{
+                fontSize: 22,
+                fontWeight: 700,
+                color: 'var(--c-text)',
+              }}
+            >
+              {prixLabel}
+            </span>
+          ) : null}
+          {annonce.datePublication ? (
+            <span style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>
+              Publiée le {new Date(annonce.datePublication).toLocaleDateString('fr-FR')}
+            </span>
+          ) : null}
+        </div>
+
+        {/* Description */}
+        <div
+          style={{
+            background: 'var(--c-surface)',
+            borderRadius: 'var(--r-3)',
+            border: '1px solid var(--c-border)',
+            boxShadow: 'var(--sh-1)',
+            padding: 14,
+            marginBottom: 14,
+          }}
+        >
+          <div
+            style={{
+              fontSize: 10,
+              fontWeight: 600,
+              textTransform: 'uppercase' as const,
+              letterSpacing: 0.08,
+              color: 'var(--c-text-muted)',
+              marginBottom: 8,
+            }}
+          >
+            Description
+          </div>
+          <p
+            style={{
+              fontSize: 14,
+              lineHeight: 1.65,
+              color: 'var(--c-text-secondary)',
+              whiteSpace: 'pre-wrap',
+              margin: 0,
+            }}
+          >
+            {annonce.description}
+          </p>
+        </div>
+
+        {/* Actions */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {user && !isAuteur ? <ContactButton petiteAnnonceId={String(annonce.id)} /> : null}
 
           {user && !isAuteur ? <SignalerButton petiteAnnonceId={String(annonce.id)} /> : null}
@@ -185,9 +298,23 @@ export default async function PetiteAnnonceDetailPage({ params }: Props) {
             <>
               <Link
                 href={`/communaute/annonces/${slug}/modifier`}
-                className="border-border bg-card text-card-foreground hover:bg-muted inline-flex items-center gap-2 rounded-lg border px-5 py-2.5 text-sm font-medium transition-colors"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 8,
+                  padding: '13px 0',
+                  borderRadius: 'var(--r-3)',
+                  border: '1px solid var(--c-border)',
+                  background: 'var(--c-surface)',
+                  color: 'var(--c-text)',
+                  fontSize: 14,
+                  fontWeight: 600,
+                  textDecoration: 'none',
+                }}
               >
-                Modifier
+                <I.gear size={16} />
+                Modifier mon annonce
               </Link>
               <form
                 action={async () => {
@@ -197,8 +324,23 @@ export default async function PetiteAnnonceDetailPage({ params }: Props) {
               >
                 <button
                   type="submit"
-                  className="border-border bg-card text-destructive hover:bg-destructive/10 inline-flex items-center gap-2 rounded-lg border px-5 py-2.5 text-sm font-medium transition-colors"
+                  style={{
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 8,
+                    padding: '13px 0',
+                    borderRadius: 'var(--r-3)',
+                    border: '1px solid color-mix(in srgb, var(--c-rouge) 30%, transparent)',
+                    background: 'var(--c-rouge-soft)',
+                    color: 'var(--c-rouge)',
+                    fontSize: 14,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
                 >
+                  <I.close size={16} />
                   Retirer mon annonce
                 </button>
               </form>

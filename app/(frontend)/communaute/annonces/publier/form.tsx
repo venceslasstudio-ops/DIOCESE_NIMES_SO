@@ -7,20 +7,11 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import Link from 'next/link'
+import Image from 'next/image'
 
 import { publierPetiteAnnonce } from '../../../../../app/actions/publier-petite-annonce'
 import { trackEvent } from '../../../../../lib/analytics/plausible'
-import { Button } from '../../../../../components/ui/button'
-import { Input } from '../../../../../components/ui/input'
-import { Label } from '../../../../../components/ui/label'
-import { Textarea } from '../../../../../components/ui/textarea'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../../../../../components/ui/select'
+import { I } from '../../../../../components/design-system/primitives'
 
 const CATEGORIES = [
   { value: 'don', label: 'Don' },
@@ -32,6 +23,14 @@ const CATEGORIES = [
   { value: 'aide-bricolage', label: 'Aide bricolage' },
   { value: 'autre', label: 'Autre' },
 ] as const
+
+const PAROISSES = [
+  { value: 'bethleem', label: 'Bethléem' },
+  { value: 'notre-dame-des-enfants', label: 'Notre-Dame des Enfants' },
+  { value: 'caissargues', label: 'Caissargues' },
+  { value: 'saint-pierre', label: 'Saint-Pierre' },
+  { value: 'saint-cesaire', label: 'Saint-Césaire' },
+]
 
 const schema = z.object({
   titre: z.string().min(3, 'Le titre est requis (min 3 caractères)').max(80, 'Max 80 caractères'),
@@ -54,6 +53,59 @@ type FormData = z.infer<typeof schema>
 
 interface Props {
   defaultParoisse?: string
+}
+
+// Inline card wrapper matching canvas card style
+function FormCard({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      style={{
+        background: 'var(--c-surface)',
+        borderRadius: 'var(--r-3)',
+        border: '1px solid var(--c-border)',
+        boxShadow: 'var(--sh-1)',
+        padding: 14,
+        marginTop: 14,
+      }}
+    >
+      {children}
+    </div>
+  )
+}
+
+function MicroLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <div
+      style={{
+        fontSize: 10,
+        fontWeight: 600,
+        textTransform: 'uppercase' as const,
+        letterSpacing: 0.08,
+        color: 'var(--c-text-muted)',
+        marginBottom: 8,
+      }}
+    >
+      {children}
+    </div>
+  )
+}
+
+const inputStyle: React.CSSProperties = {
+  width: '100%',
+  padding: '10px 12px',
+  border: '1px solid var(--c-border)',
+  borderRadius: 'var(--r-2)',
+  background: 'var(--c-bg)',
+  color: 'var(--c-text)',
+  fontSize: 14,
+  outline: 'none',
+  boxSizing: 'border-box' as const,
+}
+
+const errorStyle: React.CSSProperties = {
+  fontSize: 11.5,
+  color: 'var(--c-rouge)',
+  marginTop: 5,
 }
 
 export default function PublierPetiteAnnonceForm({ defaultParoisse }: Props) {
@@ -151,156 +203,277 @@ export default function PublierPetiteAnnonceForm({ defaultParoisse }: Props) {
   const maxDateStr = maxDate.toISOString().slice(0, 16)
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6">
-      <div className="mb-6">
+    <div style={{ background: 'var(--c-bg)', minHeight: '100%' }}>
+      {/* AppBar */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          padding: '8px 12px 12px',
+          minHeight: 48,
+        }}
+      >
         <Link
           href="/communaute/annonces"
-          className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-sm transition-colors"
+          aria-label="Retour aux petites annonces"
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: 18,
+            border: 'none',
+            background: 'transparent',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'var(--c-text)',
+            textDecoration: 'none',
+          }}
         >
-          <span aria-hidden="true">←</span>
-          Retour aux petites annonces
+          <I.arrowLeft size={22} />
         </Link>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2, color: 'var(--c-text)' }}>
+            Publier une annonce
+          </div>
+        </div>
       </div>
 
-      <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-        Publier une annonce
-      </h1>
-      <p className="text-muted-foreground mt-1 text-sm">
-        Partagez un besoin, un service ou un objet entre paroissiens.
-      </p>
-
+      {/* Form */}
       <form
         onSubmit={(e) => {
           void handleSubmit(onSubmit)(e)
         }}
-        className="mt-8 space-y-6"
+        style={{ padding: '0 20px 96px' }}
       >
-        <div className="space-y-2">
-          <Label htmlFor="titre">Titre</Label>
-          <Input id="titre" placeholder="Titre de votre annonce" {...register('titre')} />
-          {errors.titre ? <p className="text-destructive text-sm">{errors.titre.message}</p> : null}
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="categorie">Catégorie</Label>
-          <Select
-            onValueChange={(val) => {
-              setValue('categorie', val)
-            }}
+        {/* Catégorie */}
+        <FormCard>
+          <MicroLabel>Catégorie</MicroLabel>
+          <label
+            htmlFor="categorie"
+            style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}
           >
-            <SelectTrigger id="categorie">
-              <SelectValue placeholder="Choisir une catégorie" />
-            </SelectTrigger>
-            <SelectContent>
-              {CATEGORIES.map((cat) => (
-                <SelectItem key={cat.value} value={cat.value}>
-                  {cat.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {errors.categorie ? (
-            <p className="text-destructive text-sm">{errors.categorie.message}</p>
-          ) : null}
-        </div>
+            Catégorie
+          </label>
+          <select
+            id="categorie"
+            style={{ ...inputStyle, appearance: 'none' as const }}
+            {...register('categorie')}
+          >
+            <option value="">Choisir une catégorie</option>
+            {CATEGORIES.map((cat) => (
+              <option key={cat.value} value={cat.value}>
+                {cat.label}
+              </option>
+            ))}
+          </select>
+          {errors.categorie ? <p style={errorStyle}>{errors.categorie.message}</p> : null}
+        </FormCard>
 
-        <div className="space-y-2">
-          <Label htmlFor="description">Description</Label>
-          <Textarea
+        {/* Paroisse */}
+        <FormCard>
+          <MicroLabel>Paroisse</MicroLabel>
+          <label
+            htmlFor="paroisse"
+            style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}
+          >
+            Paroisse
+          </label>
+          <select
+            id="paroisse"
+            style={{ ...inputStyle, appearance: 'none' as const }}
+            {...register('paroisse')}
+          >
+            <option value="">Choisir votre paroisse</option>
+            {PAROISSES.map((p) => (
+              <option key={p.value} value={p.value}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+          {errors.paroisse ? <p style={errorStyle}>{errors.paroisse.message}</p> : null}
+        </FormCard>
+
+        {/* Titre */}
+        <FormCard>
+          <MicroLabel>Titre</MicroLabel>
+          <label
+            htmlFor="titre"
+            style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}
+          >
+            Titre
+          </label>
+          <input
+            id="titre"
+            placeholder="Titre de votre annonce"
+            style={inputStyle}
+            {...register('titre')}
+          />
+          {errors.titre ? <p style={errorStyle}>{errors.titre.message}</p> : null}
+        </FormCard>
+
+        {/* Description */}
+        <FormCard>
+          <MicroLabel>Description</MicroLabel>
+          <label
+            htmlFor="description"
+            style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}
+          >
+            Description
+          </label>
+          <textarea
             id="description"
             placeholder="Décrivez votre annonce..."
-            className="min-h-[120px] resize-none"
             maxLength={500}
+            rows={4}
+            style={{
+              ...inputStyle,
+              resize: 'none' as const,
+              fontFamily: 'inherit',
+            }}
             {...register('description')}
           />
-          <div className="text-muted-foreground flex justify-between text-xs">
-            <span>{descriptionValue.length}/500</span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
+            <span style={{ fontSize: 11, color: 'var(--c-text-muted)' }}>
+              {descriptionValue.length}/500
+            </span>
             {errors.description ? (
-              <span className="text-destructive">{errors.description.message}</span>
+              <span style={errorStyle}>{errors.description.message}</span>
             ) : null}
           </div>
-        </div>
+        </FormCard>
 
-        <div className="space-y-2">
-          <Label htmlFor="prix">Prix (€)</Label>
-          <Input
+        {/* Image */}
+        <FormCard>
+          <MicroLabel>Image (optionnel)</MicroLabel>
+          <label
+            htmlFor="photo"
+            style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}
+          >
+            Image
+          </label>
+          <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+            {imageUrl ? (
+              <div
+                style={{
+                  width: 90,
+                  height: 90,
+                  borderRadius: 'var(--r-2)',
+                  overflow: 'hidden',
+                  flexShrink: 0,
+                }}
+              >
+                <Image
+                  src={imageUrl}
+                  alt="Aperçu"
+                  width={90}
+                  height={90}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                />
+              </div>
+            ) : (
+              <div
+                style={{
+                  width: 90,
+                  height: 90,
+                  borderRadius: 'var(--r-2)',
+                  background: 'var(--c-neutral-100)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+                aria-hidden="true"
+              >
+                <I.image size={24} color="var(--c-text-muted)" />
+              </div>
+            )}
+            <div style={{ flex: 1 }}>
+              <input
+                id="photo"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => {
+                  void handleFileChange(e)
+                }}
+                disabled={uploading}
+                style={{ fontSize: 13, color: 'var(--c-text)' }}
+              />
+              {uploading ? (
+                <p style={{ fontSize: 11.5, color: 'var(--c-text-muted)', marginTop: 4 }}>
+                  Upload en cours...
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </FormCard>
+
+        {/* Prix */}
+        <FormCard>
+          <MicroLabel>Prix (optionnel)</MicroLabel>
+          <label
+            htmlFor="prix"
+            style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}
+          >
+            Prix en euros
+          </label>
+          <input
             id="prix"
             type="number"
             min={0}
-            placeholder="Laissez vide si non applicable"
+            placeholder="Ex : 40 — laisser vide si sans prix"
+            style={inputStyle}
             {...register('prix')}
           />
-          <p className="text-muted-foreground text-xs">
-            0 pour gratuit, laissez vide si le prix n&apos;est pas indiqué.
-          </p>
-          {errors.prix ? <p className="text-destructive text-sm">{errors.prix.message}</p> : null}
-        </div>
+          {errors.prix ? <p style={errorStyle}>{errors.prix.message}</p> : null}
+        </FormCard>
 
-        <div className="space-y-2">
-          <Label htmlFor="paroisse">Paroisse</Label>
-          <Select
-            onValueChange={(val) => {
-              setValue('paroisse', val)
-            }}
+        {/* Date expiration */}
+        <FormCard>
+          <MicroLabel>Date d&apos;expiration</MicroLabel>
+          <label
+            htmlFor="dateExpiration"
+            style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}
           >
-            <SelectTrigger id="paroisse">
-              <SelectValue placeholder="Choisir votre paroisse" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="bethleem">Bethléem</SelectItem>
-              <SelectItem value="notre-dame-des-enfants">Notre-Dame des Enfants</SelectItem>
-              <SelectItem value="caissargues">Caissargues</SelectItem>
-              <SelectItem value="saint-pierre">Saint-Pierre</SelectItem>
-              <SelectItem value="saint-cesaire">Saint-Césaire</SelectItem>
-            </SelectContent>
-          </Select>
-          {errors.paroisse ? (
-            <p className="text-destructive text-sm">{errors.paroisse.message}</p>
-          ) : null}
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="dateExpiration">Date d&apos;expiration</Label>
-          <Input
+            Date d&apos;expiration
+          </label>
+          <input
             id="dateExpiration"
             type="datetime-local"
             max={maxDateStr}
+            style={inputStyle}
             {...register('dateExpiration')}
           />
-          <p className="text-muted-foreground text-xs">
+          <p style={{ fontSize: 11, color: 'var(--c-text-muted)', marginTop: 4 }}>
             Maximum 30 jours à partir d&apos;aujourd&apos;hui.
           </p>
-          {errors.dateExpiration ? (
-            <p className="text-destructive text-sm">{errors.dateExpiration.message}</p>
-          ) : null}
-        </div>
+          {errors.dateExpiration ? <p style={errorStyle}>{errors.dateExpiration.message}</p> : null}
+        </FormCard>
 
-        <div className="space-y-2">
-          <Label htmlFor="photo">Photo (optionnel)</Label>
-          <Input
-            id="photo"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={(e) => {
-              void handleFileChange(e)
-            }}
-            disabled={uploading}
-          />
-          {uploading ? <p className="text-muted-foreground text-xs">Upload en cours...</p> : null}
-          {imageUrl ? <p className="text-xs text-green-600">Photo uploadée avec succès.</p> : null}
-        </div>
-
-        <div className="flex items-center gap-3 pt-2">
-          <Button type="submit" disabled={isPending || uploading}>
-            {isPending ? 'Publication...' : 'Publier'}
-          </Button>
-          <Link
-            href="/communaute/annonces"
-            className="text-muted-foreground hover:text-foreground text-sm transition-colors"
-          >
-            Annuler
-          </Link>
-        </div>
+        {/* Submit */}
+        <button
+          type="submit"
+          disabled={isPending || uploading}
+          style={{
+            marginTop: 20,
+            width: '100%',
+            padding: '14px 0',
+            borderRadius: 'var(--r-3)',
+            border: 'none',
+            background: isPending || uploading ? 'var(--c-neutral-300)' : 'var(--c-secondary)',
+            color: '#fff',
+            fontSize: 15,
+            fontWeight: 600,
+            cursor: isPending || uploading ? 'not-allowed' : 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
+          }}
+        >
+          <I.send size={16} />
+          {isPending ? 'Publication...' : 'Publier mon annonce'}
+        </button>
       </form>
     </div>
   )

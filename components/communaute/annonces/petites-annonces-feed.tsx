@@ -18,16 +18,14 @@ export default async function PetitesAnnoncesFeed({ searchParams }: Props) {
 
   return (
     <section aria-label="Petites annonces">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {docs.map((annonce, i) => (
-          <PetiteAnnonceCard
-            key={annonce.id}
-            annonce={annonce}
-            priority={i < 3}
-            showParoisse={!params.paroisse || params.paroisse === 'toutes'}
-          />
-        ))}
-      </div>
+      {docs.map((annonce, i) => (
+        <PetiteAnnonceCard
+          key={annonce.id}
+          annonce={annonce}
+          priority={i < 3}
+          showParoisse={!params.paroisse || params.paroisse === 'toutes'}
+        />
+      ))}
       {hasMore && nextCursor ? (
         <LoadMorePetitesAnnoncesButton
           cursor={nextCursor}
