@@ -6,6 +6,7 @@ import { CategorieFilterGroupes } from '../../../../components/communaute/groupe
 import { GroupeCardSkeleton } from '../../../../components/communaute/groupes/groupe-card-skeleton'
 import { VALID_PAROISSES } from '../../../../lib/feed/params'
 import { VALID_CATEGORIES_GROUPES } from '../../../../lib/groupes/categories'
+import { getGroupesFeed } from '../../../../lib/groupes/get-groupes'
 
 export const revalidate = 3600
 
@@ -21,14 +22,8 @@ export function generateMetadata(): Metadata {
 }
 
 const GroupesParamsSchema = z.object({
-  paroisse: z
-    .enum(VALID_PAROISSES)
-    .optional()
-    .catch(undefined),
-  categorie: z
-    .enum(VALID_CATEGORIES_GROUPES)
-    .optional()
-    .catch(undefined),
+  paroisse: z.enum(VALID_PAROISSES).optional().catch(undefined),
+  categorie: z.enum(VALID_CATEGORIES_GROUPES).optional().catch(undefined),
 })
 
 interface Props {
@@ -44,23 +39,67 @@ export default async function GroupesPage({ searchParams }: Props) {
   const paroisse = parsed.success ? parsed.data.paroisse : undefined
   const categorie = parsed.success ? parsed.data.categorie : undefined
 
-  return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
-      <h1 className="font-display mb-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-        Groupes & Mouvements
-      </h1>
-      <p className="text-muted-foreground mb-4 text-sm">
-        Découvrez les groupes et mouvements de votre paroisse et trouvez comment vous impliquer.
-      </p>
+  // Count total published groupes for the subtitle
+  const { count } = await getGroupesFeed({ paroisse, categorie })
 
-      <Suspense fallback={<div className="mt-4 mb-6 h-9" />}>
+  const subtitle =
+    count === 0
+      ? 'Aucun groupe'
+      : count === 1
+        ? "1 groupe dans l'ensemble"
+        : `${count} groupes dans l'ensemble`
+
+  return (
+    <div>
+      {/* AppBar — titre + subtitle + filtre icon */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          padding: '8px 12px 12px',
+          minHeight: 48,
+        }}
+      >
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2, color: 'var(--c-text)' }}>
+            Groupes
+          </div>
+          <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>{subtitle}</div>
+        </div>
+        <svg
+          width={20}
+          height={20}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          style={{ color: 'var(--c-text)', flexShrink: 0 }}
+        >
+          <path d="M3 5h18l-7 9v6l-4-2v-4z" />
+        </svg>
+      </div>
+
+      {/* Category chip filter */}
+      <Suspense fallback={<div style={{ height: 38 }} />}>
         <CategorieFilterGroupes />
       </Suspense>
 
+      {/* Grid feed */}
       <Suspense
         key={JSON.stringify({ paroisse, categorie })}
         fallback={
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div
+            style={{
+              padding: '16px 16px 24px',
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gap: 10,
+            }}
+          >
             {Array.from({ length: 6 }).map((_, i) => (
               <GroupeCardSkeleton key={i} />
             ))}
