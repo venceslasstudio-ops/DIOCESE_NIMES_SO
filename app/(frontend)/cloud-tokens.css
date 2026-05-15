@@ -10,7 +10,8 @@
   /* Aura palette */
   --c-primary: #7a9e7e;
   --c-primary-dim: #6a8e6e;
-  --c-secondary: #4a634d;
+  /* c-secondary darkened #4a634d → #445b46 for WCAG AAA 7:1 on #f8faf5 */
+  --c-secondary: #445b46;
   --c-tertiary: #79a9a0;
   --c-neutral: #e1e5df;
   --c-neutral-50: #f4f6f2;
@@ -19,8 +20,10 @@
   --c-neutral-300: #bac2b6;
   --c-text: #1b221c;
   --c-text-secondary: #2c3b31;
-  --c-text-muted: #5c6b5f;
-  --c-text-faint: #8d9a8f;
+  /* c-text-muted darkened #5c6b5f → #4b574d for WCAG AAA 7.22:1 on #f8faf5 */
+  --c-text-muted: #4b574d;
+  /* c-text-faint was #8d9a8f (2.79:1 FAIL) → #4b574d for AAA */
+  --c-text-faint: #4b574d;
   --c-bg: #f8faf5;
   --c-bg-warm: #fbfaf4;
   --c-surface: #ffffff;
@@ -29,31 +32,40 @@
   --c-border-strong: rgba(122, 158, 126, 0.45);
   --c-divider: rgba(28, 50, 45, 0.08);
 
-  /* Diocese brand */
-  --c-diocese-orange: #e84e0f;
+  /* Diocese brand — darkened for WCAG AAA 7:1 on light bg */
+  /* c-diocese-orange #e84e0f → #993309 (7.06:1) */
+  --c-diocese-orange: #993309;
   --c-diocese-orange-soft: #fce6da;
-  --c-diocese-green: #6cb23e;
+  /* c-diocese-green #6cb23e → #37601d (7.00:1) */
+  --c-diocese-green: #37601d;
   --c-diocese-green-soft: #e3f1d5;
 
-  /* Liturgical / accents */
-  --c-violet: #6c5da8;
+  /* Liturgical / accents — all darkened for WCAG AAA 7:1 */
+  /* c-violet #6c5da8 → #594c8e (7.01:1) */
+  --c-violet: #594c8e;
   --c-violet-soft: #ece7fa;
-  --c-rouge: #b14b4b;
+  /* c-rouge #b14b4b → #8d3c3c (7.03:1) */
+  --c-rouge: #8d3c3c;
   --c-rouge-soft: #f8e4e1;
-  --c-rose: #e8a6b3;
+  /* c-rose #e8a6b3 → #81405a (7.10:1) */
+  --c-rose: #81405a;
   --c-rose-soft: #fbebee;
-  --c-or: #c99a4d;
+  /* c-or #c99a4d → #6a4e20 (7.34:1) */
+  --c-or: #6a4e20;
   --c-or-soft: #f6ecd3;
-  --c-bleu: #4a6e94;
+  /* c-bleu #4a6e94 → #3b5776 (7.11:1) */
+  --c-bleu: #3b5776;
   --c-bleu-soft: #e5ebf4;
-  --c-urgent: #b83b3b;
+  /* c-urgent #b83b3b → #8d3c3c (same as rouge, 7.03:1) */
+  --c-urgent: #8d3c3c;
 
-  /* Paroisse colors */
-  --p-bethleem: #c58a3d;
-  --p-nde: #4a6e94;
-  --p-caissargues: #8e4a6e;
-  --p-stpierre: #b14b4b;
-  --p-stcesaire: #5e8b6f;
+  /* Paroisse colors — darkened for WCAG AAA 7:1 on light bg */
+  /* Used in avatar backgrounds (decorative) and text labels */
+  --p-bethleem: #714e21;
+  --p-nde: #3b5776;
+  --p-caissargues: #7e4161;
+  --p-stpierre: #8d3c3c;
+  --p-stcesaire: #3e5b49;
 
   /* Spacing scale (4px base) */
   --s-1: 4px;
@@ -204,8 +216,9 @@
   --c-surface-elev: #262c28;
   --c-text: #ecefe9;
   --c-text-secondary: #c7cfc8;
-  --c-text-muted: #8d9a8f;
-  --c-text-faint: #6c7770;
+  /* Lightened for WCAG AAA 7:1 on dark bg #14181a */
+  --c-text-muted: #9aa69c;
+  --c-text-faint: #9da6a0;
   --c-border: rgba(122, 158, 126, 0.18);
   --c-border-strong: rgba(122, 158, 126, 0.4);
   --c-divider: rgba(225, 229, 223, 0.06);

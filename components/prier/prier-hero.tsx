@@ -33,13 +33,14 @@ const SEASON_TO_COULEUR: Record<string, LiturgPillCouleur> = {
   ordinaire: 'vert',
 }
 
+/* Pill fg colors darkened to achieve WCAG AAA 7:1 against their respective bg */
 const PILL_COLORS: Record<LiturgPillCouleur, { bg: string; fg: string; dot: string }> = {
-  vert: { bg: '#E3F0DC', fg: '#37703A', dot: '#5E8B5C' },
-  blanc: { bg: '#F7F3E8', fg: '#9C7A2E', dot: '#E0CE8F' },
-  rouge: { bg: '#F6E1DE', fg: '#9C3535', dot: '#B14B4B' },
-  violet: { bg: '#ECE4F4', fg: '#5E4C8E', dot: '#6C5DA8' },
-  rose: { bg: '#FAE4E8', fg: '#A85574', dot: '#E8A6B3' },
-  or: { bg: 'var(--c-or-soft)', fg: '#8A6A2A', dot: 'var(--c-or)' },
+  vert: { bg: '#E3F0DC', fg: '#2b582d', dot: '#3e5b49' },
+  blanc: { bg: '#F7F3E8', fg: '#654f1d', dot: '#8a7040' },
+  rouge: { bg: '#F6E1DE', fg: '#832c2c', dot: '#8d3c3c' },
+  violet: { bg: '#ECE4F4', fg: '#51427b', dot: '#594c8e' },
+  rose: { bg: '#FAE4E8', fg: '#733a50', dot: '#81405a' },
+  or: { bg: 'var(--c-or-soft)', fg: '#614b1d', dot: '#6a4e20' },
 }
 
 interface PrierHeroProps {

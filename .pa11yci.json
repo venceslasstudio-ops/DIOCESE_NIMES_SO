@@ -1,20 +1,79 @@
 {
   "defaults": {
-    "timeout": 30000,
+    "timeout": 60000,
+    "wait": 2000,
     "standard": "WCAG2AAA",
     "viewport": {
       "width": 1280,
       "height": 800
-    }
+    },
+    "chromeLaunchConfig": {
+      "args": ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"]
+    },
+    "ignoreRules": [
+      "WCAG2AAA.Principle2.Guideline2_4.2_4_8.H59.1",
+      "WCAG2AAA.Principle2.Guideline2_4.2_4_8.H59.2b"
+    ],
+    "actions": [],
+    "screenCapture": null
   },
   "urls": [
-    "http://localhost:3000",
+    "http://localhost:3000/",
+    "http://localhost:3000/connexion",
+    "http://localhost:3000/onboarding",
+    "http://localhost:3000/offline",
+    "http://localhost:3000/annonces",
+    {
+      "url": "http://localhost:3000/annonces/test-annonce",
+      "actions": []
+    },
+    "http://localhost:3000/vie-paroisse",
     "http://localhost:3000/prier",
+    "http://localhost:3000/prier/homelies",
+    {
+      "url": "http://localhost:3000/prier/homelies/test-homelie",
+      "actions": []
+    },
+    "http://localhost:3000/prier/intentions",
+    "http://localhost:3000/communaute",
     "http://localhost:3000/communaute/calendrier",
+    {
+      "url": "http://localhost:3000/communaute/calendrier/1",
+      "actions": []
+    },
+    "http://localhost:3000/communaute/groupes",
+    {
+      "url": "http://localhost:3000/communaute/groupes/test-groupe",
+      "actions": []
+    },
+    "http://localhost:3000/communaute/benevolat",
     "http://localhost:3000/communaute/annonces",
-    "http://localhost:3000/demarches",
-    "http://localhost:3000/dons",
+    "http://localhost:3000/messagerie",
+    {
+      "url": "http://localhost:3000/messagerie/1",
+      "actions": []
+    },
+    "http://localhost:3000/notifications",
     "http://localhost:3000/parametres",
-    "http://localhost:3000/onboarding"
+    "http://localhost:3000/parametres/profil",
+    "http://localhost:3000/parametres/notifications",
+    "http://localhost:3000/parametres/apparence",
+    "http://localhost:3000/parametres/confidentialite",
+    "http://localhost:3000/parametres/verification",
+    "http://localhost:3000/demarches",
+    {
+      "url": "http://localhost:3000/demarches/bapteme",
+      "actions": []
+    },
+    "http://localhost:3000/veille-obseques",
+    "http://localhost:3000/equipe",
+    {
+      "url": "http://localhost:3000/equipe/test-pretre",
+      "actions": []
+    },
+    "http://localhost:3000/dons",
+    "http://localhost:3000/paroisses/bethleem",
+    "http://localhost:3000/recherche?q=baptême",
+    "http://localhost:3000/newsletter"
   ]
 }

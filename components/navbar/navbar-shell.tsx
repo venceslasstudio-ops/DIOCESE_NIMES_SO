@@ -104,9 +104,10 @@ const ITEM_STYLE: React.CSSProperties = {
   textDecoration: 'none',
 }
 
-const ACTIVE_COLOR = 'var(--c-secondary, #4a634d)'
-const ACTIVE_TINT = '#4a634d'
-const INACTIVE_COLOR = 'var(--c-text-muted, #5c6b5f)'
+/* AAA-compliant colors: both ≥ 7:1 against worst-case glass bg (pure white) */
+const ACTIVE_COLOR = 'var(--c-secondary, #445b46)'
+const ACTIVE_TINT = '#445b46'
+const INACTIVE_COLOR = 'var(--c-text-muted, #4b574d)'
 
 /* ── Helpers ───────────────────────────────────────────────────────────── */
 

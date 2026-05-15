@@ -12,19 +12,23 @@
    Aura design system: dark-first
    ───────────────────────────────────────────────────────────── */
 :root {
-  /* Colors */
-  --color-primary: #84a888;
-  --color-secondary: #35453b;
-  --color-tertiary: #79a9a0;
+  /* Colors — dark mode default, all ≥ 7:1 on dark bg #181c19 */
+  /* primary #84a888 → #8cae90 (7.03:1 on #181c19) */
+  --color-primary: #8cae90;
+  --color-secondary: #9bb0a0;
+  /* tertiary #79a9a0 lightened for AAA */
+  --color-tertiary: #7ec4bb;
   --color-neutral: #e1e5df;
   --color-background: #181c19;
   --color-surface: #e1e5df;
   --color-text-primary: #e1e5df;
-  --color-text-secondary: #2c3b31;
+  --color-text-secondary: #c0c9c2;
+  /* text-muted #9caaa0 → 7.11:1 on #181c19 — already passes */
   --color-text-muted: #9caaa0;
   --color-border: #7a9e7e;
-  --color-accent: #84a888;
-  --color-destructive: #991b1b;
+  --color-accent: #8cae90;
+  /* destructive on dark: red must be light enough */
+  --color-destructive: #f87171;
 
   /* Shadows */
   --shadow-elevated: rgba(0, 0, 0, 0.05) 0px 1px 2px 0px;
@@ -81,48 +85,53 @@
    Respects WCAG AAA contrast requirements
    ───────────────────────────────────────────────────────────── */
 [data-theme='light'] {
-  --color-primary: #84a888;
-  --color-secondary: #d5ddd7;
-  --color-tertiary: #79a9a0;
+  /* Light mode — all text colors ≥ 7:1 on #fafaf8 */
+  /* primary #84a888 → #405b43 (7.19:1) */
+  --color-primary: #405b43;
+  /* secondary #d5ddd7 → #47584c (7.26:1) */
+  --color-secondary: #47584c;
+  --color-tertiary: #2e6059;
   --color-neutral: #2c3b31;
   --color-background: #fafaf8;
-  --color-surface: #2c3b31;
+  --color-surface: #ffffff;
   --color-text-primary: #181c19;
-  --color-text-secondary: #e1e5df;
+  --color-text-secondary: #2c3b31;
+  /* text-muted #3d4d42 → 8.59:1 on light — passes */
   --color-text-muted: #3d4d42;
-  --color-border: #7a9e7e;
-  --color-accent: #84a888;
-  --color-destructive: #dc2626;
+  --color-border: #3d5540;
+  --color-accent: #405b43;
+  --color-destructive: #991b1b;
 
   /* shadcn/ui light overrides */
-  --primary-foreground: #111111;
-  --secondary-foreground: #181c19;
+  --primary-foreground: #ffffff;
+  --secondary-foreground: #ffffff;
   --muted-foreground: var(--color-text-muted);
-  --accent-foreground: #111111;
+  --accent-foreground: #ffffff;
   --destructive-foreground: #fafaf8;
 }
 
 /* Auto-detect system preference, override with data-theme if set */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
-    --color-primary: #84a888;
-    --color-secondary: #d5ddd7;
-    --color-tertiary: #79a9a0;
+    /* Mirror [data-theme='light'] — all ≥ 7:1 on #fafaf8 */
+    --color-primary: #405b43;
+    --color-secondary: #47584c;
+    --color-tertiary: #2e6059;
     --color-neutral: #2c3b31;
     --color-background: #fafaf8;
-    --color-surface: #2c3b31;
+    --color-surface: #ffffff;
     --color-text-primary: #181c19;
-    --color-text-secondary: #e1e5df;
+    --color-text-secondary: #2c3b31;
     --color-text-muted: #3d4d42;
-    --color-border: #7a9e7e;
-    --color-accent: #84a888;
-    --color-destructive: #dc2626;
+    --color-border: #3d5540;
+    --color-accent: #405b43;
+    --color-destructive: #991b1b;
 
     /* shadcn/ui light overrides */
-    --primary-foreground: #111111;
-    --secondary-foreground: #181c19;
+    --primary-foreground: #ffffff;
+    --secondary-foreground: #ffffff;
     --muted-foreground: var(--color-text-muted);
-    --accent-foreground: #111111;
+    --accent-foreground: #ffffff;
     --destructive-foreground: #fafaf8;
   }
 }
@@ -131,19 +140,19 @@
    TAILWIND THEME CONFIG
    ───────────────────────────────────────────────────────────── */
 @theme {
-  /* Colors */
-  --color-primary: #84a888;
-  --color-secondary: #35453b;
-  --color-tertiary: #79a9a0;
+  /* Colors — dark mode defaults (same as :root) */
+  --color-primary: #8cae90;
+  --color-secondary: #9bb0a0;
+  --color-tertiary: #7ec4bb;
   --color-neutral: #e1e5df;
   --color-background: #181c19;
   --color-surface: #e1e5df;
   --color-text-primary: #e1e5df;
-  --color-text-secondary: #2c3b31;
+  --color-text-secondary: #c0c9c2;
   --color-text-muted: #9caaa0;
   --color-border: #7a9e7e;
-  --color-accent: #84a888;
-  --color-destructive: #991b1b;
+  --color-accent: #8cae90;
+  --color-destructive: #f87171;
 
   /* Border radius */
   --radius-base: 2px;
@@ -214,6 +223,19 @@ h4 {
   font-family: var(--font-display), serif;
   font-size: 18px;
   font-weight: 500;
+}
+
+/* ── Focus-visible global reset — WCAG AAA keyboard navigation ─────────────
+   Show a visible focus ring when navigated via keyboard (:focus-visible).
+   Components may override with their own ring (e.g. Tailwind focus-visible:ring-*). */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Programmatic focus targets (skip links, tab panels) — no visible ring */
+#main-content:focus {
+  outline: none;
 }
 
 /* Respect user motion preferences */
