@@ -22,6 +22,7 @@ interface Props {
   userId: string
   initialItems: Notification[]
   initialUnreadCount: number
+  initialTotalCount: number
   initialNextCursor: string | null
   initialFilter: 'all' | 'unread'
 }
@@ -32,20 +33,20 @@ const SECTION_LABELS = {
   older: 'Plus ancien',
 }
 
-const TAB_IDS = {
-  all: 'tab-all',
-  unread: 'tab-unread',
-} as const
-
-function groupByKey(items: Notification[]): Map<string, Notification[]> {
+/** Group items with same groupKey (if >1 and not single-* prefix). */
+function groupByKey(items: Notification[]): { key: string; items: Notification[] }[] {
   const map = new Map<string, Notification[]>()
+  const order: string[] = []
   for (const item of items) {
     const key = item.groupKey ?? `single-${String(item.id)}`
-    const list = map.get(key) ?? []
-    list.push(item)
-    map.set(key, list)
+    if (!map.has(key)) {
+      map.set(key, [])
+      order.push(key)
+    }
+    const list = map.get(key)
+    if (list) list.push(item)
   }
-  return map
+  return order.map((key) => ({ key, items: map.get(key) ?? [] }))
 }
 
 function getTodayStartParis(): Date {
@@ -61,30 +62,22 @@ function getTodayStartParis(): Date {
   return new Date(`${todayStr}T00:00:00+02:00`)
 }
 
-function groupLabelFromKey(groupKey: string): string {
-  const segments = groupKey.split('-')
-  const paroisseSlug = segments[1]
-  if (paroisseSlug && paroisseSlug !== 'all' && paroisseSlug !== 'new') {
-    return paroisseSlug.charAt(0).toUpperCase() + paroisseSlug.slice(1).replace(/-/g, ' ')
-  }
-  return ''
-}
-
 export function NotificationsList({
   userId,
   initialItems,
   initialUnreadCount,
+  initialTotalCount,
   initialNextCursor,
   initialFilter,
 }: Props) {
   const [filter, setFilter] = useState<'all' | 'unread'>(initialFilter)
-
   const [items, setItems] = useState<Notification[]>(initialItems)
   const [nextCursor, setNextCursor] = useState<string | null>(initialNextCursor)
   const [loadingMore, setLoadingMore] = useState(false)
   const [readIds, setReadIds] = useState<Set<number>>(new Set())
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set())
   const [unreadCount, setUnreadCount] = useState(initialUnreadCount)
+  const [totalCount, setTotalCount] = useState(initialTotalCount)
 
   const observerRef = useRef<IntersectionObserver | null>(null)
   const loadMoreRef = useRef<HTMLDivElement | null>(null)
@@ -119,6 +112,7 @@ export function NotificationsList({
               return [newDoc, ...prev]
             })
             setUnreadCount((c) => Math.min(c + 1, 99))
+            setTotalCount((c) => c + 1)
           }
         },
       )
@@ -168,7 +162,7 @@ export function NotificationsList({
       setNextCursor(data.nextCursor)
       setUnreadCount(data.unreadCount)
     } catch {
-      // Ignore: le bouton fallback permettra de réessayer.
+      // Ignore: bouton fallback permettra de réessayer.
     } finally {
       setLoadingMore(false)
     }
@@ -188,7 +182,7 @@ export function NotificationsList({
     return () => observerRef.current?.disconnect()
   }, [loadMore])
 
-  // Mark as read
+  // Mark single item as read
   const markRead = useCallback(
     async (id: number) => {
       if (readIds.has(id)) return
@@ -199,13 +193,13 @@ export function NotificationsList({
       try {
         await fetch(`/api/notifications/${String(id)}/read`, { method: 'POST' })
       } catch {
-        // Optimistic update conservée; le prochain refresh serveur corrigera si besoin.
+        // Optimistic update conservée.
       }
     },
     [readIds],
   )
 
-  // Mark all as read
+  // Mark all as read (client-side optimistic + server)
   const markAllRead = useCallback(async () => {
     setItems((prev) => prev.map((item) => ({ ...item, read: true })))
     setUnreadCount(0)
@@ -218,7 +212,7 @@ export function NotificationsList({
     try {
       await fetch('/api/notifications/read-all', { method: 'POST' })
     } catch {
-      // Optimistic update conservée; le prochain refresh serveur corrigera si besoin.
+      // Optimistic update conservée.
     }
   }, [])
 
@@ -233,7 +227,16 @@ export function NotificationsList({
     window.history.pushState({}, '', url.toString())
   }, [])
 
-  // Grouped sections
+  const toggleGroup = useCallback((key: string) => {
+    setExpandedGroups((prev) => {
+      const next = new Set(prev)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+  }, [])
+
+  // Build temporal sections
   const sections = useMemo(() => {
     const visible = items.filter((item) => {
       if (readIds.has(item.id)) return false
@@ -245,7 +248,7 @@ export function NotificationsList({
     const weekAgo = new Date(todayStart)
     weekAgo.setDate(weekAgo.getDate() - 7)
 
-    const sections: { key: string; label: string; items: Notification[] }[] = []
+    const result: { key: string; label: string; items: Notification[] }[] = []
     const today = visible.filter((i) => new Date(i.createdAt) >= todayStart)
     const thisWeek = visible.filter((i) => {
       const d = new Date(i.createdAt)
@@ -253,279 +256,210 @@ export function NotificationsList({
     })
     const older = visible.filter((i) => new Date(i.createdAt) < weekAgo)
 
-    if (today.length) sections.push({ key: 'today', label: SECTION_LABELS.today, items: today })
+    if (today.length) result.push({ key: 'today', label: SECTION_LABELS.today, items: today })
     if (thisWeek.length)
-      sections.push({ key: 'thisWeek', label: SECTION_LABELS.thisWeek, items: thisWeek })
-    if (older.length) sections.push({ key: 'older', label: SECTION_LABELS.older, items: older })
+      result.push({ key: 'thisWeek', label: SECTION_LABELS.thisWeek, items: thisWeek })
+    if (older.length) result.push({ key: 'older', label: SECTION_LABELS.older, items: older })
 
-    return sections
+    return result
   }, [items, readIds, filter])
 
-  const toggleGroup = useCallback((key: string) => {
-    setExpandedGroups((prev) => {
-      const next = new Set(prev)
-      if (next.has(key)) next.delete(key)
-      else next.add(key)
-      return next
-    })
-  }, [])
-
   const totalVisible = sections.reduce((sum, s) => sum + s.items.length, 0)
+  const displayTotal = filter === 'all' ? totalCount : unreadCount
 
   return (
-    <section className="mx-auto max-w-3xl px-4 py-8">
-      {/* Header */}
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Notifications</h1>
+    <>
+      {/* a11y live region */}
+      <div ref={announcerRef} aria-live="polite" aria-atomic="true" className="sr-only" />
+
+      {/* Chips row */}
+      <div
+        style={{ display: 'flex', gap: 4, padding: '6px 16px 8px' }}
+        role="tablist"
+        aria-label="Filtrer les notifications"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={filter === 'all'}
+          onClick={() => {
+            handleFilterChange('all')
+          }}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            padding: '5px 12px',
+            borderRadius: 'var(--r-pill)',
+            fontSize: 12.5,
+            fontWeight: 500,
+            cursor: 'pointer',
+            border: `1px solid ${filter === 'all' ? 'var(--c-secondary)' : 'var(--c-border)'}`,
+            background: filter === 'all' ? 'var(--c-secondary)' : 'transparent',
+            color: filter === 'all' ? 'var(--c-neutral-50)' : 'var(--c-text-muted)',
+            transition: 'all .15s',
+          }}
+        >
+          Toutes · {displayTotal}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={filter === 'unread'}
+          onClick={() => {
+            handleFilterChange('unread')
+          }}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            padding: '5px 12px',
+            borderRadius: 'var(--r-pill)',
+            fontSize: 12.5,
+            fontWeight: 500,
+            cursor: 'pointer',
+            border: `1px solid ${filter === 'unread' ? 'var(--c-secondary)' : 'var(--c-border)'}`,
+            background: filter === 'unread' ? 'var(--c-secondary)' : 'transparent',
+            color: filter === 'unread' ? 'var(--c-neutral-50)' : 'var(--c-text-muted)',
+            transition: 'all .15s',
+          }}
+        >
+          Non lues · {unreadCount}
+        </button>
+
+        {/* Client-side mark-all-read */}
         {unreadCount > 0 ? (
           <button
             type="button"
             onClick={() => {
               void markAllRead()
             }}
-            className="rounded-md bg-[var(--color-primary)] px-3 py-1.5 text-sm font-medium text-[var(--color-background)] transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:outline-none"
+            style={{
+              marginLeft: 'auto',
+              fontSize: 12,
+              color: 'var(--c-secondary)',
+              background: 'transparent',
+              border: 'none',
+              cursor: 'pointer',
+              padding: '5px 0',
+              flexShrink: 0,
+            }}
           >
-            Tout marquer comme lu
+            Tout lu
           </button>
         ) : null}
       </div>
 
-      {/* a11y live region for mark-all-read */}
-      <div ref={announcerRef} aria-live="polite" aria-atomic="true" className="sr-only" />
-
-      {/* Tabs */}
-      <div className="mb-4 flex gap-2" role="tablist" aria-label="Filtrer les notifications">
-        <button
-          type="button"
-          id={TAB_IDS.all}
-          role="tab"
-          aria-selected={filter === 'all'}
-          aria-controls="tabpanel-all"
-          onClick={() => {
-            handleFilterChange('all')
-          }}
-          className={[
-            'rounded-full px-4 py-1.5 text-sm font-medium transition-colors',
-            'focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:outline-none',
-            filter === 'all'
-              ? 'bg-[var(--color-primary)] text-[var(--color-background)]'
-              : 'bg-muted hover:bg-muted/80 text-[var(--color-text-primary)]',
-          ].join(' ')}
-        >
-          Toutes
-        </button>
-        <button
-          type="button"
-          id={TAB_IDS.unread}
-          role="tab"
-          aria-selected={filter === 'unread'}
-          aria-controls="tabpanel-unread"
-          onClick={() => {
-            handleFilterChange('unread')
-          }}
-          className={[
-            'rounded-full px-4 py-1.5 text-sm font-medium transition-colors',
-            'focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:outline-none',
-            filter === 'unread'
-              ? 'bg-[var(--color-primary)] text-[var(--color-background)]'
-              : 'bg-muted hover:bg-muted/80 text-[var(--color-text-primary)]',
-          ].join(' ')}
-        >
-          Non lues {unreadCount > 0 ? `(${String(unreadCount)})` : ''}
-        </button>
-      </div>
-
-      {/* List */}
-      <div
-        id="tabpanel-all"
-        role="tabpanel"
-        aria-labelledby={TAB_IDS.all}
-        hidden={filter !== 'all'}
-      >
-        {filter === 'all' && totalVisible === 0 ? (
+      {/* Content */}
+      <div style={{ paddingBottom: 90 }}>
+        {totalVisible === 0 ? (
           <NotificationsEmptyState />
         ) : (
-          <ul className="space-y-6">
-            {filter === 'all'
-              ? sections.map((section) => {
-                  const grouped = groupByKey(section.items)
-                  return (
-                    <li key={section.key}>
-                      <h2 className="mb-2 text-sm font-semibold tracking-wide text-[var(--color-text-primary)]/60 uppercase">
-                        {section.label}
-                      </h2>
-                      <ul className="space-y-1">
-                        {Array.from(grouped.entries()).map(([groupKey, groupItems]) => {
-                          if (groupItems.length >= 2 && !groupKey.startsWith('single-')) {
-                            const isExpanded = expandedGroups.has(groupKey)
-                            const [first] = groupItems
-                            if (!first) return null
-                            const groupLabel = groupLabelFromKey(groupKey)
-                            return (
-                              <li
-                                key={groupKey}
-                                className="rounded-lg border border-[var(--color-border)]"
-                              >
-                                <button
-                                  type="button"
-                                  aria-expanded={isExpanded}
-                                  onClick={() => {
-                                    toggleGroup(groupKey)
-                                  }}
-                                  className="hover:bg-muted/30 flex w-full items-center justify-between px-4 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:outline-none"
-                                >
-                                  <span className="text-sm font-medium">
-                                    {groupItems.length} nouvelles {first.type}s
-                                    {groupLabel ? ` — ${groupLabel}` : ''}
-                                  </span>
-                                  <span
-                                    className="text-[var(--color-text-primary)]/60"
-                                    aria-hidden="true"
-                                  >
-                                    {isExpanded ? '▼' : '▶'}
-                                  </span>
-                                </button>
-                                {isExpanded ? (
-                                  <ul className="space-y-1 px-2 pb-2">
-                                    {groupItems.map((item) => (
-                                      <li key={item.id}>
-                                        <NotificationItem
-                                          notification={item}
-                                          onRead={(id) => {
-                                            markRead(id).catch(() => undefined)
-                                          }}
-                                        />
-                                      </li>
-                                    ))}
-                                  </ul>
-                                ) : null}
-                              </li>
-                            )
-                          }
-                          return groupItems.map((item) => (
-                            <li key={item.id}>
-                              <NotificationItem
-                                notification={item}
-                                onRead={(id) => {
-                                  markRead(id).catch(() => undefined)
-                                }}
-                              />
-                            </li>
-                          ))
-                        })}
-                      </ul>
-                    </li>
-                  )
-                })
-              : null}
-          </ul>
-        )}
-      </div>
+          sections.map((section, sectionIndex) => {
+            const grouped = groupByKey(section.items)
+            return (
+              <div key={section.key}>
+                {/* Section micro-label */}
+                <div
+                  className="micro"
+                  style={{
+                    padding: sectionIndex === 0 ? '8px 16px 6px' : '14px 16px 6px',
+                    fontSize: 11,
+                    fontWeight: 600,
+                    textTransform: 'uppercase' as const,
+                    letterSpacing: '0.06em',
+                    color: 'var(--c-text-faint)',
+                  }}
+                >
+                  {section.label}
+                </div>
 
-      <div
-        id="tabpanel-unread"
-        role="tabpanel"
-        aria-labelledby={TAB_IDS.unread}
-        hidden={filter !== 'unread'}
-      >
-        {filter === 'unread' && totalVisible === 0 ? (
-          <NotificationsEmptyState />
-        ) : (
-          <ul className="space-y-6">
-            {filter === 'unread'
-              ? sections.map((section) => {
-                  const grouped = groupByKey(section.items)
-                  return (
-                    <li key={section.key}>
-                      <h2 className="mb-2 text-sm font-semibold tracking-wide text-[var(--color-text-primary)]/60 uppercase">
-                        {section.label}
-                      </h2>
-                      <ul className="space-y-1">
-                        {Array.from(grouped.entries()).map(([groupKey, groupItems]) => {
-                          if (groupItems.length >= 2 && !groupKey.startsWith('single-')) {
-                            const isExpanded = expandedGroups.has(groupKey)
-                            const [first] = groupItems
-                            if (!first) return null
-                            const groupLabel = groupLabelFromKey(groupKey)
-                            return (
-                              <li
-                                key={groupKey}
-                                className="rounded-lg border border-[var(--color-border)]"
-                              >
-                                <button
-                                  type="button"
-                                  aria-expanded={isExpanded}
-                                  onClick={() => {
-                                    toggleGroup(groupKey)
-                                  }}
-                                  className="hover:bg-muted/30 flex w-full items-center justify-between px-4 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:outline-none"
-                                >
-                                  <span className="text-sm font-medium">
-                                    {groupItems.length} nouvelles {first.type}s
-                                    {groupLabel ? ` — ${groupLabel}` : ''}
-                                  </span>
-                                  <span
-                                    className="text-[var(--color-text-primary)]/60"
-                                    aria-hidden="true"
-                                  >
-                                    {isExpanded ? '▼' : '▶'}
-                                  </span>
-                                </button>
-                                {isExpanded ? (
-                                  <ul className="space-y-1 px-2 pb-2">
-                                    {groupItems.map((item) => (
-                                      <li key={item.id}>
-                                        <NotificationItem
-                                          notification={item}
-                                          onRead={(id) => {
-                                            markRead(id).catch(() => undefined)
-                                          }}
-                                        />
-                                      </li>
-                                    ))}
-                                  </ul>
-                                ) : null}
-                              </li>
-                            )
-                          }
-                          return groupItems.map((item) => (
-                            <li key={item.id}>
-                              <NotificationItem
-                                notification={item}
-                                onRead={(id) => {
-                                  markRead(id).catch(() => undefined)
-                                }}
-                              />
-                            </li>
-                          ))
-                        })}
-                      </ul>
-                    </li>
-                  )
-                })
-              : null}
-          </ul>
-        )}
-      </div>
+                {/* Notification items */}
+                {grouped.map(({ key: groupKey, items: groupItems }) => {
+                  const isSingle = groupKey.startsWith('single-') || groupItems.length < 2
+                  const first = groupItems[0]
+                  if (!first) return null
 
-      {/* Load more trigger */}
-      {nextCursor ? (
-        <div ref={loadMoreRef} className="mt-6 flex justify-center">
-          {loadingMore ? (
-            <div className="bg-muted h-8 w-32 animate-pulse rounded" aria-busy="true" />
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                void loadMore()
-              }}
-              className="text-sm text-[var(--color-primary)] hover:underline focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:outline-none"
-            >
-              Charger plus
-            </button>
-          )}
-        </div>
-      ) : null}
-    </section>
+                  if (isSingle) {
+                    return (
+                      <NotificationItem
+                        key={groupKey}
+                        notification={first}
+                        onRead={(id) => {
+                          void markRead(id)
+                        }}
+                      />
+                    )
+                  }
+
+                  // Grouped: show first item + "Voir les N…" button
+                  const isExpanded = expandedGroups.has(groupKey)
+                  return (
+                    <div key={groupKey}>
+                      <NotificationItem
+                        notification={first}
+                        onRead={(id) => {
+                          void markRead(id)
+                        }}
+                        groupCount={isExpanded ? undefined : groupItems.length}
+                        onExpandGroup={() => {
+                          toggleGroup(groupKey)
+                        }}
+                      />
+                      {isExpanded
+                        ? groupItems.slice(1).map((item) => (
+                            <NotificationItem
+                              key={item.id}
+                              notification={item}
+                              onRead={(id) => {
+                                void markRead(id)
+                              }}
+                            />
+                          ))
+                        : null}
+                    </div>
+                  )
+                })}
+              </div>
+            )
+          })
+        )}
+
+        {/* Infinite scroll sentinel */}
+        {nextCursor ? (
+          <div
+            ref={loadMoreRef}
+            style={{ display: 'flex', justifyContent: 'center', padding: '16px 0' }}
+          >
+            {loadingMore ? (
+              <div
+                style={{
+                  height: 32,
+                  width: 128,
+                  borderRadius: 6,
+                  background: 'var(--c-neutral-100)',
+                  animation: 'pulse 1.5s ease-in-out infinite',
+                }}
+                aria-busy="true"
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  void loadMore()
+                }}
+                style={{
+                  fontSize: 13,
+                  color: 'var(--c-secondary)',
+                  background: 'transparent',
+                  border: 'none',
+                  cursor: 'pointer',
+                }}
+              >
+                Charger plus
+              </button>
+            )}
+          </div>
+        ) : null}
+      </div>
+    </>
   )
 }
