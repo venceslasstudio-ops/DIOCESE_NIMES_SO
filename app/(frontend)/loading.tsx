@@ -1,14 +1,17 @@
 /**
  * Skeleton de chargement generique frontend (story 1.11).
  * Apparait dans les ~100ms et disparait au stream du contenu.
- * `view-transition-name: page-content` partagé avec le main du layout
- * pour eviter le flash entre skeleton et content sous Chromium.
+ *
+ * NB: pas de `view-transition-name` ici — le `<main>` parent du layout porte
+ * déjà `view-transition-name: page-content`, et ce skeleton est rendu
+ * COMME enfant du main pendant Suspense. Mettre le même nom sur les deux
+ * provoque "Unexpected duplicate view-transition-name: page-content" et
+ * abort la transition.
  */
 export default function Loading() {
   return (
     <div
       className="mx-auto flex max-w-3xl flex-col gap-4 px-4 py-8"
-      style={{ viewTransitionName: 'page-content' }}
       aria-busy="true"
       aria-live="polite"
     >
