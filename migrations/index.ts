@@ -1,4 +1,5 @@
 import * as migration_20260514_010000_rls_payload_kv from './20260514_010000_rls_payload_kv'
+import * as migration_20260516_000000_missions_collecte_fields from './20260516_000000_missions_collecte_fields'
 import * as migration_20260507_095519_supabase_bridge from './20260507_095519_supabase_bridge'
 import * as migration_20260507_100815_globals from './20260507_100815_globals'
 import * as migration_20260507_101800_medias from './20260507_101800_medias'
@@ -287,5 +288,10 @@ export const migrations = [
     up: migration_20260514_010000_rls_payload_kv.up,
     down: migration_20260514_010000_rls_payload_kv.down,
     name: '20260514_010000_rls_payload_kv',
+  },
+  {
+    up: migration_20260516_000000_missions_collecte_fields.up,
+    down: migration_20260516_000000_missions_collecte_fields.down,
+    name: '20260516_000000_missions_collecte_fields',
   },
 ]
