@@ -1,4 +1,8 @@
-'use client'
+// NOTE: No 'use client' — these primitives are pure render (no hooks, no
+// event handlers). Removing 'use client' allows Server Components to use
+// dotted JSX like <I.search /> without hitting Next.js client-reference
+// resolution issues where the imported `I` object becomes a proxy and
+// property access returns undefined.
 
 import Image from 'next/image'
 import type { CSSProperties, ReactNode } from 'react'
