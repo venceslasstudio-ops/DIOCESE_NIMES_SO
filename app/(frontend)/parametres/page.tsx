@@ -1,18 +1,6 @@
-import {
-  User,
-  Bell,
-  Palette,
-  Calendar,
-  Lock,
-  ShieldCheck,
-  BellRing,
-  Smartphone,
-  HelpCircle,
-} from 'lucide-react'
+import { redirect } from 'next/navigation'
 
 import { getCurrentUser } from '@/lib/auth/getCurrentUser'
-import { AccountCard } from '@/components/parametres/account-card'
-import { SettingsSectionCard } from '@/components/parametres/settings-section-card'
 import {
   getProfileSummary,
   getNotificationsSummary,
@@ -20,258 +8,270 @@ import {
   getCalendarsSummary,
   getPrivacySummary,
 } from '@/lib/parametres/summaries'
-import type {
-  ProfileSummary,
-  NotificationsSummary,
-  AppearanceSummary,
-  CalendarsSummary,
-  PrivacySummary,
-} from '@/lib/parametres/types'
-import type { BadgeVariant } from '@/components/parametres/state-badge'
+import { HubLogoutButton } from '@/components/parametres/hub-logout-button'
+import { HubSettingsRow } from '@/components/parametres/hub-settings-row'
 
 export const metadata = {
   title: 'Paramètres',
+  robots: 'noindex',
 }
-
-/* ─── Helpers ─── */
-
-function getProfileBadge(summary: ProfileSummary | null):
-  | {
-      label: string
-      variant: BadgeVariant
-    }
-  | undefined {
-  if (!summary) return undefined
-  if (!summary.hasPhoto) return { label: 'Avatar manquant', variant: 'warning' }
-  return { label: 'Configuré', variant: 'success' }
-}
-
-function getNotificationsBadge(summary: NotificationsSummary | null):
-  | {
-      label: string
-      variant: BadgeVariant
-    }
-  | undefined {
-  if (!summary) return undefined
-  if (summary.pushEnabled && summary.digestEnabled)
-    return { label: 'Push actif · Digest actif', variant: 'success' }
-  if (summary.pushEnabled) return { label: 'Push actif', variant: 'success' }
-  if (summary.activeTypes === 0) return { label: 'Tout désactivé', variant: 'neutral' }
-  return { label: `${String(summary.activeTypes)} types`, variant: 'neutral' }
-}
-
-function getAppearanceBadge(summary: AppearanceSummary | null):
-  | {
-      label: string
-      variant: BadgeVariant
-    }
-  | undefined {
-  if (!summary) return undefined
-  const themeLabel =
-    summary.theme === 'auto' ? 'Auto' : summary.theme === 'dark' ? 'Sombre' : 'Clair'
-  return { label: themeLabel, variant: 'neutral' }
-}
-
-function getCalendarsBadge(summary: CalendarsSummary | null):
-  | {
-      label: string
-      variant: BadgeVariant
-    }
-  | undefined {
-  if (!summary) return undefined
-  if (summary.subscribedCount === 0) return { label: 'Aucun', variant: 'neutral' }
-  return {
-    label: `${String(summary.subscribedCount)} calendrier${summary.subscribedCount > 1 ? 's' : ''} ajoutés`,
-    variant: 'success',
-  }
-}
-
-function getPrivacyBadge(summary: PrivacySummary | null):
-  | {
-      label: string
-      variant: BadgeVariant
-    }
-  | undefined {
-  if (!summary) return undefined
-  const vis = summary.profileVisibility
-  const label =
-    vis === 'public' ? 'Profil public' : vis === 'private' ? 'Profil privé' : 'Profil paroisse'
-  return { label, variant: 'neutral' }
-}
-
-function getAccountBadge(summary: ProfileSummary | null):
-  | {
-      label: string
-      variant: BadgeVariant
-    }
-  | undefined {
-  if (!summary) return undefined
-  if (summary.isVerified) return { label: 'Compte vérifié', variant: 'success' }
-  return { label: 'Non vérifié', variant: 'neutral' }
-}
-
-/* ─── Page ─── */
 
 export default async function ParametresPage() {
   const user = await getCurrentUser()
+  if (!user) redirect('/connexion?next=/parametres')
 
-  let profileSummary: ProfileSummary | null = null
-  let notifSummary: NotificationsSummary | null = null
-  let appearanceSummary: AppearanceSummary | null = null
-  let calendarsSummary: CalendarsSummary | null = null
-  let privacySummary: PrivacySummary | null = null
+  const [profileSummary, notifSummary, appearanceSummary, calendarsSummary, privacySummary] =
+    await Promise.all([
+      getProfileSummary(user.id),
+      getNotificationsSummary(user.id),
+      getAppearanceSummary(user.id),
+      getCalendarsSummary(user.id),
+      getPrivacySummary(user.id),
+    ])
 
-  if (user) {
-    ;[profileSummary, notifSummary, appearanceSummary, calendarsSummary, privacySummary] =
-      await Promise.all([
-        getProfileSummary(user.id),
-        getNotificationsSummary(user.id),
-        getAppearanceSummary(user.id),
-        getCalendarsSummary(user.id),
-        getPrivacySummary(user.id),
-      ])
+  /* ─── Badge labels matching canvas ─── */
+  const profileBadge =
+    profileSummary.bioLength > 0 && profileSummary.hasPhoto ? 'Complet ✓' : 'À compléter'
+  const notifBadge = notifSummary.pushEnabled ? 'Push activé' : 'Désactivé'
+  const themeLabel =
+    appearanceSummary.theme === 'auto'
+      ? 'Auto'
+      : appearanceSummary.theme === 'dark'
+        ? 'Sombre'
+        : 'Clair'
+  const appearanceBadge = `${themeLabel} · ${String(appearanceSummary.textSize)}px`
+  const calendarsBadge =
+    calendarsSummary.subscribedCount === 0
+      ? 'Aucun'
+      : `${String(calendarsSummary.subscribedCount)} token${calendarsSummary.subscribedCount > 1 ? 's' : ''}`
+  const visMap: Record<string, string> = {
+    public: 'Public',
+    private: 'Privé',
+    paroisse: 'Paroisse',
+    verified: 'Vérifiés',
   }
+  const privacyBadge = visMap[privacySummary.profileVisibility] ?? 'Paroisse'
 
-  const isConnected = user !== null
+  const isVerified = user.verifie === true
+  const verificationBadge = isVerified ? '✓ Vérifiée' : 'Non vérifiée'
+
+  /* ─── Paroisse info ─── */
+  const paroisseNom = profileSummary.paroisseNom ?? 'Aucune'
+  const PAROISSE_COLOR_MAP: Record<string, string> = {
+    Bethléem: 'var(--p-bethleem)',
+    'Notre-Dame des Enfants': 'var(--p-nde)',
+    Caissargues: 'var(--p-caissargues)',
+    'Saint-Pierre': 'var(--p-stpierre)',
+    'Saint-Césaire': 'var(--p-stcesaire)',
+  }
+  const paroisseCouleur = PAROISSE_COLOR_MAP[paroisseNom] ?? 'var(--c-secondary)'
+
+  /* ─── Avatar initials ─── */
+  const initials = user.nom
+    .split(' ')
+    .map((w: string) => w[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase()
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8 md:py-12" role="main">
-      <h1 className="font-display mb-1 text-4xl font-normal text-[var(--color-text-primary)]">
-        Paramètres
-      </h1>
-      <p className="mb-8 text-sm text-[var(--color-text-primary)]/60">
-        Personnalise ton expérience et contrôle tes données.
-      </p>
+    <main role="main" style={{ paddingBottom: 90 }} aria-label="Paramètres">
+      {/* ── User card ── */}
+      <div style={{ padding: '6px 16px 0' }}>
+        <div className="card" style={{ padding: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            {/* Avatar 56 */}
+            <div
+              aria-hidden="true"
+              style={{
+                width: 56,
+                height: 56,
+                borderRadius: '50%',
+                background: paroisseCouleur,
+                color: '#fff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 56 * 0.38,
+                fontWeight: 600,
+                letterSpacing: 0.4,
+                flexShrink: 0,
+                overflow: 'hidden',
+              }}
+            >
+              {initials}
+            </div>
 
-      {isConnected ? (
-        <AccountCard user={user} />
-      ) : (
-        <div className="mb-8 rounded-xl border border-[var(--color-border)]/20 bg-[var(--color-surface)]/5 p-6 text-center">
-          <h2 className="font-display mb-2 text-xl font-medium text-[var(--color-text-primary)]">
-            Connecte-toi pour personnaliser
-          </h2>
-          <p className="mb-4 text-sm text-[var(--color-text-primary)]/60">
-            Accède à ton profil, tes notifications et tes préférences.
-          </p>
-          <a
-            href="/connexion?next=/parametres"
-            className="inline-block rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-background)]"
-          >
-            Se connecter
-          </a>
+            {/* Name + email + badges */}
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 16, fontWeight: 600 }}>{user.nom}</div>
+              <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>{user.email}</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 5 }}>
+                {isVerified ? (
+                  <span
+                    className="badge"
+                    style={{
+                      background: 'var(--c-secondary)',
+                      color: '#fff',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 3,
+                    }}
+                  >
+                    <svg
+                      width={11}
+                      height={11}
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={1.6}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="m12 3 2.4 1.8 3 .2.2 3L19.4 10 17.6 12.4l.2 3-3 .2L12 17.4 9.6 15.6l-3-.2-.2-3L4.6 10l1.8-2.4-.2-3 3-.2z" />
+                      <path d="m8.5 12 2.5 2.5 4.5-5" />
+                    </svg>{' '}
+                    Vérifiée
+                  </span>
+                ) : null}
+                <span
+                  className="pill"
+                  style={{
+                    fontSize: 10.5,
+                    padding: '2px 8px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                  }}
+                >
+                  <span
+                    style={{
+                      width: 6,
+                      height: 6,
+                      borderRadius: '50%',
+                      background: paroisseCouleur,
+                      flexShrink: 0,
+                    }}
+                  />
+                  {paroisseNom}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Logout */}
+          <HubLogoutButton />
         </div>
-      )}
+      </div>
 
-      <section aria-labelledby="settings-section-perso" className="mb-8">
-        <h2
-          id="settings-section-perso"
-          className="mb-3 text-[13px] font-semibold tracking-widest text-[var(--color-text-primary)]/50 uppercase"
-        >
-          Personnalisation
-        </h2>
-
-        <nav aria-label="Sections des paramètres" className="space-y-2">
-          <SettingsSectionCard
+      {/* ── Préférences ── */}
+      <div className="micro" style={{ color: 'var(--c-text-muted)', padding: '20px 16px 8px' }}>
+        Préférences
+      </div>
+      <div style={{ padding: '0 16px' }}>
+        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+          <HubSettingsRow
             href="/parametres/profil"
-            icon={User}
-            title="Profil"
-            subtitle="Nom, paroisse, photo, bio"
-            badge={getProfileBadge(profileSummary)}
-            disabled={!isConnected}
-            ariaLabel={`Profil — Nom, paroisse, photo, bio. ${profileSummary?.hasPhoto ? 'Configuré' : 'Avatar manquant'}`}
+            iconName="user"
+            iconColor="var(--p-bethleem)"
+            label="Profil"
+            badge={profileBadge}
           />
-          <SettingsSectionCard
+          <HubSettingsRow
             href="/parametres/notifications"
-            icon={Bell}
-            title="Notifications"
-            subtitle="Push, email, in-app, heures silencieuses"
-            badge={getNotificationsBadge(notifSummary)}
-            disabled={!isConnected}
-            ariaLabel={`Notifications — Push, email, in-app, heures silencieuses. ${notifSummary?.pushEnabled ? 'Push actif' : 'Tout désactivé'}`}
+            iconName="bell"
+            iconColor="var(--p-nde)"
+            label="Notifications"
+            badge={notifBadge}
           />
-          <SettingsSectionCard
+          <HubSettingsRow
             href="/parametres/apparence"
-            icon={Palette}
-            title="Apparence"
-            subtitle="Thème, taille du texte, densité"
-            badge={getAppearanceBadge(appearanceSummary)}
-            disabled={!isConnected}
-            ariaLabel={`Apparence — Thème, taille du texte, densité. ${appearanceSummary?.theme ?? 'Auto'}`}
+            iconName="palette"
+            iconColor="var(--p-caissargues)"
+            label="Apparence"
+            badge={appearanceBadge}
           />
-        </nav>
-      </section>
-
-      <section aria-labelledby="settings-section-donnees" className="mb-8">
-        <h2
-          id="settings-section-donnees"
-          className="mb-3 text-[13px] font-semibold tracking-widest text-[var(--color-text-primary)]/50 uppercase"
-        >
-          Données
-        </h2>
-
-        <nav aria-label="Sections des paramètres" className="space-y-2">
-          <SettingsSectionCard
+          <HubSettingsRow
             href="/parametres/calendriers"
-            icon={Calendar}
-            title="Calendriers à exporter"
-            subtitle="Ajoute la paroisse à ton agenda iCloud / Google"
-            badge={getCalendarsBadge(calendarsSummary)}
-            disabled={!isConnected}
-            ariaLabel={`Calendriers — Ajoute la paroisse à ton agenda. ${String(calendarsSummary?.subscribedCount ?? 0)} calendriers`}
+            iconName="calendar"
+            iconColor="var(--p-stcesaire)"
+            label="Calendriers"
+            badge={calendarsBadge}
           />
-          <SettingsSectionCard
+          <HubSettingsRow
             href="/parametres/confidentialite"
-            icon={Lock}
-            title="Confidentialité"
-            subtitle="Visibilité du profil, messagerie"
-            badge={getPrivacyBadge(privacySummary)}
-            disabled={!isConnected}
-            ariaLabel={`Confidentialité — Visibilité du profil, messagerie. ${privacySummary?.profileVisibility ?? 'paroisse'}`}
+            iconName="shield"
+            iconColor="var(--p-stpierre)"
+            label="Confidentialité"
+            badge={privacyBadge}
+            last
           />
-          <SettingsSectionCard
-            href="/parametres/compte"
-            icon={ShieldCheck}
-            title="Compte & données"
-            subtitle="Exporter mes données, supprimer mon compte"
-            badge={getAccountBadge(profileSummary)}
-            disabled={!isConnected}
-            ariaLabel={`Compte et données — Exporter mes données, supprimer mon compte. ${profileSummary?.isVerified ? 'Compte vérifié' : 'Non vérifié'}`}
-          />
-        </nav>
-      </section>
-
-      <section aria-labelledby="settings-section-actions">
-        <h2
-          id="settings-section-actions"
-          className="mb-3 text-[13px] font-semibold tracking-widest text-[var(--color-text-primary)]/50 uppercase"
-        >
-          Raccourcis
-        </h2>
-
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-          <a
-            href="/parametres/notifications"
-            className="flex items-center gap-2 rounded-lg border border-[var(--color-border)]/10 px-3 py-2 text-sm text-[var(--color-text-primary)]/70 transition-colors hover:text-[var(--color-text-primary)]"
-          >
-            <BellRing size={16} aria-hidden="true" />
-            Activer les notifications push
-          </a>
-          <a
-            href="/notifications"
-            className="flex items-center gap-2 rounded-lg border border-[var(--color-border)]/10 px-3 py-2 text-sm text-[var(--color-text-primary)]/70 transition-colors hover:text-[var(--color-text-primary)]"
-          >
-            <Smartphone size={16} aria-hidden="true" />
-            Voir le centre de notifications
-          </a>
-          <a
-            href="mailto:contact@nimes-sud-ouest.catholique.fr"
-            className="flex items-center gap-2 rounded-lg border border-[var(--color-border)]/10 px-3 py-2 text-sm text-[var(--color-text-primary)]/70 transition-colors hover:text-[var(--color-text-primary)]"
-          >
-            <HelpCircle size={16} aria-hidden="true" />
-            Aide & contact
-          </a>
         </div>
-      </section>
+      </div>
+
+      {/* ── Compte ── */}
+      <div className="micro" style={{ color: 'var(--c-text-muted)', padding: '20px 16px 8px' }}>
+        Compte
+      </div>
+      <div style={{ padding: '0 16px' }}>
+        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+          <HubSettingsRow
+            href="/parametres/verification"
+            iconName="verified"
+            iconColor="var(--c-secondary)"
+            label="Vérification"
+            badge={verificationBadge}
+          />
+          <HubSettingsRow
+            href="/parametres/compte"
+            iconName="briefcase"
+            iconColor="var(--c-text-muted)"
+            label="Compte & données"
+            badge="Actif"
+            last
+          />
+        </div>
+      </div>
+
+      {/* ── Aide ── */}
+      <div className="micro" style={{ color: 'var(--c-text-muted)', padding: '20px 16px 8px' }}>
+        Aide
+      </div>
+      <div style={{ padding: '0 16px 24px' }}>
+        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+          <HubSettingsRow
+            href="/a-propos"
+            iconName="info"
+            iconColor="var(--c-secondary)"
+            label="À propos"
+          />
+          <HubSettingsRow
+            href="mailto:contact@nimes-sud-ouest.catholique.fr"
+            iconName="chatBubble"
+            iconColor="var(--c-secondary)"
+            label="Contacter le support"
+          />
+          <HubSettingsRow
+            href="/legal"
+            iconName="book"
+            iconColor="var(--c-secondary)"
+            label="Mentions légales & CGU"
+            last
+          />
+        </div>
+
+        <div
+          style={{
+            textAlign: 'center',
+            fontSize: 11,
+            color: 'var(--c-text-faint)',
+            marginTop: 16,
+            fontFamily: 'var(--ff-mono)',
+          }}
+        >
+          v0.0.1 · nimes-sud.catholique.fr
+        </div>
+      </div>
     </main>
   )
 }

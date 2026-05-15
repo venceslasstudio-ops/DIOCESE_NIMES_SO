@@ -4,8 +4,10 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 
 import { getCurrentUser } from '@/lib/auth/getCurrentUser'
-import { ProfileForm } from './profile-form'
+import { ProfilShell } from './profil-shell'
 import { serializeProfile } from '@/lib/profile/serialize-profile'
+
+export const metadata = { title: 'Profil — Paramètres', robots: 'noindex' }
 
 const getParoisses = unstable_cache(
   async () => {
@@ -29,20 +31,7 @@ export default async function ProfilPage() {
   }
 
   const paroisses = await getParoisses()
+  const profile = serializeProfile(user)
 
-  return (
-    <main className="mx-auto max-w-2xl px-4 py-8 md:py-12">
-      <h1
-        id="profil-heading"
-        className="font-display mb-1 text-3xl font-semibold text-[var(--color-text-primary)]"
-      >
-        Mon profil
-      </h1>
-      <p className="mb-8 text-sm text-[var(--color-text-primary)]/60">
-        Ces informations sont visibles dans le respect de tes préférences de confidentialité
-      </p>
-
-      <ProfileForm initialProfile={serializeProfile(user)} paroisses={paroisses} />
-    </main>
-  )
+  return <ProfilShell initialProfile={profile} paroisses={paroisses} />
 }
