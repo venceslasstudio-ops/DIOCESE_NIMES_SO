@@ -2,16 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { I } from '@/components/design-system/primitives'
 import { createBrowserClient } from '@/lib/supabase/client'
 
 type State = 'idle' | 'loading' | 'sent' | 'error'
@@ -20,6 +11,7 @@ interface LoginFormProps {
   next?: string
   initialError?: string
   privacyUrl: string
+  cguUrl: string
 }
 
 function sanitizeNext(next: string | undefined): string {
@@ -32,34 +24,28 @@ function sanitizeNext(next: string | undefined): string {
 
 function GoogleIcon() {
   return (
-    <svg
-      aria-hidden="true"
-      focusable="false"
-      viewBox="0 0 24 24"
-      className="h-5 w-5"
-      xmlns="http://www.w3.org/2000/svg"
-    >
+    <svg aria-hidden="true" focusable="false" width={18} height={18} viewBox="0 0 18 18">
       <path
-        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
         fill="#4285F4"
+        d="M17.6 9.2c0-.6 0-1.2-.2-1.8H9v3.4h4.8c-.2 1.1-.8 2-1.8 2.6v2.2h2.9c1.7-1.6 2.7-3.9 2.7-6.4z"
       />
       <path
-        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
         fill="#34A853"
+        d="M9 18c2.4 0 4.5-.8 6-2.2l-2.9-2.2c-.8.5-1.8.9-3.1.9-2.4 0-4.4-1.6-5.1-3.8H.9V13a9 9 0 0 0 8.1 5z"
       />
       <path
-        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
         fill="#FBBC05"
+        d="M3.9 10.7A5.4 5.4 0 0 1 3.6 9c0-.6.1-1.2.3-1.7V5h-3A9 9 0 0 0 0 9c0 1.5.3 2.8.9 4z"
       />
       <path
-        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
         fill="#EA4335"
+        d="M9 3.6c1.3 0 2.5.5 3.5 1.4l2.6-2.6A9 9 0 0 0 .9 5l3 2.3C4.6 5.2 6.6 3.6 9 3.6z"
       />
     </svg>
   )
 }
 
-export function LoginForm({ next, initialError, privacyUrl }: LoginFormProps) {
+export function LoginForm({ next, initialError, privacyUrl, cguUrl }: LoginFormProps) {
   const safeNext = sanitizeNext(next)
   const callbackBase = typeof window !== 'undefined' ? window.location.origin : ''
   const redirectTo = `${callbackBase}/auth/callback?next=${encodeURIComponent(safeNext)}`
@@ -158,160 +144,253 @@ export function LoginForm({ next, initialError, privacyUrl }: LoginFormProps) {
     startResendCountdown()
   }
 
+  // ── Sent state ──────────────────────────────────────────────
   if (state === 'sent') {
     return (
-      <div className="space-y-4 text-center">
+      <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div role="status" aria-live="polite" className="sr-only">
           {`Email envoyé à ${email} — vérifiez votre boîte de réception.`}
         </div>
-        <div className="text-4xl" aria-hidden="true">
+        <div style={{ fontSize: 40 }} aria-hidden="true">
           ✉️
         </div>
-        <p className="font-medium text-[var(--color-text-primary)]">
-          Email envoyé à <span className="text-[var(--color-primary)]">{email}</span>
+        <p style={{ fontWeight: 500, color: 'var(--c-text)' }}>
+          Email envoyé à <span style={{ color: 'var(--c-primary)' }}>{email}</span>
         </p>
-        <p className="text-sm text-[var(--color-text-primary)]/70">
+        <p style={{ fontSize: 14, color: 'var(--c-text-muted)', lineHeight: 1.55 }}>
           Vérifiez votre boîte de réception et cliquez sur le lien.
         </p>
-        <div className="flex flex-col gap-2 pt-2">
-          <Button
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 8 }}>
+          <button
             type="button"
-            variant="ghost"
-            size="sm"
             onClick={handleReset}
-            className="text-[var(--color-text-primary)]/70"
+            style={{
+              background: 'transparent',
+              border: 'none',
+              cursor: 'pointer',
+              fontSize: 14,
+              color: 'var(--c-text-muted)',
+              padding: '6px 0',
+            }}
           >
             Mauvaise adresse ? Recommencer
-          </Button>
-          <Button
+          </button>
+          <button
             type="button"
-            variant="ghost"
-            size="sm"
             disabled={resendCountdown > 0}
             onClick={() => {
               void handleResend()
             }}
-            className="text-[var(--color-text-primary)]/70"
+            style={{
+              background: 'transparent',
+              border: 'none',
+              cursor: resendCountdown > 0 ? 'default' : 'pointer',
+              fontSize: 14,
+              color: resendCountdown > 0 ? 'var(--c-text-faint)' : 'var(--c-text-muted)',
+              padding: '6px 0',
+            }}
           >
             {resendCountdown > 0 ? `Renvoyer dans ${String(resendCountdown)}s` : 'Renvoyer le lien'}
-          </Button>
+          </button>
         </div>
       </div>
     )
   }
 
+  // ── Idle / loading / error state ────────────────────────────
   const liveMessage = state === 'error' && errorMsg ? errorMsg : ''
 
   return (
-    <div className="space-y-5" data-sensitive>
+    <div data-sensitive style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <p role="status" aria-live="polite" className="sr-only">
         {liveMessage}
       </p>
 
-      <Button
+      {/* Email field */}
+      <label
+        htmlFor="email-connexion"
+        style={{
+          fontSize: 12,
+          fontWeight: 500,
+          color: 'var(--c-text-secondary)',
+          letterSpacing: '0.04em',
+        }}
+      >
+        Adresse email
+      </label>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          border: '1px solid var(--c-border-strong)',
+          borderRadius: 'var(--r-3)',
+          padding: '14px 14px',
+          background: 'var(--c-surface)',
+        }}
+      >
+        <I.mail size={18} color="var(--c-text-muted)" />
+        <input
+          ref={emailRef}
+          id="email-connexion"
+          type="email"
+          name="email"
+          value={email}
+          onChange={(e) => {
+            setEmail(e.target.value)
+          }}
+          placeholder="vous@exemple.fr"
+          autoComplete="email"
+          inputMode="email"
+          required
+          aria-required="true"
+          aria-describedby={state === 'error' ? 'login-error' : undefined}
+          aria-invalid={state === 'error'}
+          disabled={state === 'loading'}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') void handleMagicLink(e)
+          }}
+          style={{
+            flex: 1,
+            border: 'none',
+            outline: 'none',
+            fontSize: 15,
+            color: 'var(--c-text)',
+            background: 'transparent',
+            fontFamily: 'var(--ff-ui)',
+          }}
+        />
+      </div>
+
+      {state === 'error' && errorMsg ? (
+        <p
+          id="login-error"
+          role="alert"
+          style={{ fontSize: 12, color: '#b83b3b', margin: '2px 0 0' }}
+        >
+          {errorMsg}
+        </p>
+      ) : null}
+
+      {/* Magic link CTA */}
+      <button
         type="button"
-        variant="outline"
-        className="flex h-12 w-full items-center justify-center gap-3 border-[var(--color-border)] text-sm font-medium"
+        onClick={(e) => {
+          void handleMagicLink(e)
+        }}
+        disabled={state === 'loading'}
+        style={{
+          marginTop: 4,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+          width: '100%',
+          padding: '14px 20px',
+          borderRadius: 'var(--r-3)',
+          border: 'none',
+          background: 'var(--c-secondary)',
+          color: '#fff',
+          fontSize: 15,
+          fontWeight: 600,
+          fontFamily: 'var(--ff-ui)',
+          cursor: state === 'loading' ? 'wait' : 'pointer',
+          opacity: state === 'loading' ? 0.7 : 1,
+          transition: 'opacity 0.15s',
+        }}
+        aria-label="Recevoir un lien magique par email"
+      >
+        <I.sparkles size={18} color="#fff" />
+        {state === 'loading' ? 'Envoi…' : 'Recevoir un lien magique'}
+      </button>
+
+      {/* Divider */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          color: 'var(--c-text-faint)',
+          margin: '4px 0',
+        }}
+      >
+        <div style={{ flex: 1, height: 1, background: 'var(--c-divider)' }} />
+        <span
+          style={{ fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase' }}
+          aria-hidden="true"
+        >
+          ou
+        </span>
+        <div style={{ flex: 1, height: 1, background: 'var(--c-divider)' }} />
+      </div>
+
+      {/* Google button */}
+      <button
+        type="button"
         onClick={() => {
           void handleGoogle()
         }}
         disabled={state === 'loading'}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 10,
+          width: '100%',
+          padding: '14px 20px',
+          borderRadius: 'var(--r-3)',
+          border: '1px solid var(--c-border-strong)',
+          background: 'var(--c-surface)',
+          color: 'var(--c-text)',
+          fontSize: 15,
+          fontWeight: 500,
+          fontFamily: 'var(--ff-ui)',
+          cursor: state === 'loading' ? 'wait' : 'pointer',
+          opacity: state === 'loading' ? 0.7 : 1,
+          transition: 'opacity 0.15s',
+        }}
         aria-label="Se connecter avec Google"
       >
         <GoogleIcon />
         Continuer avec Google
-      </Button>
+      </button>
 
-      <div className="relative flex items-center gap-3">
-        <div className="h-px flex-1 bg-[var(--color-border)]/40" />
-        <span className="text-xs text-[var(--color-text-primary)]/50" aria-hidden="true">
-          ou
-        </span>
-        <div className="h-px flex-1 bg-[var(--color-border)]/40" />
-      </div>
-
-      <form
-        onSubmit={(e) => {
-          void handleMagicLink(e)
+      {/* Apple footnote */}
+      <p
+        style={{
+          fontSize: 12,
+          color: 'var(--c-text-faint)',
+          textAlign: 'center',
+          marginTop: 4,
         }}
-        noValidate
-        className="space-y-4"
       >
-        <div className="space-y-1.5">
-          <Label htmlFor="email-connexion" className="text-sm text-[var(--color-text-primary)]">
-            Adresse email
-          </Label>
-          <Input
-            ref={emailRef}
-            id="email-connexion"
-            type="email"
-            name="email"
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value)
-            }}
-            placeholder="vous@exemple.fr"
-            autoComplete="email"
-            inputMode="email"
-            required
-            aria-required="true"
-            aria-describedby={state === 'error' ? 'login-error' : undefined}
-            aria-invalid={state === 'error'}
-            disabled={state === 'loading'}
-            className="h-12 border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-primary)]/40"
-          />
-          {state === 'error' && errorMsg ? (
-            <p id="login-error" role="alert" className="text-xs text-red-400">
-              {errorMsg}
-            </p>
-          ) : null}
-        </div>
+        Apple plus tard.
+      </p>
 
-        <Button
-          type="submit"
-          className="h-12 w-full bg-[var(--color-primary)] text-[var(--color-background)] hover:bg-[var(--color-primary)]/90"
-          disabled={state === 'loading'}
+      {/* Footer links */}
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'center',
+          gap: 18,
+          fontSize: 11.5,
+          color: 'var(--c-text-muted)',
+          marginTop: 8,
+        }}
+      >
+        <a
+          href={privacyUrl}
+          style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: 3 }}
         >
-          {state === 'loading' ? 'Envoi…' : 'Recevoir un lien de connexion'}
-        </Button>
-      </form>
-
-      <div className="text-center">
-        <Dialog>
-          <DialogTrigger asChild>
-            <button
-              type="button"
-              className="text-sm text-[var(--color-primary)] underline-offset-2 hover:underline"
-            >
-              Pourquoi se connecter ?
-            </button>
-          </DialogTrigger>
-          <DialogContent className="max-w-sm">
-            <DialogHeader>
-              <DialogTitle>Pourquoi créer un compte ?</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-3 text-sm text-[var(--color-text-primary)]/80">
-              <p>En vous connectant, vous pouvez :</p>
-              <ul className="list-inside list-disc space-y-1.5 pl-1">
-                <li>Recevoir les annonces de votre paroisse</li>
-                <li>Commenter et réagir aux publications</li>
-                <li>Envoyer des intentions de prière</li>
-                <li>Vous inscrire aux événements</li>
-                <li>Proposer des annonces (bénévolat, objets…)</li>
-              </ul>
-              <p className="text-xs text-[var(--color-text-primary)]/50">
-                Votre compte reste confidentiel. Consultez notre{' '}
-                <a
-                  href={privacyUrl}
-                  className="text-[var(--color-primary)] underline-offset-2 hover:underline"
-                >
-                  politique de confidentialité
-                </a>
-                .
-              </p>
-            </div>
-          </DialogContent>
-        </Dialog>
+          Confidentialité
+        </a>
+        <span aria-hidden="true">·</span>
+        <a
+          href={cguUrl}
+          style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: 3 }}
+        >
+          CGU
+        </a>
       </div>
     </div>
   )
