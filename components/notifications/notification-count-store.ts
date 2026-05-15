@@ -128,8 +128,17 @@ function stopRealtime() {
   }
 }
 
+let cachedSnapshot: { count: number; plus: boolean } = { count: 0, plus: false }
+
+function refreshSnapshot() {
+  if (cachedSnapshot.count !== store.count || cachedSnapshot.plus !== store.plus) {
+    cachedSnapshot = { count: store.count, plus: store.plus }
+  }
+}
+
 export function getSnapshot(): { count: number; plus: boolean } {
-  return { count: store.count, plus: store.plus }
+  refreshSnapshot()
+  return cachedSnapshot
 }
 
 export function subscribe(listener: Listener): () => void {

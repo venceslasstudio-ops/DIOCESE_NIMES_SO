@@ -9,18 +9,25 @@ import {
   useState,
   type KeyboardEvent,
   type MouseEvent,
-  type ReactNode,
 } from 'react'
 
+import { I } from '@/components/design-system/primitives'
 import { detectWebgl, type WebglCapability } from '@/lib/navbar/detectWebgl'
 import { usePrefetchAllTabs } from '@/lib/navbar/usePrefetchAllTabs'
+import { useNotificationCount } from '@/components/notifications/notification-count-provider'
 
 import { NotificationBadge } from './notification-badge'
 import { createMotionTracker } from './liquid-glass/motion'
 import { LiquidGlassRenderer, parseColor } from './liquid-glass/program'
 import { VERTEX_SHADER, FRAGMENT_SHADER } from './liquid-glass/shaders'
 import { createSpring, updateSpring } from './liquid-glass/spring'
-import { CommunityIcon, HomeIcon, NotifIcon, PrayIcon, SettingsIcon } from './tab-icon'
+
+type IconComponent = (props: { size?: number; fill?: boolean }) => ReturnType<typeof I.home>
+
+function NotificationBadgeLive() {
+  const snapshot = useNotificationCount()
+  return <NotificationBadge count={snapshot.count} />
+}
 
 /* ── Constants (from clayharmon/webgl-liquid-glass) ─────────────────────── */
 
@@ -35,15 +42,15 @@ const VEL_SMOOTHING = 0.25
 interface Tab {
   href: string
   label: string
-  Icon: (props: { className?: string }) => ReactNode
+  Icon: IconComponent
 }
 
 const TABS: readonly Tab[] = [
-  { href: '/', label: 'Accueil', Icon: HomeIcon },
-  { href: '/prier', label: 'Prier', Icon: PrayIcon },
-  { href: '/communaute', label: 'Communauté', Icon: CommunityIcon },
-  { href: '/notifications', label: 'Notifications', Icon: NotifIcon },
-  { href: '/parametres', label: 'Paramètres', Icon: SettingsIcon },
+  { href: '/', label: 'Accueil', Icon: I.home },
+  { href: '/prier', label: 'Prier', Icon: I.candle },
+  { href: '/communaute', label: 'Communauté', Icon: I.people },
+  { href: '/notifications', label: 'Notifications', Icon: I.bell },
+  { href: '/parametres', label: 'Paramètres', Icon: I.user },
 ]
 
 /* ── Light background styles (Clay Harmon demo variant) ─────────────────── */
@@ -76,11 +83,7 @@ const PILL_STYLE: React.CSSProperties = {
   left: 0,
   height: PILL_HEIGHT,
   borderRadius: PILL_HEIGHT / 2,
-  background: 'rgba(255, 255, 255, 0.08)',
-  backdropFilter: 'brightness(1.2) saturate(1.4)',
-  WebkitBackdropFilter: 'brightness(1.2) saturate(1.4)',
-  boxShadow:
-    'inset 0 1px 1px rgba(255, 255, 255, 0.25), inset 0 -0.5px 1px rgba(255, 255, 255, 0.1), 0 4px 16px rgba(0, 0, 0, 0.1)',
+  background: 'rgba(122, 158, 126, 0.16)',
   pointerEvents: 'none',
   willChange: 'transform, width',
   transformOrigin: 'center center',
@@ -89,8 +92,10 @@ const PILL_STYLE: React.CSSProperties = {
 const ITEM_STYLE: React.CSSProperties = {
   border: 'none',
   background: 'none',
-  fontSize: 10,
-  fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif',
+  fontSize: 10.5,
+  fontWeight: 500,
+  fontFamily:
+    'var(--ff-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif)',
   cursor: 'pointer',
   WebkitTapHighlightColor: 'transparent',
   WebkitUserSelect: 'none',
@@ -99,8 +104,9 @@ const ITEM_STYLE: React.CSSProperties = {
   textDecoration: 'none',
 }
 
-const ACTIVE_COLOR = 'rgba(0, 0, 0, 0.85)'
-const INACTIVE_COLOR = 'rgba(0, 0, 0, 0.4)'
+const ACTIVE_COLOR = 'var(--c-secondary, #4a634d)'
+const ACTIVE_TINT = '#4a634d'
+const INACTIVE_COLOR = 'var(--c-text-muted, #5c6b5f)'
 
 /* ── Helpers ───────────────────────────────────────────────────────────── */
 
@@ -173,14 +179,14 @@ export function NavbarShell() {
   const initializedRef = useRef(false)
   const itemsRef = useRef(TABS)
   const visualTargetRef = useRef(activeIndex)
-  const tintColorRef = useRef<[number, number, number]>(parseColor(ACTIVE_COLOR))
+  const tintColorRef = useRef<[number, number, number]>(parseColor(ACTIVE_TINT))
   const navWidthRef = useRef(0)
   const drag = useRef<DragState>(emptyDrag())
   const reducedMotionRef = useRef(false)
 
   activeRef.current = activeIndex
   itemsRef.current = TABS
-  tintColorRef.current = parseColor(ACTIVE_COLOR)
+  tintColorRef.current = parseColor(ACTIVE_TINT)
 
   /* ── Mount timestamp (test: navbar must never re-mount during navigation) */
   useEffect(() => {
@@ -693,33 +699,22 @@ export function NavbarShell() {
             onKeyDown={(e) => {
               onKeyDown(e, i)
             }}
-            className="relative flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:outline-none md:flex-row md:gap-2 md:px-5"
+            className="relative flex flex-col items-center justify-center focus-visible:ring-2 focus-visible:ring-[var(--c-primary,#7a9e7e)] focus-visible:ring-offset-2 focus-visible:outline-none md:flex-row md:gap-2 md:px-5"
             style={{
               ...ITEM_STYLE,
               position: 'relative',
               zIndex: 1,
               color: INACTIVE_COLOR,
-              fontWeight: 400,
+              gap: 3,
+              padding: '4px 8px',
+              minWidth: 56,
             }}
           >
-            <div className="flex-shrink-0" style={{ fontSize: 20, lineHeight: 1 }}>
-              <tab.Icon />
-            </div>
-            <div className="grid">
-              <div style={{ gridArea: '1 / 1' }}>{tab.label}</div>
-              <div
-                aria-hidden
-                style={{
-                  gridArea: '1 / 1',
-                  fontWeight: 600,
-                  visibility: 'hidden',
-                  pointerEvents: 'none',
-                }}
-              >
-                {tab.label}
-              </div>
-            </div>
-            {showBadge ? <NotificationBadge count={0} /> : null}
+            <span style={{ position: 'relative', display: 'inline-flex', lineHeight: 0 }}>
+              <tab.Icon size={22} fill={false} />
+              {showBadge ? <NotificationBadgeLive /> : null}
+            </span>
+            <span>{tab.label}</span>
           </Link>
         )
       })}
@@ -744,27 +739,20 @@ export function NavbarShell() {
           return (
             <div
               key={tab.href}
-              className="relative flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 md:flex-row md:gap-2 md:px-5"
-              style={{ ...ITEM_STYLE, color: ACTIVE_COLOR, fontWeight: 600 }}
+              className="relative flex flex-col items-center justify-center md:flex-row md:gap-2 md:px-5"
+              style={{
+                ...ITEM_STYLE,
+                color: ACTIVE_COLOR,
+                gap: 3,
+                padding: '4px 8px',
+                minWidth: 56,
+              }}
             >
-              <div className="flex-shrink-0" style={{ fontSize: 20, lineHeight: 1 }}>
-                <tab.Icon />
-              </div>
-              <div className="grid">
-                <div style={{ gridArea: '1 / 1' }}>{tab.label}</div>
-                <div
-                  aria-hidden
-                  style={{
-                    gridArea: '1 / 1',
-                    fontWeight: 600,
-                    visibility: 'hidden',
-                    pointerEvents: 'none',
-                  }}
-                >
-                  {tab.label}
-                </div>
-              </div>
-              {showBadge ? <NotificationBadge count={0} /> : null}
+              <span style={{ position: 'relative', display: 'inline-flex', lineHeight: 0 }}>
+                <tab.Icon size={22} fill={true} />
+                {showBadge ? <NotificationBadgeLive /> : null}
+              </span>
+              <span>{tab.label}</span>
             </div>
           )
         })}
