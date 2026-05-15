@@ -28,8 +28,13 @@ import { SiteFooter } from '../../components/footer/site-footer'
 import { NotifBanner } from '../../components/home/notif-banner'
 import { SigninBanner } from '../../components/home/signin-banner'
 import { WelcomeToast } from '../../components/home/welcome-toast'
-import { Wordmark } from '../../components/design-system/primitives'
-import { I } from '../../components/design-system/primitives'
+import {
+  Wordmark,
+  IconSearch,
+  IconCandle,
+  IconPeople,
+  IconDoor,
+} from '../../components/design-system/primitives'
 
 import type { FeedType } from '../../lib/home/types'
 import { VALID_PAROISSES } from '../../lib/feed/params'
@@ -231,7 +236,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             cursor: 'pointer',
           }}
         >
-          <I.search size={18} color="var(--c-text-secondary)" />
+          <IconSearch size={18} color="var(--c-text-secondary)" />
         </button>
       </div>
 
@@ -385,7 +390,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 justifyContent: 'space-between',
               }}
             >
-              <I.candle size={22} color={prierAccent} />
+              <IconCandle size={22} color={prierAccent} />
               <div>
                 <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--c-violet)' }}>Prier</div>
                 <svg
@@ -424,7 +429,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 justifyContent: 'space-between',
               }}
             >
-              <I.people size={22} color="var(--c-secondary)" />
+              <IconPeople size={22} color="var(--c-secondary)" />
               <div>
                 <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--c-secondary)' }}>
                   Communauté
@@ -465,7 +470,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 justifyContent: 'space-between',
               }}
             >
-              <I.door size={22} color="var(--c-diocese-orange)" />
+              <IconDoor size={22} color="var(--c-diocese-orange)" />
               <div>
                 <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--c-diocese-orange)' }}>
                   Démarches

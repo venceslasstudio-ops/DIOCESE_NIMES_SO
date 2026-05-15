@@ -298,6 +298,66 @@ export const HandHeart = I.handHeart
 export const EyeOff = I.eyeOff
 export const WifiOff = I.wifiOff
 
+// Per-icon named exports for cross-boundary usage from Server Components.
+// Dotted JSX (<I.search />) does NOT work when `I` is imported across a
+// 'use client' boundary: the imported value is a client reference proxy
+// and property access returns undefined. Use these named exports instead.
+export const IconHome = I.home
+export const IconCandle = I.candle
+export const IconPeople = I.people
+export const IconBell = I.bell
+export const IconGear = I.gear
+export const IconSearch = I.search
+export const IconCalendar = I.calendar
+export const IconClock = I.clock
+export const IconHeart = I.heart
+export const IconDove = I.dove
+export const IconCross = I.cross
+export const IconBook = I.book
+export const IconMic = I.mic
+export const IconSend = I.send
+export const IconImage = I.image
+export const IconShare = I.share
+export const IconEye = I.eye
+export const IconMoon = I.moon
+export const IconSun = I.sun
+export const IconUser = I.user
+export const IconLock = I.lock
+export const IconMail = I.mail
+export const IconPhone = I.phone
+export const IconChat = I.chat
+export const IconBriefcase = I.briefcase
+export const IconMega = I.mega
+export const IconStar = I.star
+export const IconFlag = I.flag
+export const IconShield = I.shield
+export const IconPalette = I.palette
+export const IconLogout = I.logout
+export const IconUpload = I.upload
+export const IconDownload = I.download
+export const IconPlay = I.play
+export const IconPause = I.pause
+export const IconHeadphones = I.headphones
+export const IconWater = I.water
+export const IconRings = I.rings
+export const IconFlame = I.flame
+export const IconDoor = I.door
+export const IconBread = I.bread
+export const IconWarning = I.warning
+export const IconInfo = I.info
+export const IconRefresh = I.refresh
+export const IconSparkles = I.sparkles
+export const IconFilter = I.filter
+export const IconGrid = I.grid
+export const IconList = I.list
+export const IconKebab = I.kebab
+export const IconDrop = I.drop
+export const IconVerified = I.verified
+export const IconBan = I.ban
+export const IconPlus = I.plus
+export const IconClose = I.close
+export const IconCheck = I.check
+
 // ─────────────────────────────────────────────────────────────
 // Branded logo (real diocese assets)
 // ─────────────────────────────────────────────────────────────
