@@ -219,6 +219,39 @@ export default async function DemarcheDetailPage({
         </button>
       </div>
 
+      {/* Breadcrumb */}
+      <nav
+        aria-label="Fil d'ariane"
+        style={{ padding: '0 20px 8px', fontSize: 12, color: 'var(--c-text-muted)' }}
+      >
+        <ol
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 6,
+            listStyle: 'none',
+            margin: 0,
+            padding: 0,
+          }}
+        >
+          <li>
+            <Link href="/" style={{ color: 'inherit', textDecoration: 'none' }}>
+              Accueil
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <Link href="/demarches" style={{ color: 'inherit', textDecoration: 'none' }}>
+              Démarches
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" style={{ color: 'var(--c-text)' }}>
+            {demarche.titre}
+          </li>
+        </ol>
+      </nav>
+
       {/* Content */}
       <div style={{ padding: '0 20px 90px' }}>
         {/* Icon cell */}
@@ -429,9 +462,12 @@ export default async function DemarcheDetailPage({
             marginTop: 20,
           }}
         >
-          <div className="micro" style={{ color: colors.fg }}>
-            Contacter {paroisseNom}
-          </div>
+          <h2
+            className="micro"
+            style={{ color: colors.fg, margin: 0, fontSize: 'inherit', fontWeight: 'inherit' }}
+          >
+            Prendre contact — {paroisseNom}
+          </h2>
           <div style={{ marginTop: 10, display: 'flex', gap: 8 }}>
             {/* Email button — primary */}
             {isObseques ? (
