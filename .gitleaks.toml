@@ -39,7 +39,7 @@ description = "Sentry auth token"
 regex = '''sntrys_[A-Za-z0-9+/=]+'''
 tags = ["key", "Sentry"]
 
-[[allowlist]]
+[allowlist]
 description = "Allowlist fixtures and examples"
 paths = [
   '''tests/fixtures/''',

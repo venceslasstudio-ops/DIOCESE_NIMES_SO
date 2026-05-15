@@ -169,6 +169,7 @@ public/
 - Branches : `feat/nom-feature`, `fix/description`
 - Un commit par changement logique
 - Messages en français acceptés
+- **Commit et push automatiques** : après toute modification de code validée, commit et push directement sur la branche courante sans demander confirmation (sauf opérations destructives : force-push, reset --hard, etc.)
 
 ## Les 5 paroisses
 
