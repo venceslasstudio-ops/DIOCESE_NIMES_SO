@@ -114,7 +114,7 @@ function DonCard({ don, url }: { don: DonType; url: string }) {
             <Ic size={20} />
           </div>
           {don.deduc === true ? (
-            <span className="badge" style={{ background: '#E3F0DC', color: '#37703A' }}>
+            <span className="badge" style={{ background: '#E3F0DC', color: '#245024' }}>
               66% déductible
             </span>
           ) : null}

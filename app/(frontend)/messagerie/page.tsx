@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { createBrowserClient } from '@/lib/supabase/client'
-import { I } from '@/components/design-system/primitives'
+import { IconSearch } from '@/components/design-system/primitives'
 import { ConversationItem } from '@/components/messagerie/conversation-item'
 import { ConversationSkeleton } from '@/components/messagerie/conversation-skeleton'
 import { InboxEmpty } from '@/components/messagerie/inbox-empty'
@@ -176,7 +176,7 @@ export default function MessageriePage() {
               Messagerie
             </h1>
           </div>
-          <I.search size={20} color="var(--c-text-muted)" />
+          <IconSearch size={20} color="var(--c-text-muted)" />
         </div>
         <ConversationSkeleton />
       </div>
@@ -217,7 +217,7 @@ export default function MessageriePage() {
                 : `${totalConversations} conversations`}
           </div>
         </div>
-        <I.search size={20} color="var(--c-text-muted)" />
+        <IconSearch size={20} color="var(--c-text-muted)" />
       </div>
 
       {/* Search bar */}
@@ -232,7 +232,7 @@ export default function MessageriePage() {
             background: 'var(--c-neutral-100)',
           }}
         >
-          <I.search size={16} color="var(--c-text-muted)" />
+          <IconSearch size={16} color="var(--c-text-muted)" />
           <input
             type="search"
             value={search}

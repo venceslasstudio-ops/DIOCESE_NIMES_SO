@@ -10,7 +10,11 @@ import Link from 'next/link'
 import Image from 'next/image'
 
 import { modifierPetiteAnnonce } from '../../../../../../app/actions/modifier-petite-annonce'
-import { I } from '../../../../../../components/design-system/primitives'
+import {
+  ArrLeft,
+  IconImage,
+  IconCheck,
+} from '../../../../../../components/design-system/primitives'
 
 const schema = z.object({
   titre: z.string().min(3, 'Le titre est requis (min 3 caractères)').max(80, 'Max 80 caractères'),
@@ -177,7 +181,7 @@ export default function ModifierPetiteAnnonceForm({ slug, annonce }: Props) {
             textDecoration: 'none',
           }}
         >
-          <I.arrowLeft size={22} />
+          <ArrLeft size={22} />
         </Link>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2, color: 'var(--c-text)' }}>
@@ -284,7 +288,7 @@ export default function ModifierPetiteAnnonceForm({ slug, annonce }: Props) {
                 }}
                 aria-hidden="true"
               >
-                <I.image size={24} color="var(--c-text-muted)" />
+                <IconImage size={24} color="var(--c-text-muted)" />
               </div>
             )}
             <div style={{ flex: 1 }}>
@@ -328,7 +332,7 @@ export default function ModifierPetiteAnnonceForm({ slug, annonce }: Props) {
             gap: 8,
           }}
         >
-          <I.check size={16} />
+          <IconCheck size={16} />
           {isPending ? 'Enregistrement...' : 'Enregistrer les modifications'}
         </button>
 

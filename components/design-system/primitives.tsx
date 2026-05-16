@@ -793,12 +793,13 @@ export const LiturgPill = ({
   label?: string
 }) => {
   const map = {
-    vert: { bg: '#E3F0DC', fg: '#37703A', dot: '#5E8B5C' },
-    blanc: { bg: '#F7F3E8', fg: '#9C7A2E', dot: '#E0CE8F' },
-    rouge: { bg: '#F6E1DE', fg: '#9C3535', dot: '#B14B4B' },
-    violet: { bg: '#ECE4F4', fg: '#5E4C8E', dot: '#6C5DA8' },
-    rose: { bg: '#FAE4E8', fg: '#A85574', dot: '#E8A6B3' },
-    or: { bg: 'var(--c-or-soft)', fg: '#8A6A2A', dot: 'var(--c-or)' },
+    // Foregrounds darkened for WCAG AAA 7:1+ on the soft pastel backgrounds.
+    vert: { bg: '#E3F0DC', fg: '#245024', dot: '#5E8B5C' },
+    blanc: { bg: '#F7F3E8', fg: '#6a4e20', dot: '#E0CE8F' },
+    rouge: { bg: '#F6E1DE', fg: '#7a2e2e', dot: '#B14B4B' },
+    violet: { bg: '#ECE4F4', fg: '#473a72', dot: '#6C5DA8' },
+    rose: { bg: '#FAE4E8', fg: '#7a3650', dot: '#E8A6B3' },
+    or: { bg: 'var(--c-or-soft)', fg: 'var(--c-or)', dot: 'var(--c-or)' },
   } as const
   const c = map[couleur]
   return (

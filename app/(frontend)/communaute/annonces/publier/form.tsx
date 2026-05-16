@@ -11,7 +11,7 @@ import Image from 'next/image'
 
 import { publierPetiteAnnonce } from '../../../../../app/actions/publier-petite-annonce'
 import { trackEvent } from '../../../../../lib/analytics/plausible'
-import { I } from '../../../../../components/design-system/primitives'
+import { ArrLeft, IconImage, IconSend } from '../../../../../components/design-system/primitives'
 
 const CATEGORIES = [
   { value: 'don', label: 'Don' },
@@ -230,7 +230,7 @@ export default function PublierPetiteAnnonceForm({ defaultParoisse }: Props) {
             textDecoration: 'none',
           }}
         >
-          <I.arrowLeft size={22} />
+          <ArrLeft size={22} />
         </Link>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2, color: 'var(--c-text)' }}>
@@ -385,7 +385,7 @@ export default function PublierPetiteAnnonceForm({ defaultParoisse }: Props) {
                 }}
                 aria-hidden="true"
               >
-                <I.image size={24} color="var(--c-text-muted)" />
+                <IconImage size={24} color="var(--c-text-muted)" />
               </div>
             )}
             <div style={{ flex: 1 }}>
@@ -471,7 +471,7 @@ export default function PublierPetiteAnnonceForm({ defaultParoisse }: Props) {
             gap: 8,
           }}
         >
-          <I.send size={16} />
+          <IconSend size={16} />
           {isPending ? 'Publication...' : 'Publier mon annonce'}
         </button>
       </form>

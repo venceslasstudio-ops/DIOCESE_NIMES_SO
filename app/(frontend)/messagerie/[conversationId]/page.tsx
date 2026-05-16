@@ -5,7 +5,15 @@ import Link from 'next/link'
 import { format, isSameDay } from 'date-fns'
 import { fr } from 'date-fns/locale'
 import { createBrowserClient } from '@/lib/supabase/client'
-import { I, Avatar, ChevLeft } from '@/components/design-system/primitives'
+import {
+  Avatar,
+  ChevLeft,
+  IconPhone,
+  IconKebab,
+  IconBan,
+  IconFlag,
+  IconWarning,
+} from '@/components/design-system/primitives'
 import { MessageBubble } from '@/components/messagerie/message-bubble'
 import { MessageForm } from '@/components/messagerie/message-form'
 import { getProfilInterlocuteurs } from '@/app/actions/get-profil-interlocuteur'
@@ -513,7 +521,7 @@ export default function ConversationPage({ params }: { params: { conversationId:
             color: 'var(--c-text-muted)',
           }}
         >
-          <I.phone size={20} />
+          <IconPhone size={20} />
         </button>
 
         {/* Kebab menu */}
@@ -532,13 +540,13 @@ export default function ConversationPage({ params }: { params: { conversationId:
                 color: 'var(--c-text-muted)',
               }}
             >
-              <I.kebab size={20} />
+              <IconKebab size={20} />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             {blockedBy && blockedBy === currentUserId ? (
               <DropdownMenuItem onSelect={handleUnblock} disabled={isBlocking}>
-                <I.ban size={14} style={{ marginRight: 8 }} />
+                <IconBan size={14} style={{ marginRight: 8 }} />
                 Débloquer cet utilisateur
               </DropdownMenuItem>
             ) : (
@@ -549,11 +557,11 @@ export default function ConversationPage({ params }: { params: { conversationId:
                   }}
                   disabled={isBlocking || !!blockedBy}
                 >
-                  <I.ban size={14} style={{ marginRight: 8, color: 'var(--c-urgent)' }} />
+                  <IconBan size={14} style={{ marginRight: 8, color: 'var(--c-urgent)' }} />
                   Bloquer cet utilisateur
                 </DropdownMenuItem>
                 <DropdownMenuItem disabled>
-                  <I.flag size={14} style={{ marginRight: 8 }} />
+                  <IconFlag size={14} style={{ marginRight: 8 }} />
                   Signaler
                 </DropdownMenuItem>
               </>
@@ -568,7 +576,7 @@ export default function ConversationPage({ params }: { params: { conversationId:
           <DialogContent>
             <DialogHeader>
               <DialogTitle style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <I.warning size={20} color="var(--c-urgent)" />
+                <IconWarning size={20} color="var(--c-urgent)" />
                 Bloquer cet utilisateur ?
               </DialogTitle>
               <DialogDescription>

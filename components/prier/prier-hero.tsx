@@ -82,8 +82,8 @@ export function PrierHero({ date }: PrierHeroProps) {
         {displayDate}
       </p>
 
-      {/* Season display */}
-      <h1
+      {/* Season display (h2 — page h1 is sr-only "Prier" in page.tsx) */}
+      <h2
         style={{
           fontFamily: 'var(--ff-display)',
           fontSize: 28,
@@ -95,7 +95,7 @@ export function PrierHero({ date }: PrierHeroProps) {
         }}
       >
         {season.name}
-      </h1>
+      </h2>
 
       {/* Pills row */}
       <div style={{ marginTop: 12, display: 'flex', gap: 6, flexWrap: 'wrap' }}>

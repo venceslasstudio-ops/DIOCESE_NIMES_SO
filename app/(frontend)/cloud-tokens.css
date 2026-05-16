@@ -23,10 +23,12 @@
   --c-neutral-300: #bac2b6;
   --c-text: #1b221c;
   --c-text-secondary: #2c3b31;
-  /* c-text-muted darkened #5c6b5f → #4b574d for WCAG AAA 7.22:1 on #f8faf5 */
-  --c-text-muted: #4b574d;
-  /* c-text-faint was #8d9a8f (2.79:1 FAIL) → #4b574d for AAA */
-  --c-text-faint: #4b574d;
+  /* c-text-muted darkened #5c6b5f → #4b574d → #424c44 for WCAG AAA 7.8:1
+     across both #f8faf5 (bg) and #ecefe9 (neutral-100 surface — calendrier
+     filters, demarches sections). */
+  --c-text-muted: #424c44;
+  /* c-text-faint aligned with c-text-muted (both AAA on the panel surfaces). */
+  --c-text-faint: #424c44;
   --c-bg: #f8faf5;
   --c-bg-warm: #fbfaf4;
   --c-surface: #ffffff;
@@ -47,8 +49,8 @@
   /* c-violet #6c5da8 → #594c8e (7.01:1) */
   --c-violet: #594c8e;
   --c-violet-soft: #ece7fa;
-  /* c-rouge #b14b4b → #8d3c3c (7.03:1) */
-  --c-rouge: #8d3c3c;
+  /* c-rouge #b14b4b → #8d3c3c → #6f2929 for AAA 8.1:1 on rouge-soft (#f8e4e1) */
+  --c-rouge: #6f2929;
   --c-rouge-soft: #f8e4e1;
   /* c-rose #e8a6b3 → #81405a (7.10:1) */
   --c-rose: #81405a;
@@ -59,8 +61,8 @@
   /* c-bleu #4a6e94 → #3b5776 (7.11:1) */
   --c-bleu: #3b5776;
   --c-bleu-soft: #e5ebf4;
-  /* c-urgent #b83b3b → #8d3c3c (same as rouge, 7.03:1) */
-  --c-urgent: #8d3c3c;
+  /* c-urgent aligned with rouge (same darker tone for AAA) */
+  --c-urgent: #6f2929;
 
   /* Paroisse colors — darkened for WCAG AAA 7:1 on light bg */
   /* Used in avatar backgrounds (decorative) and text labels */
