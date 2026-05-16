@@ -17,6 +17,7 @@ import { trackEvent } from './analytics/plausible'
 
 export const ALL_PAROISSES = 'toutes' as const
 export const PARISH_STORAGE_KEY = 'selected_paroisse'
+export const PARISH_COOKIE_KEY = 'selected_paroisse'
 
 export type ParishSlug = string
 
@@ -25,6 +26,12 @@ interface ParishContextValue {
   setSelectedParish: (slug: ParishSlug) => void
   paroisses: Paroisse[]
   validSlugs: readonly ParishSlug[]
+}
+
+function writeParishCookie(slug: ParishSlug) {
+  if (typeof document === 'undefined') return
+  // 1 an, lax — non sensible
+  document.cookie = `${PARISH_COOKIE_KEY}=${encodeURIComponent(slug)}; path=/; max-age=31536000; samesite=lax`
 }
 
 // Force usage React import (classic JSX runtime utilisé par Vitest/esbuild)
@@ -43,10 +50,14 @@ export function ParishProvider({
   children,
   paroisses,
   defaultParish,
+  cookieParish = null,
 }: {
   children: ReactNode
   paroisses: Paroisse[]
   defaultParish: ParishSlug | null
+  // Slug lu côté serveur depuis le cookie — évite l'hydration mismatch quand
+  // l'utilisateur a déjà choisi une paroisse différente du défaut.
+  cookieParish?: ParishSlug | null
 }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -58,9 +69,10 @@ export function ParishProvider({
   )
 
   const initialParish = useMemo<ParishSlug>(() => {
+    if (cookieParish && validSlugs.includes(cookieParish)) return cookieParish
     if (defaultParish && validSlugs.includes(defaultParish)) return defaultParish
     return ALL_PAROISSES
-  }, [defaultParish, validSlugs])
+  }, [cookieParish, defaultParish, validSlugs])
 
   const [selectedParish, setSelectedParishState] = useState<ParishSlug>(initialParish)
   const mountedRef = useRef(false)
@@ -69,15 +81,20 @@ export function ParishProvider({
     if (mountedRef.current) return
     mountedRef.current = true
 
+    // Priorité au deep-link URL ?paroisse=... (le cookie a déjà servi au SSR).
+    // localStorage est consulté seulement si pas de cookie SSR — migration
+    // pour utilisateurs existants qui n'ont que localStorage.
     let resolved: ParishSlug | null = null
     const fromUrl = searchParams.get('paroisse')
     if (isValidSlug(fromUrl, validSlugs)) {
       resolved = fromUrl
-    } else {
+    } else if (!cookieParish) {
       try {
         const stored = localStorage.getItem(PARISH_STORAGE_KEY)
         if (isValidSlug(stored, validSlugs)) {
           resolved = stored
+          // Migre localStorage → cookie pour les prochains SSR
+          writeParishCookie(stored)
         }
       } catch {
         /* localStorage indisponible (mode privé Safari) — fallback initialParish */
@@ -102,6 +119,7 @@ export function ParishProvider({
       } catch {
         /* no-op */
       }
+      writeParishCookie(slug)
       const params = new URLSearchParams(searchParams.toString())
       params.set('paroisse', slug)
       const qs = params.toString()

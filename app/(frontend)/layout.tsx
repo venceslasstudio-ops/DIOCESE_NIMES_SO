@@ -13,6 +13,7 @@ import { RouteAnnouncer } from '../../components/a11y/RouteAnnouncer'
 import { ParishSelector } from '../../components/parish-selector/parish-selector'
 import { SearchBar } from '../../components/search/search-bar'
 import { OfflineBanner } from '../../components/pwa/offline-banner'
+import { ReconnectToast } from '../../components/pwa/reconnect-toast'
 import { ServiceWorkerRegister } from '../../components/pwa/sw-register'
 import { UpdateBanner } from '../../components/pwa/update-banner'
 import { Toaster } from '../../components/ui/sonner'
@@ -20,7 +21,7 @@ import { APPEARANCE_DEFAULTS } from '../../lib/appearance/schema'
 import type { AppearancePrefs } from '../../lib/appearance/schema'
 import { getCurrentSeason } from '../../lib/liturgique/get-current-season'
 import { getEnv } from '../../lib/env'
-import { ParishProvider } from '../../lib/parish-context'
+import { ParishProvider, PARISH_COOKIE_KEY } from '../../lib/parish-context'
 import { getBranding } from '../../lib/payload/getBranding'
 import { getAllParoisses } from '../../lib/payload/getParoisses'
 import { getSetting } from '../../lib/payload/getSettings'
@@ -114,6 +115,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
   // Le layout lit seulement le cookie aura_theme pour initialiser le thème anti-flash.
   const cookieStore = await cookies()
   const rawThemeCookie = cookieStore.get('aura_theme')?.value ?? null
+  const cookieParish = cookieStore.get(PARISH_COOKIE_KEY)?.value ?? null
 
   let appearancePrefs = { ...APPEARANCE_DEFAULTS }
   if (rawThemeCookie) {
@@ -217,7 +219,11 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         <OfflineBanner />
         <UpdateBanner />
         <AppearanceProvider initialPrefs={appearancePrefs}>
-          <ParishProvider paroisses={paroisses} defaultParish={defaultParishSlug}>
+          <ParishProvider
+            paroisses={paroisses}
+            defaultParish={defaultParishSlug}
+            cookieParish={cookieParish}
+          >
             <ParishSelector />
             <SearchBar />
             <main
@@ -232,6 +238,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         </AppearanceProvider>
         <NavbarShell />
         <ServiceWorkerRegister />
+        <ReconnectToast />
         <GlobalErrorListener />
         <WebVitalsReporter />
         <Toaster />
