@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-import { I } from '@/components/design-system/primitives'
+import { IconMail, IconSparkles } from '@/components/design-system/primitives'
 import { createBrowserClient } from '@/lib/supabase/client'
 
 type State = 'idle' | 'loading' | 'sent' | 'error'
@@ -229,7 +229,7 @@ export function LoginForm({ next, initialError, privacyUrl, cguUrl }: LoginFormP
           background: 'var(--c-surface)',
         }}
       >
-        <I.mail size={18} color="var(--c-text-muted)" />
+        <IconMail size={18} color="var(--c-text-muted)" />
         <input
           ref={emailRef}
           id="email-connexion"
@@ -300,7 +300,7 @@ export function LoginForm({ next, initialError, privacyUrl, cguUrl }: LoginFormP
         }}
         aria-label="Recevoir un lien magique par email"
       >
-        <I.sparkles size={18} color="#fff" />
+        <IconSparkles size={18} color="#fff" />
         {state === 'loading' ? 'Envoi…' : 'Recevoir un lien magique'}
       </button>
 

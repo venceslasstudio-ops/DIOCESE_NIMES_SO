@@ -1,6 +1,6 @@
 'use client'
 
-import { I } from '@/components/design-system/primitives'
+import { IconPeople, IconCross, IconCheck, ArrRight } from '@/components/design-system/primitives'
 import type { ParishRadioItem } from './parish-radio-list'
 
 interface StepParoisseProps {
@@ -113,9 +113,13 @@ export function OnboardingStepParoisse({ items, selectedId, onSelect, onNext }: 
                   }}
                   aria-hidden="true"
                 >
-                  {isAll ? <I.people size={18} color="#fff" /> : <I.cross size={16} color="#fff" />}
+                  {isAll ? (
+                    <IconPeople size={18} color="#fff" />
+                  ) : (
+                    <IconCross size={16} color="#fff" />
+                  )}
                 </div>
-                {sel ? <I.check size={18} color={color} /> : null}
+                {sel ? <IconCheck size={18} color={color} /> : null}
               </div>
 
               {/* Parish name + description */}
@@ -170,7 +174,7 @@ export function OnboardingStepParoisse({ items, selectedId, onSelect, onNext }: 
         aria-label="Continuer vers l'étape suivante"
       >
         Continuer
-        <I.arrowRight size={18} />
+        <ArrRight size={18} />
       </button>
     </div>
   )

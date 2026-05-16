@@ -1,4 +1,4 @@
-import { I } from '@/components/design-system/primitives'
+import { ChatBubble } from '@/components/design-system/primitives'
 
 export function InboxEmpty() {
   return (
@@ -24,7 +24,7 @@ export function InboxEmpty() {
           marginBottom: 16,
         }}
       >
-        <I.chatBubble size={28} color="var(--c-text-muted)" />
+        <ChatBubble size={28} color="var(--c-text-muted)" />
       </div>
       <p
         style={{

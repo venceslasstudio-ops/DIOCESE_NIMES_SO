@@ -1,6 +1,6 @@
 'use client'
 
-import { I } from '@/components/design-system/primitives'
+import { IconCheck } from '@/components/design-system/primitives'
 
 interface StepLegalProps {
   cguVersion: string
@@ -127,7 +127,7 @@ export function OnboardingStepLegal({
                 transition: 'background .15s, border .15s',
               }}
             >
-              {c.checked ? <I.check size={14} color="#fff" /> : null}
+              {c.checked ? <IconCheck size={14} color="#fff" /> : null}
             </span>
 
             {/* Label text */}
@@ -195,7 +195,7 @@ export function OnboardingStepLegal({
         aria-label="Terminer l'inscription"
       >
         {loading ? 'Enregistrement…' : 'Terminer'}
-        {!loading ? <I.check size={18} /> : null}
+        {!loading ? <IconCheck size={18} /> : null}
       </button>
     </div>
   )

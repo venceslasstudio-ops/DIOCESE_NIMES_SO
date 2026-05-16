@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from 'react'
 import { sendContactEquipe } from '@/app/(frontend)/equipe/actions'
-import { I } from '@/components/design-system/primitives'
+import { IconCheck, IconMail } from '@/components/design-system/primitives'
 
 interface EquipeContactFormProps {
   destinataireNom: string
@@ -47,7 +47,7 @@ export function EquipeContactForm({ destinataireNom, destinataireSlug }: EquipeC
         role="status"
         aria-live="polite"
       >
-        <I.check size={18} color="var(--c-secondary)" />
+        <IconCheck size={18} color="var(--c-secondary)" />
         Message transmis à la paroisse.
       </div>
     )
@@ -130,7 +130,7 @@ export function EquipeContactForm({ destinataireNom, destinataireSlug }: EquipeC
           className="btn btn-primary btn-block"
           aria-busy={pending}
         >
-          <I.mail size={16} />
+          <IconMail size={16} />
           {pending ? 'Envoi…' : 'Écrire via la paroisse'}
         </button>
       </div>

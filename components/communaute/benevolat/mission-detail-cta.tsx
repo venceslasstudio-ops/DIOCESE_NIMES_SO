@@ -15,7 +15,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
-import { I } from '@/components/design-system/primitives'
+import { HandHeart } from '@/components/design-system/primitives'
 
 import { prendreMission } from '@/app/actions/prendre-mission'
 import { retirerMission } from '@/app/actions/retirer-mission'
@@ -182,7 +182,7 @@ export function MissionDetailCta({
           })
         }}
       >
-        {isPending ? <Loader2 size={16} className="animate-spin" /> : <I.handHeart size={16} />}
+        {isPending ? <Loader2 size={16} className="animate-spin" /> : <HandHeart size={16} />}
         Je veux aider
       </button>
       {error ? (

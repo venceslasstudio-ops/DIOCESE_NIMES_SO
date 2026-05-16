@@ -1,7 +1,6 @@
 'use client'
 
-import { I } from '@/components/design-system/primitives'
-import { Logo } from '@/components/design-system/primitives'
+import { ArrRight, I, Logo } from '@/components/design-system/primitives'
 
 interface StepValeurProps {
   onNext: () => void
@@ -132,7 +131,7 @@ export function OnboardingStepValeur({ onNext }: StepValeurProps) {
         aria-label="Continuer vers l'étape suivante"
       >
         Continuer
-        <I.arrowRight size={18} />
+        <ArrRight size={18} />
       </button>
     </div>
   )

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-import { I, Logo } from '@/components/design-system/primitives'
+import { IconBell, ArrRight, Logo } from '@/components/design-system/primitives'
 import { detectPlatform } from '@/lib/push/platform-detection'
 import { trackEvent } from '@/lib/analytics/plausible'
 import type { NotifPermissionState } from './onboarding-flow-reducer'
@@ -124,7 +124,7 @@ export function OnboardingStepNotifs({ permission, onSetPermission, onNext }: St
         }}
         aria-hidden="true"
       >
-        <I.bell size={36} />
+        <IconBell size={36} />
       </div>
 
       {/* Heading */}
@@ -350,7 +350,7 @@ export function OnboardingStepNotifs({ permission, onSetPermission, onNext }: St
         aria-label="Continuer vers l'étape suivante"
       >
         Continuer
-        <I.arrowRight size={18} />
+        <ArrRight size={18} />
       </button>
     </div>
   )

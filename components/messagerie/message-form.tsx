@@ -2,7 +2,7 @@
 
 import { useState, useTransition, useCallback } from 'react'
 
-import { I } from '@/components/design-system/primitives'
+import { IconPlus, IconSend, IconMic } from '@/components/design-system/primitives'
 import { envoyerMessage } from '@/app/actions/envoyer-message'
 
 interface MessageFormProps {
@@ -118,7 +118,7 @@ export function MessageForm({
           flexShrink: 0,
         }}
       >
-        <I.plus size={18} />
+        <IconPlus size={18} />
       </button>
 
       {/* Text input */}
@@ -180,7 +180,7 @@ export function MessageForm({
           transition: 'opacity 0.15s',
         }}
       >
-        {hasText ? <I.send size={16} /> : <I.mic size={16} />}
+        {hasText ? <IconSend size={16} /> : <IconMic size={16} />}
       </button>
     </div>
   )

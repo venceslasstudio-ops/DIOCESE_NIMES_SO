@@ -1,6 +1,6 @@
 'use client'
 
-import { Avatar, I } from '@/components/design-system/primitives'
+import { Avatar, IconCheck } from '@/components/design-system/primitives'
 
 interface MessageBubbleProps {
   message: {
@@ -95,7 +95,7 @@ export function MessageBubble({
               alignItems: 'center',
             }}
           >
-            {formatTime(message.created_at)} <I.check size={12} />
+            {formatTime(message.created_at)} <IconCheck size={12} />
           </div>
         ) : null}
       </div>
