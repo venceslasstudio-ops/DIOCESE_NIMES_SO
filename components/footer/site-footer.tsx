@@ -5,7 +5,7 @@ import { FooterUrgenceBlock } from './footer-urgence-block'
 export function SiteFooter() {
   return (
     <footer className="border-t border-[var(--color-border)] bg-[var(--color-surface)] py-8">
-      <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 text-center text-sm text-[var(--color-text-primary)]/60">
+      <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 text-center text-sm text-[var(--color-text-primary)]/85">
         {/* Urgence obsèques */}
         <FooterUrgenceBlock />
 
@@ -48,7 +48,7 @@ export function SiteFooter() {
           </Link>
         </div>
         <p>Paroisses Nîmes Sud-Ouest — Diocèse de Nîmes</p>
-        <p className="text-xs text-[var(--color-text-primary)]/50">
+        <p className="text-xs text-[var(--color-text-primary)]/80">
           Ce site utilise Plausible Analytics (sans cookie, données anonymisées hébergées en UE).{' '}
           <Link
             href="/politique-de-confidentialite#cookies"
