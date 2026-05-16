@@ -70,6 +70,21 @@ const nextConfig: NextConfig = {
     reactCompiler: false,
     viewTransition: true,
     optimizeCss: true,
+    // Tree-shake les barrel imports lourds (lucide-react ≈ -30 KB gzip,
+    // Radix ≈ -10 KB) au lieu de charger toute la lib.
+    optimizePackageImports: [
+      'lucide-react',
+      '@radix-ui/react-alert-dialog',
+      '@radix-ui/react-dialog',
+      '@radix-ui/react-dropdown-menu',
+      '@radix-ui/react-select',
+      '@radix-ui/react-checkbox',
+      '@radix-ui/react-switch',
+      '@radix-ui/react-slider',
+      '@radix-ui/react-label',
+      '@radix-ui/react-slot',
+      'date-fns',
+    ],
     // Cache RSC payloads client-side: navigating back to a recently-visited
     // tab becomes instant instead of refetching the server payload.
     staleTimes: {

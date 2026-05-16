@@ -13,7 +13,12 @@ import { SearchSheet } from './search-sheet'
 
 const VoiceSearchButton = dynamic(
   () => import('./voice-search-button').then((mod) => mod.VoiceSearchButton),
-  { ssr: false },
+  {
+    ssr: false,
+    loading: () => (
+      <div aria-hidden="true" className="bg-muted/40 mx-0.5 h-7 w-7 animate-pulse rounded-full" />
+    ),
+  },
 )
 
 function useDebouncedSearch(delay: number) {

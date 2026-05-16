@@ -207,7 +207,14 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <JsonLd data={websiteLd} />
 
       {user ? (
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <div
+              aria-hidden="true"
+              className="bg-muted/40 mx-4 mt-2 h-12 animate-pulse rounded-md"
+            />
+          }
+        >
           <NotifBanner initialCount={notifCount} />
         </Suspense>
       ) : null}
@@ -251,7 +258,14 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       ) : null}
 
       {!user ? (
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <div
+              aria-hidden="true"
+              className="bg-muted/40 mx-4 mt-2 h-14 animate-pulse rounded-md"
+            />
+          }
+        >
           <SigninBanner />
         </Suspense>
       ) : null}
@@ -296,7 +310,14 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           </Link>
         </div>
         <div style={{ padding: '0 16px 6px' }}>
-          <Suspense fallback={null}>
+          <Suspense
+            fallback={
+              <div
+                aria-hidden="true"
+                className="bg-muted/40 h-24 w-full animate-pulse rounded-lg"
+              />
+            }
+          >
             <VieParoisseSectionGuarded user={user} paroisseSlug={paroisseSlug} />
           </Suspense>
         </div>
@@ -325,7 +346,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           >
             Annonces récentes
           </span>
-          <Suspense fallback={null}>
+          <Suspense
+            fallback={
+              <div aria-hidden="true" className="bg-muted/40 h-7 w-32 animate-pulse rounded-full" />
+            }
+          >
             <HomeFeedFilter />
           </Suspense>
         </div>

@@ -13,7 +13,12 @@ declare global {
 declare const self: WorkerGlobalScope
 
 const serwist = new Serwist({
-  precacheEntries: self.__SW_MANIFEST,
+  precacheEntries: [
+    ...(self.__SW_MANIFEST ?? []),
+    // Garantit /offline disponible dès le premier chargement, indépendamment
+    // des assets découverts par Serwist au build.
+    { url: '/offline', revision: '1' },
+  ],
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: true,
@@ -135,15 +140,63 @@ const serwist = new Serwist({
 
 serwist.addEventListeners()
 
-// Push Notifications listener (Stub AC-13)
+// Push Notifications — affiche la notif et porte l'URL cible dans `data`
 self.addEventListener('push', (event) => {
-  if (event.data) {
-    const data = event.data.json()
-    event.waitUntil(
-      self.registration.showNotification(data.title || 'Nîmes Sud-Ouest', {
-        body: data.body || 'Nouvelle notification',
-        icon: '/icons/manifest-icon-192.png',
-      }),
-    )
+  if (!event.data) return
+  const data = event.data.json() as {
+    title?: string
+    body?: string
+    url?: string
+    tag?: string
   }
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'Nîmes Sud-Ouest', {
+      body: data.body || 'Nouvelle notification',
+      icon: '/icons/manifest-icon-192.png',
+      badge: '/icons/manifest-icon-192.png',
+      tag: data.tag,
+      data: { url: data.url ?? '/notifications' },
+    }),
+  )
+})
+
+// Au clic : focus l'onglet existant ou ouvre l'URL transportée par la notif
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const url =
+    (event.notification.data && (event.notification.data as { url?: string }).url) ||
+    '/notifications'
+  event.waitUntil(
+    (async () => {
+      const allClients = await self.clients.matchAll({
+        type: 'window',
+        includeUncontrolled: true,
+      })
+      const existing = allClients.find((c) => c.url.startsWith(self.registration.scope))
+      if (existing) {
+        await existing.focus()
+        if ('navigate' in existing) {
+          try {
+            await existing.navigate(url)
+          } catch {
+            // navigate refusé (cross-origin / bfcache) : ouvrir nouvelle fenêtre
+            await self.clients.openWindow(url)
+          }
+        }
+        return
+      }
+      await self.clients.openWindow(url)
+    })(),
+  )
+})
+
+// Best-effort telemetry de dismissal (silent si offline / endpoint absent)
+self.addEventListener('notificationclose', (event) => {
+  const tag = event.notification.tag ?? 'unknown'
+  fetch('/api/notifications/dismissed', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ tag, at: Date.now() }),
+    keepalive: true,
+  }).catch(() => {})
 })
