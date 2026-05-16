@@ -64,49 +64,76 @@ let legalVersionsCache: {
 } | null = null
 const LEGAL_VERSIONS_CACHE_TTL = 60_000
 
-async function fetchCurrentLegalVersions(
-  baseUrl: string,
-): Promise<{ cgu: string | null; confidentialite: string | null }> {
-  if (legalVersionsCache && Date.now() - legalVersionsCache.at < LEGAL_VERSIONS_CACHE_TTL) {
-    return legalVersionsCache.versions
-  }
+// Single-flight : évite N refreshes concurrents au cold-start.
+let maintenanceInflight: Promise<void> | null = null
+let legalVersionsInflight: Promise<void> | null = null
+
+async function refreshLegalVersions(baseUrl: string): Promise<void> {
   try {
     const res = await fetch(`${baseUrl}/api/globals/legal-versions`, {
       headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(2000),
     })
-    if (!res.ok) return { cgu: null, confidentialite: null }
+    if (!res.ok) return
     const data: { cgu?: string | null; confidentialite?: string | null } = await res.json()
-    const versions = {
-      cgu: data.cgu ?? null,
-      confidentialite: data.confidentialite ?? null,
+    legalVersionsCache = {
+      versions: { cgu: data.cgu ?? null, confidentialite: data.confidentialite ?? null },
+      at: Date.now(),
     }
-    legalVersionsCache = { versions, at: Date.now() }
-    return versions
   } catch {
-    return { cgu: null, confidentialite: null }
+    /* fail-open : on garde l'ancien cache si présent */
   }
 }
 
-async function checkMaintenanceEnabled(baseUrl: string): Promise<boolean> {
-  if (maintenanceCache && Date.now() - maintenanceCache.at < MAINTENANCE_CACHE_TTL) {
-    return maintenanceCache.enabled
-  }
+async function refreshMaintenance(baseUrl: string): Promise<void> {
   try {
     const res = await fetch(`${baseUrl}/api/globals/settings`, {
       headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(3000),
     })
-    if (!res.ok) return false
+    if (!res.ok) return
     // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
     const data = (await res.json()) as { enableMaintenance?: boolean }
-    const enabled = data.enableMaintenance ?? false
-    maintenanceCache = { enabled, at: Date.now() }
-    return enabled
+    maintenanceCache = { enabled: data.enableMaintenance ?? false, at: Date.now() }
   } catch {
-    // Fail-open : en cas d'erreur, pas de maintenance forcée
-    return false
+    /* fail-open */
   }
+}
+
+/**
+ * Lit la valeur cache de maintenance sans bloquer la requête.
+ * - cache HIT et frais → utilise.
+ * - cache présent mais stale → utilise la valeur stale, lance un refresh background.
+ * - pas de cache → renvoie false (pas de maintenance par défaut) et déclenche un refresh.
+ *
+ * Conséquence assumée : la bascule prend jusqu'à `MAINTENANCE_CACHE_TTL`
+ * à se propager à tous les isolates Cloudflare. Acceptable car la
+ * maintenance est planifiée. Pour bascule urgente, vider le KV
+ * `RATE_LIMIT_KV` ou déclencher un redéploiement.
+ */
+function readMaintenanceNonBlocking(baseUrl: string): boolean {
+  const cache = maintenanceCache
+  const fresh = cache && Date.now() - cache.at < MAINTENANCE_CACHE_TTL
+  if (!fresh && !maintenanceInflight) {
+    maintenanceInflight = refreshMaintenance(baseUrl).finally(() => {
+      maintenanceInflight = null
+    })
+  }
+  return cache?.enabled ?? false
+}
+
+function readLegalVersionsNonBlocking(baseUrl: string): {
+  cgu: string | null
+  confidentialite: string | null
+} {
+  const cache = legalVersionsCache
+  const fresh = cache && Date.now() - cache.at < LEGAL_VERSIONS_CACHE_TTL
+  if (!fresh && !legalVersionsInflight) {
+    legalVersionsInflight = refreshLegalVersions(baseUrl).finally(() => {
+      legalVersionsInflight = null
+    })
+  }
+  return cache?.versions ?? { cgu: null, confidentialite: null }
 }
 
 /**
@@ -181,18 +208,16 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // Maintenance + session : lancés en parallèle pour réduire la latence cold-start.
-  // Le cache module-level (60s TTL) rend la vérification maintenance quasi-gratuite
-  // après le premier hit ; on paie le coût réseau uniquement sur le premier isolate.
+  // Maintenance : lecture cache non-bloquante. Le refresh est lancé en
+  // background (void) et bénéficie à la prochaine requête. Sécurité :
+  // session reste bloquante.
   const bypassMaintenance = MAINTENANCE_BYPASS.some(
     (p) => pathname === p || pathname.startsWith(p + '/'),
   )
   const baseUrl = request.nextUrl.origin
 
-  const [maintenanceResult, sessionResult] = await Promise.all([
-    bypassMaintenance ? Promise.resolve(false) : checkMaintenanceEnabled(baseUrl),
-    updateSession(request),
-  ])
+  const maintenanceResult = bypassMaintenance ? false : readMaintenanceNonBlocking(baseUrl)
+  const sessionResult = await updateSession(request)
 
   if (maintenanceResult) {
     const maintenanceUrl = request.nextUrl.clone()
@@ -245,15 +270,15 @@ export async function middleware(request: NextRequest) {
       confAcceptedVersion?: string | null
     } | null
 
-    // Skip the legal-versions self-fetch entirely when on exempt paths
-    // (auth, onboarding, api, admin…). Otherwise every navigation to those
-    // paths would pay the round-trip even though it can't change the outcome.
+    // Skip la lecture legal-versions sur les chemins exemptés (auth,
+    // onboarding, api, admin…) — pas la peine de déclencher le refresh
+    // background pour rien. Sinon : lecture cache non-bloquante.
     const isExemptEarly = ONBOARDING_EXEMPT.some(
       (p) => pathname === p || pathname.startsWith(p + '/'),
     )
     const currentVersions = isExemptEarly
       ? { cgu: null, confidentialite: null }
-      : await fetchCurrentLegalVersions(baseUrl)
+      : readLegalVersionsNonBlocking(baseUrl)
 
     // Détection major bump (semver)
     let needsLegalUpdate = false
