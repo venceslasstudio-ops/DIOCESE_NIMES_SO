@@ -20,7 +20,7 @@ export default async function MessagerieLayout({ children }: { children: React.R
 
   const userRole = typeof user?.role === 'string' ? user.role : ''
   if (!user || !authorizedRoles.includes(userRole)) {
-    redirect('/connexion?redirect=/messagerie')
+    redirect('/connexion?next=/messagerie')
   }
 
   return <>{children}</>

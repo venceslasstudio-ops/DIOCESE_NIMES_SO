@@ -11,7 +11,7 @@ export default async function PublierPetiteAnnoncePage() {
   const user = await getCurrentUser()
 
   if (!user) {
-    redirect('/connexion?redirect=/communaute/annonces/publier')
+    redirect('/connexion?next=/communaute/annonces/publier')
   }
 
   const authorizedRoles = [
@@ -23,7 +23,7 @@ export default async function PublierPetiteAnnoncePage() {
   ]
   const userRole = typeof user.role === 'string' ? user.role : ''
   if (!authorizedRoles.includes(userRole)) {
-    redirect('/connexion?redirect=/communaute/annonces/publier')
+    redirect('/connexion?next=/communaute/annonces/publier')
   }
 
   // Déterminer la paroisse par défaut depuis le profil utilisateur

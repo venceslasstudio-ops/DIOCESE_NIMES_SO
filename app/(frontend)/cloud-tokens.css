@@ -10,8 +10,10 @@
   /* Aura palette */
   --c-primary: #7a9e7e;
   --c-primary-dim: #6a8e6e;
-  /* c-secondary darkened #4a634d → #445b46 for WCAG AAA 7:1 on #f8faf5 */
-  --c-secondary: #445b46;
+  /* c-secondary darkened #4a634d → #445b46 → #364939 for WCAG AAA 7.4:1
+     on #ecefe9 (cards) AND #f8faf5 (page bg). Section labels (BOUGIE/FÊTE/
+     MESSE) sont en var(--c-secondary). */
+  --c-secondary: #364939;
   --c-tertiary: #79a9a0;
   --c-neutral: #e1e5df;
   /* c-neutral-50 lightened #f4f6f2 → #fbfdf8 for WCAG AAA 7.2:1
@@ -46,20 +48,20 @@
   --c-diocese-green-soft: #e3f1d5;
 
   /* Liturgical / accents — all darkened for WCAG AAA 7:1 */
-  /* c-violet #6c5da8 → #594c8e (7.01:1) */
-  --c-violet: #594c8e;
+  /* c-violet #6c5da8 → #594c8e → #423578 for AAA 7.3:1 on c-violet-soft */
+  --c-violet: #423578;
   --c-violet-soft: #ece7fa;
   /* c-rouge #b14b4b → #8d3c3c → #6f2929 for AAA 8.1:1 on rouge-soft (#f8e4e1) */
   --c-rouge: #6f2929;
   --c-rouge-soft: #f8e4e1;
-  /* c-rose #e8a6b3 → #81405a (7.10:1) */
-  --c-rose: #81405a;
+  /* c-rose #e8a6b3 → #81405a → #65304a for AAA 7.4:1 on c-rose-soft */
+  --c-rose: #65304a;
   --c-rose-soft: #fbebee;
-  /* c-or #c99a4d → #6a4e20 (7.34:1) */
-  --c-or: #6a4e20;
+  /* c-or #c99a4d → #6a4e20 → #4f3a18 for AAA 7.4:1 on c-or-soft (#f6ecd3) */
+  --c-or: #4f3a18;
   --c-or-soft: #f6ecd3;
-  /* c-bleu #4a6e94 → #3b5776 (7.11:1) */
-  --c-bleu: #3b5776;
+  /* c-bleu #4a6e94 → #3b5776 → #2a405a for AAA 7.3:1 on c-bleu-soft (#e5ebf4) */
+  --c-bleu: #2a405a;
   --c-bleu-soft: #e5ebf4;
   /* c-urgent aligned with rouge (same darker tone for AAA) */
   --c-urgent: #6f2929;

@@ -2,27 +2,26 @@ import { test, expect, type Page } from '@playwright/test'
 import { checkA11y } from './fixtures/axe'
 import { loginAsRole } from '../fixtures/auth'
 
-async function tryAuth(page: Page): Promise<boolean> {
+async function tryAuthAndNavigate(page: Page, url: string): Promise<boolean> {
   try {
     await loginAsRole(page, 'utilisateur-verifie')
-    return true
   } catch {
     return false
   }
+  await page.goto(url)
+  return !page.url().includes('/connexion')
 }
 
 test.describe('a11y — notifications', () => {
   test('no serious or critical violations', async ({ page }) => {
-    const authed = await tryAuth(page)
-    test.skip(!authed, 'auth fixture indisponible — /api/dev/login-as-role manquant ou seed absent')
-    await page.goto('/notifications')
+    const ok = await tryAuthAndNavigate(page, '/notifications')
+    test.skip(!ok, 'auth fixture indisponible (endpoint ou seed) ou cookies non propagés')
     await checkA11y(page, { reportName: 'notifications' })
   })
 
   test('single h1', async ({ page }) => {
-    const authed = await tryAuth(page)
-    test.skip(!authed, 'auth fixture indisponible — /api/dev/login-as-role manquant ou seed absent')
-    await page.goto('/notifications')
+    const ok = await tryAuthAndNavigate(page, '/notifications')
+    test.skip(!ok, 'auth fixture indisponible (endpoint ou seed) ou cookies non propagés')
     await expect(page.locator('h1')).toHaveCount(1)
   })
 })

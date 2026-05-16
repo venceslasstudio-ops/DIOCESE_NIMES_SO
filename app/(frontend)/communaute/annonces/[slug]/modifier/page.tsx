@@ -16,7 +16,7 @@ export default async function ModifierPetiteAnnoncePage({ params }: Props) {
   const user = await getCurrentUser()
 
   if (!user) {
-    redirect('/connexion?redirect=/communaute/annonces/' + slug + '/modifier')
+    redirect('/connexion?next=/communaute/annonces/' + slug + '/modifier')
   }
 
   const payload = await getPayload()
