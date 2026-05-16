@@ -33,8 +33,11 @@ const IGNORED_CONSOLE_PATTERNS: readonly RegExp[] = [
   /Failed to load resource/i,
   // Content Security Policy report-only (warnings non-bloquants signalés
   // par le navigateur pour l'iframe AELF + directive frame-ancestors).
-  /Content Security Policy/i,
+  // Patterns multi-browser : Chrome ('Content Security Policy'), Firefox
+  // ('Content-Security-Policy: (Report-Only policy)'), webkit (idem).
+  /Content[\s-]?Security[\s-]?Policy/i,
   /violates the following report-only/i,
+  /\(Report-Only policy\)/i,
   /frame-ancestors.*ignored when delivered in a report-only/i,
   /Framing '.*' violates the following/i,
 ]
