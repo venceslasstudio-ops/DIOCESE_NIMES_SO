@@ -14,7 +14,10 @@
   --c-secondary: #445b46;
   --c-tertiary: #79a9a0;
   --c-neutral: #e1e5df;
-  --c-neutral-50: #f4f6f2;
+  /* c-neutral-50 lightened #f4f6f2 → #fbfdf8 for WCAG AAA 7.2:1
+     as foreground on c-secondary (#445b46) — used on active pills,
+     CTA buttons, filter chips. */
+  --c-neutral-50: #fbfdf8;
   --c-neutral-100: #ecefe9;
   --c-neutral-200: #d7dcd4;
   --c-neutral-300: #bac2b6;
