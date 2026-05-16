@@ -31,6 +31,12 @@ const IGNORED_CONSOLE_PATTERNS: readonly RegExp[] = [
   // Erreurs réseau attendues en local (fetch annulé sur navigation, etc.)
   /net::ERR_ABORTED/i,
   /Failed to load resource/i,
+  // Content Security Policy report-only (warnings non-bloquants signalés
+  // par le navigateur pour l'iframe AELF + directive frame-ancestors).
+  /Content Security Policy/i,
+  /violates the following report-only/i,
+  /frame-ancestors.*ignored when delivered in a report-only/i,
+  /Framing '.*' violates the following/i,
 ]
 
 function isIgnoredConsoleMessage(msg: ConsoleMessage): boolean {
