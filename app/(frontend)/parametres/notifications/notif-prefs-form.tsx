@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { toast } from 'sonner'
 
 import type { Paroisse } from '@/payload-types'
 import type { NotifPrefs, NotificationType } from '@/lib/notifications/notif-prefs-schema'
@@ -116,6 +117,9 @@ export function NotifPrefsForm({ initialPrefs, paroisses }: NotifPrefsFormProps)
     if (abortRef.current) abortRef.current.abort()
     abortRef.current = new AbortController()
 
+    // Toast unique réutilisé : loading → success/error
+    const toastId = toast.loading('Enregistrement…')
+
     try {
       const res = await fetch('/api/preferences/notifications', {
         method: 'PATCH',
@@ -131,14 +135,24 @@ export function NotifPrefsForm({ initialPrefs, paroisses }: NotifPrefsFormProps)
       setPrefs(saved)
       prevPrefsRef.current = saved
       setSaveStatus('saved')
+      toast.success('Préférences enregistrées', { id: toastId, duration: 1500 })
       window.setTimeout(() => {
         setSaveStatus((s) => (s === 'saved' ? 'idle' : s))
       }, 2000)
     } catch (err) {
-      if (err instanceof Error && err.name === 'AbortError') return
-      setLastError(err instanceof Error ? err.message : 'Erreur inconnue')
+      if (err instanceof Error && err.name === 'AbortError') {
+        // Annulé par un save plus récent : dismiss silencieux du loading.
+        toast.dismiss(toastId)
+        return
+      }
+      const message = err instanceof Error ? err.message : 'Erreur inconnue'
+      setLastError(message)
       setSaveStatus('error')
       setPrefs(prevPrefsRef.current)
+      toast.error('Modification non enregistrée', {
+        id: toastId,
+        description: message,
+      })
     }
   }, [])
 
