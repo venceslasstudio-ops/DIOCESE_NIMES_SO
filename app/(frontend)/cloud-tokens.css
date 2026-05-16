@@ -40,8 +40,10 @@
   --c-divider: rgba(28, 50, 45, 0.08);
 
   /* Diocese brand — darkened for WCAG AAA 7:1 on light bg */
-  /* c-diocese-orange #e84e0f → #993309 (7.06:1) */
-  --c-diocese-orange: #993309;
+  /* c-diocese-orange #e84e0f → #993309 → #7a2807 pour AAA 7.7:1
+     sur c-diocese-orange-soft (#fce6da) — utilisé sur la card Démarches
+     du hub d'accueil. */
+  --c-diocese-orange: #7a2807;
   --c-diocese-orange-soft: #fce6da;
   /* c-diocese-green #6cb23e → #37601d (7.00:1) */
   --c-diocese-green: #37601d;
