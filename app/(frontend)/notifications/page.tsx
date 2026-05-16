@@ -30,7 +30,7 @@ function encodeCursor(createdAt: string, id: number): string {
 export default async function NotificationsPage({ searchParams }: PageProps) {
   const user = await getCurrentUser()
   if (!user) {
-    redirect('/login?redirect=/notifications')
+    redirect('/connexion?next=/notifications')
   }
 
   const params = await searchParams

@@ -226,6 +226,88 @@ function MissionProgressCard({
   )
 }
 
+interface CampagneCacheCardProps {
+  titre: string
+  resume: string
+  urlOfficielle: string
+  isStale: boolean
+  lastFetchedAt: string
+}
+
+function formatStaleDate(iso: string): string {
+  if (!iso) return ''
+  try {
+    return new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit' }).format(
+      new Date(iso),
+    )
+  } catch {
+    return ''
+  }
+}
+
+function CampagneCacheCard({
+  titre,
+  resume,
+  urlOfficielle,
+  isStale,
+  lastFetchedAt,
+}: CampagneCacheCardProps) {
+  return (
+    <a
+      href={urlOfficielle}
+      target="_blank"
+      rel="noopener noreferrer"
+      style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
+      aria-label={`Campagne diocésaine — ${titre}`}
+    >
+      <div
+        className="card"
+        style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 6 }}
+      >
+        <div
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}
+        >
+          <div
+            style={{
+              fontFamily: 'var(--ff-display)',
+              fontSize: 15.5,
+              fontWeight: 500,
+              lineHeight: 1.25,
+            }}
+          >
+            {titre}
+          </div>
+          {isStale ? (
+            <span
+              className="badge"
+              style={{ background: 'var(--c-or-soft)', color: 'var(--c-or)', whiteSpace: 'nowrap' }}
+              title="Source momentanément indisponible — données du dernier import"
+            >
+              Données du {formatStaleDate(lastFetchedAt)}
+            </span>
+          ) : null}
+        </div>
+        <div style={{ fontSize: 12.5, color: 'var(--c-text-muted)', lineHeight: 1.4 }}>
+          {resume}
+        </div>
+        <div
+          style={{
+            marginTop: 4,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'flex-end',
+            fontSize: 12,
+            color: 'var(--c-secondary)',
+            fontWeight: 600,
+          }}
+        >
+          En savoir plus <ArrRight size={14} />
+        </div>
+      </div>
+    </a>
+  )
+}
+
 // ─── Paroisse color map ───────────────────────────────────────────────────────
 
 const PAROISSE_COLORS: Record<string, string> = {
@@ -276,6 +358,43 @@ export default async function DonsPage() {
         objectifEuros: m.objectifEuros ?? 1,
       }
     })
+
+  // Fetch cache campagnes diocésaines (graceful fallback if source down > 24h)
+  const STALE_MS = 24 * 60 * 60 * 1000
+  let campagnesCache: {
+    id: string
+    titre: string
+    resume: string
+    urlOfficielle: string
+    imageUrl: string | null
+    isStale: boolean
+    lastFetchedAt: string
+  }[] = []
+  try {
+    const cacheResult = await payload.find({
+      collection: 'campagnes-donations-cache',
+      depth: 0,
+      limit: 5,
+      sort: ['-priorite', '-lastFetchedAt'],
+      where: { statut: { equals: 'active' } },
+    })
+    const now = Date.now()
+    campagnesCache = cacheResult.docs.map((d) => {
+      const lastFetched = (d as { lastFetchedAt?: string }).lastFetchedAt ?? ''
+      const ts = lastFetched ? new Date(lastFetched).getTime() : 0
+      return {
+        id: String(d.id),
+        titre: (d as { titre: string }).titre,
+        resume: (d as { resume: string }).resume,
+        urlOfficielle: (d as { urlOfficielle: string }).urlOfficielle,
+        imageUrl: (d as { imageUrl?: string | null }).imageUrl ?? null,
+        isStale: ts > 0 && now - ts > STALE_MS,
+        lastFetchedAt: lastFetched,
+      }
+    })
+  } catch (err) {
+    logger.warn({ err }, 'dons.campagnes_cache_fetch_failed')
+  }
 
   // JSON-LD
   const breadcrumbSchema = buildBreadcrumb([
@@ -354,6 +473,25 @@ export default async function DonsPage() {
           </p>
         )}
       </div>
+
+      {/* Section — Campagnes diocésaines (cache fallback) */}
+      {campagnesCache.length > 0 ? (
+        <>
+          <SectionHead>Campagnes diocésaines en cours</SectionHead>
+          <div style={{ padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {campagnesCache.map((c) => (
+              <CampagneCacheCard
+                key={c.id}
+                titre={c.titre}
+                resume={c.resume}
+                urlOfficielle={c.urlOfficielle}
+                isStale={c.isStale}
+                lastFetchedAt={c.lastFetchedAt}
+              />
+            ))}
+          </div>
+        </>
+      ) : null}
 
       {/* Footnote */}
       <div style={{ padding: '16px 16px 24px' }}>
