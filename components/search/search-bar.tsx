@@ -244,7 +244,7 @@ export function SearchBar() {
                 type="button"
                 onClick={handleClear}
                 aria-label="Effacer la recherche"
-                className="text-muted-foreground hover:text-foreground p-0.5 transition-colors"
+                className="text-muted-foreground hover:text-foreground inline-flex h-6 min-h-[24px] w-6 min-w-[24px] items-center justify-center p-1.5 transition-colors"
               >
                 <svg
                   width="14"
