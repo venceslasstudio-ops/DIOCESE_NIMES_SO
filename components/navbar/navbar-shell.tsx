@@ -76,10 +76,10 @@ const NAV_STYLE: React.CSSProperties = {
   touchAction: 'none',
   cursor: 'pointer',
   maxWidth: 'calc(100vw - 48px)',
-  // Isolate the navbar from the rest of the page: prevents paint/layout
-  // invalidations elsewhere from touching the canvas, and creates a clean
-  // stacking context so iOS Safari renders the WebGL layer reliably.
-  contain: 'layout paint style',
+  // Clean stacking context so the WebGL canvas / fallback overlay composite
+  // correctly above page content. We intentionally do NOT use `contain` here:
+  // `contain: paint` + position:fixed + a transformed ancestor triggers a
+  // known iOS Safari bug where the pill/canvas vanishes entirely.
   isolation: 'isolate',
 }
 
@@ -230,15 +230,16 @@ export function NavbarShell() {
   const useWebgl = capability === 'webgl' || capability === 'webgl-low'
 
   useEffect(() => {
-    if (!useWebgl) return
-    const canvas = canvasRef.current
     const container = containerRef.current
-    if (!canvas || !container) return
+    if (!container) return
+    // Canvas is only present in the DOM when useWebgl is true (see JSX).
+    // The pill + spring loop runs regardless so the active-tab indicator is
+    // always visible, even on devices where WebGL fails to initialise.
+    const canvas = useWebgl ? canvasRef.current : null
     // Capture ref value at effect time for safe use in cleanup
     const itemRefsSnapshot = itemRefs.current
 
     let renderer: LiquidGlassRenderer | null = null
-    let motion: ReturnType<typeof createMotionTracker> | null = null
     let frame = 0
     let running = true
     let lastTime = performance.now()
@@ -251,38 +252,54 @@ export function NavbarShell() {
     const ACTIVE_INTERVAL_MS = 0
     const IDLE_INTERVAL_MS = 1000 / 32
 
-    try {
-      renderer = new LiquidGlassRenderer(canvas)
-      renderer.init(VERTEX_SHADER, FRAGMENT_SHADER)
-      motion = createMotionTracker(container)
-    } catch {
-      setCapability('css-fallback')
-      return
+    // Motion tracker is cheap and always useful (pointer/tilt → lightPos
+    // for the WebGL shader when available, plus event wiring for the iOS
+    // tilt opt-in flow).
+    const motion = createMotionTracker(container)
+
+    if (canvas) {
+      try {
+        renderer = new LiquidGlassRenderer(canvas)
+        renderer.init(VERTEX_SHADER, FRAGMENT_SHADER)
+      } catch {
+        // WebGL init failed — keep the loop alive for pill positioning, just
+        // skip the canvas render. Surface the downgrade so the JSX swaps to
+        // the CSS fallback overlay on the next render.
+        renderer = null
+        setCapability('css-fallback')
+      }
     }
 
-    const ro = new ResizeObserver(() => {
-      const rect = container.getBoundingClientRect()
-      renderer?.resize(rect.width, rect.height)
-      navWidthRef.current = rect.width
+    // ResizeObserver may be absent in some test environments (jsdom). The
+    // visual loop still runs without it — the pill simply won't realign on
+    // viewport resize in those contexts.
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            const rect = container.getBoundingClientRect()
+            renderer?.resize(rect.width, rect.height)
+            navWidthRef.current = rect.width
 
-      // Recalculate pill target so it stays aligned with the active tab after resize
-      const idx = activeRef.current >= 0 ? activeRef.current : 0
-      const btn = itemRefs.current[idx]
-      if (btn) {
-        const cRect = container.getBoundingClientRect()
-        const bRect = btn.getBoundingClientRect()
-        springX.current.target = bRect.left - cRect.left + bRect.width / 2
-        springW.current.target = bRect.width
-        if (!initializedRef.current) {
-          springX.current.current = springX.current.target
-          springW.current.current = springW.current.target
-        }
-      }
-    })
-    ro.observe(container)
+            // Recalculate pill target so it stays aligned with the active
+            // tab after resize
+            const idx = activeRef.current >= 0 ? activeRef.current : 0
+            const btn = itemRefs.current[idx]
+            if (btn) {
+              const cRect = container.getBoundingClientRect()
+              const bRect = btn.getBoundingClientRect()
+              springX.current.target = bRect.left - cRect.left + bRect.width / 2
+              springW.current.target = bRect.width
+              if (!initializedRef.current) {
+                springX.current.current = springX.current.target
+                springW.current.current = springW.current.target
+              }
+            }
+          })
+        : null
+    ro?.observe(container)
 
     const rect = container.getBoundingClientRect()
-    renderer.resize(rect.width, rect.height)
+    renderer?.resize(rect.width, rect.height)
     navWidthRef.current = rect.width
 
     function updatePillAndClip(
@@ -341,7 +358,7 @@ export function NavbarShell() {
     }
 
     function loop() {
-      if (!running || !renderer || !motion || contextLost) return
+      if (!running || contextLost) return
       if (document.hidden) return
 
       const now = performance.now()
@@ -365,7 +382,7 @@ export function NavbarShell() {
         updatePillAndClip(sx, sw, 0, 0)
         // Render with time=0 so the ambient shimmer is frozen too — render
         // only once after a settle, then skip until the next state change.
-        if (lastRender === 0) {
+        if (renderer && lastRender === 0) {
           renderer.render({
             time: 0,
             lightPos: [0, 0],
@@ -417,7 +434,7 @@ export function NavbarShell() {
       const active = sxMoving || swMoving || interacting
       const interval = active ? ACTIVE_INTERVAL_MS : IDLE_INTERVAL_MS
 
-      if (now - lastRender >= interval) {
+      if (renderer && now - lastRender >= interval) {
         renderer.render({
           time: now / 1000,
           lightPos: motion.lightPos,
@@ -474,6 +491,7 @@ export function NavbarShell() {
     // to CSS. iOS Safari kills WebGL contexts when the tab goes to back-
     // ground or under memory pressure — recovery must be invisible.
     const onContextRestored = () => {
+      if (!canvas) return
       try {
         renderer?.destroy()
         renderer = new LiquidGlassRenderer(canvas)
@@ -491,17 +509,21 @@ export function NavbarShell() {
         setCapability('css-fallback')
       }
     }
-    canvas.addEventListener('webglcontextlost', onContextLost)
-    canvas.addEventListener('webglcontextrestored', onContextRestored)
+    if (canvas) {
+      canvas.addEventListener('webglcontextlost', onContextLost)
+      canvas.addEventListener('webglcontextrestored', onContextRestored)
+    }
 
     return () => {
       running = false
       cancelAnimationFrame(initFrame)
       cancelAnimationFrame(frame)
       document.removeEventListener('visibilitychange', onVisibility)
-      canvas.removeEventListener('webglcontextlost', onContextLost)
-      canvas.removeEventListener('webglcontextrestored', onContextRestored)
-      ro.disconnect()
+      if (canvas) {
+        canvas.removeEventListener('webglcontextlost', onContextLost)
+        canvas.removeEventListener('webglcontextrestored', onContextRestored)
+      }
+      ro?.disconnect()
       motion.destroy()
       renderer?.destroy()
       // Reset any opacity we set on inactive items so a fallback to CSS-only
