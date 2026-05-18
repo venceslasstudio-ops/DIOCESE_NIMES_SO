@@ -16,6 +16,7 @@ import { detectWebgl, type WebglCapability } from '@/lib/navbar/detectWebgl'
 import { usePrefetchAllTabs } from '@/lib/navbar/usePrefetchAllTabs'
 import { useNotificationCount } from '@/components/notifications/notification-count-provider'
 
+import { CssGlassFallback } from './css-glass-fallback'
 import { NotificationBadge } from './notification-badge'
 import { createMotionTracker } from './liquid-glass/motion'
 import { LiquidGlassRenderer, parseColor } from './liquid-glass/program'
@@ -710,7 +711,7 @@ export function NavbarShell() {
       {/* Pill */}
       <div ref={pillRef} style={PILL_STYLE} />
 
-      {/* WebGL overlay */}
+      {/* WebGL overlay (or animated CSS fallback when WebGL is unavailable) */}
       {useWebgl ? (
         <canvas
           ref={canvasRef}
@@ -725,7 +726,9 @@ export function NavbarShell() {
             pointerEvents: 'none',
           }}
         />
-      ) : null}
+      ) : (
+        <CssGlassFallback />
+      )}
 
       {/* Inactive layer (always visible, full width) */}
       {TABS.map((tab, i) => {
