@@ -29,3 +29,29 @@ test('webapp se charge sans erreur first-party sur Mobile Safari', async ({ page
 
   expect(errors, `Page errors: ${errors.join('\n---\n')}`).toEqual([])
 })
+
+test('webapp ne crash pas quand DeviceOrientationEvent est absent (iOS HTTP)', async ({ page }) => {
+  // Simule un iOS Safari over HTTP où `window.DeviceOrientationEvent` est
+  // tout simplement undefined. Sans guard, le motion tracker lance
+  // ReferenceError au mount et le boundary attrape "Une erreur est survenue".
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'DeviceOrientationEvent', {
+      value: undefined,
+      configurable: true,
+    })
+  })
+
+  const errors: string[] = []
+  page.on('pageerror', (err) => {
+    errors.push(`${err.name}: ${err.message}`)
+  })
+
+  await page.goto('/connexion', { waitUntil: 'domcontentloaded' })
+  await page.waitForTimeout(1000)
+
+  const hasErrorBoundary = await page.evaluate(() =>
+    document.body.innerText.includes('Une erreur est survenue'),
+  )
+  expect(hasErrorBoundary).toBe(false)
+  expect(errors.filter((e) => e.includes('DeviceOrientationEvent'))).toEqual([])
+})

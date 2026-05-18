@@ -75,12 +75,21 @@ export function createMotionTracker(container: HTMLElement): {
   // Attach immediately on platforms that don't require explicit permission
   // (Android Chrome over HTTPS, desktop browsers). On iOS the listener does
   // nothing without prior permission, so we only attach when granted.
-  const doe = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> }
-  const needsPermission = typeof doe.requestPermission === 'function'
-  if (!needsPermission) {
-    attachOrientation()
-  } else if (getTiltPermission() === 'granted') {
-    attachOrientation()
+  //
+  // IMPORTANT : on iOS Safari over plain HTTP, `DeviceOrientationEvent` is
+  // not defined as a global at all — referencing it without a `typeof` guard
+  // throws `ReferenceError: Can't find variable: DeviceOrientationEvent`,
+  // which crashes the navbar mount and falls into the global error boundary.
+  if (typeof DeviceOrientationEvent !== 'undefined') {
+    const doe = DeviceOrientationEvent as unknown as {
+      requestPermission?: () => Promise<string>
+    }
+    const needsPermission = typeof doe.requestPermission === 'function'
+    if (!needsPermission) {
+      attachOrientation()
+    } else if (getTiltPermission() === 'granted') {
+      attachOrientation()
+    }
   }
 
   // Re-evaluate when the user toggles the pref in /parametres/apparence
