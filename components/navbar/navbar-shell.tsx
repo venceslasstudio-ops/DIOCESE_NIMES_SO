@@ -92,10 +92,17 @@ const PILL_STYLE: React.CSSProperties = {
   left: 0,
   height: PILL_HEIGHT,
   borderRadius: PILL_HEIGHT / 2,
-  background: 'rgba(122, 158, 126, 0.16)',
+  // Bumped from 0.16 → 0.28 so the pill is unambiguously visible on real
+  // mobile screens (the previous value was eaten by the mix-blend layers
+  // of the CSS fallback and by the 45% white glass background).
+  background: 'rgba(122, 158, 126, 0.28)',
   pointerEvents: 'none',
   willChange: 'transform, width',
   transformOrigin: 'center center',
+  // Pill must sit ABOVE the canvas / CSS fallback overlay (which are
+  // siblings declared after it in JSX). Without this z-index, the
+  // mix-blend-mode layers of the fallback erase the pill on Android.
+  zIndex: 1,
 }
 
 const ITEM_STYLE: React.CSSProperties = {
@@ -109,8 +116,17 @@ const ITEM_STYLE: React.CSSProperties = {
   WebkitTapHighlightColor: 'transparent',
   WebkitUserSelect: 'none',
   userSelect: 'none',
-  // Suppress iOS Safari link preview popup on long-press (drag-friendly navbar)
+  // Long-press suppression on every supported mobile browser:
+  // - WebKitTouchCallout: iOS Safari link preview popup
+  // - WebkitUserDrag/userDrag: kills drag-to-bookmark on Chrome/Android
+  // - touchAction: 'none' on the <a> itself is the one Chrome Android
+  //   actually honours to suppress the system "Copy link / Share" menu.
+  //   touch-action is NOT inherited, so setting it on the parent <nav>
+  //   is not enough — it has to land on the link element.
   WebkitTouchCallout: 'none',
+  // @ts-expect-error vendor-only property, no DOM standard equivalent
+  WebkitUserDrag: 'none',
+  touchAction: 'none',
   lineHeight: 1,
   textDecoration: 'none',
 }
@@ -773,8 +789,15 @@ export function NavbarShell() {
               linkRefs.current[i] = el
             }}
             prefetch
+            draggable={false}
             aria-label={tab.label}
             aria-current={active ? 'page' : undefined}
+            onContextMenu={(e) => {
+              e.preventDefault()
+            }}
+            onDragStart={(e) => {
+              e.preventDefault()
+            }}
             onClick={(event: MouseEvent<HTMLAnchorElement>) => {
               if (
                 event.defaultPrevented ||
