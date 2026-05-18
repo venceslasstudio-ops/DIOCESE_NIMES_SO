@@ -118,6 +118,36 @@ void main() {
   color.r += motionChrom * pFromPill.x * 0.12;
   color.b -= motionChrom * pFromPill.x * 0.12;
 
+  // --- Ambient time-driven shimmer ----------------------------------------
+  // Drives the effect when no real input is available (mobile at rest, HTTP
+  // dev where DeviceOrientation is blocked, idle desktop). Scales down when
+  // real pointer / orientation input is providing motion, so it never fights
+  // the pointer-driven specular.
+  float inputMag = length(u_lightPos);
+  float idleAmp = 1.0 - 0.55 * smoothstep(0.05, 0.7, inputMag);
+
+  float ambPhase = u_time * 0.55;
+  float ambBreath = sin(u_time * 0.9) * 0.5 + 0.5;
+
+  // Slow rotating specular sweep on the pill
+  vec2 ambPillDir = normalize(vec2(cos(ambPhase), sin(ambPhase * 0.7) * 0.6 + 0.3));
+  float ambPillDot = dot(normalize(pFromPill + vec2(0.001)), ambPillDir) * 0.5 + 0.5;
+  float ambPillSpec = pow(ambPillDot, 6.0) * 0.06 * pillMask * idleAmp;
+
+  // Drifting nav-edge highlight (slower, larger arc)
+  vec2 ambNavDir = normalize(vec2(cos(ambPhase * 0.45), sin(ambPhase * 0.3) * 0.4 + 0.5));
+  float ambNavDot = dot(normalize(p + vec2(0.001)), ambNavDir) * 0.5 + 0.5;
+  float ambNavSpec = pow(ambNavDot, 5.0) * 0.03 * navMask * idleAmp;
+
+  // Breathing inner edges (very subtle)
+  float ambPillEdge = pillEdge * pillTopWeight * 0.10 * ambBreath * idleAmp;
+  float ambNavEdgeBreath = navEdge * navTopWeight * 0.06 * ambBreath * idleAmp;
+
+  // Subtle chromatic breathing at the pill's outer ring
+  float ambChrom = chromStrength * ambBreath * 0.45 * idleAmp;
+  color.r += ambChrom * pFromPill.x * 0.05;
+  color.b -= ambChrom * pFromPill.x * 0.05;
+
   // --- Compose alpha ---
   float alpha = 0.0;
 
@@ -138,6 +168,12 @@ void main() {
   // Motion shimmer
   alpha += motionHighlight;
   alpha += motionStreak;
+
+  // Ambient (time-driven, always-on)
+  alpha += ambPillSpec;
+  alpha += ambNavSpec;
+  alpha += ambPillEdge;
+  alpha += ambNavEdgeBreath;
 
   alpha *= navMask;
   alpha = clamp(alpha, 0.0, 0.6);

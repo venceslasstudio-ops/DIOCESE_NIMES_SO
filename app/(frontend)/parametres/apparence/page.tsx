@@ -8,6 +8,7 @@ import { TextSizeSection } from './text-size-section'
 import { DensitySection } from './density-section'
 import { ReducedMotionSection } from './reduced-motion-section'
 import { LiturgicalPaletteSection } from './liturgical-palette-section'
+import { MotionTiltSection } from './motion-tilt-section'
 
 export const dynamic = 'force-dynamic'
 
@@ -76,6 +77,7 @@ export default async function ApparencePage() {
             style={{ padding: 0, overflow: 'hidden', borderRadius: 'var(--r-3)' }}
           >
             <ReducedMotionSection />
+            <MotionTiltSection />
             <LiturgicalPaletteSection liturgicalAvailable={liturgicalAvailable} />
           </div>
         </section>
