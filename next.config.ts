@@ -53,6 +53,14 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  // Next 15.3+ block cross-origin dev requests by default. Without this,
+  // accessing the dev server from a LAN IP (typically a phone on the same
+  // wifi pointing at http://192.168.x.x:3000) fails to load async webpack
+  // chunks with "undefined is not an object (originalFactory.call)", which
+  // the (frontend) error boundary surfaces as "Une erreur est survenue".
+  // Whitelisting all private-network ranges keeps real-device testing
+  // working in dev without weakening anything in production builds.
+  allowedDevOrigins: ['localhost', '127.0.0.1', '192.168.*.*', '10.*.*.*'],
   // pino & pino-pretty must not be bundled by Next — pino-pretty spawns a
   // worker_thread and Next's bundling rewrites pino's require paths, which
   // breaks worker module resolution (`Cannot find module '.next/server/

@@ -31,30 +31,28 @@ function NotificationBadgeLive() {
 }
 
 /**
- * Label wrapper that prevents layout shift between the regular-weight
- * inactive layer and the bold-weight active (clipped) layer.
+ * Label wrapper. Truncates with ellipsis when the active/inactive label
+ * is wider than the (flex:1) tab — necessary on a 390px iPhone viewport
+ * where "Communauté" bold renders at ~105px but each tab only gets 70px.
  *
- * Trick from clayharmon/webgl-liquid-glass : both layers render the same
- * label in a CSS grid with two `gridArea: '1/1'` children — the visible
- * one with the real weight, and an aria-hidden bold sibling that reserves
- * the max width. Without this, "Communauté" in bold is wider than in
- * regular and the pill clip-path reveals a misaligned ghost.
+ * The clayharmon "hidden bold span reserves max width" trick is omitted
+ * here because all tabs use `flex: 1 1 0%` and stay equal-width regardless
+ * of label weight, so the bold/regular swap can never cause a layout
+ * shift in the first place.
  */
 function TabLabel({ children, bold }: { children: React.ReactNode; bold: boolean }) {
   return (
-    <span style={{ display: 'grid' }}>
-      <span style={{ gridArea: '1 / 1', fontWeight: bold ? 600 : 500 }}>{children}</span>
-      <span
-        aria-hidden
-        style={{
-          gridArea: '1 / 1',
-          fontWeight: 600,
-          visibility: 'hidden',
-          pointerEvents: 'none',
-        }}
-      >
-        {children}
-      </span>
+    <span
+      style={{
+        fontWeight: bold ? 600 : 500,
+        maxWidth: '100%',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+        display: 'block',
+      }}
+    >
+      {children}
     </span>
   )
 }
@@ -107,7 +105,11 @@ const NAV_STYLE: React.CSSProperties = {
   WebkitTouchCallout: 'none',
   touchAction: 'none',
   cursor: 'pointer',
-  maxWidth: 'calc(100vw - 48px)',
+  // 24px de marge totale (12 de chaque côté) au lieu de 48px : on a besoin
+  // de chaque pixel pour caser "Communauté" et "Paramètres" sans déborder
+  // sur un viewport iPhone 14 (390px). En desktop la nav reste largement
+  // sous-dimensionnée donc rien ne change visuellement.
+  maxWidth: 'calc(100vw - 24px)',
   // Clean stacking context so the WebGL canvas / fallback overlay composite
   // correctly above page content. We intentionally do NOT use `contain` here:
   // `contain: paint` + position:fixed + a transformed ancestor triggers a
@@ -163,7 +165,11 @@ const PILL_STYLE: React.CSSProperties = {
 const ITEM_STYLE: React.CSSProperties = {
   border: 'none',
   background: 'none',
-  fontSize: 10.5,
+  // 9px on mobile: at 9.5 "Communauté" bold-reserved (~62px) still bled
+  // into "Notifs" on a 390px iPhone viewport (tab inner ≈ 61px). 9 gives
+  // ~58px label and a safe ~3px breathing space on each side. Desktop
+  // bumps font up via the responsive className.
+  fontSize: 9,
   fontWeight: 500,
   fontFamily:
     'var(--ff-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif)',
@@ -886,9 +892,13 @@ export function NavbarShell() {
               position: 'relative',
               zIndex: 1,
               color: INACTIVE_COLOR,
-              gap: 3,
-              padding: '4px 8px',
-              minWidth: 56,
+              gap: 2,
+              padding: '3px 6px',
+              minWidth: 0,
+              // flex: 1 distribue la largeur disponible entre les 5 onglets,
+              // sinon "Communauté" et "Paramètres" débordent sur un viewport
+              // 390px (iPhone) et se chevauchent visuellement.
+              flex: '1 1 0%',
             }}
           >
             <span style={{ position: 'relative', display: 'inline-flex', lineHeight: 0 }}>
@@ -924,9 +934,10 @@ export function NavbarShell() {
               style={{
                 ...ITEM_STYLE,
                 color: ACTIVE_COLOR,
-                gap: 3,
-                padding: '4px 8px',
-                minWidth: 56,
+                gap: 2,
+                padding: '3px 6px',
+                minWidth: 0,
+                flex: '1 1 0%',
               }}
             >
               <span style={{ position: 'relative', display: 'inline-flex', lineHeight: 0 }}>
