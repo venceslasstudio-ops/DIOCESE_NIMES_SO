@@ -8,6 +8,7 @@ import { AppearanceProvider } from '../../components/appearance/appearance-provi
 import { GlobalErrorListener } from '../../components/global-error-listener'
 import { WebVitalsReporter } from '../../components/observability/web-vitals-reporter'
 import { NavbarShell } from '../../components/navbar/navbar-shell'
+import { NavbarErrorBoundary } from '../../components/navbar/navbar-error-boundary'
 import { SkipLinks } from '../../components/a11y/SkipLinks'
 import { RouteAnnouncer } from '../../components/a11y/RouteAnnouncer'
 import { ParishSelector } from '../../components/parish-selector/parish-selector'
@@ -242,7 +243,9 @@ export default async function FrontendLayout({ children }: { children: ReactNode
             </main>
           </ParishProvider>
         </AppearanceProvider>
-        <NavbarShell />
+        <NavbarErrorBoundary>
+          <NavbarShell />
+        </NavbarErrorBoundary>
         <ServiceWorkerRegister />
         <ReconnectToast />
         <GlobalErrorListener />

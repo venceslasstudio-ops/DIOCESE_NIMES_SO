@@ -30,6 +30,35 @@ function NotificationBadgeLive() {
   return <NotificationBadge count={snapshot.count} />
 }
 
+/**
+ * Label wrapper that prevents layout shift between the regular-weight
+ * inactive layer and the bold-weight active (clipped) layer.
+ *
+ * Trick from clayharmon/webgl-liquid-glass : both layers render the same
+ * label in a CSS grid with two `gridArea: '1/1'` children — the visible
+ * one with the real weight, and an aria-hidden bold sibling that reserves
+ * the max width. Without this, "Communauté" in bold is wider than in
+ * regular and the pill clip-path reveals a misaligned ghost.
+ */
+function TabLabel({ children, bold }: { children: React.ReactNode; bold: boolean }) {
+  return (
+    <span style={{ display: 'grid' }}>
+      <span style={{ gridArea: '1 / 1', fontWeight: bold ? 600 : 500 }}>{children}</span>
+      <span
+        aria-hidden
+        style={{
+          gridArea: '1 / 1',
+          fontWeight: 600,
+          visibility: 'hidden',
+          pointerEvents: 'none',
+        }}
+      >
+        {children}
+      </span>
+    </span>
+  )
+}
+
 /* ── Constants (from clayharmon/webgl-liquid-glass) ─────────────────────── */
 
 const NAV_HEIGHT = 56
@@ -86,22 +115,48 @@ const NAV_STYLE: React.CSSProperties = {
   isolation: 'isolate',
 }
 
+/**
+ * Pill = full clayharmon liquid-glass lens, adapted to our LIGHT glass
+ * theme (the upstream demo runs on a dark colorful bg, so its values are
+ * inverted here). Five composited layers, top → bottom:
+ *
+ *   1. backdrop-filter `brightness(0.97) saturate(1.5)` — THE liquid lens.
+ *      Sub-1 brightness slightly darkens the pill area (creates the tactile
+ *      "depression" feel on a light bg); saturate(1.5) pops the colors of
+ *      whatever sits behind the navbar, giving the magnifying-glass effect.
+ *   2. paroisse-green tint at 18% — keeps the active-tab signal even when
+ *      no WebGL refraction is running on top.
+ *   3. inset top highlight (white 55%) — directional light from above.
+ *   4. inset bottom shadow (black 8%) — back edge of the lens.
+ *   5. inset paroisse border (0.5px green 35%) — subtle definition.
+ *   6. outer drop shadow + paroisse glow halo — gives the pill its lifted feel.
+ *
+ * The WebGL shader (shaders.ts) paints chromatic aberration, specular
+ * sweep, and ambient shimmer ON TOP of this base — so the static look
+ * already reads as "liquid glass" even with WebGL disabled.
+ */
 const PILL_STYLE: React.CSSProperties = {
   position: 'absolute',
   top: (NAV_HEIGHT - PILL_HEIGHT) / 2,
   left: 0,
   height: PILL_HEIGHT,
   borderRadius: PILL_HEIGHT / 2,
-  // Bumped from 0.16 → 0.28 so the pill is unambiguously visible on real
-  // mobile screens (the previous value was eaten by the mix-blend layers
-  // of the CSS fallback and by the 45% white glass background).
-  background: 'rgba(122, 158, 126, 0.28)',
+  background: 'rgba(122, 158, 126, 0.18)',
+  backdropFilter: 'brightness(0.97) saturate(1.5)',
+  WebkitBackdropFilter: 'brightness(0.97) saturate(1.5)',
+  boxShadow: [
+    'inset 0 1px 1px rgba(255, 255, 255, 0.55)',
+    'inset 0 -0.5px 1px rgba(0, 0, 0, 0.08)',
+    'inset 0 0 0 0.5px rgba(122, 158, 126, 0.35)',
+    '0 2px 8px rgba(0, 0, 0, 0.08)',
+    '0 0 14px rgba(122, 158, 126, 0.15)',
+  ].join(', '),
   pointerEvents: 'none',
   willChange: 'transform, width',
   transformOrigin: 'center center',
-  // Pill must sit ABOVE the canvas / CSS fallback overlay (which are
-  // siblings declared after it in JSX). Without this z-index, the
-  // mix-blend-mode layers of the fallback erase the pill on Android.
+  // Sit above the canvas / CSS fallback overlay (sibling, but declared
+  // later in JSX). Without z-index the mix-blend layers of the fallback
+  // erase the pill on Android.
   zIndex: 1,
 }
 
@@ -275,8 +330,17 @@ export function NavbarShell() {
 
     // Motion tracker is cheap and always useful (pointer/tilt → lightPos
     // for the WebGL shader when available, plus event wiring for the iOS
-    // tilt opt-in flow).
-    const motion = createMotionTracker(container)
+    // tilt opt-in flow). Wrapped in try/catch because on hardened mobile
+    // contexts (iOS Safari over HTTP, locked-down WebViews) some of the
+    // event APIs it touches may be missing — we'd rather lose the shimmer
+    // than crash the whole nav, which would bubble to the global error
+    // boundary and lock the user out of the app.
+    let motion: ReturnType<typeof createMotionTracker> | null = null
+    try {
+      motion = createMotionTracker(container)
+    } catch {
+      motion = null
+    }
 
     if (canvas) {
       try {
@@ -450,15 +514,16 @@ export function NavbarShell() {
       // ~30 fps to save battery on mobile while keeping the look alive.
       const sxMoving = Math.abs(sx.target - sx.current) > 0.5 || Math.abs(sx.velocity) > 1
       const swMoving = Math.abs(sw.target - sw.current) > 0.5
+      const lightPos = motion?.lightPos ?? ([0, 0] as [number, number])
       const interacting =
-        d.active || bulge > 0.01 || Math.abs(skew) > 0.01 || Math.abs(motion.lightPos[0]) > 0.02
+        d.active || bulge > 0.01 || Math.abs(skew) > 0.01 || Math.abs(lightPos[0]) > 0.02
       const active = sxMoving || swMoving || interacting
       const interval = active ? ACTIVE_INTERVAL_MS : IDLE_INTERVAL_MS
 
       if (renderer && now - lastRender >= interval) {
         renderer.render({
           time: now / 1000,
-          lightPos: motion.lightPos,
+          lightPos,
           pillX: sx.current,
           pillWidth: sw.current * (1 + bulge * 0.12 + Math.min(Math.abs(skew) * 0.005, 0.2)),
           pillHeight: PILL_HEIGHT * (1 + bulge * 0.55 - Math.min(Math.abs(skew) * 0.003, 0.12)),
@@ -545,7 +610,7 @@ export function NavbarShell() {
         canvas.removeEventListener('webglcontextrestored', onContextRestored)
       }
       ro?.disconnect()
-      motion.destroy()
+      motion?.destroy()
       renderer?.destroy()
       // Reset any opacity we set on inactive items so a fallback to CSS-only
       // rendering doesn't leave the active tab invisible.
@@ -830,7 +895,7 @@ export function NavbarShell() {
               <tab.Icon size={22} fill={false} />
               {showBadge ? <NotificationBadgeLive /> : null}
             </span>
-            <span>{tab.label}</span>
+            <TabLabel bold={false}>{tab.label}</TabLabel>
           </Link>
         )
       })}
@@ -868,7 +933,7 @@ export function NavbarShell() {
                 <tab.Icon size={22} fill={true} />
                 {showBadge ? <NotificationBadgeLive /> : null}
               </span>
-              <span>{tab.label}</span>
+              <TabLabel bold={true}>{tab.label}</TabLabel>
             </div>
           )
         })}

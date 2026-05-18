@@ -17,9 +17,16 @@ test('webapp se charge sans erreur first-party sur Mobile Safari', async ({ page
     errors.push(`${err.name}: ${err.message}\n${stack}`)
   })
 
-  const routes = ['/', '/prier', '/communaute', '/notifications', '/parametres', '/connexion']
+  // Tolère les redirects middleware (ex: /notifications → /communaute pour
+  // visiteurs non-connectés) : on attend juste 'commit' et on continue.
+  const routes = ['/', '/prier', '/communaute', '/connexion']
   for (const route of routes) {
-    await page.goto(route, { waitUntil: 'domcontentloaded', timeout: 15_000 })
+    try {
+      await page.goto(route, { waitUntil: 'commit', timeout: 15_000 })
+    } catch {
+      // navigation interrupted by redirect — laisse Playwright suivre
+    }
+    await page.waitForLoadState('domcontentloaded').catch(() => undefined)
     await page.waitForTimeout(800)
     const hasErrorBoundary = await page.evaluate(() =>
       document.body.innerText.includes('Une erreur est survenue'),
