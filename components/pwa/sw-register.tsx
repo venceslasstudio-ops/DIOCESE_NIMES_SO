@@ -9,11 +9,25 @@ export function ServiceWorkerRegister() {
     if (!('serviceWorker' in navigator)) return
 
     if (process.env.NODE_ENV === 'development') {
-      void navigator.serviceWorker.getRegistrations().then((registrations) => {
-        for (const registration of registrations) {
-          void registration.unregister()
+      // Dev mode: nuke any leftover SW + caches from a previous prod build.
+      // Without this, iPhones that installed the PWA in production then hit
+      // the dev server keep serving stale HTML and crash React hydration.
+      void (async () => {
+        try {
+          const registrations = await navigator.serviceWorker.getRegistrations()
+          await Promise.all(registrations.map((r) => r.unregister()))
+        } catch {
+          // best-effort
         }
-      })
+        try {
+          if (typeof caches !== 'undefined') {
+            const keys = await caches.keys()
+            await Promise.all(keys.map((k) => caches.delete(k)))
+          }
+        } catch {
+          // best-effort
+        }
+      })()
       return
     }
 
