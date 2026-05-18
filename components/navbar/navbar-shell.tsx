@@ -73,6 +73,9 @@ const NAV_STYLE: React.CSSProperties = {
   zIndex: 9999,
   WebkitUserSelect: 'none',
   userSelect: 'none',
+  // Long-press on iOS Safari triggers the link preview / share callout —
+  // kill it so the navbar feels native (drag pill, no system menu).
+  WebkitTouchCallout: 'none',
   touchAction: 'none',
   cursor: 'pointer',
   maxWidth: 'calc(100vw - 48px)',
@@ -106,6 +109,8 @@ const ITEM_STYLE: React.CSSProperties = {
   WebkitTapHighlightColor: 'transparent',
   WebkitUserSelect: 'none',
   userSelect: 'none',
+  // Suppress iOS Safari link preview popup on long-press (drag-friendly navbar)
+  WebkitTouchCallout: 'none',
   lineHeight: 1,
   textDecoration: 'none',
 }
@@ -729,6 +734,9 @@ export function NavbarShell() {
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
+      onContextMenu={(e) => {
+        e.preventDefault()
+      }}
     >
       {/* Pill */}
       <div ref={pillRef} style={PILL_STYLE} />

@@ -280,6 +280,39 @@ h4 {
   }
 }
 
+/* Navbar Liquid-Glass CSS fallback — animated when WebGL is unavailable */
+@keyframes navbar-glass-drift-1 {
+  0% {
+    transform: translate3d(-6%, -3%, 0) scale(1.05);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(6%, 4%, 0) scale(1.1);
+    opacity: 1;
+  }
+}
+@keyframes navbar-glass-drift-2 {
+  0% {
+    transform: translate3d(5%, 4%, 0) scale(1.1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(-5%, -3%, 0) scale(1.05);
+    opacity: 0.85;
+  }
+}
+@keyframes navbar-glass-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translate3d(-20%, 0, 0);
+  }
+  50% {
+    opacity: 0.65;
+    transform: translate3d(20%, 0, 0);
+  }
+}
+
 /* ─────────────────────────────────────────────────────────────
    LITURGICAL SEASON PALETTE (story 6.4 / 3.3)
    Applied via <html data-liturgical-season="..."> from layout SSR.

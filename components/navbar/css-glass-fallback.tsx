@@ -7,7 +7,9 @@ import type { CSSProperties } from 'react'
  * simuler la réfraction du WebGL sans dépendre du GPU.
  *
  * Server Component (zero JS). Animation désactivée par
- * `prefers-reduced-motion` via `motion-safe`.
+ * `prefers-reduced-motion` via `motion-safe`. Les @keyframes vivent dans
+ * app/globals.css pour éviter le hoisting React 19 qui causait un
+ * mismatch d'hydration quand <style> était rendu dans le JSX.
  */
 export function CssGlassFallback() {
   const baseLayer: CSSProperties = {
@@ -20,8 +22,6 @@ export function CssGlassFallback() {
   }
   return (
     <>
-      <style>{cssKeyframes}</style>
-
       {/* Couche 1 — highlight chaud qui dérive en diagonale lente */}
       <div
         aria-hidden="true"
@@ -70,18 +70,3 @@ export function CssGlassFallback() {
     </>
   )
 }
-
-const cssKeyframes = `
-@keyframes navbar-glass-drift-1 {
-  0%   { transform: translate3d(-6%, -3%, 0) scale(1.05); opacity: 0.75; }
-  100% { transform: translate3d(6%, 4%, 0) scale(1.10); opacity: 1; }
-}
-@keyframes navbar-glass-drift-2 {
-  0%   { transform: translate3d(5%, 4%, 0) scale(1.10); opacity: 0.55; }
-  100% { transform: translate3d(-5%, -3%, 0) scale(1.05); opacity: 0.85; }
-}
-@keyframes navbar-glass-pulse {
-  0%, 100% { opacity: 0.25; transform: translate3d(-20%, 0, 0); }
-  50%      { opacity: 0.65; transform: translate3d(20%, 0, 0); }
-}
-`
