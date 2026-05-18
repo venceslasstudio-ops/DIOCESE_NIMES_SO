@@ -276,7 +276,12 @@ export function getEnv(): Env {
       if (
         process.env.SKIP_ENV_VALIDATION === '1' ||
         process.env.SKIP_ENV_VALIDATION === 'true' ||
-        process.env.CI
+        process.env.CI ||
+        // Pendant `next build` les API routes/RSC sont importées pour collecter
+        // les métadonnées de page. À ce stade, les vars runtime ne sont pas
+        // encore fournies par la plateforme (Cloudflare Pages les injecte à
+        // l'exécution). On dégrade en warning pour ne pas bloquer la build.
+        process.env.NEXT_PHASE === 'phase-production-build'
       ) {
         if (!process.env.SUPPRESS_ENV_WARNINGS) {
           console.warn(
