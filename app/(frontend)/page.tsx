@@ -39,6 +39,8 @@ import {
 import type { FeedType } from '../../lib/home/types'
 import { VALID_PAROISSES } from '../../lib/feed/params'
 
+export const dynamic = 'force-dynamic'
+
 interface HomePageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }
