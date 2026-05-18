@@ -75,6 +75,11 @@ const NAV_STYLE: React.CSSProperties = {
   touchAction: 'none',
   cursor: 'pointer',
   maxWidth: 'calc(100vw - 48px)',
+  // Isolate the navbar from the rest of the page: prevents paint/layout
+  // invalidations elsewhere from touching the canvas, and creates a clean
+  // stacking context so iOS Safari renders the WebGL layer reliably.
+  contain: 'layout paint style',
+  isolation: 'isolate',
 }
 
 const PILL_STYLE: React.CSSProperties = {
@@ -236,7 +241,14 @@ export function NavbarShell() {
     let frame = 0
     let running = true
     let lastTime = performance.now()
+    let lastRender = 0
     let contextLost = false
+
+    // Adaptive frame interval: render every frame while interacting / springs
+    // are settling, fall back to ~30 fps for the ambient shimmer at idle.
+    // The spring math still runs every RAF so user interaction stays crisp.
+    const ACTIVE_INTERVAL_MS = 0
+    const IDLE_INTERVAL_MS = 1000 / 32
 
     try {
       renderer = new LiquidGlassRenderer(canvas)
@@ -249,7 +261,7 @@ export function NavbarShell() {
 
     const ro = new ResizeObserver(() => {
       const rect = container.getBoundingClientRect()
-      renderer.resize(rect.width, rect.height)
+      renderer?.resize(rect.width, rect.height)
       navWidthRef.current = rect.width
 
       // Recalculate pill target so it stays aligned with the active tab after resize
@@ -350,17 +362,22 @@ export function NavbarShell() {
         sx.current = sx.target
         sw.current = sw.target
         updatePillAndClip(sx, sw, 0, 0)
-        renderer.render({
-          time: 0,
-          lightPos: motion.lightPos,
-          pillX: sx.current,
-          pillWidth: sw.current,
-          pillHeight: PILL_HEIGHT,
-          navRadius: NAV_RADIUS,
-          transitionVel: 0,
-          pressAmt: 0,
-          tintColor: tintColorRef.current,
-        })
+        // Render with time=0 so the ambient shimmer is frozen too — render
+        // only once after a settle, then skip until the next state change.
+        if (lastRender === 0) {
+          renderer.render({
+            time: 0,
+            lightPos: [0, 0],
+            pillX: sx.current,
+            pillWidth: sw.current,
+            pillHeight: PILL_HEIGHT,
+            navRadius: NAV_RADIUS,
+            transitionVel: 0,
+            pressAmt: 0,
+            tintColor: tintColorRef.current,
+          })
+          lastRender = now
+        }
         frame = requestAnimationFrame(loop)
         return
       }
@@ -389,17 +406,30 @@ export function NavbarShell() {
 
       updatePillAndClip(sx, sw, bulge, skew)
 
-      renderer.render({
-        time: now / 1000,
-        lightPos: motion.lightPos,
-        pillX: sx.current,
-        pillWidth: sw.current * (1 + bulge * 0.12 + Math.min(Math.abs(skew) * 0.005, 0.2)),
-        pillHeight: PILL_HEIGHT * (1 + bulge * 0.55 - Math.min(Math.abs(skew) * 0.003, 0.12)),
-        navRadius: NAV_RADIUS,
-        transitionVel: sx.velocity,
-        pressAmt: bulge,
-        tintColor: tintColorRef.current,
-      })
+      // Decide whether this frame is "active" (user driving the pill) or
+      // "idle" (only the ambient shimmer is moving). Idle frames render at
+      // ~30 fps to save battery on mobile while keeping the look alive.
+      const sxMoving = Math.abs(sx.target - sx.current) > 0.5 || Math.abs(sx.velocity) > 1
+      const swMoving = Math.abs(sw.target - sw.current) > 0.5
+      const interacting =
+        d.active || bulge > 0.01 || Math.abs(skew) > 0.01 || Math.abs(motion.lightPos[0]) > 0.02
+      const active = sxMoving || swMoving || interacting
+      const interval = active ? ACTIVE_INTERVAL_MS : IDLE_INTERVAL_MS
+
+      if (now - lastRender >= interval) {
+        renderer.render({
+          time: now / 1000,
+          lightPos: motion.lightPos,
+          pillX: sx.current,
+          pillWidth: sw.current * (1 + bulge * 0.12 + Math.min(Math.abs(skew) * 0.005, 0.2)),
+          pillHeight: PILL_HEIGHT * (1 + bulge * 0.55 - Math.min(Math.abs(skew) * 0.003, 0.12)),
+          navRadius: NAV_RADIUS,
+          transitionVel: sx.velocity,
+          pressAmt: bulge,
+          tintColor: tintColorRef.current,
+        })
+        lastRender = now
+      }
 
       frame = requestAnimationFrame(loop)
     }
@@ -426,6 +456,7 @@ export function NavbarShell() {
     const onVisibility = () => {
       if (!document.hidden && !contextLost) {
         lastTime = performance.now()
+        lastRender = 0
         if (frame) cancelAnimationFrame(frame)
         frame = requestAnimationFrame(loop)
       }
@@ -438,9 +469,26 @@ export function NavbarShell() {
       if (frame) cancelAnimationFrame(frame)
       frame = 0
     }
+    // Full recovery: recreate the renderer in-place rather than falling back
+    // to CSS. iOS Safari kills WebGL contexts when the tab goes to back-
+    // ground or under memory pressure — recovery must be invisible.
     const onContextRestored = () => {
-      contextLost = false
-      setCapability('css-fallback')
+      try {
+        renderer?.destroy()
+        renderer = new LiquidGlassRenderer(canvas)
+        renderer.init(VERTEX_SHADER, FRAGMENT_SHADER)
+        const rect = container.getBoundingClientRect()
+        renderer.resize(rect.width, rect.height)
+        navWidthRef.current = rect.width
+        contextLost = false
+        lastTime = performance.now()
+        lastRender = 0
+        if (running && !document.hidden) {
+          frame = requestAnimationFrame(loop)
+        }
+      } catch {
+        setCapability('css-fallback')
+      }
     }
     canvas.addEventListener('webglcontextlost', onContextLost)
     canvas.addEventListener('webglcontextrestored', onContextRestored)
@@ -454,7 +502,7 @@ export function NavbarShell() {
       canvas.removeEventListener('webglcontextrestored', onContextRestored)
       ro.disconnect()
       motion.destroy()
-      renderer.destroy()
+      renderer?.destroy()
       // Reset any opacity we set on inactive items so a fallback to CSS-only
       // rendering doesn't leave the active tab invisible.
       for (const btn of itemRefsSnapshot) {

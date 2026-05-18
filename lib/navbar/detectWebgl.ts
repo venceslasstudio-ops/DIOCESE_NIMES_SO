@@ -11,12 +11,36 @@ export type WebglCapability = 'webgl' | 'webgl-low' | 'css-fallback'
 let cached: WebglCapability | null = null
 
 const LOW_GPU_HINTS = ['swiftshader', 'software', 'llvmpipe', 'microsoft basic']
+const SESSION_KEY = 'navbar:webgl-capability'
+
+function readSessionCache(): WebglCapability | null {
+  try {
+    const v = window.sessionStorage.getItem(SESSION_KEY)
+    if (v === 'webgl' || v === 'webgl-low' || v === 'css-fallback') return v
+  } catch {
+    // sessionStorage may be unavailable (private mode, blocked)
+  }
+  return null
+}
+
+function writeSessionCache(cap: WebglCapability): void {
+  try {
+    window.sessionStorage.setItem(SESSION_KEY, cap)
+  } catch {
+    // best-effort
+  }
+}
 
 export function detectWebgl(): WebglCapability {
   if (typeof window === 'undefined' || typeof document === 'undefined') {
     return 'css-fallback'
   }
   if (cached) return cached
+  const session = readSessionCache()
+  if (session) {
+    cached = session
+    return cached
+  }
 
   let canvas: HTMLCanvasElement | null = null
   let gl: WebGLRenderingContext | WebGL2RenderingContext | null = null
@@ -32,6 +56,7 @@ export function detectWebgl(): WebglCapability {
 
     if (!gl) {
       cached = 'css-fallback'
+      writeSessionCache(cached)
       return cached
     }
 
@@ -44,6 +69,7 @@ export function detectWebgl(): WebglCapability {
 
     const isLow = LOW_GPU_HINTS.some((hint) => renderer.includes(hint))
     cached = isLow ? 'webgl-low' : 'webgl'
+    writeSessionCache(cached)
     // Release the probing GL context so the GPU slot is free for the real one.
     try {
       gl.getExtension('WEBGL_lose_context')?.loseContext()
@@ -53,6 +79,7 @@ export function detectWebgl(): WebglCapability {
     return cached
   } catch {
     cached = 'css-fallback'
+    writeSessionCache(cached)
     return cached
   } finally {
     try {
@@ -67,4 +94,11 @@ export function detectWebgl(): WebglCapability {
 /** Reset cache (tests uniquement). */
 export function __resetWebglDetectionCache(): void {
   cached = null
+  if (typeof window !== 'undefined') {
+    try {
+      window.sessionStorage.removeItem(SESSION_KEY)
+    } catch {
+      // best-effort
+    }
+  }
 }
