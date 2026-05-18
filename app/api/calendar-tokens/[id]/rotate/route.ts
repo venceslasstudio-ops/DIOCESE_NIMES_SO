@@ -6,6 +6,7 @@ import { checkKVRateLimit } from '@/lib/rate-limit/kv'
 import { logger } from '@/lib/logger'
 
 export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
 
 async function getCurrentUser() {
   const supabase = await createServerClient()

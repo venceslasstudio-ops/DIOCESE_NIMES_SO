@@ -4,6 +4,8 @@ import config from '@payload-config'
 import { logger } from '@/lib/logger'
 import { getSearchProvider } from '@/lib/search/providers/get-provider'
 
+export const dynamic = 'force-dynamic'
+
 const SEARCHABLE_INDEXES = ['annonces', 'homelies', 'evenements', 'groupes'] as const
 
 /**

@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { z } from 'zod'
 import Link from 'next/link'
 
+export const dynamic = 'force-dynamic'
+
 const emailSchema = z.email()
 
 export default function LienInvalidePage() {

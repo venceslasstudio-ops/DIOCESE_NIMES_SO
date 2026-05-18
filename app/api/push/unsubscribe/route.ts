@@ -9,6 +9,8 @@ import { getEnv } from '@/lib/env'
 import { logger } from '@/lib/logger'
 import { withSpan } from '@/lib/sentry/with-span'
 
+export const dynamic = 'force-dynamic'
+
 /**
  * POST /api/push/unsubscribe
  * Supprime la subscription Web Push d'un utilisateur.

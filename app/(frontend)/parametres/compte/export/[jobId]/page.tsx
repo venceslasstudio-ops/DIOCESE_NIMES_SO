@@ -4,6 +4,8 @@ import { useEffect } from 'react'
 
 import { SettingsShell } from '@/components/parametres/settings-shell'
 
+export const dynamic = 'force-dynamic'
+
 interface Params {
   jobId: string
 }

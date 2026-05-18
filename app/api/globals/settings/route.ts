@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getSetting } from '@/lib/payload/getSettings'
 
 export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
 
 /**
  * GET /api/globals/settings

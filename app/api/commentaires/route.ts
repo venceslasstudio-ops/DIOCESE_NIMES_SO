@@ -8,6 +8,8 @@ import { getLogger } from '@/lib/logger'
 import { getBadwordList } from '@/lib/moderation/get-badword-list'
 import { checkBadwords } from '@/lib/moderation/badword-filter'
 
+export const dynamic = 'force-dynamic'
+
 const logger = getLogger({ requestId: 'system', route: 'commentaires-api' })
 
 const postCommentaireSchema = z.object({

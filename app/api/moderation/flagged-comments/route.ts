@@ -6,6 +6,8 @@ import { createServerClient } from '@/lib/supabase/server'
 import { getLogger } from '@/lib/logger'
 import { isModerateur, isSuperAdmin, isPretre } from '@/lib/payload/access'
 
+export const dynamic = 'force-dynamic'
+
 const logger = getLogger({ requestId: 'system', route: 'flagged-comments-api' })
 
 export async function GET(_request: Request) {

@@ -17,6 +17,8 @@ import { HorairesSchema } from '../../../../lib/validation/horaires'
 
 import ParishEnrichmentBanner from '../../../../components/parish-enrichment-banner/parish-enrichment-banner'
 
+export const dynamic = 'force-dynamic'
+
 export const revalidate = 1800
 
 const PAROISSE_SLUGS = [

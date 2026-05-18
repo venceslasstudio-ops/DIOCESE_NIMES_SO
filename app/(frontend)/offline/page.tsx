@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { I, ChevRight, WifiOff } from '@/components/design-system/primitives'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Hors ligne',
   description: 'Vous êtes hors ligne. Certains contenus restent accessibles.',

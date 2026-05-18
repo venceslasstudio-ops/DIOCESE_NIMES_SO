@@ -5,6 +5,8 @@ import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { normalizePrivacyPrefs, type PrivacyPrefs } from '@/lib/privacy/privacy-schema'
 import { PrivacySettingsClient } from './privacy-settings-client'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata = {
   title: 'Confidentialité — Paramètres',
 }

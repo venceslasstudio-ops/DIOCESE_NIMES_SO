@@ -5,6 +5,8 @@ import Link from 'next/link'
 
 import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata = {
   title: 'Vérification — Paramètres',
   robots: 'noindex',

@@ -13,6 +13,8 @@ import { getNomAffiche } from '../../../lib/vie-paroisse/nom-affiche'
 import { buildPageMetadata } from '../../../lib/seo/build-page-metadata'
 import { JsonLd } from '../../../components/seo/json-ld'
 
+export const dynamic = 'force-dynamic'
+
 // ─── validation ───────────────────────────────────────────────────────────────
 
 const typeSchema = z.enum(['deces', 'mariage', 'bapteme']).optional()

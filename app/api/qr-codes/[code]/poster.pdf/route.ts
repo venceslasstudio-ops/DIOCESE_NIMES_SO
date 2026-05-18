@@ -5,6 +5,8 @@ import config from '@payload-config'
 import { getSetting } from '@/lib/payload/getSettings'
 import { getEnv } from '@/lib/env'
 
+export const dynamic = 'force-dynamic'
+
 /**
  * GET /api/qr-codes/[code]/poster.pdf
  *

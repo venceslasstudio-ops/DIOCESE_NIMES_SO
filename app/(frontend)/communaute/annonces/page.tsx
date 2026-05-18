@@ -6,6 +6,8 @@ import { CategorieFilter } from '../../../../components/communaute/annonces/cate
 import { getCurrentUser } from '../../../../lib/auth/getCurrentUser'
 import { I } from '../../../../components/design-system/primitives'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Petites Annonces — Entre paroissiens',
   description:

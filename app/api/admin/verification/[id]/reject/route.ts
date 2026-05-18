@@ -11,6 +11,8 @@ import VerificationRejectedEmail from '@/lib/email/templates/verification-reject
 import { verificationRejectSchema } from '@/lib/verification/schema'
 import { logger } from '@/lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 /**
  * POST /api/admin/verification/[id]/reject
  * Refuse une demande de vérification avec motif.

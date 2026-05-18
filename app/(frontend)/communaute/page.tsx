@@ -7,6 +7,8 @@ import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { createServerClient } from '@/lib/supabase/server'
 import { ChevRight, HandHeart, I } from '@/components/design-system/primitives'
 
+export const dynamic = 'force-dynamic'
+
 // ---------------------------------------------------------------------------
 // Metadata
 // ---------------------------------------------------------------------------

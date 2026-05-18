@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getCurrentLegalVersions } from '@/lib/legal/get-current-versions'
 
 export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
 
 /**
  * GET /api/globals/legal-versions

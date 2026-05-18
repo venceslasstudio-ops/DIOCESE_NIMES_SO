@@ -4,6 +4,8 @@ import Link from 'next/link'
 
 import { SearchResultsClient } from './search-results-client'
 
+export const dynamic = 'force-dynamic'
+
 interface PageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }

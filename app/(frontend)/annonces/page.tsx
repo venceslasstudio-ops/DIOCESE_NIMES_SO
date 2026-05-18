@@ -5,6 +5,8 @@ import { CategoryFilter } from '../../../components/feed/category-filter'
 import { AnnonceCardSkeleton } from '../../../components/feed/annonce-card-skeleton'
 import { AnnoncesAppBar } from '../../../components/annonces/annonces-app-bar'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Annonces — Paroisses de Nîmes Sud-Ouest',
   description:

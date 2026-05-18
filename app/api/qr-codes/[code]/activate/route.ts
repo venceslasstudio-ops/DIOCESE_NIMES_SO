@@ -15,6 +15,8 @@ import { checkAndIncrementResendQuota } from '@/lib/email/resend-quota'
 import { logger } from '@/lib/logger'
 import WelcomeVerifiedViaQrEmail from '@/lib/email/templates/welcome-verified-via-qr'
 
+export const dynamic = 'force-dynamic'
+
 /**
  * POST /api/qr-codes/[code]/activate
  *

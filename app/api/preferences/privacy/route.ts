@@ -11,6 +11,8 @@ import {
 } from '@/lib/privacy/privacy-schema'
 import { logger } from '@/lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 const RATE_LIMIT = { limit: 30, windowSeconds: 60, prefix: 'prefs_privacy' }
 
 /**

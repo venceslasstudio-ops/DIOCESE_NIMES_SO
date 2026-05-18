@@ -5,6 +5,8 @@ import { createServerClient } from '@/lib/supabase/server'
 
 import { isPretre, isSuperAdmin } from '@/lib/payload/access'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET() {
   const supabase = await createServerClient()
   const {

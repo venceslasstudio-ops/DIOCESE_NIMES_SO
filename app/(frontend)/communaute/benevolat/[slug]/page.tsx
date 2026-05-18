@@ -10,6 +10,8 @@ import { sanitizeLexicalToHtml } from '@/lib/annonces/lexical-sanitize'
 import { MissionDetailCta } from '@/components/communaute/benevolat/mission-detail-cta'
 import { I } from '@/components/design-system/primitives'
 
+export const dynamic = 'force-dynamic'
+
 export const revalidate = 300
 
 export async function generateStaticParams() {

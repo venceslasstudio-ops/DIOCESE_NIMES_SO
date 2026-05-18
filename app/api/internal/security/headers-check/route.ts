@@ -3,6 +3,8 @@ import { NextResponse } from 'next/server'
 import { createServerClient } from '@/lib/supabase/server'
 import { logger } from '@/lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 const EXPECTED_HEADERS = [
   'strict-transport-security',
   'cross-origin-opener-policy',

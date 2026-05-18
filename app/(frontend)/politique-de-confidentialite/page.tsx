@@ -3,6 +3,8 @@ import type { Metadata } from 'next'
 import { getLegalGlobal } from '@/lib/payload/getLegalGlobal'
 import { LegalPageLayout } from '@/components/legal/legal-page-layout'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Politique de confidentialité',
   robots: { index: true, follow: true },

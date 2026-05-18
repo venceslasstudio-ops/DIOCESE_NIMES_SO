@@ -3,6 +3,8 @@ import IntentionsFeed from '@/components/prier/intentions-feed'
 import { IntentionForm } from '@/components/prier/intention-form'
 import { Suspense } from 'react'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Intentions de prière — Nîmes Sud-Ouest',
   description:

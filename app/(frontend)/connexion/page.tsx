@@ -6,6 +6,8 @@ import { Logo } from '@/components/design-system/primitives'
 import { getBranding } from '@/lib/payload/getBranding'
 import { getEnv } from '@/lib/env'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Connexion',
   robots: { index: false },

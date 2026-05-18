@@ -4,6 +4,7 @@ import { logger } from '@/lib/logger'
 import { getEnv } from '@/lib/env'
 
 export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
 
 export async function POST(request: Request) {
   const env = getEnv()

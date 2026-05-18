@@ -10,6 +10,8 @@ import { serializeProfile } from '@/lib/profile/serialize-profile'
 import { sanitizeBio } from '@/lib/profile/sanitize-bio'
 import { validateCustomFields } from '@/lib/profile/custom-field-labels'
 import { SAINTS_BY_SLUG } from '@/lib/avatars/saints-catalog'
+
+export const dynamic = 'force-dynamic'
 // Utilisateur type is inferred from getCurrentUser return type
 
 const RATE_LIMIT = { limit: 30, windowSeconds: 60, prefix: 'profile_patch' }

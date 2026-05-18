@@ -5,6 +5,8 @@ import config from '@payload-config'
 import { syncDocumentToWp } from '@/lib/wp-sync/sync-document'
 import { checkKVRateLimit } from '@/lib/rate-limit/kv'
 
+export const dynamic = 'force-dynamic'
+
 export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
     const payload = await getPayload({ config })

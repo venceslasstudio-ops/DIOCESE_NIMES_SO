@@ -5,6 +5,8 @@ import config from '@payload-config'
 import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { VerificationRequestForm } from './verification-request-form'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata = {
   title: 'Demande de vérification — Paramètres',
   robots: 'noindex',

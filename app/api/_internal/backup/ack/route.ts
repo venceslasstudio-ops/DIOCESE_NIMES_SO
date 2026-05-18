@@ -6,6 +6,8 @@ import * as Sentry from '@sentry/nextjs'
 import { getEnv } from '@/lib/env'
 import { logger } from '@/lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 export async function POST(req: NextRequest) {
   const env = getEnv()
   const token = req.headers.get('authorization')?.replace('Bearer ', '')

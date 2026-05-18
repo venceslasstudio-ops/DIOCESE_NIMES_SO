@@ -9,6 +9,8 @@ import { buildBreadcrumb, buildOrganization } from '../../../lib/seo/schema'
 import { getEnv } from '../../../lib/env'
 import { logger } from '../../../lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 export const revalidate = 3600
 
 export function generateMetadata(): Metadata {

@@ -12,6 +12,8 @@ import { createNotification } from '@/lib/notifications/create-notification'
 import ModerationWarningEmail from '@/emails/moderation-warning'
 import { checkKVRateLimit } from '@/lib/rate-limit/kv'
 
+export const dynamic = 'force-dynamic'
+
 const logger = getLogger({ requestId: 'system', route: 'warn-user' })
 
 function checkCsrf(req: Request): boolean {

@@ -7,6 +7,8 @@ import { canModerate } from '@/lib/payload/access'
 import { createNotification } from '@/lib/notifications/create-notification'
 import { logger } from '@/lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 /**
  * POST /api/admin/verification/[id]/take
  * Un modérateur prend en charge une demande (en_attente → en_traitement).

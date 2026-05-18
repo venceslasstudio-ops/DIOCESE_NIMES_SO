@@ -10,6 +10,7 @@ import { logger } from '@/lib/logger'
 import { getEnv } from '@/lib/env'
 
 export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
 
 const BodySchema = z.object({
   paroisseId: z.number().int().nullable().optional(),

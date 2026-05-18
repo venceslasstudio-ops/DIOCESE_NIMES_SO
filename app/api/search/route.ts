@@ -5,6 +5,8 @@ import { getSearchProvider } from '@/lib/search/providers/get-provider'
 import { checkKVRateLimit } from '@/lib/rate-limit/kv'
 import { getLogger } from '@/lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 const logger = getLogger({ requestId: 'system', route: 'search-api' })
 
 const searchQuerySchema = z.object({

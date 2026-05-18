@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 
 import { getVapidPublicKey } from '@/lib/push/vapid'
 
+export const dynamic = 'force-dynamic'
+
 /**
  * GET /api/push/vapid-public-key
  * Retourne la clé VAPID publique pour l'enregistrement côté client.

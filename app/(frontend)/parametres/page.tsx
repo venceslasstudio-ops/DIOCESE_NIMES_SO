@@ -11,6 +11,8 @@ import {
 import { HubLogoutButton } from '@/components/parametres/hub-logout-button'
 import { HubSettingsRow } from '@/components/parametres/hub-settings-row'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata = {
   title: 'Paramètres',
   robots: 'noindex',

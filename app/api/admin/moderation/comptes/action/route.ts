@@ -9,6 +9,8 @@ import { checkKVRateLimit } from '@/lib/rate-limit/kv'
 import { sendEmail } from '@/lib/email/resend'
 import ModerationSuspensionEmail from '@/emails/moderation-suspension'
 
+export const dynamic = 'force-dynamic'
+
 const logger = getLogger({ requestId: 'system', route: 'compte-action' })
 
 function checkCsrf(req: Request): boolean {

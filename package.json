@@ -163,6 +163,7 @@
     "@vitest/coverage-v8": "^2.1.9",
     "@vitest/ui": "^2.1.9",
     "adm-zip": "^0.5.16",
+    "critters": "^0.0.25",
     "eslint": "^9",
     "eslint-config-next": "15.5.15",
     "eslint-plugin-jsx-a11y": "^6.10.2",

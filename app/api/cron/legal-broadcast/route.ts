@@ -9,6 +9,7 @@ import { logger } from '@/lib/logger'
 import LegalUpdateEmail from '@/emails/legal-update'
 
 export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
 
 const BATCH_SIZE = 50
 

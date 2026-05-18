@@ -114,7 +114,17 @@ export default buildConfig({
   db: postgresAdapter({
     pool: {
       connectionString: env.DATABASE_URL,
-      max: env.NODE_ENV === 'production' ? 1 : 10,
+      // En build (`next build`), un seul worker peut être bloqué sur un pool
+      // saturé à max=1. On élève à 5 pour la phase build et on raccourcit
+      // le timeout de connexion pour fail-fast.
+      max:
+        process.env.NEXT_PHASE === 'phase-production-build'
+          ? 5
+          : env.NODE_ENV === 'production'
+            ? 1
+            : 10,
+      connectionTimeoutMillis: 5000,
+      idleTimeoutMillis: 30000,
     },
     migrationDir: path.resolve(dirname, 'migrations'),
     push: false,

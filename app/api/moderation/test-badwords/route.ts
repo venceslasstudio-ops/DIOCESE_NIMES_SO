@@ -8,6 +8,8 @@ import { isModerateur, isSuperAdmin, isPretre } from '@/lib/payload/access'
 import { getBadwordList } from '@/lib/moderation/get-badword-list'
 import { checkBadwords } from '@/lib/moderation/badword-filter'
 
+export const dynamic = 'force-dynamic'
+
 const testSchema = z.object({
   text: z.string().min(1).max(5000),
 })

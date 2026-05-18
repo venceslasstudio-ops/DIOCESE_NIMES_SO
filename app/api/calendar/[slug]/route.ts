@@ -6,6 +6,8 @@ import { withSpan } from '@/lib/sentry/with-span'
 import { headers } from 'next/headers'
 import type { Where } from 'payload'
 
+export const dynamic = 'force-dynamic'
+
 const VALID_SLUGS = new Set([
   'bethleem',
   'notre-dame-des-enfants',

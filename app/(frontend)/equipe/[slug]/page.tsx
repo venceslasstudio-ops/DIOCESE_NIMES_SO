@@ -15,6 +15,8 @@ import { AppBar, Avatar, Display, I } from '@/components/design-system/primitive
 import { EquipeProfileTracker } from '@/components/equipe/equipe-profile-tracker'
 import { EquipeContactForm } from '@/components/equipe/equipe-contact-form'
 
+export const dynamic = 'force-dynamic'
+
 export const revalidate = 3600
 
 export async function generateStaticParams() {

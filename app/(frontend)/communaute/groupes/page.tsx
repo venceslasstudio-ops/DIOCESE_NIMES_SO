@@ -8,6 +8,8 @@ import { VALID_PAROISSES } from '../../../../lib/feed/params'
 import { VALID_CATEGORIES_GROUPES } from '../../../../lib/groupes/categories'
 import { getGroupesFeed } from '../../../../lib/groupes/get-groupes'
 
+export const dynamic = 'force-dynamic'
+
 export const revalidate = 3600
 
 export function generateMetadata(): Metadata {

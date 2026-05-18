@@ -7,6 +7,8 @@ import { getEnv } from '@/lib/env'
 import { logger } from '@/lib/logger'
 import { isAllowedOriginPublic } from '@/lib/cors/origin'
 
+export const dynamic = 'force-dynamic'
+
 const VALID_PARISHES = [
   'bethleem',
   'notre-dame-des-enfants',

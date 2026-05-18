@@ -5,6 +5,8 @@ import config from '@payload-config'
 import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { logger } from '@/lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 /**
  * POST /api/verification/withdraw
  * Retire une demande de vérification en cours.

@@ -25,6 +25,8 @@ import { buildEvent } from '@/lib/seo/schema/build-event'
 import { buildBreadcrumb } from '@/lib/seo/schema/build-breadcrumb'
 import { JsonLd } from '@/components/seo/json-ld'
 
+export const dynamic = 'force-dynamic'
+
 export const revalidate = 300 // 5 minutes cache
 export const dynamicParams = true
 

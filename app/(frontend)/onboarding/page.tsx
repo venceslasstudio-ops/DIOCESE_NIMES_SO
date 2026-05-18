@@ -8,6 +8,8 @@ import { getAllParoisses } from '@/lib/payload/getParoisses'
 import { needsOnboarding } from '@/lib/onboarding/needs-onboarding'
 import { logger } from '@/lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Bienvenue',
   robots: { index: false },

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Déjà inscrit — Paroisse Nîmes Sud-Ouest',
   robots: { index: false },

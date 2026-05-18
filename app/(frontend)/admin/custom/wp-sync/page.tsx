@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react'
 import { WpSyncKpi } from '@/components/admin/wp-sync-kpi'
 import { WpSyncQueueTable } from '@/components/admin/wp-sync-queue-table'
 
+export const dynamic = 'force-dynamic'
+
 interface DashboardData {
   wpSyncEnabled: boolean
   health: { ok: boolean; latencyMs: number; version?: string }

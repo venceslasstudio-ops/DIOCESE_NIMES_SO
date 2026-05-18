@@ -6,6 +6,8 @@ import { createServerClient } from '@/lib/supabase/server'
 import { isSuperAdmin, isPretre, isModerateur } from '@/lib/payload/access'
 import { getLogger } from '@/lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 const logger = getLogger({ requestId: 'system', route: 'admin-audit' })
 
 export async function GET(request: Request) {

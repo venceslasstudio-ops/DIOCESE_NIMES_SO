@@ -3,6 +3,8 @@ import * as Sentry from '@sentry/nextjs'
 import { checkKVRateLimit } from '@/lib/rate-limit/kv'
 import { logger } from '@/lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 interface CspReportLegacy {
   'csp-report'?: {
     'document-uri'?: string

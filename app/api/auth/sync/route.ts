@@ -5,6 +5,7 @@ import config from '@payload-config'
 import { createServerClient } from '@/lib/supabase/server'
 
 export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
 
 /**
  * Garantit la présence d'une ligne `utilisateurs` Payload pour la session

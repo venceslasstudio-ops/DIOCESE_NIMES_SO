@@ -15,6 +15,8 @@ import { getSetting } from '../../../lib/payload/getSettings'
 import { buildPageMetadata } from '../../../lib/seo/build-page-metadata'
 import { buildBreadcrumb, buildFaqPage } from '../../../lib/seo/schema'
 
+export const dynamic = 'force-dynamic'
+
 export const revalidate = 86400
 
 const PAROISSE_SLUGS = new Set([

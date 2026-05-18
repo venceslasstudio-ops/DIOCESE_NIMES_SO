@@ -8,6 +8,7 @@ import { cookies } from 'next/headers'
 import { logger } from '@/lib/logger'
 
 export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
 
 const RoleSchema = z.object({
   role: z.enum([

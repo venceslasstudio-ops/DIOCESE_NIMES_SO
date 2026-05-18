@@ -4,6 +4,8 @@ import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { createAdminClient } from '@/lib/supabase/server'
 import { checkKVRateLimit } from '@/lib/rate-limit/kv'
 
+export const dynamic = 'force-dynamic'
+
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 const MAX_SIZE_BYTES = 5 * 1024 * 1024 // 5 Mo
 

@@ -11,6 +11,8 @@ import { createNotification } from '@/lib/notifications/create-notification'
 import ModerationSuspensionEmail from '@/emails/moderation-suspension'
 import { checkKVRateLimit } from '@/lib/rate-limit/kv'
 
+export const dynamic = 'force-dynamic'
+
 const logger = getLogger({ requestId: 'system', route: 'suspend-user' })
 
 function checkCsrf(req: Request): boolean {

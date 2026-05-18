@@ -7,6 +7,8 @@ import { sendUrgentEmail } from '../../../../lib/veille-obseques/send-urgent-ema
 import { checkKVRateLimit } from '../../../../lib/rate-limit/kv'
 import { logger } from '../../../../lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 function hashIp(ip: string): string {
   return createHash('sha256').update(ip).digest('hex')
 }

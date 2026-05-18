@@ -6,6 +6,8 @@ import { isModerateur, isPretre, isSuperAdmin } from '@/lib/payload/access'
 import { getLogger } from '@/lib/logger'
 import { checkKVRateLimit } from '@/lib/rate-limit/kv'
 
+export const dynamic = 'force-dynamic'
+
 const logger = getLogger({ requestId: 'system', route: 'signalement-action' })
 
 function checkCsrf(req: Request): boolean {

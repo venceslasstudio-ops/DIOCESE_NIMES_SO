@@ -3,6 +3,8 @@ import { z } from 'zod'
 import { getNextMass } from '../../../../lib/horaires/get-next-mass'
 import { VALID_PAROISSES } from '../../../../lib/feed/params'
 
+export const dynamic = 'force-dynamic'
+
 const QuerySchema = z.object({
   paroisse: z.enum(VALID_PAROISSES).optional().default('toutes'),
 })

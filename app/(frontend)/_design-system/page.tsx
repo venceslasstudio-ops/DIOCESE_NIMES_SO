@@ -13,6 +13,8 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 
+export const dynamic = 'force-dynamic'
+
 if (process.env.NODE_ENV !== 'development') {
   notFound()
 }

@@ -8,6 +8,8 @@ import { getLogger } from '@/lib/logger'
 import { checkKVRateLimit } from '@/lib/rate-limit/kv'
 import { syncCampagnes } from '@/lib/dons/sync-campagnes'
 
+export const dynamic = 'force-dynamic'
+
 const logger = getLogger({ requestId: 'system', route: 'admin-campagnes-sync' })
 
 export async function POST(_request: Request) {

@@ -3,6 +3,8 @@
 import { use, useState } from 'react'
 import Link from 'next/link'
 
+export const dynamic = 'force-dynamic'
+
 interface PageProps {
   searchParams: Promise<{ token?: string; email?: string }>
 }

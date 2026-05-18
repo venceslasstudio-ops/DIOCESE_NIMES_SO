@@ -8,6 +8,8 @@ import { checkKVRateLimit } from '@/lib/rate-limit/kv'
 import { getEnv } from '@/lib/env'
 import { logger } from '@/lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 interface MinimalKV {
   get(key: string): Promise<string | null>
   put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>

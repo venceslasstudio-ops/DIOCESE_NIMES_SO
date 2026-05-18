@@ -6,6 +6,8 @@ import { PrierLectures } from '@/components/prier/prier-lectures'
 import { PrierLecturesSkeleton } from '@/components/prier/prier-lectures-skeleton'
 import { PrierPageTracker } from '@/components/prier/prier-page-tracker'
 
+export const dynamic = 'force-dynamic'
+
 export const revalidate = 3600
 
 export const metadata: Metadata = {

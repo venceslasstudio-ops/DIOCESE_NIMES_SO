@@ -141,6 +141,11 @@ public/
 - Pas de fetch côté client pour les données publiques — SSR/SSG
 - Données privées (notifications, messagerie) : fetch côté client avec Supabase Realtime
 - Validation des inputs avec Zod
+- **API routes Payload-dépendantes : `export const dynamic = 'force-dynamic'` obligatoire.** Sans ça, `next build` essaie d'analyser statiquement le module pendant "Collecting page data" et peut hang indéfiniment (workers idle, 0% CPU, Promises non-résolues sur la connexion Payload). Toutes les routes `app/api/**/route.ts` qui font `getPayload(...)` doivent avoir cette ligne ; un script a fait le mass-add le 2026-05-18, à reproduire pour toute nouvelle route. Cas similaire pour les RSC pages avec `generateStaticParams` qui touchent la DB : ajouter `force-dynamic`.
+- **Frontend `app/(frontend)/layout.tsx` est `force-dynamic`.** Ce layout fait `Promise.all([getBranding, getAllParoisses, getSetting])` au render. Toutes les pages enfantes doivent aussi être `force-dynamic` (déjà appliqué en masse le 2026-05-18 sur les 59 page.tsx du frontend). Cloudflare Pages mettra en cache au niveau edge — pas de perte de perf.
+- **Pool Postgres en build : `max: 5` + `connectionTimeoutMillis: 5000`.** En `next build`, plusieurs workers démarrent en parallèle ; avec `max: 1` (config prod historique), les workers se battent pour 1 connexion et hangent quand le pooler Supabase est saturé. `payload.config.ts:114` détecte `NEXT_PHASE === 'phase-production-build'` et élargit le pool. Le `connectionTimeoutMillis: 5000` garantit qu'une connexion lente fail-fast au lieu de hang silencieux.
+- **Validation env en build : `NEXT_PHASE === 'phase-production-build'` dégrade en warning.** Cloudflare Pages n'injecte `RESEND_API_KEY` / `VAPID_*` qu'au runtime ; les exiger pendant `next build` produit des throws en cascade pendant "Collecting page data". `lib/env.ts:276` gère déjà ce cas — ne pas retirer ce bypass sans réviser le pipeline de build CF Pages.
+- **`critters` est devDep obligatoire** car `experimental.optimizeCss: true` dans `next.config.ts` l'utilise pour inliner les CSS critiques pendant `next build`. Sans, prerender des erreurs `Cannot find module 'critters'` sur /404, /500, etc.
 
 ### Performance (CRITIQUE)
 

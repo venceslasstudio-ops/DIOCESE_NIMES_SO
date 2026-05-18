@@ -6,6 +6,8 @@ import { buildPageMetadata } from '../../../lib/seo/build-page-metadata'
 import { getEnv } from '../../../lib/env'
 import { NavbarSuppressor } from './navbar-suppressor'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   ...buildPageMetadata({
     title: 'Veille obsèques — Paroisse Nîmes Sud-Ouest — Numéro 24/7',

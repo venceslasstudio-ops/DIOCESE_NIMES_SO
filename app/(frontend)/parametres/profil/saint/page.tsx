@@ -7,6 +7,8 @@ import { SaintFilters } from './saint-filters'
 import { SaintGridClient } from './saint-grid-client'
 import type { ParoisseSlug } from '@/lib/avatars/types'
 
+export const dynamic = 'force-dynamic'
+
 interface SaintPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }

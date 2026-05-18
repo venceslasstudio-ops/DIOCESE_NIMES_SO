@@ -6,6 +6,8 @@ import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { checkKVRateLimit } from '@/lib/rate-limit/kv'
 import { logger } from '@/lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 const RATE_LIMIT = { limit: 10, windowSeconds: 60, prefix: 'install_dismiss' }
 const COOKIE_NAME = 'iosInstallPromptDismissedAt'
 const COOKIE_MAX_AGE = 14 * 24 * 60 * 60 // 14 days in seconds

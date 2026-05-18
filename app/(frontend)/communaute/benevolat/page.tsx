@@ -10,6 +10,8 @@ import { EmptyBenevolat } from '@/components/communaute/benevolat/empty-benevola
 import { CategoryChips } from '@/components/communaute/benevolat/category-chips'
 import { I } from '@/components/design-system/primitives'
 
+export const dynamic = 'force-dynamic'
+
 export const revalidate = 1800
 
 export const metadata: Metadata = {

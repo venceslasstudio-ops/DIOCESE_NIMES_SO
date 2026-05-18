@@ -8,6 +8,8 @@ import { logger } from '@/lib/logger'
 import { createAdminClient } from '@/lib/supabase/server'
 import { getEnv } from '@/lib/env'
 
+export const dynamic = 'force-dynamic'
+
 const RATE_LIMIT = { limit: 5, windowSeconds: 300, prefix: 'profile_photo' }
 const MAX_BYTES = 3 * 1024 * 1024
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])

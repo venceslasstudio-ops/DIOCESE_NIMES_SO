@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { getVapidKeys } from '@/lib/push/vapid'
 
 export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
 
 export function GET() {
   if (process.env.NODE_ENV === 'production') {

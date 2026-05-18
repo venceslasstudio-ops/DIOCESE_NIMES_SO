@@ -7,6 +7,7 @@ import { logger } from '@/lib/logger'
 import { hashEmailForLog } from '@/lib/newsletter/tokens'
 
 export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
 
 interface ResendWebhookPayload {
   type: string

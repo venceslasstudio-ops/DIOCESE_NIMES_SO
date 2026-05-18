@@ -5,6 +5,8 @@ import { getEasterDate } from '@/lib/utils/liturgical-calendar'
 import { addDays, subDays, previousSunday } from 'date-fns'
 import { headers } from 'next/headers'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET(req: Request) {
   const h = await headers()
   const ip = h.get('cf-connecting-ip') ?? 'unknown'

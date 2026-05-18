@@ -15,6 +15,8 @@ import { getParoisseColor } from '@/lib/equipe/paroisse-color'
 import { AppBar, SectionHead, Avatar, I } from '@/components/design-system/primitives'
 import type { TeamMember } from '@/lib/equipe/get-all-team-members'
 
+export const dynamic = 'force-dynamic'
+
 export const revalidate = 1800
 
 export async function generateMetadata(): Promise<Metadata> {

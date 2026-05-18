@@ -3,6 +3,8 @@ import { SAINTS_CATALOG } from '@/lib/avatars/saints-catalog'
 import { searchSaints } from '@/lib/avatars/search'
 import type { ParoisseSlug } from '@/lib/avatars/types'
 
+export const dynamic = 'force-dynamic'
+
 const PAROISSE_SLUGS: readonly ParoisseSlug[] = [
   'bethleem',
   'notre-dame-des-enfants',

@@ -8,6 +8,8 @@ import { checkKVRateLimit } from '@/lib/rate-limit/kv'
 import { logger } from '@/lib/logger'
 import { markAllNotificationsRead } from '@/lib/notifications/queries'
 
+export const dynamic = 'force-dynamic'
+
 /**
  * POST /api/notifications/read-all
  *

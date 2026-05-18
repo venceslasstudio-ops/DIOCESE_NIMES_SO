@@ -10,6 +10,8 @@ import { sendEmail } from '@/lib/email/resend'
 import VerificationAcceptedEmail from '@/lib/email/templates/verification-accepted'
 import { logger } from '@/lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 /**
  * POST /api/admin/verification/[id]/accept
  * Accepte une demande de vérification et active le compte.

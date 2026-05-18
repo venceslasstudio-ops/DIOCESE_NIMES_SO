@@ -17,6 +17,8 @@ export const revalidate = 3600
 export const dynamicParams = true
 
 import { getEnv } from '../../../../../lib/env'
+
+export const dynamic = 'force-dynamic'
 const APP_URL = getEnv().NEXT_PUBLIC_SITE_URL
 
 interface Props {

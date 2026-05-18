@@ -30,6 +30,12 @@ import { verifyCookieValue } from '../../lib/security/sign-cookie'
 import '../globals.css'
 import './cloud-tokens.css'
 
+// Force dynamic rendering : le layout fait Promise.all sur des queries Payload
+// (getBranding, getAllParoisses, getSetting). Sans ce flag, `next build` essaie
+// de pré-rendre statiquement chaque page enfant pendant "Collecting page data"
+// et peut hang indéfiniment si une connexion Postgres reste idle. Voir CLAUDE.md.
+export const dynamic = 'force-dynamic'
+
 const playfair = Playfair_Display({
   variable: '--font-display',
   subsets: ['latin'],

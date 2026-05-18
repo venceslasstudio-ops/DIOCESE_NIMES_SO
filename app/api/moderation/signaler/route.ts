@@ -8,6 +8,8 @@ import { checkKVRateLimit } from '@/lib/rate-limit/kv'
 import { getEnv } from '@/lib/env'
 import { getLogger } from '@/lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 const logger = getLogger({ requestId: 'system', route: 'signaler-api' })
 
 const signalementSchema = z.object({

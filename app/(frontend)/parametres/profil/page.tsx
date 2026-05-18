@@ -7,6 +7,8 @@ import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { ProfilShell } from './profil-shell'
 import { serializeProfile } from '@/lib/profile/serialize-profile'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata = { title: 'Profil — Paramètres', robots: 'noindex' }
 
 const getParoisses = unstable_cache(

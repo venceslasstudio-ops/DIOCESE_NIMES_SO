@@ -7,6 +7,8 @@ import { getEnv } from '@/lib/env'
 import { logger } from '@/lib/logger'
 import { markNotificationRead } from '@/lib/notifications/queries'
 
+export const dynamic = 'force-dynamic'
+
 interface Params {
   params: Promise<{ id: string }>
 }

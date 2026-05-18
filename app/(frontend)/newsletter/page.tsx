@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 
 import { NewsletterForm } from './newsletter-form'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Newsletter — Paroisse Nîmes Sud-Ouest',
   description:

@@ -6,6 +6,8 @@ import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { listNotifications } from '@/lib/notifications/queries'
 import { logger } from '@/lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 const DEFAULT_LIMIT = 20
 const MAX_LIMIT = 50
 

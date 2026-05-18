@@ -3,6 +3,8 @@ import { getPayload } from '../../../../../../lib/payload/getPayloadHMR'
 import { getCurrentUser } from '../../../../../../lib/auth/getCurrentUser'
 import ModifierPetiteAnnonceForm from './form'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata = {
   title: 'Modifier mon annonce — Petites Annonces',
 }

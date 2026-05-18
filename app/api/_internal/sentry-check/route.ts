@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { getEnv } from '@/lib/env'
 
+export const dynamic = 'force-dynamic'
+
 /**
  * Route interne pour vérifier que Sentry capture bien les erreurs.
  * Gated par header secret ; désactivée en production.

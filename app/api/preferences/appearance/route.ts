@@ -12,6 +12,8 @@ import {
 import { signCookieValue } from '@/lib/security/sign-cookie'
 import { logger } from '@/lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 const RATE_LIMIT = { limit: 30, windowSeconds: 60, prefix: 'prefs_appearance' }
 const COOKIE_NAME = 'aura_theme'
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 30 // 30 jours

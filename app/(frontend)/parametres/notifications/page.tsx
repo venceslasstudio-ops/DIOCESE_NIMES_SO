@@ -3,6 +3,8 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { NotifPrefsForm } from './notif-prefs-form'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata = {
   title: 'Notifications — Paramètres',
 }

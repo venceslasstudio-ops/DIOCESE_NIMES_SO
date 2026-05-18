@@ -6,6 +6,8 @@ import { SettingsShell } from '@/components/parametres/settings-shell'
 import { ExportSection } from './export-section'
 import { DeleteSection } from './delete-section'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata = {
   title: 'Compte & données — Paramètres',
 }

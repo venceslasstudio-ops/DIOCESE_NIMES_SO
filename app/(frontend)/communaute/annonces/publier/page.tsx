@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation'
 import { getCurrentUser } from '../../../../../lib/auth/getCurrentUser'
 import PublierPetiteAnnonceForm from './form'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata = {
   title: 'Publier une annonce — Petites Annonces',
   description: 'Publiez une petite annonce entre paroissiens de Nîmes Sud-Ouest.',

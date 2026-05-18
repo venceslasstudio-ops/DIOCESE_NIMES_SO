@@ -7,6 +7,8 @@ import { getSetting } from '@/lib/payload/getSettings'
 import { isSuperAdmin, isPretre, isModerateur } from '@/lib/payload/access'
 import { logger } from '@/lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 /**
  * POST /api/qr-codes/[code]/revoke
  *

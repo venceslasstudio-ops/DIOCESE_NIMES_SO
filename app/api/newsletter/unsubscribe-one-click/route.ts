@@ -5,6 +5,8 @@ import config from '@/payload.config'
 import { verifyConfirmToken, hashEmailForLog } from '@/lib/newsletter/tokens'
 import { logger } from '@/lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 // RFC 8058 — 1-click unsubscribe (Gmail/Yahoo/Outlook bouton natif)
 // Pas de confirmation utilisateur — applique directement.
 export async function POST(req: NextRequest) {

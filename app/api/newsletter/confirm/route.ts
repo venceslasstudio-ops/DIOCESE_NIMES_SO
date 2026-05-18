@@ -6,6 +6,8 @@ import { verifyConfirmToken, isTokenExpired, hashEmailForLog } from '@/lib/newsl
 import { getEnv } from '@/lib/env'
 import { logger } from '@/lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url)
   const token = searchParams.get('token')

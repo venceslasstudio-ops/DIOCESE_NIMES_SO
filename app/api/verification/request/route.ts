@@ -13,6 +13,8 @@ import VerificationPendingModEmail from '@/lib/email/templates/verification-pend
 import { logger } from '@/lib/logger'
 import { checkKVRateLimit } from '@/lib/rate-limit/kv'
 
+export const dynamic = 'force-dynamic'
+
 const RATE_LIMIT = { limit: 2, windowSeconds: 24 * 60 * 60, prefix: 'verif_req' }
 
 /**

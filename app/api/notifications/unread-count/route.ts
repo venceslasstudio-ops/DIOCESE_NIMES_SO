@@ -6,6 +6,8 @@ import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { logger } from '@/lib/logger'
 import { countUnreadNotifications } from '@/lib/notifications/queries'
 
+export const dynamic = 'force-dynamic'
+
 const MAX_BADGE = 99
 
 /**

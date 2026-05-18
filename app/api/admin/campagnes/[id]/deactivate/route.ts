@@ -5,6 +5,8 @@ import { createServerClient } from '@/lib/supabase/server'
 
 import { isPretre, isSuperAdmin } from '@/lib/payload/access'
 
+export const dynamic = 'force-dynamic'
+
 export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
 

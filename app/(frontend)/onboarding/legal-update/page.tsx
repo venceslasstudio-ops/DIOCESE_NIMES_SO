@@ -5,6 +5,8 @@ import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { getLegalGlobal } from '@/lib/payload/getLegalGlobal'
 import { accepterLegal } from '@/app/actions/accepter-legal'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Mise à jour des conditions',
   robots: { index: false },

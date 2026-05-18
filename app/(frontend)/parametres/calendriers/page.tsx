@@ -7,6 +7,8 @@ import { PersoSection } from './perso-section'
 import { HelpSection } from './help-section'
 import type { CalendarToken } from '@/payload-types'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata = {
   title: 'Calendriers — Paramètres',
   referrer: 'no-referrer-when-downgrade',

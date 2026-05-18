@@ -7,6 +7,8 @@ import { checkKVRateLimit } from '@/lib/rate-limit/kv'
 import { invalidateBlockCache } from '@/lib/blocked/is-blocked'
 import { logger } from '@/lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 const RATE_LIMIT = { limit: 20, windowSeconds: 3600, prefix: 'blocked_users' }
 
 /**

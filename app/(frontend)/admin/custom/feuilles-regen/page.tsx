@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 
+export const dynamic = 'force-dynamic'
+
 const PAROISSES = [
   { slug: 'bethleem', label: 'Bethléem' },
   { slug: 'notre-dame-des-enfants', label: 'Notre-Dame des Enfants' },

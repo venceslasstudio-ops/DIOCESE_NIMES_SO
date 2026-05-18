@@ -6,6 +6,8 @@ import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { normalizePrivacyPrefs } from '@/lib/privacy/privacy-schema'
 import { logger } from '@/lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 const CACHE_SECONDS = 300 // 5 min
 
 function roundToFive(n: number): number {

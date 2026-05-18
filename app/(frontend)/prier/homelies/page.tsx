@@ -6,6 +6,8 @@ import HomeliesFeed from '../../../../components/prier/homelies/homelies-feed'
 import { HomeliesFilters } from '../../../../components/prier/homelies/homelies-filters'
 import { HomelieCardSkeleton } from '../../../../components/prier/homelies/homelie-card-skeleton'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Homélies — Paroisses de Nîmes Sud-Ouest',
   description:

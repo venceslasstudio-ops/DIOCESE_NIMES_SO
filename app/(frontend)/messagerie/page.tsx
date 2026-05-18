@@ -8,6 +8,8 @@ import { ConversationSkeleton } from '@/components/messagerie/conversation-skele
 import { InboxEmpty } from '@/components/messagerie/inbox-empty'
 import { getProfilInterlocuteurs } from '@/app/actions/get-profil-interlocuteur'
 
+export const dynamic = 'force-dynamic'
+
 interface Conversation {
   id: string
   participant_1_id: string

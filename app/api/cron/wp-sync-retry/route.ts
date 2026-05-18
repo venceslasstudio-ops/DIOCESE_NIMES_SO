@@ -4,6 +4,8 @@ import config from '@payload-config'
 import { syncDocumentToWp } from '@/lib/wp-sync/sync-document'
 import { logger } from '@/lib/logger'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET(req: Request): Promise<NextResponse> {
   const url = new URL(req.url)
   const token = url.searchParams.get('token')

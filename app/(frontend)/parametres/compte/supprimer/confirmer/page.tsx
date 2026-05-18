@@ -1,5 +1,7 @@
 import { SettingsShell } from '@/components/parametres/settings-shell'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata = {
   title: 'Suppression confirmée — Paramètres',
 }

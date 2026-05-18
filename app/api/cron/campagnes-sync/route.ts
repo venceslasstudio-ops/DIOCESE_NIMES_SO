@@ -5,6 +5,8 @@ import { getEnv } from '@/lib/env'
 import { logger } from '@/lib/logger'
 import { syncCampagnes } from '@/lib/dons/sync-campagnes'
 
+export const dynamic = 'force-dynamic'
+
 export async function POST(request: Request) {
   const env = getEnv()
   const authHeader = request.headers.get('authorization')
