@@ -5,11 +5,11 @@ import { cn } from '@/lib/utils/cn'
 type CardSurface = 'cream' | 'peach' | 'sage' | 'white' | 'dark'
 
 const surfaceClasses: Record<CardSurface, string> = {
-  cream: 'bg-[var(--color-surface)] text-[var(--color-text-on-surface)]',
+  cream: 'bg-[var(--color-surface-cream,#f8f3ee)] text-[var(--color-text-on-surface)]',
   peach: 'bg-[var(--color-surface-peach)] text-[var(--color-text-on-surface)]',
   sage: 'bg-[var(--color-surface-sage)] text-[var(--color-text-on-surface)]',
-  white: 'bg-[var(--color-surface-white)] text-[var(--color-text-on-surface)]',
-  dark: 'bg-[var(--color-primary)] text-[var(--color-text-primary)]',
+  white: 'bg-[var(--color-surface-white,#ffffff)] text-[var(--color-text-on-surface)]',
+  dark: 'bg-[var(--color-primary)] text-[#f8f3ee]',
 }
 
 interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -19,13 +19,14 @@ interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ className, surface = 'cream', elevated = false, bordered = false, ...props }, ref) => (
+  ({ className, surface = 'white', elevated = true, bordered = false, ...props }, ref) => (
     <div
       ref={ref}
       className={cn(
-        'relative overflow-hidden rounded-none p-[var(--density-card-padding,40px)]',
+        'relative overflow-hidden rounded-[12px] p-[var(--density-card-padding,40px)]',
         surfaceClasses[surface],
-        elevated && 'shadow-[0_40px_80px_-20px_rgba(28,50,45,0.18)]',
+        elevated &&
+          'shadow-[0_12px_28px_-18px_rgba(28,50,45,0.18),0_2px_6px_-2px_rgba(28,50,45,0.08)]',
         bordered && 'border border-[var(--color-border)]',
         className,
       )}

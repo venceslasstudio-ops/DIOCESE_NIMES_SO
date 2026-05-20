@@ -19,7 +19,7 @@ const SHORT_LABEL: Record<string, string> = {
 }
 
 /**
- * Mindful Moments navbar — floating cream pill, full-bleed dark canvas backdrop.
+ * Mindful Moments navbar — floating white pill on cream canvas (#F4EFE7).
  *
  * - Mobile: bottom-fixed pill, 5 tabs with icon + label collapsed.
  * - Desktop: bottom-fixed pill centered, icon + visible label.
@@ -52,9 +52,9 @@ export function MindfulNav() {
           'pointer-events-auto',
           'inline-flex w-auto max-w-[min(100%,640px)] items-stretch',
           'rounded-full',
-          'bg-[#f8f3ee]/95 backdrop-blur-xl backdrop-saturate-150',
-          'border border-[rgba(28,50,45,0.08)]',
-          'shadow-[0_24px_60px_-20px_rgba(28,50,45,0.5),0_4px_18px_-6px_rgba(0,0,0,0.18)]',
+          'bg-white/95 backdrop-blur-xl backdrop-saturate-150',
+          'border border-[rgba(28,50,45,0.1)]',
+          'shadow-[0_18px_40px_-14px_rgba(28,50,45,0.22),0_2px_10px_-4px_rgba(28,50,45,0.12)]',
           'p-1',
           'transition-opacity duration-300',
           mounted ? 'opacity-100' : 'opacity-0',
@@ -72,7 +72,7 @@ export function MindfulNav() {
                 'group relative flex flex-1 flex-col items-center justify-center whitespace-nowrap',
                 'h-12 min-w-0 rounded-full px-2 sm:px-4',
                 'transition-all duration-200 ease-out',
-                'focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-1 focus-visible:ring-offset-[#f8f3ee] focus-visible:outline-none',
+                'focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-1 focus-visible:ring-offset-white focus-visible:outline-none',
                 active
                   ? 'bg-[var(--color-primary)] text-[#f8f3ee] shadow-[0_8px_22px_-8px_rgba(28,50,45,0.6)]'
                   : 'text-[var(--color-primary)]/70 hover:bg-[rgba(28,50,45,0.06)] hover:text-[var(--color-primary)]',

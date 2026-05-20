@@ -9,7 +9,6 @@ import { GlobalErrorListener } from '../../components/global-error-listener'
 import { WebVitalsReporter } from '../../components/observability/web-vitals-reporter'
 import { NavbarErrorBoundary } from '../../components/navbar/navbar-error-boundary'
 import { MindfulNav } from '../../components/mindful-nav/mindful-nav'
-import { AmbientField } from '../../components/mindful-nav/ambient-field'
 import { SkipLinks } from '../../components/a11y/SkipLinks'
 import { RouteAnnouncer } from '../../components/a11y/RouteAnnouncer'
 import { ParishSelector } from '../../components/parish-selector/parish-selector'
@@ -90,7 +89,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#1c322d',
+  themeColor: '#F4EFE7',
   viewportFit: 'cover',
   width: 'device-width',
   initialScale: 1,
@@ -222,7 +221,6 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         />
       </head>
       <body className="antialiased">
-        <AmbientField />
         <SkipLinks />
         <OfflineBanner />
         <UpdateBanner />

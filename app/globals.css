@@ -12,30 +12,31 @@
 
 /* ─────────────────────────────────────────────────────────────
    MINDFUL MOMENTS DESIGN SYSTEM
-   Dark-first canvas (#1C322D) with elevated cream/peach/sage cards.
-   Generated 2026-05-20 to replace the Aura palette.
+   Light-first canvas (#F4EFE7 cream) with white/peach/sage elevated cards.
+   Updated 2026-05-20 — removed WebGL ambient field, uniform cream canvas.
    ───────────────────────────────────────────────────────────── */
 :root {
   /* Canvas + accents */
-  --color-primary: #1c322d; /* main dark green — page bg, emphasis, primary buttons */
+  --color-primary: #1c322d; /* main dark green — emphasis, primary buttons */
   --color-secondary: #a2c2b3; /* sage — supporting accent / sage card surface */
   --color-tertiary: #ebb552; /* warm gold — reserved contrast moments */
   --color-neutral: #a9b8b5; /* neutral chrome / muted text */
-  --color-background: #1c322d; /* page background = dark green */
-  --color-surface: #f8f3ee; /* cream — primary card surface */
-  --color-surface-peach: #f1cdbe; /* peach — secondary card surface */
-  --color-surface-sage: #a2c2b3; /* sage — tertiary card surface */
+  --color-background: #f4efe7; /* page background = warm cream */
+  --color-surface: #ffffff; /* white — primary card surface */
+  --color-surface-cream: #f8f3ee; /* cream — secondary card surface */
+  --color-surface-peach: #f1cdbe; /* peach — tertiary card surface */
+  --color-surface-sage: #a2c2b3; /* sage — quaternary card surface */
   --color-surface-white: #ffffff; /* pure white surface */
-  --color-text-primary: #f8f3ee; /* cream text on dark canvas */
-  --color-text-secondary: #c9d5d1; /* muted cream — 7.5:1 on #1c322d */
-  --color-text-muted: #a9b8b5; /* neutral — 5.8:1 on #1c322d (large text only) */
-  --color-text-on-surface: #1c322d; /* dark green on cream/peach surfaces */
-  --color-text-on-surface-muted: #485e59; /* deep teal on cream surfaces */
-  --color-border: #485e59; /* deep teal border */
-  --color-border-subtle: rgba(169, 184, 181, 0.3); /* soft sage border */
+  --color-text-primary: #1c322d; /* dark green text on cream canvas */
+  --color-text-secondary: #485e59; /* deep teal — secondary text */
+  --color-text-muted: #6e7e7a; /* muted teal — caption / meta */
+  --color-text-on-surface: #1c322d; /* dark green on white/cream surfaces */
+  --color-text-on-surface-muted: #485e59; /* deep teal on white surfaces */
+  --color-border: rgba(28, 50, 45, 0.12); /* hairline border */
+  --color-border-subtle: rgba(28, 50, 45, 0.06); /* very subtle border */
   --color-accent: #ebb552; /* warm gold accent */
-  --color-destructive: #f87171;
-  --color-success: #a2c2b3;
+  --color-destructive: #b14b4b;
+  --color-success: #5e8b6f;
 
   /* Shadows — Mindful Moments depth recipe */
   --shadow-elevated: rgba(28, 50, 45, 0.15) 0px 40px 80px -20px;
@@ -110,21 +111,21 @@
 }
 
 /* ─────────────────────────────────────────────────────────────
-   LIGHT MODE (cream canvas variant — opt-in via data-theme="light")
-   Inverts the canvas so the cream surface is the page background.
+   DARK MODE (legacy opt-in via data-theme="dark")
+   Restored as opt-in for users who prefer dark canvas.
    ───────────────────────────────────────────────────────────── */
-[data-theme='light'] {
-  --color-background: #f8f3ee; /* cream canvas */
-  --color-surface: #ffffff; /* white cards on cream */
+[data-theme='dark'] {
+  --color-background: #1c322d;
+  --color-surface: #f8f3ee;
   --color-surface-peach: #f1cdbe;
   --color-surface-sage: #a2c2b3;
-  --color-text-primary: #1c322d;
-  --color-text-secondary: #485e59;
-  --color-text-muted: #6e7e7a;
+  --color-text-primary: #f8f3ee;
+  --color-text-secondary: #c9d5d1;
+  --color-text-muted: #a9b8b5;
   --color-text-on-surface: #1c322d;
   --color-text-on-surface-muted: #485e59;
-  --color-border: rgba(28, 50, 45, 0.12);
-  --color-border-subtle: rgba(28, 50, 45, 0.08);
+  --color-border: rgba(248, 243, 238, 0.16);
+  --color-border-subtle: rgba(248, 243, 238, 0.08);
 
   --primary-foreground: #f8f3ee;
   --secondary-foreground: #1c322d;
@@ -133,25 +134,18 @@
   --destructive-foreground: #f8f3ee;
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --color-background: #f8f3ee;
-    --color-surface: #ffffff;
-    --color-surface-peach: #f1cdbe;
-    --color-surface-sage: #a2c2b3;
-    --color-text-primary: #1c322d;
-    --color-text-secondary: #485e59;
-    --color-text-muted: #6e7e7a;
-    --color-text-on-surface: #1c322d;
-    --color-text-on-surface-muted: #485e59;
-    --color-border: rgba(28, 50, 45, 0.12);
-    --color-border-subtle: rgba(28, 50, 45, 0.08);
-
-    --primary-foreground: #f8f3ee;
-    --secondary-foreground: #1c322d;
-    --accent-foreground: #1c322d;
-    --muted-foreground: var(--color-text-muted);
-    --destructive-foreground: #f8f3ee;
+    /* Auto-dark only when the user OS-prefers dark AND no explicit theme.
+       Default canvas remains light (#F4EFE7), so this is rarely activated;
+       overrides here mirror [data-theme='dark']. */
+    --color-background: #1c322d;
+    --color-surface: #f8f3ee;
+    --color-text-primary: #f8f3ee;
+    --color-text-secondary: #c9d5d1;
+    --color-text-muted: #a9b8b5;
+    --color-border: rgba(248, 243, 238, 0.16);
+    --color-border-subtle: rgba(248, 243, 238, 0.08);
   }
 }
 
@@ -179,22 +173,23 @@
   --c-neutral-200: #e3dcd2;
   --c-neutral-300: #c9d1cb;
 
-  /* Text — defaults assume DARK canvas */
-  --c-text: #f8f3ee;
-  --c-text-secondary: #c9d5d1;
-  --c-text-muted: #a9b8b5;
+  /* Text — defaults assume LIGHT (cream) canvas */
+  --c-text: #1c322d;
+  --c-text-secondary: #485e59;
+  --c-text-muted: #6e7e7a;
   --c-text-faint: #8d9a8f;
 
   /* Backgrounds + surfaces */
-  --c-bg: #1c322d;
-  --c-bg-warm: #1c322d;
-  --c-surface: #f8f3ee; /* cream card surface */
+  --c-bg: #f4efe7;
+  --c-bg-warm: #f4efe7;
+  --c-surface: #ffffff; /* white card surface (clear contrast vs cream canvas) */
   --c-surface-elev: #ffffff; /* white elevated surface */
+  --c-surface-cream: #f8f3ee; /* secondary cream surface */
 
   /* Borders / dividers */
-  --c-border: rgba(72, 94, 89, 0.4);
-  --c-border-strong: rgba(72, 94, 89, 0.7);
-  --c-divider: rgba(169, 184, 181, 0.2);
+  --c-border: rgba(28, 50, 45, 0.12);
+  --c-border-strong: rgba(28, 50, 45, 0.24);
+  --c-divider: rgba(28, 50, 45, 0.08);
 
   /* Diocese brand colors (kept) */
   --c-diocese-orange: #e84e0f;
@@ -349,18 +344,19 @@
   --color-secondary: #a2c2b3;
   --color-tertiary: #ebb552;
   --color-neutral: #a9b8b5;
-  --color-background: #1c322d;
-  --color-surface: #f8f3ee;
+  --color-background: #f4efe7;
+  --color-surface: #ffffff;
+  --color-surface-cream: #f8f3ee;
   --color-surface-peach: #f1cdbe;
   --color-surface-sage: #a2c2b3;
   --color-surface-white: #ffffff;
-  --color-text-primary: #f8f3ee;
-  --color-text-secondary: #c9d5d1;
-  --color-text-muted: #a9b8b5;
+  --color-text-primary: #1c322d;
+  --color-text-secondary: #485e59;
+  --color-text-muted: #6e7e7a;
   --color-text-on-surface: #1c322d;
-  --color-border: #485e59;
+  --color-border: rgba(28, 50, 45, 0.12);
   --color-accent: #ebb552;
-  --color-destructive: #f87171;
+  --color-destructive: #b14b4b;
 
   --radius-base: 0px;
   --radius-md: 12px;

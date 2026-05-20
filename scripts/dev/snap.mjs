@@ -42,7 +42,7 @@ const targets =
 const browser = await chromium.launch({ headless: true })
 const ctx = await browser.newContext({
   viewport: viewports[VP] ?? viewports.desktop,
-  colorScheme: 'dark',
+  colorScheme: 'light',
   reducedMotion: 'reduce',
   userAgent:
     VP === 'mobile'
