@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono, Playfair_Display } from 'next/font/google'
+import { Inter, JetBrains_Mono, Playfair_Display } from 'next/font/google'
 import { cookies, headers } from 'next/headers'
 import Script from 'next/script'
 import type { ReactNode } from 'react'
@@ -7,8 +7,9 @@ import type { ReactNode } from 'react'
 import { AppearanceProvider } from '../../components/appearance/appearance-provider'
 import { GlobalErrorListener } from '../../components/global-error-listener'
 import { WebVitalsReporter } from '../../components/observability/web-vitals-reporter'
-import { NavbarShell } from '../../components/navbar/navbar-shell'
 import { NavbarErrorBoundary } from '../../components/navbar/navbar-error-boundary'
+import { MindfulNav } from '../../components/mindful-nav/mindful-nav'
+import { AmbientField } from '../../components/mindful-nav/ambient-field'
 import { SkipLinks } from '../../components/a11y/SkipLinks'
 import { RouteAnnouncer } from '../../components/a11y/RouteAnnouncer'
 import { ParishSelector } from '../../components/parish-selector/parish-selector'
@@ -29,7 +30,6 @@ import { getSetting } from '../../lib/payload/getSettings'
 import { appleSplashScreens } from '../../lib/pwa/apple-splash-screens'
 import { verifyCookieValue } from '../../lib/security/sign-cookie'
 import '../globals.css'
-import './cloud-tokens.css'
 
 // Force dynamic rendering : le layout fait Promise.all sur des queries Payload
 // (getBranding, getAllParoisses, getSetting). Sans ce flag, `next build` essaie
@@ -44,15 +44,15 @@ const playfair = Playfair_Display({
   display: 'swap',
 })
 
-const geist = Geist({
+const inter = Inter({
   variable: '--font-sans',
   subsets: ['latin'],
-  weight: ['300', '400', '500'],
+  weight: ['300', '400', '500', '600'],
   display: 'swap',
   preload: true,
 })
 
-const geistMono = Geist_Mono({
+const jetbrainsMono = JetBrains_Mono({
   variable: '--font-mono',
   subsets: ['latin'],
   weight: ['400', '500'],
@@ -90,7 +90,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#7A9E7E',
+  themeColor: '#1c322d',
   viewportFit: 'cover',
   width: 'device-width',
   initialScale: 1,
@@ -169,7 +169,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
     <html
       lang="fr"
       suppressHydrationWarning
-      className={`${playfair.variable} ${geist.variable} ${geistMono.variable}`}
+      className={`${playfair.variable} ${inter.variable} ${jetbrainsMono.variable}`}
       data-theme={htmlDataset.theme}
       data-text-size={htmlDataset['text-size']}
       data-density={htmlDataset.density}
@@ -222,6 +222,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
         />
       </head>
       <body className="antialiased">
+        <AmbientField />
         <SkipLinks />
         <OfflineBanner />
         <UpdateBanner />
@@ -236,7 +237,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
             <main
               id="main-content"
               tabIndex={-1}
-              className="min-h-screen pb-[calc(72px+env(safe-area-inset-bottom))] focus:outline-none md:pb-[calc(88px+env(safe-area-inset-bottom))]"
+              className="relative min-h-screen pb-[calc(96px+env(safe-area-inset-bottom))] focus:outline-none md:pb-[calc(108px+env(safe-area-inset-bottom))]"
               style={{ viewTransitionName: 'page-content' }}
             >
               {children}
@@ -244,7 +245,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           </ParishProvider>
         </AppearanceProvider>
         <NavbarErrorBoundary>
-          <NavbarShell />
+          <MindfulNav />
         </NavbarErrorBoundary>
         <ServiceWorkerRegister />
         <ReconnectToast />
