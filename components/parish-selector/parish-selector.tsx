@@ -90,9 +90,10 @@ function ParishSelectorImpl({ mode = 'default' }: ParishSelectorProps) {
     [focusIndex, items, selectedParish, setSelectedParish],
   )
 
-  // Éviter la duplication visuelle sur la home : le layout masque son sélecteur
-  // quand la home affiche celui du hero.
-  if (mode === 'default' && pathname === '/') return null
+  // Pas de duplication possible : le layout est le seul à monter le sélecteur
+  // global. Le commentaire historique évoquait un sélecteur "hero" sur /
+  // mais celui-ci n'est plus rendu — on l'affiche donc partout.
+  void pathname
 
   const isHero = mode === 'hero'
 
