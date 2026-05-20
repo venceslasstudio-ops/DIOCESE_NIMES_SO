@@ -9,15 +9,6 @@ import { cn } from '@/lib/utils/cn'
 import { TABS, isActive } from '../navbar/navbar-shell-config'
 import { NotificationBadge } from '../navbar/notification-badge'
 
-// Short labels for narrow viewports (mobile primary target).
-const SHORT_LABEL: Record<string, string> = {
-  '/': 'Accueil',
-  '/prier': 'Prier',
-  '/communaute': 'Commu.',
-  '/notifications': 'Notifs',
-  '/parametres': 'Réglages',
-}
-
 /**
  * Mindful Moments navbar — floating white pill on cream canvas (#F4EFE7).
  *
@@ -79,22 +70,23 @@ export function MindfulNav() {
               )}
             >
               <span className="relative inline-flex items-center justify-center">
-                <tab.Icon className="h-5 w-5" />
+                <tab.Icon className="h-[22px] w-[22px] sm:h-5 sm:w-5" />
                 {tab.href === '/notifications' ? (
                   <span className="absolute -top-1 -right-2">
                     <NotificationBadge />
                   </span>
                 ) : null}
+                <span className="sr-only">{tab.label}</span>
               </span>
+              {/* Labels visibles uniquement à partir de sm: (≥640px) — sur mobile
+                  on garde uniquement les icônes pour éviter le texte écrasé. */}
               <span
                 className={cn(
-                  'mt-0.5 leading-none font-semibold uppercase',
-                  'text-[8px] tracking-[0.5px]',
-                  'sm:text-[10px] sm:tracking-[1.2px]',
+                  'mt-1 hidden leading-none font-semibold uppercase',
+                  'sm:inline sm:text-[10px] sm:tracking-[1.2px]',
                 )}
               >
-                <span className="inline sm:hidden">{SHORT_LABEL[tab.href] ?? tab.label}</span>
-                <span className="hidden sm:inline">{tab.label}</span>
+                {tab.label}
               </span>
             </Link>
           )
