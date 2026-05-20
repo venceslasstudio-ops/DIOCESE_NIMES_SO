@@ -277,29 +277,37 @@
    token. This is what makes the legacy components readable without a
    per-file refactor.
    The attribute selectors below match the rendered inline style string. */
-[style*='--c-surface'],
-[style*='--c-surface-elev'],
-[style*='--c-bg-warm'],
-[style*='--c-neutral-50'],
-[style*='--c-neutral-100'],
-[style*='--c-neutral-200'],
-[style*='--c-or-soft'],
-[style*='--c-bleu-soft'],
-[style*='--c-violet-soft'],
-[style*='--c-rouge-soft'],
-[style*='--c-rose-soft'],
-[style*='--c-diocese-orange-soft'],
-[style*='--c-diocese-green-soft'],
-[style*='rgba(255,255,255'],
-[style*='rgba(255, 255, 255'],
+[style*='background: var(--c-surface)'],
+[style*='background:var(--c-surface)'],
+[style*='background: var(--c-surface-elev)'],
+[style*='background:var(--c-surface-elev)'],
+[style*='background: var(--c-neutral-50)'],
+[style*='background:var(--c-neutral-50)'],
+[style*='background: var(--c-neutral-100)'],
+[style*='background:var(--c-neutral-100)'],
+[style*='background: var(--c-or-soft)'],
+[style*='background:var(--c-or-soft)'],
+[style*='background: var(--c-bleu-soft)'],
+[style*='background:var(--c-bleu-soft)'],
+[style*='background: var(--c-violet-soft)'],
+[style*='background:var(--c-violet-soft)'],
+[style*='background: var(--c-rouge-soft)'],
+[style*='background:var(--c-rouge-soft)'],
+[style*='background: var(--c-rose-soft)'],
+[style*='background:var(--c-rose-soft)'],
+[style*='background: var(--c-diocese-orange-soft)'],
+[style*='background: var(--c-diocese-green-soft)'],
 [style*='background:#fff'],
-[style*='background:#FFF'],
 [style*='background: #fff'],
+[style*='background:#FFF'],
 [style*='background: #FFF'],
+[style*='background:#ffffff'],
+[style*='background: #ffffff'],
 [style*='background:#f8f3ee'],
 [style*='background: #f8f3ee'],
 [style*='background:#f1ece5'],
-[style*='background: #f1ece5'] {
+[style*='background: #f1ece5'],
+[style*='linear-gradient'][style*='var(--c-surface)'] {
   --c-text: #1c322d;
   --c-text-secondary: #485e59;
   --c-text-muted: #6e7e7a;
@@ -470,6 +478,115 @@ h4 {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   LEGACY UTILITY CLASSES (.pill, .badge, .micro, ...)
+   Many existing components use these utility classes that were previously
+   scoped under .cloud-canvas. Expose them globally with MM styling so
+   legacy pages render correctly.
+   ───────────────────────────────────────────────────────────── */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  background: var(--c-surface);
+  color: var(--c-text-on-surface, #1c322d);
+  border: 1px solid rgba(28, 50, 45, 0.12);
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 150ms var(--motion-ease);
+}
+.pill:hover {
+  background: #ffffff;
+  border-color: rgba(28, 50, 45, 0.25);
+}
+.pill.active,
+.pill[aria-selected='true'],
+.pill[data-active='true'] {
+  background: var(--c-primary);
+  color: var(--c-neutral-50);
+  border-color: var(--c-primary);
+}
+
+.parish-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--c-text-on-surface, #1c322d);
+  background: var(--c-surface);
+  border: 1px solid rgba(28, 50, 45, 0.12);
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.parish-pill.active {
+  background: var(--c-primary);
+  color: #f8f3ee;
+  border-color: var(--c-primary);
+}
+.parish-pill .dot {
+  width: 8px;
+  height: 8px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--c-surface);
+  color: var(--c-primary);
+  border: 1px solid rgba(28, 50, 45, 0.1);
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.micro {
+  font-family: var(--ff-ui), 'Inter', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-text-muted);
+}
+
+.display {
+  font-family: var(--ff-display), 'Playfair Display', Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+.mono {
+  font-family: var(--ff-mono), ui-monospace, Menlo, monospace;
+}
+
+.card {
+  background: var(--c-surface);
+  border-radius: var(--r-4, 12px);
+  padding: var(--s-4, 16px);
+  color: var(--c-text-on-surface, #1c322d);
 }
 
 /* ─────────────────────────────────────────────────────────────

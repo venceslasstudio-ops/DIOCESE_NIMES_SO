@@ -33,8 +33,8 @@ export function DonationChannelCard({ canal }: DonationChannelCardProps) {
 
   return (
     <article
-      className={`group relative flex flex-col rounded-xl border border-[var(--color-border)]/30 bg-[var(--color-background)] p-5 transition-transform focus-within:ring-2 focus-within:ring-[var(--color-primary)] focus-within:ring-offset-2 hover:-translate-y-0.5 motion-safe:duration-200 ${
-        isUrgence ? 'border-l-4 border-l-red-500/60' : ''
+      className={`group relative flex flex-col rounded-xl bg-[var(--color-surface)] p-6 text-[var(--color-text-on-surface)] shadow-[0_18px_38px_-22px_rgba(28,50,45,0.35)] transition-transform focus-within:ring-2 focus-within:ring-[var(--color-accent)] focus-within:ring-offset-2 focus-within:ring-offset-[var(--color-background)] hover:-translate-y-0.5 motion-safe:duration-200 ${
+        isUrgence ? 'border-l-4 border-l-[var(--color-destructive)]/70' : ''
       }`}
     >
       {/* Lien invisible qui couvre toute la card (stretched link) */}
@@ -59,18 +59,20 @@ export function DonationChannelCard({ canal }: DonationChannelCardProps) {
       ) : null}
 
       <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)]/8 text-[var(--color-primary)]">
           <DonationIcon name={canal.icone} className="h-5 w-5" />
         </div>
         <div className="min-w-0">
-          <h3 className="font-display text-lg font-semibold text-[var(--color-text-primary)]">
+          <h3 className="font-display text-xl font-medium text-[var(--color-primary)]">
             {canal.titre}
           </h3>
-          <p className="text-sm text-[var(--color-text-primary)]/70">{canal.sousTitre}</p>
+          <p className="text-sm text-[var(--color-text-on-surface-muted,#485e59)]">
+            {canal.sousTitre}
+          </p>
         </div>
       </div>
 
-      <p className="mt-3 text-sm leading-relaxed text-[var(--color-text-primary)]/85">
+      <p className="mt-4 text-[15px] leading-relaxed text-[var(--color-text-on-surface-muted,#485e59)]">
         {canal.resume}
       </p>
 
@@ -97,9 +99,11 @@ export function DonationChannelCard({ canal }: DonationChannelCardProps) {
         ) : null}
       </div>
 
-      <p className="mt-2 text-xs text-[var(--color-text-primary)]/60">{canal.transparence}</p>
+      <p className="mt-3 text-xs text-[var(--color-text-on-surface-muted,#485e59)]/80">
+        {canal.transparence}
+      </p>
 
-      <div className="mt-4 flex items-center gap-3 border-t border-[var(--color-border)]/20 pt-3">
+      <div className="mt-5 flex items-center gap-3 border-t border-[rgba(28,50,45,0.12)] pt-4">
         <a
           href={canal.redirection.url}
           target={canal.redirection.openInNewTab ? '_blank' : undefined}
@@ -109,7 +113,7 @@ export function DonationChannelCard({ canal }: DonationChannelCardProps) {
             e.stopPropagation()
             track()
           }}
-          className="relative z-20 inline-flex items-center gap-2 rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--color-primary)]/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2"
+          className="relative z-20 inline-flex items-center gap-2 rounded-full bg-[var(--color-primary)] px-5 py-2.5 text-[11px] font-semibold tracking-[1.65px] text-[#f8f3ee] uppercase transition-all hover:bg-[#243b35] hover:shadow-[0_10px_24px_-10px_rgba(28,50,45,0.6)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-surface)]"
         >
           {canal.redirection.label}
           <span aria-hidden="true" className="text-[10px]">
