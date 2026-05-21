@@ -37,6 +37,12 @@ export const Utilisateurs: CollectionConfig = {
     defaultColumns: ['nom', 'email', 'role', 'paroisse', 'verifie', 'archived'],
     description: 'Comptes utilisateurs (bridge Supabase). RBAC + access control multi-paroisse.',
   },
+  // Bug Payload v3 (cf. VerificationRequests) — la query de check des locks
+  // crash sur les collections récemment introduites parce que la table
+  // payload_locked_documents_rels n'a pas toutes les FK. Désactiver le lock
+  // évite que tout `payload.update({ collection: 'utilisateurs' })` ne 500
+  // pendant le flow de vérification + dev-login.
+  lockDocuments: false,
   access: {
     read: ({ req: { user } }) => {
       if (!user) return false

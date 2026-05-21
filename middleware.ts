@@ -12,6 +12,7 @@ const ADMIN_ROLES = new Set(['super-admin', 'pretre', 'contributeur', 'moderateu
 const PROTECTED_PREFIXES = [
   '/parametres',
   '/notifications',
+  '/messagerie',
   '/communaute/messagerie',
   '/onboarding',
 ]

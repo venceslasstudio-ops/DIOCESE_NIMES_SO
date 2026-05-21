@@ -186,6 +186,7 @@ export function VerificationRequestForm({
               {paroisses.map((p, i, arr) => (
                 <li
                   key={p.id}
+                  data-paroisse-id={p.id}
                   role="option"
                   aria-selected={p.id === currentParoisseId}
                   tabIndex={0}

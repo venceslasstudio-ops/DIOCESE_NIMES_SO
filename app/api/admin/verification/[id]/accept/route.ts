@@ -80,14 +80,18 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
     id: reqId,
     data: { status: 'accepte', decidedAt: now, traitePar: user.id },
     overrideAccess: true,
+    user,
   } as never)
 
-  // Mettre à jour l'utilisateur
+  // Mettre à jour l'utilisateur — passer `user` pour que les hooks Payload
+  // qui lisent `req.user` (anti-escalade role, garde verifie) reconnaissent
+  // le caller comme super-admin/modérateur.
   await payload.update({
     collection: 'utilisateurs',
     id: targetUserId,
     data: { verifie: true },
     overrideAccess: true,
+    user,
   } as never)
 
   const createdAt = r.createdAt ? new Date(r.createdAt) : new Date()

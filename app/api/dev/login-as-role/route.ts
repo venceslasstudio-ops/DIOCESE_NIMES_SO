@@ -111,7 +111,12 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // 2) Promouvoir le rôle Payload si l'utilisateur existe déjà dans Payload
+    // 2) Upsert du record Payload Utilisateurs aligné sur le rôle demandé.
+    //    Premier login fixture → create via Payload. Update existant → on
+    //    bypasse `payload.update()` qui déclenche un bug v3 sur la query
+    //    `payload_locked_documents` (deux colonnes `created_at` dans le
+    //    SELECT DISTINCT). On utilise Drizzle directement pour patcher
+    //    role + verifie.
     try {
       const { getPayload } = await import('@/lib/payload/getPayloadHMR')
       const payload = await getPayload()
@@ -121,17 +126,45 @@ export async function POST(request: NextRequest) {
         limit: 1,
         overrideAccess: true,
       })
-      if (docs[0] && (docs[0].role !== role || docs[0].verifie !== (role !== 'utilisateur'))) {
-        await payload.update({
+      const verifieFlag = role !== 'utilisateur'
+      if (docs[0]) {
+        if (docs[0].role !== role || docs[0].verifie !== verifieFlag) {
+          // Drizzle raw SQL pour bypasser le bug Payload locked_documents
+          const db = (payload as unknown as { db: { drizzle?: unknown; execute?: (q: unknown) => Promise<unknown> } }).db
+          const drizzle = db.drizzle as { execute: (q: unknown) => Promise<unknown> } | undefined
+          if (drizzle) {
+            const { sql } = await import('drizzle-orm')
+            await drizzle.execute(
+              sql`UPDATE utilisateurs SET role = ${role}, verifie = ${verifieFlag}, updated_at = NOW() WHERE id = ${docs[0].id}`,
+            )
+          } else {
+            await payload.update({
+              collection: 'utilisateurs',
+              id: docs[0].id,
+              data: { role, verifie: verifieFlag },
+              overrideAccess: true,
+            })
+          }
+        }
+      } else {
+        await payload.create({
           collection: 'utilisateurs',
-          id: docs[0].id,
-          data: { role, verifie: role !== 'utilisateur' },
+          data: {
+            supabase_uid: sbUser.id,
+            email,
+            nom: `e2e ${role}`,
+            role,
+            verifie: verifieFlag,
+            cguAcceptedVersion: '1.0.0',
+            cguAcceptedAt: new Date().toISOString(),
+            confAcceptedVersion: '1.0.0',
+            confAcceptedAt: new Date().toISOString(),
+          } as never,
           overrideAccess: true,
         })
       }
     } catch (payloadErr) {
-      // Non-fatal : l'utilisateur n'existe peut-être pas encore dans Payload
-      logger.warn({ op: 'dev-login.payload-update-skipped', err: String(payloadErr) })
+      logger.warn({ op: 'dev-login.payload-upsert-failed', err: String(payloadErr) })
     }
 
     // 3) Créer la session via signInWithPassword sur un client SSR qui écrit les cookies

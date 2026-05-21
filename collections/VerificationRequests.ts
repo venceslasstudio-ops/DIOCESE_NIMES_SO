@@ -10,6 +10,13 @@ export const VerificationRequests: CollectionConfig = {
     defaultColumns: ['user', 'nomComplet', 'paroisseFrequentee', 'status', 'createdAt'],
     description: 'Demandes de vérification de compte (workflow actif).',
   },
+  // Bug Payload v3 : la colonne `verification_requests_id` n'a jamais été
+  // ajoutée à la table `payload_locked_documents_rels` lors de l'introduction
+  // de cette collection. Toute opération qui déclenche le check de lock fail
+  // avec « column ... verification_requests_id does not exist ».
+  // Désactiver le lock évite le query buggué — la collection est de toute
+  // façon écrite par un seul moderateur à la fois via l'API admin.
+  lockDocuments: false,
   access: {
     read: ({ req: { user } }) => {
       if (!user) return false
