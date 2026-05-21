@@ -231,23 +231,23 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         }}
       >
         <Wordmark />
-        <button
-          type="button"
+        <Link
+          href="/recherche"
           aria-label="Rechercher"
           style={{
             width: 36,
             height: 36,
             borderRadius: 18,
-            border: 'none',
             background: 'var(--c-neutral-100)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            cursor: 'pointer',
+            color: 'var(--c-text-secondary)',
+            textDecoration: 'none',
           }}
         >
           <IconSearch size={18} color="var(--c-text-secondary)" />
-        </button>
+        </Link>
       </div>
 
       {/* Note: ParishBar is rendered globally by layout via ParishSelector (mode="default" returns null on "/"

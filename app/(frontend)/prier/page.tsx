@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import { type Metadata } from 'next'
 import Link from 'next/link'
+import { Logo } from '@/components/design-system/primitives'
 import { PrierHero } from '@/components/prier/prier-hero'
 import { PrierLectures } from '@/components/prier/prier-lectures'
 import { PrierLecturesSkeleton } from '@/components/prier/prier-lectures-skeleton'
@@ -42,6 +43,28 @@ export default function PrierPage() {
   return (
     <div style={{ paddingBottom: 90 }}>
       <h1 className="sr-only">Prier</h1>
+      {/* Header (Logo + section label) — mirrors mockup ScreenPrier */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          padding: '4px 16px 4px',
+        }}
+      >
+        <Logo size={28} />
+        <div
+          style={{
+            fontFamily: 'var(--ff-display)',
+            fontSize: 16,
+            fontWeight: 500,
+            letterSpacing: '-0.02em',
+            color: 'var(--c-text)',
+          }}
+        >
+          Prier
+        </div>
+      </div>
       {/* Hero — date + liturgical season */}
       <PrierHero date={date} />
 
