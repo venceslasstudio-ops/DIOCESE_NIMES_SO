@@ -14,7 +14,6 @@ import { AuraBottomNav } from '../../components/navbar/aura-bottom-nav'
 import { SkipLinks } from '../../components/a11y/SkipLinks'
 import { RouteAnnouncer } from '../../components/a11y/RouteAnnouncer'
 import { ParishSelector } from '../../components/parish-selector/parish-selector'
-import { SearchBar } from '../../components/search/search-bar'
 import { OfflineBanner } from '../../components/pwa/offline-banner'
 import { ReconnectToast } from '../../components/pwa/reconnect-toast'
 import { ServiceWorkerRegister } from '../../components/pwa/sw-register'
@@ -224,7 +223,6 @@ export default async function FrontendLayout({ children }: { children: ReactNode
             cookieParish={cookieParish}
           >
             <ParishSelector />
-            <SearchBar />
             <main
               id="main-content"
               tabIndex={-1}
