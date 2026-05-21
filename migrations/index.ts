@@ -1,6 +1,8 @@
 import * as migration_20260514_010000_rls_payload_kv from './20260514_010000_rls_payload_kv'
 import * as migration_20260516_000000_missions_collecte_fields from './20260516_000000_missions_collecte_fields'
 import * as migration_20260518_120000_wp_synced_versions from './20260518_120000_wp_synced_versions'
+import * as migration_20260521_180000_locked_documents_missing_fks from './20260521_180000_locked_documents_missing_fks'
+import * as migration_20260521_181000_locked_documents_calendar_tokens_col from './20260521_181000_locked_documents_calendar_tokens_col'
 import * as migration_20260507_095519_supabase_bridge from './20260507_095519_supabase_bridge'
 import * as migration_20260507_100815_globals from './20260507_100815_globals'
 import * as migration_20260507_101800_medias from './20260507_101800_medias'
@@ -299,5 +301,15 @@ export const migrations = [
     up: migration_20260518_120000_wp_synced_versions.up,
     down: migration_20260518_120000_wp_synced_versions.down,
     name: '20260518_120000_wp_synced_versions',
+  },
+  {
+    up: migration_20260521_180000_locked_documents_missing_fks.up,
+    down: migration_20260521_180000_locked_documents_missing_fks.down,
+    name: '20260521_180000_locked_documents_missing_fks',
+  },
+  {
+    up: migration_20260521_181000_locked_documents_calendar_tokens_col.up,
+    down: migration_20260521_181000_locked_documents_calendar_tokens_col.down,
+    name: '20260521_181000_locked_documents_calendar_tokens_col',
   },
 ]
