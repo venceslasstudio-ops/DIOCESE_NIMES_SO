@@ -37,8 +37,13 @@ export default function DevLoginPage() {
         setError(data.error ?? `Erreur ${res.status}`)
         return
       }
-      router.push('/')
-      router.refresh()
+      // Full reload obligatoire : `/dev/*` et `/` sont dans des route groups
+      // différents, chacun avec son propre `<html>`/`<body>`. Une nav client
+      // (router.push) est silencieusement bloquée par Next.js dans ce cas.
+      // window.location force un GET complet vers `/admin` (cible naturelle
+      // d'un login admin), avec les cookies Supabase fraîchement posés.
+      const target = role === 'utilisateur' || role === 'utilisateur-verifie' ? '/' : '/admin'
+      window.location.href = target
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Erreur réseau')
     } finally {
