@@ -15,20 +15,25 @@ const baseProps: SVGProps<SVGSVGElement> = {
   focusable: false,
 }
 
-/* Icones SVG inline — inspiration Solar icon set, repris en stroke. */
+/* Aura icon set — linear stroke 1.6 (Solar-inspired), 24×24.
+   Mirrors the icons declared in the design mockup `shared.jsx` so the
+   live app and the source mockup remain visually identical. */
 
 export function HomeIcon(props: IconProps) {
   return (
     <svg {...baseProps} {...props}>
-      <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z" />
+      <path d="M3 11l9-7 9 7v9a2 2 0 0 1-2 2h-3v-7H8v7H5a2 2 0 0 1-2-2z" />
     </svg>
   )
 }
 
+/* Candle — used for /prier in the mockup navbar */
 export function PrayIcon(props: IconProps) {
   return (
     <svg {...baseProps} {...props}>
-      <path d="M12 3v18M5 12h14M8 7h8" />
+      <path d="M12 2c-.8 1.5-2 2.5-2 4a2 2 0 0 0 4 0c0-1.5-1.2-2.5-2-4z" />
+      <rect x="9" y="9" width="6" height="11" rx="1" />
+      <path d="M9 14h6" />
     </svg>
   )
 }
@@ -36,9 +41,10 @@ export function PrayIcon(props: IconProps) {
 export function CommunityIcon(props: IconProps) {
   return (
     <svg {...baseProps} {...props}>
-      <circle cx="9" cy="8" r="3" />
-      <circle cx="17" cy="10" r="2.5" />
-      <path d="M3 20c.5-3 3-5 6-5s5.5 2 6 5M14 20c.4-2 2-3.5 4-3.5s3.6 1.5 4 3.5" />
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M3 21c0-3.5 2.7-6 6-6s6 2.5 6 6" />
+      <circle cx="17" cy="9" r="3" />
+      <path d="M16 15c2.8 0 5 2 5 5" />
     </svg>
   )
 }
@@ -46,17 +52,18 @@ export function CommunityIcon(props: IconProps) {
 export function NotifIcon(props: IconProps) {
   return (
     <svg {...baseProps} {...props}>
-      <path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z" />
+      <path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6z" />
       <path d="M10 19a2 2 0 0 0 4 0" />
     </svg>
   )
 }
 
+/* User — used for /parametres in the mockup navbar */
 export function SettingsIcon(props: IconProps) {
   return (
     <svg {...baseProps} {...props}>
-      <circle cx="12" cy="12" r="3" />
-      <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" />
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" />
     </svg>
   )
 }

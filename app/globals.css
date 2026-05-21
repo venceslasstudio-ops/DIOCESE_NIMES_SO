@@ -1,203 +1,53 @@
 @import 'tailwindcss';
 
-/* font-display utility — Playfair Display via next/font */
+/* ─────────────────────────────────────────────────────────────
+   AURA DESIGN SYSTEM — Diocèse Nîmes Sud-Ouest
+   Source: Claude Design mockup tokens.css (palette sage, fonts Geist + Playfair).
+   Decision 2026-05-21 — replaces previous Mindful Moments tokens.
+   ───────────────────────────────────────────────────────────── */
+
 @layer utilities {
   .font-display {
     font-family: var(--font-display), 'Playfair Display', Georgia, serif;
   }
   .font-sans {
-    font-family: var(--font-sans), 'Inter', system-ui, sans-serif;
+    font-family: var(--font-sans), 'Geist', 'Inter', system-ui, sans-serif;
+  }
+  .font-mono {
+    font-family: var(--font-mono), 'Geist Mono', ui-monospace, Menlo, monospace;
   }
 }
 
-/* ─────────────────────────────────────────────────────────────
-   MINDFUL MOMENTS DESIGN SYSTEM
-   Light-first canvas (#F4EFE7 cream) with white/peach/sage elevated cards.
-   Updated 2026-05-20 — removed WebGL ambient field, uniform cream canvas.
-   ───────────────────────────────────────────────────────────── */
 :root {
-  /* Canvas + accents */
-  --color-primary: #1c322d; /* main dark green — emphasis, primary buttons */
-  --color-secondary: #a2c2b3; /* sage — supporting accent / sage card surface */
-  --color-tertiary: #ebb552; /* warm gold — reserved contrast moments */
-  --color-neutral: #a9b8b5; /* neutral chrome / muted text */
-  --color-background: #f4efe7; /* page background = warm cream */
-  --color-surface: #ffffff; /* white — primary card surface */
-  --color-surface-cream: #f8f3ee; /* cream — secondary card surface */
-  --color-surface-peach: #f1cdbe; /* peach — tertiary card surface */
-  --color-surface-sage: #a2c2b3; /* sage — quaternary card surface */
-  --color-surface-white: #ffffff; /* pure white surface */
-  --color-text-primary: #1c322d; /* dark green text on cream canvas */
-  --color-text-secondary: #485e59; /* deep teal — secondary text */
-  --color-text-muted: #6e7e7a; /* muted teal — caption / meta */
-  --color-text-on-surface: #1c322d; /* dark green on white/cream surfaces */
-  --color-text-on-surface-muted: #485e59; /* deep teal on white surfaces */
-  --color-border: rgba(28, 50, 45, 0.12); /* hairline border */
-  --color-border-subtle: rgba(28, 50, 45, 0.06); /* very subtle border */
-  --color-accent: #ebb552; /* warm gold accent */
-  --color-destructive: #b14b4b;
-  --color-success: #5e8b6f;
-
-  /* Shadows — Mindful Moments depth recipe */
-  --shadow-elevated: rgba(28, 50, 45, 0.15) 0px 40px 80px -20px;
-  --shadow-inset: rgba(0, 0, 0, 0.05) 0px 2px 4px 0px inset;
-  --shadow-subtle: rgba(0, 0, 0, 0.05) 0px 1px 2px 0px;
-
-  /* Border radius — Mindful Moments family (0 / 12 / 48 / pill) */
-  --radius-base: 0px;
-  --radius-md: 12px;
-  --radius-lg: 48px;
-  --radius-pill: 9999px;
-
-  /* Typography scales — Playfair Display for display, Inter for body */
-  --text-display-lg: 48px;
-  --text-display-lg-lh: 48px;
-  --text-display-md: 36px;
-  --text-display-md-lh: 42px;
-  --text-display-sm: 28px;
-  --text-display-sm-lh: 34px;
-  --text-headline-lg: 36px;
-  --text-headline-md: 28px;
-  --text-headline-sm: 22px;
-  --text-body-lg: 16px;
-  --text-body-md: 15px; /* design.md body: 15px / 24.375 */
-  --text-body-md-lh: 24.375px;
-  --text-body-sm: 13px;
-  --text-caption: 11px;
-  --text-label: 11px; /* design.md label: 11px / 16.5 / 1.65px / uppercase */
-  --text-label-lh: 16.5px;
-  --letter-spacing-tight: -0.02em; /* display */
-  --letter-spacing-label: 1.65px; /* uppercase labels */
-
-  /* Spacing — Mindful Moments rhythm 1/2/8/12/16/24/32/40 */
-  --spacing-base: 8px;
-  --spacing-px: 1px;
-  --spacing-0_5: 2px;
-  --spacing-1: 4px;
-  --spacing-2: 8px;
-  --spacing-3: 12px;
-  --spacing-4: 16px;
-  --spacing-6: 24px;
-  --spacing-8: 32px;
-  --spacing-10: 40px;
-  --spacing-12: 48px;
-  --spacing-section: 40px;
-  --spacing-card: 40px;
-
-  /* Motion — moderate, interface-led */
-  --motion-fast: 150ms;
-  --motion-base: 300ms;
-  --motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
-
-  /* shadcn/ui CSS variables — mapped to Mindful Moments */
-  --background: var(--color-background);
-  --foreground: var(--color-text-primary);
-  --card: var(--color-surface);
-  --card-foreground: var(--color-text-on-surface);
-  --primary: var(--color-primary);
-  --primary-foreground: #f8f3ee;
-  --secondary: var(--color-secondary);
-  --secondary-foreground: var(--color-text-on-surface);
-  --muted: var(--color-neutral);
-  --muted-foreground: var(--color-text-muted);
-  --accent: var(--color-accent);
-  --accent-foreground: var(--color-text-on-surface);
-  --destructive: var(--color-destructive);
-  --destructive-foreground: #f8f3ee;
-  --border: var(--color-border);
-  --input: var(--color-border-subtle);
-  --ring: var(--color-accent);
-  --radius: var(--radius-md);
-}
-
-/* ─────────────────────────────────────────────────────────────
-   DARK MODE (legacy opt-in via data-theme="dark")
-   Restored as opt-in for users who prefer dark canvas.
-   ───────────────────────────────────────────────────────────── */
-[data-theme='dark'] {
-  --color-background: #1c322d;
-  --color-surface: #f8f3ee;
-  --color-surface-peach: #f1cdbe;
-  --color-surface-sage: #a2c2b3;
-  --color-text-primary: #f8f3ee;
-  --color-text-secondary: #c9d5d1;
-  --color-text-muted: #a9b8b5;
-  --color-text-on-surface: #1c322d;
-  --color-text-on-surface-muted: #485e59;
-  --color-border: rgba(248, 243, 238, 0.16);
-  --color-border-subtle: rgba(248, 243, 238, 0.08);
-
-  --primary-foreground: #f8f3ee;
-  --secondary-foreground: #1c322d;
-  --accent-foreground: #1c322d;
-  --muted-foreground: var(--color-text-muted);
-  --destructive-foreground: #f8f3ee;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    /* Auto-dark only when the user OS-prefers dark AND no explicit theme.
-       Default canvas remains light (#F4EFE7), so this is rarely activated;
-       overrides here mirror [data-theme='dark']. */
-    --color-background: #1c322d;
-    --color-surface: #f8f3ee;
-    --color-text-primary: #f8f3ee;
-    --color-text-secondary: #c9d5d1;
-    --color-text-muted: #a9b8b5;
-    --color-border: rgba(248, 243, 238, 0.16);
-    --color-border-subtle: rgba(248, 243, 238, 0.08);
-  }
-}
-
-/* ─────────────────────────────────────────────────────────────
-   COMPATIBILITY ALIAS LAYER
-   Many existing components (home, prier, communaute, profile, etc.) were
-   authored against a parallel "Aura" token system using --c-*, --r-*,
-   --ff-*, --s-*, --sh-*, --p-* prefixes that were only ever defined under
-   the .cloud-canvas scope. We expose them globally, mapped to Mindful
-   Moments values, so existing components inherit the new palette without
-   needing per-component rewrites.
-   ───────────────────────────────────────────────────────────── */
-:root {
-  /* Brand */
-  --c-primary: #1c322d;
-  --c-primary-dim: #243b35;
-  --c-secondary: #485e59;
-  --c-tertiary: #a2c2b3;
-  --c-accent: #ebb552;
-
-  /* Neutrals */
-  --c-neutral: #a9b8b5;
-  --c-neutral-50: #f8f3ee;
-  --c-neutral-100: #f1ece5;
-  --c-neutral-200: #e3dcd2;
-  --c-neutral-300: #c9d1cb;
-
-  /* Text — defaults assume LIGHT (cream) canvas */
-  --c-text: #1c322d;
-  --c-text-secondary: #485e59;
-  --c-text-muted: #6e7e7a;
+  /* ─── Aura palette (sage) ─────────────────────────────────── */
+  --c-primary: #7a9e7e;
+  --c-primary-dim: #6a8e6e;
+  --c-secondary: #4a634d;
+  --c-tertiary: #79a9a0;
+  --c-neutral: #e1e5df;
+  --c-neutral-50: #f4f6f2;
+  --c-neutral-100: #ecefe9;
+  --c-neutral-200: #d7dcd4;
+  --c-neutral-300: #bac2b6;
+  --c-text: #1b221c;
+  --c-text-secondary: #2c3b31;
+  --c-text-muted: #5c6b5f;
   --c-text-faint: #8d9a8f;
-
-  /* Backgrounds + surfaces */
-  --c-bg: #f4efe7;
-  --c-bg-warm: #f4efe7;
-  --c-surface: #ffffff; /* white card surface (clear contrast vs cream canvas) */
-  --c-surface-elev: #ffffff; /* white elevated surface */
-  --c-surface-cream: #f8f3ee; /* secondary cream surface */
-
-  /* Borders / dividers */
-  --c-border: rgba(28, 50, 45, 0.12);
-  --c-border-strong: rgba(28, 50, 45, 0.24);
+  --c-bg: #f8faf5;
+  --c-bg-warm: #fbfaf4;
+  --c-surface: #ffffff;
+  --c-surface-elev: #ffffff;
+  --c-border: rgba(122, 158, 126, 0.22);
+  --c-border-strong: rgba(122, 158, 126, 0.45);
   --c-divider: rgba(28, 50, 45, 0.08);
 
-  /* Diocese brand colors (kept) */
+  /* ─── Diocese brand accents ───────────────────────────────── */
   --c-diocese-orange: #e84e0f;
   --c-diocese-orange-soft: #fce6da;
   --c-diocese-green: #6cb23e;
   --c-diocese-green-soft: #e3f1d5;
 
-  /* Liturgical accents */
+  /* ─── Liturgical / semantic accents ───────────────────────── */
   --c-violet: #6c5da8;
   --c-violet-soft: #ece7fa;
   --c-rouge: #b14b4b;
@@ -209,15 +59,17 @@
   --c-bleu: #4a6e94;
   --c-bleu-soft: #e5ebf4;
   --c-urgent: #b83b3b;
+  --c-success: #5e8b6f;
+  --c-accent: #c99a4d;
 
-  /* Paroisse colors */
-  --p-bethleem: #c58a3d;
-  --p-nde: #4a6e94;
-  --p-caissargues: #8e4a6e;
-  --p-stpierre: #b14b4b;
-  --p-stcesaire: #5e8b6f;
+  /* ─── Paroisses (5) ───────────────────────────────────────── */
+  --p-bethleem: #c58a3d; /* doré ambre */
+  --p-nde: #4a6e94; /* bleu marial */
+  --p-caissargues: #8e4a6e; /* prune */
+  --p-stpierre: #b14b4b; /* rouge martyr */
+  --p-stcesaire: #5e8b6f; /* vert olivier */
 
-  /* Spacing (4px base, kept for compat) */
+  /* ─── Spacing scale (4px base) ────────────────────────────── */
   --s-1: 4px;
   --s-2: 8px;
   --s-3: 12px;
@@ -229,138 +81,226 @@
   --s-12: 48px;
   --s-16: 64px;
 
-  /* Radii (Mindful Moments family) */
-  --r-1: 0px;
-  --r-2: 4px;
-  --r-3: 12px;
-  --r-4: 12px;
-  --r-5: 24px;
-  --r-6: 48px;
+  /* ─── Radii ───────────────────────────────────────────────── */
+  --r-1: 2px; /* badges */
+  --r-2: 6px;
+  --r-3: 10px;
+  --r-4: 14px; /* cards */
+  --r-5: 20px;
+  --r-6: 28px; /* hero panels */
   --r-pill: 9999px;
 
-  /* Fonts */
-  --ff-display: 'Playfair Display', Georgia, serif;
-  --ff-ui: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --ff-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  /* ─── Type ────────────────────────────────────────────────────
+     Geist + Geist Mono are injected by the `geist` npm package which
+     registers @font-face under randomized internal names and exposes
+     them via `--font-geist-sans` / `--font-geist-mono`. We alias them
+     to `--font-sans` / `--font-mono` (used everywhere in the app) so
+     the literal CSS string 'Geist' does NOT have to match a font face
+     name (it never does). Fallback strings stay for SSR before hydration.
+     ─────────────────────────────────────────────────────────── */
+  --font-sans:
+    var(--font-geist-sans), 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
 
-  /* Shadows */
-  --sh-1: 0 1px 2px rgba(0, 0, 0, 0.06);
-  --sh-2: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.04);
-  --sh-3: 0 4px 24px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.06);
-  --sh-hero: 0 40px 80px -20px rgba(28, 50, 45, 0.4);
+  --ff-display: var(--font-display), 'Playfair Display', Georgia, serif;
+  --ff-ui:
+    var(--font-geist-sans), 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --ff-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
+
+  /* ─── Shadows ─────────────────────────────────────────────── */
+  --sh-1: 0 1px 2px rgba(28, 50, 45, 0.06);
+  --sh-2: 0 1px 3px rgba(28, 50, 45, 0.06), 0 4px 12px rgba(28, 50, 45, 0.04);
+  --sh-3: 0 4px 24px rgba(28, 50, 45, 0.08), 0 1px 2px rgba(28, 50, 45, 0.04);
+  --sh-hero: 0 40px 80px -20px rgba(28, 50, 45, 0.15);
+
+  /* ─── Motion ──────────────────────────────────────────────── */
+  --motion-fast: 150ms;
+  --motion-base: 300ms;
+  --motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ─── Legacy shadcn/ui CSS variables — mapped to Aura ────── */
+  --color-primary: var(--c-primary);
+  --color-secondary: var(--c-secondary);
+  --color-tertiary: var(--c-tertiary);
+  --color-neutral: var(--c-neutral);
+  --color-background: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-cream: var(--c-neutral-100);
+  --color-surface-peach: #f1cdbe;
+  --color-surface-sage: var(--c-tertiary);
+  --color-surface-white: #ffffff;
+  --color-text-primary: var(--c-text);
+  --color-text-secondary: var(--c-text-secondary);
+  --color-text-muted: var(--c-text-muted);
+  --color-text-on-surface: var(--c-text);
+  --color-text-on-surface-muted: var(--c-text-muted);
+  --color-border: var(--c-border);
+  --color-border-subtle: var(--c-divider);
+  --color-accent: var(--c-accent);
+  --color-destructive: var(--c-urgent);
+  --color-success: var(--c-success);
+
+  --background: var(--c-bg);
+  --foreground: var(--c-text);
+  --card: var(--c-surface);
+  --card-foreground: var(--c-text);
+  --primary: var(--c-secondary);
+  --primary-foreground: var(--c-neutral-50);
+  --secondary: var(--c-surface);
+  --secondary-foreground: var(--c-secondary);
+  --muted: var(--c-neutral-100);
+  --muted-foreground: var(--c-text-muted);
+  --accent: var(--c-accent);
+  --accent-foreground: var(--c-text);
+  --destructive: var(--c-urgent);
+  --destructive-foreground: #ffffff;
+  --border: var(--c-border);
+  --input: var(--c-divider);
+  --ring: var(--c-primary);
+  --radius: var(--r-3);
+
+  /* ─── Shadows (alias) ─────────────────────────────────────── */
+  --shadow-elevated: var(--sh-hero);
+  --shadow-inset: rgba(0, 0, 0, 0.05) 0px 2px 4px 0px inset;
+  --shadow-subtle: var(--sh-1);
+
+  /* ─── Radius alias (Tailwind compatibility) ──────────────── */
+  --radius-base: 0px;
+  --radius-md: var(--r-3);
+  --radius-lg: var(--r-6);
+  --radius-pill: var(--r-pill);
+
+  /* ─── Typography scales ──────────────────────────────────── */
+  --text-display-lg: 48px;
+  --text-display-lg-lh: 52px;
+  --text-display-md: 36px;
+  --text-display-md-lh: 42px;
+  --text-display-sm: 28px;
+  --text-display-sm-lh: 34px;
+  --text-headline-lg: 24px;
+  --text-headline-md: 20px;
+  --text-headline-sm: 17px;
+  --text-body-lg: 16px;
+  --text-body-md: 15px;
+  --text-body-md-lh: 24px;
+  --text-body-sm: 13px;
+  --text-caption: 11.5px;
+  --text-label: 10.5px;
+  --text-label-lh: 16px;
+  --letter-spacing-tight: -0.02em;
+  --letter-spacing-label: 0.12em;
 }
 
-/* When a card surface is rendered, text on it must be dark.
-   We tag the cream/peach/sage/white surfaces with .card-surface*; here we
-   re-scope --c-text* inside cards so descendant elements get dark text. */
-.card-surface,
-.card-surface-peach,
-.card-surface-sage,
-.card-surface-white,
-[data-surface='light'] {
-  --c-text: #1c322d;
-  --c-text-secondary: #485e59;
-  --c-text-muted: #6e7e7a;
-  --c-text-faint: #8d9a8f;
-  color: #1c322d;
+/* ─────────────────────────────────────────────────────────────
+   DARK MODE (mockup tokens.css [data-theme='dark'])
+   ───────────────────────────────────────────────────────────── */
+[data-theme='dark'] {
+  --c-bg: #14181a;
+  --c-bg-warm: #181c19;
+  --c-surface: #1f2421;
+  --c-surface-elev: #262c28;
+  --c-text: #ecefe9;
+  --c-text-secondary: #c7cfc8;
+  --c-text-muted: #8d9a8f;
+  --c-text-faint: #6c7770;
+  --c-border: rgba(122, 158, 126, 0.18);
+  --c-border-strong: rgba(122, 158, 126, 0.4);
+  --c-divider: rgba(225, 229, 223, 0.06);
+  --c-neutral-100: #262c28;
+  --c-neutral-200: #2e3530;
+
+  --color-background: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-text-primary: var(--c-text);
+  --color-text-secondary: var(--c-text-secondary);
+  --color-text-muted: var(--c-text-muted);
+  --color-border: var(--c-border);
+  --color-border-subtle: var(--c-divider);
+
+  --background: var(--c-bg);
+  --foreground: var(--c-text);
+  --card: var(--c-surface);
+  --card-foreground: var(--c-text);
+  --muted: var(--c-neutral-100);
+  --muted-foreground: var(--c-text-muted);
+  --border: var(--c-border);
+  --input: var(--c-divider);
 }
 
-/* Automatic dark text inside any inline-styled light surface.
-   Many existing components ship inline styles like
-   `style="background: var(--c-surface)"`. We rescope --c-text* locally
-   to dark when the element's style attribute references a light surface
-   token. This is what makes the legacy components readable without a
-   per-file refactor.
-   The attribute selectors below match the rendered inline style string. */
-[style*='background: var(--c-surface)'],
-[style*='background:var(--c-surface)'],
-[style*='background: var(--c-surface-elev)'],
-[style*='background:var(--c-surface-elev)'],
-[style*='background: var(--c-neutral-50)'],
-[style*='background:var(--c-neutral-50)'],
-[style*='background: var(--c-neutral-100)'],
-[style*='background:var(--c-neutral-100)'],
-[style*='background: var(--c-or-soft)'],
-[style*='background:var(--c-or-soft)'],
-[style*='background: var(--c-bleu-soft)'],
-[style*='background:var(--c-bleu-soft)'],
-[style*='background: var(--c-violet-soft)'],
-[style*='background:var(--c-violet-soft)'],
-[style*='background: var(--c-rouge-soft)'],
-[style*='background:var(--c-rouge-soft)'],
-[style*='background: var(--c-rose-soft)'],
-[style*='background:var(--c-rose-soft)'],
-[style*='background: var(--c-diocese-orange-soft)'],
-[style*='background: var(--c-diocese-green-soft)'],
-[style*='background:#fff'],
-[style*='background: #fff'],
-[style*='background:#FFF'],
-[style*='background: #FFF'],
-[style*='background:#ffffff'],
-[style*='background: #ffffff'],
-[style*='background:#f8f3ee'],
-[style*='background: #f8f3ee'],
-[style*='background:#f1ece5'],
-[style*='background: #f1ece5'],
-[style*='linear-gradient'][style*='var(--c-surface)'] {
-  --c-text: #1c322d;
-  --c-text-secondary: #485e59;
-  --c-text-muted: #6e7e7a;
-  --c-text-faint: #8d9a8f;
-  color: var(--c-text);
-}
-
-/* Light theme: the canvas itself is cream, so card-surface tokens
-   still work, but free-floating --c-text on the canvas should be dark. */
-[data-theme='light'] {
-  --c-text: #1c322d;
-  --c-text-secondary: #485e59;
-  --c-text-muted: #6e7e7a;
-  --c-text-faint: #8d9a8f;
-  --c-bg: #f8f3ee;
-  --c-bg-warm: #f8f3ee;
-  --c-surface: #ffffff;
-  --c-surface-elev: #ffffff;
-}
-
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --c-text: #1c322d;
-    --c-text-secondary: #485e59;
-    --c-text-muted: #6e7e7a;
-    --c-text-faint: #8d9a8f;
-    --c-bg: #f8f3ee;
-    --c-bg-warm: #f8f3ee;
-    --c-surface: #ffffff;
-    --c-surface-elev: #ffffff;
+    --c-bg: #14181a;
+    --c-bg-warm: #181c19;
+    --c-surface: #1f2421;
+    --c-surface-elev: #262c28;
+    --c-text: #ecefe9;
+    --c-text-secondary: #c7cfc8;
+    --c-text-muted: #8d9a8f;
+    --c-text-faint: #6c7770;
+    --c-border: rgba(122, 158, 126, 0.18);
+    --c-border-strong: rgba(122, 158, 126, 0.4);
+    --c-divider: rgba(225, 229, 223, 0.06);
+    --color-background: var(--c-bg);
+    --color-surface: var(--c-surface);
+    --color-text-primary: var(--c-text);
+    --color-text-secondary: var(--c-text-secondary);
+    --color-text-muted: var(--c-text-muted);
+    --color-border: var(--c-border);
+    --background: var(--c-bg);
+    --foreground: var(--c-text);
+    --card: var(--c-surface);
+    --card-foreground: var(--c-text);
+    --border: var(--c-border);
   }
 }
 
 /* ─────────────────────────────────────────────────────────────
-   TAILWIND THEME CONFIG (Tailwind v4 @theme block)
+   TAILWIND THEME (v4 @theme block) — exposes Aura tokens as utilities
    ───────────────────────────────────────────────────────────── */
 @theme {
-  --color-primary: #1c322d;
-  --color-secondary: #a2c2b3;
-  --color-tertiary: #ebb552;
-  --color-neutral: #a9b8b5;
-  --color-background: #f4efe7;
+  --color-primary: #7a9e7e;
+  --color-primary-dim: #6a8e6e;
+  --color-secondary: #4a634d;
+  --color-tertiary: #79a9a0;
+  --color-neutral: #e1e5df;
+  --color-neutral-50: #f4f6f2;
+  --color-neutral-100: #ecefe9;
+  --color-neutral-200: #d7dcd4;
+  --color-neutral-300: #bac2b6;
+  --color-background: #f8faf5;
+  --color-background-warm: #fbfaf4;
   --color-surface: #ffffff;
-  --color-surface-cream: #f8f3ee;
-  --color-surface-peach: #f1cdbe;
-  --color-surface-sage: #a2c2b3;
-  --color-surface-white: #ffffff;
-  --color-text-primary: #1c322d;
-  --color-text-secondary: #485e59;
-  --color-text-muted: #6e7e7a;
-  --color-text-on-surface: #1c322d;
-  --color-border: rgba(28, 50, 45, 0.12);
-  --color-accent: #ebb552;
-  --color-destructive: #b14b4b;
+  --color-text-primary: #1b221c;
+  --color-text-secondary: #2c3b31;
+  --color-text-muted: #5c6b5f;
+  --color-text-faint: #8d9a8f;
+  --color-border: rgba(122, 158, 126, 0.22);
+  --color-accent: #c99a4d;
+  --color-destructive: #b83b3b;
+  --color-success: #5e8b6f;
+
+  --color-paroisse-bethleem: #c58a3d;
+  --color-paroisse-nde: #4a6e94;
+  --color-paroisse-caissargues: #8e4a6e;
+  --color-paroisse-stpierre: #b14b4b;
+  --color-paroisse-stcesaire: #5e8b6f;
+
+  --color-diocese-orange: #e84e0f;
+  --color-diocese-green: #6cb23e;
+
+  --color-violet: #6c5da8;
+  --color-rouge: #b14b4b;
+  --color-rose: #e8a6b3;
+  --color-or: #c99a4d;
+  --color-bleu: #4a6e94;
+  --color-urgent: #b83b3b;
 
   --radius-base: 0px;
-  --radius-md: 12px;
-  --radius-lg: 48px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
   --radius-pill: 9999px;
 
   --spacing-px: 1px;
@@ -369,102 +309,95 @@
   --spacing-2: 8px;
   --spacing-3: 12px;
   --spacing-4: 16px;
+  --spacing-5: 20px;
   --spacing-6: 24px;
   --spacing-8: 32px;
   --spacing-10: 40px;
   --spacing-12: 48px;
+  --spacing-16: 64px;
 
-  --font-display: 'Playfair Display', Georgia, serif;
-  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: var(--font-display), 'Playfair Display', Georgia, serif;
+  --font-sans: var(--font-geist-sans), 'Inter', system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
 }
 
 /* ─────────────────────────────────────────────────────────────
-   GLOBAL STYLES
+   GLOBAL DOM BASE
    ───────────────────────────────────────────────────────────── */
 html {
-  font-family: var(--font-sans), 'Inter', system-ui, sans-serif;
+  font-family: var(--font-sans), 'Geist', 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: var(--color-background);
+  background-color: var(--c-bg);
   min-height: 100vh;
 }
 
 body {
-  /* IMPORTANT: body background is transparent so the AmbientField WebGL canvas
-     (position: fixed; z-index: -10) can show through. The html element holds
-     the solid fallback color. */
-  background-color: transparent;
-  color: var(--color-text-primary);
+  background-color: var(--c-bg);
+  color: var(--c-text);
   font-size: var(--text-body-md);
   line-height: var(--text-body-md-lh);
-  font-weight: 300;
+  font-weight: 400;
   transition: color var(--motion-base) var(--motion-ease);
   min-height: 100vh;
 }
 
-/* Minimum font size 16px for body text (WCAG / readability) */
 p,
 li,
 dd {
-  font-size: clamp(15px, 1.4vw, 16px);
-  line-height: 1.625;
+  font-size: var(--text-base, 15px);
+  line-height: 1.6;
 }
 
-/* Headlines — Playfair Display */
 h1,
 h2,
 h3,
 h4 {
   font-family: var(--font-display), 'Playfair Display', Georgia, serif;
-  font-weight: 400;
+  font-weight: 500;
   color: inherit;
+  letter-spacing: var(--letter-spacing-tight);
 }
 
 h1 {
-  font-size: clamp(36px, 6vw, var(--text-display-lg));
+  font-size: clamp(28px, 6vw, var(--text-display-lg));
   line-height: 1.05;
-  letter-spacing: var(--letter-spacing-tight);
 }
-
 h2 {
-  font-size: clamp(28px, 4.5vw, var(--text-display-md));
+  font-size: clamp(22px, 4.5vw, var(--text-display-md));
   line-height: 1.15;
-  letter-spacing: var(--letter-spacing-tight);
 }
-
 h3 {
-  font-size: clamp(22px, 3.5vw, var(--text-display-sm));
+  font-size: clamp(18px, 3.5vw, var(--text-display-sm));
   line-height: 1.2;
 }
-
 h4 {
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1.3;
   font-weight: 500;
 }
 
-/* Uppercase labels — design.md label-md */
-.text-label {
-  font-family: var(--font-sans), 'Inter', system-ui, sans-serif;
-  font-size: var(--text-label);
-  line-height: var(--text-label-lh);
+.text-label,
+.micro {
+  font-family: var(--font-sans), 'Geist', 'Inter', system-ui, sans-serif;
+  font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: var(--letter-spacing-label);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+  color: var(--c-text-muted);
+  line-height: 1.4;
 }
 
-/* Focus rings — WCAG AAA keyboard nav */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--c-primary);
   outline-offset: 3px;
-  border-radius: var(--radius-md);
+  border-radius: var(--r-2);
 }
 
 #main-content:focus {
   outline: none;
 }
 
-/* Reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -477,38 +410,35 @@ h4 {
 }
 
 /* ─────────────────────────────────────────────────────────────
-   LEGACY UTILITY CLASSES (.pill, .badge, .micro, ...)
-   Many existing components use these utility classes that were previously
-   scoped under .cloud-canvas. Expose them globally with MM styling so
-   legacy pages render correctly.
+   ATOMIC CLASSES (.pill, .badge, .dot, .card)
    ───────────────────────────────────────────────────────────── */
 .pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 12px;
+  padding: 4px 10px;
   border-radius: var(--r-pill);
   font-size: 12px;
   font-weight: 500;
   line-height: 1;
-  background: var(--c-surface);
-  color: var(--c-text-on-surface, #1c322d);
-  border: 1px solid rgba(28, 50, 45, 0.12);
+  background: var(--c-neutral-100);
+  color: var(--c-text-secondary);
+  border: 1px solid var(--c-border);
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
   transition: all 150ms var(--motion-ease);
 }
 .pill:hover {
-  background: #ffffff;
-  border-color: rgba(28, 50, 45, 0.25);
+  background: var(--c-surface);
+  border-color: var(--c-border-strong);
 }
 .pill.active,
 .pill[aria-selected='true'],
 .pill[data-active='true'] {
-  background: var(--c-primary);
+  background: var(--c-secondary);
   color: var(--c-neutral-50);
-  border-color: var(--c-primary);
+  border-color: var(--c-secondary);
 }
 
 .parish-pill {
@@ -520,17 +450,21 @@ h4 {
   font-size: 13px;
   font-weight: 500;
   line-height: 1;
-  color: var(--c-text-on-surface, #1c322d);
+  color: var(--c-text-secondary);
   background: var(--c-surface);
-  border: 1px solid rgba(28, 50, 45, 0.12);
+  border: 1px solid var(--c-border);
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
+  transition: all 150ms var(--motion-ease);
+}
+.parish-pill:hover {
+  border-color: var(--c-border-strong);
 }
 .parish-pill.active {
-  background: var(--c-primary);
-  color: #f8f3ee;
-  border-color: var(--c-primary);
+  background: var(--c-secondary);
+  color: var(--c-neutral-50);
+  border-color: var(--c-secondary);
 }
 .parish-pill .dot {
   width: 8px;
@@ -541,15 +475,14 @@ h4 {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 8px;
-  border-radius: var(--r-pill);
+  padding: 2px 7px;
+  border-radius: var(--r-1);
   font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  background: var(--c-surface);
-  color: var(--c-primary);
-  border: 1px solid rgba(28, 50, 45, 0.1);
+  background: var(--c-neutral-100);
+  color: var(--c-text-secondary);
 }
 
 .dot {
@@ -560,92 +493,148 @@ h4 {
   flex-shrink: 0;
 }
 
-.micro {
-  font-family: var(--ff-ui), 'Inter', system-ui, sans-serif;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--c-text-muted);
-}
-
 .display {
-  font-family: var(--ff-display), 'Playfair Display', Georgia, serif;
+  font-family: var(--font-display), 'Playfair Display', Georgia, serif;
   letter-spacing: -0.02em;
 }
 
 .mono {
-  font-family: var(--ff-mono), ui-monospace, Menlo, monospace;
+  font-family: var(--font-mono), 'Geist Mono', ui-monospace, Menlo, monospace;
 }
 
 .card {
   background: var(--c-surface);
-  border-radius: var(--r-4, 12px);
-  padding: var(--s-4, 16px);
-  color: var(--c-text-on-surface, #1c322d);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-4);
+  padding: var(--s-4);
+  color: var(--c-text);
 }
 
 /* ─────────────────────────────────────────────────────────────
-   ELEVATION & DEPTH UTILITIES
+   BUTTONS — Aura system
    ───────────────────────────────────────────────────────────── */
-.elevated {
-  box-shadow: var(--shadow-elevated);
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  min-height: 44px;
+  border-radius: var(--r-pill);
+  border: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 150ms var(--motion-ease);
+  text-decoration: none;
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--c-secondary);
+  color: var(--c-neutral-50);
+}
+.btn-primary:hover:not(:disabled) {
+  background: #3a5240;
+}
+.btn-secondary {
+  background: var(--c-surface);
+  color: var(--c-secondary);
+  border: 1px solid var(--c-border-strong);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--c-neutral-50);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--c-secondary);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(122, 158, 126, 0.12);
+}
+.btn-urgent {
+  background: var(--c-urgent);
+  color: #ffffff;
+}
+.btn-urgent:hover:not(:disabled) {
+  background: #a03333;
+}
+.btn-block {
+  width: 100%;
 }
 
+/* ─────────────────────────────────────────────────────────────
+   ELEVATION & DEPTH
+   ───────────────────────────────────────────────────────────── */
+.elevated {
+  box-shadow: var(--sh-hero);
+}
+.shadow-1 {
+  box-shadow: var(--sh-1);
+}
+.shadow-2 {
+  box-shadow: var(--sh-2);
+}
+.shadow-3 {
+  box-shadow: var(--sh-3);
+}
 .shadow-inset {
   box-shadow: var(--shadow-inset);
 }
 
-/* Gradient border shell — premium depth (design.md technique) */
 .border-shell {
   position: relative;
   padding: 1px;
-  border-radius: calc(var(--radius-lg) + 1px);
+  border-radius: calc(var(--r-6) + 1px);
   background: linear-gradient(
     135deg,
-    rgba(235, 181, 82, 0.4) 0%,
-    rgba(162, 194, 179, 0.18) 35%,
-    rgba(72, 94, 89, 0) 65%,
-    rgba(235, 181, 82, 0.25) 100%
+    rgba(122, 158, 126, 0.4) 0%,
+    rgba(201, 154, 77, 0.18) 35%,
+    rgba(74, 99, 77, 0) 65%,
+    rgba(122, 158, 126, 0.25) 100%
   );
 }
-
 .border-shell > * {
-  border-radius: var(--radius-lg);
+  border-radius: var(--r-6);
 }
 
-/* Card surface variants */
+.card-surface,
+.card-surface-peach,
+.card-surface-sage,
+.card-surface-white,
+[data-surface='light'] {
+  --c-text: #1b221c;
+  --c-text-secondary: #2c3b31;
+  --c-text-muted: #5c6b5f;
+  --c-text-faint: #8d9a8f;
+  color: var(--c-text);
+}
 .card-surface {
-  background-color: var(--color-surface);
-  color: var(--color-text-on-surface);
+  background-color: var(--c-surface);
 }
-
 .card-surface-peach {
-  background-color: var(--color-surface-peach);
-  color: var(--color-text-on-surface);
+  background-color: #f1cdbe;
 }
-
 .card-surface-sage {
-  background-color: var(--color-surface-sage);
-  color: var(--color-text-on-surface);
+  background-color: var(--c-tertiary);
 }
-
 .card-surface-white {
-  background-color: var(--color-surface-white);
-  color: var(--color-text-on-surface);
+  background-color: #ffffff;
 }
 
-/* Hairline border using deep teal */
 .border-hair {
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--c-border);
 }
-
 .border-hair-subtle {
-  border: 1px solid var(--color-border-subtle);
+  border: 1px solid var(--c-divider);
 }
 
 /* ─────────────────────────────────────────────────────────────
-   MOTION — Mindful Moments breathing pulse + drift
+   MOTION KEYFRAMES
    ───────────────────────────────────────────────────────────── */
 @keyframes pulse {
   0%,
@@ -656,7 +645,6 @@ h4 {
     opacity: 0.5;
   }
 }
-
 @keyframes breathing {
   0%,
   100% {
@@ -668,7 +656,6 @@ h4 {
     opacity: 1;
   }
 }
-
 @keyframes fade-in-up {
   from {
     opacity: 0;
@@ -679,36 +666,37 @@ h4 {
     transform: translate3d(0, 0, 0);
   }
 }
-
 .animate-breathing {
   animation: breathing 4s var(--motion-ease) infinite;
 }
-
 .animate-fade-in-up {
   animation: fade-in-up var(--motion-base) var(--motion-ease) both;
 }
 
 /* ─────────────────────────────────────────────────────────────
-   LITURGICAL SEASON OVERRIDES
-   Tinte uniquement l'accent (gold par défaut) selon la saison.
+   LITURGICAL SEASON ACCENT OVERRIDES
    ───────────────────────────────────────────────────────────── */
 [data-liturgical-season='avent'],
 [data-liturgical-season='careme'] {
+  --c-accent: #7b5ea7;
   --color-accent: #7b5ea7;
 }
 [data-liturgical-season='noel'],
 [data-liturgical-season='paques'] {
-  --color-accent: #ebb552;
+  --c-accent: #c99a4d;
+  --color-accent: #c99a4d;
 }
 [data-liturgical-season='pentecote'] {
-  --color-accent: #c0392b;
+  --c-accent: #b14b4b;
+  --color-accent: #b14b4b;
 }
 [data-liturgical-season='temps-ordinaire'] {
-  --color-accent: #ebb552;
+  --c-accent: #5e8b6f;
+  --color-accent: #5e8b6f;
 }
 
 /* ─────────────────────────────────────────────────────────────
-   TEXT SIZE TOKENS (preserved from previous system)
+   TEXT-SIZE + DENSITY TOKENS
    ───────────────────────────────────────────────────────────── */
 :root {
   --text-base: 15px;
@@ -735,28 +723,22 @@ article,
   font-size: var(--text-base);
 }
 
-/* ─────────────────────────────────────────────────────────────
-   DENSITY TOKENS
-   ───────────────────────────────────────────────────────────── */
 :root {
-  --density-card-padding: 40px;
+  --density-card-padding: 16px;
   --density-item-height: 56px;
   --density-gap: 16px;
 }
 [data-density='comfortable'] {
-  --density-card-padding: 40px;
+  --density-card-padding: 16px;
   --density-item-height: 56px;
   --density-gap: 16px;
 }
 [data-density='compact'] {
-  --density-card-padding: 24px;
+  --density-card-padding: 12px;
   --density-item-height: 44px;
   --density-gap: 8px;
 }
 
-/* ─────────────────────────────────────────────────────────────
-   REDUCED MOTION OVERRIDE
-   ───────────────────────────────────────────────────────────── */
 [data-reduced-motion='always'] *,
 [data-reduced-motion='always'] *::before,
 [data-reduced-motion='always'] *::after {
@@ -778,7 +760,7 @@ article,
 }
 
 /* ─────────────────────────────────────────────────────────────
-   VIEW TRANSITIONS API
+   VIEW TRANSITIONS
    ───────────────────────────────────────────────────────────── */
 @view-transition {
   navigation: auto;
@@ -803,47 +785,189 @@ article,
 }
 
 /* ─────────────────────────────────────────────────────────────
-   HIGH CONTRAST MODE
+   HIGH CONTRAST
    ───────────────────────────────────────────────────────────── */
 @media (prefers-contrast: more) {
   :root {
     --foreground: #ffffff;
     --background: #000000;
     --border: #ffffff;
-    --color-text-primary: #ffffff;
-    --color-text-secondary: #ffffff;
-    --color-text-muted: #ffffff;
-    --color-background: #000000;
-    --color-surface: #ffffff;
-    --color-border: #ffffff;
-    --color-primary: #ffffff;
-    --color-accent: #ffff00;
+    --c-text: #ffffff;
+    --c-text-secondary: #ffffff;
+    --c-text-muted: #ffffff;
+    --c-bg: #000000;
+    --c-surface: #000000;
+    --c-border: #ffffff;
+    --c-primary: #ffff00;
+    --c-secondary: #ffff00;
+    --c-accent: #ffff00;
   }
 }
 
 /* ─────────────────────────────────────────────────────────────
-   SELECTION
+   SELECTION + SCROLLBAR
    ───────────────────────────────────────────────────────────── */
 ::selection {
-  background-color: var(--color-accent);
-  color: var(--color-primary);
+  background-color: var(--c-primary);
+  color: var(--c-neutral-50);
 }
 
-/* ─────────────────────────────────────────────────────────────
-   SCROLLBAR (subtle, on-brand)
-   ───────────────────────────────────────────────────────────── */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-border) transparent;
+  scrollbar-color: var(--c-border) transparent;
 }
 *::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 *::-webkit-scrollbar-thumb {
-  background-color: var(--color-border);
-  border-radius: var(--radius-pill);
+  background-color: var(--c-border);
+  border-radius: var(--r-pill);
 }
 *::-webkit-scrollbar-track {
   background: transparent;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   SCREEN HELPER (mobile artboard 360×780 style)
+   Used by views that mimic the mockup's frame structure.
+   ───────────────────────────────────────────────────────────── */
+.screen {
+  background: var(--c-bg);
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.screen-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.screen-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   PARISH BAR (sticky pill rail)
+   ───────────────────────────────────────────────────────────── */
+.parish-bar {
+  display: flex;
+  gap: 6px;
+  padding: 10px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 0.5px solid var(--c-divider);
+  background: var(--c-bg);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.parish-bar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   LIQUID GLASS BOTTOM NAVBAR (CSS only — mockup shared.jsx)
+   ───────────────────────────────────────────────────────────── */
+.navbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 10px 8px calc(28px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(40px) saturate(170%);
+  -webkit-backdrop-filter: blur(40px) saturate(170%);
+  border-top: 0.5px solid var(--c-border);
+  z-index: 50;
+}
+[data-theme='dark'] .navbar {
+  background: rgba(24, 28, 25, 0.78);
+  border-top-color: rgba(225, 229, 223, 0.08);
+}
+
+.navbar .tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  min-width: 56px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--c-text-muted);
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+  background: transparent;
+  border: none;
+  text-decoration: none;
+  transition: color 150ms var(--motion-ease);
+}
+.navbar .tab.active {
+  color: var(--c-secondary);
+}
+[data-theme='dark'] .navbar .tab.active {
+  color: var(--c-primary);
+}
+
+.navbar .tab .pill-bg {
+  position: absolute;
+  inset: -2px -10px;
+  background: rgba(122, 158, 126, 0.16);
+  border-radius: var(--r-pill);
+  z-index: -1;
+}
+
+.navbar .tab .badge-count {
+  position: absolute;
+  top: -2px;
+  right: 8px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  background: var(--c-urgent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  border-radius: var(--r-pill);
+  text-align: center;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   STATUS BAR — iOS style header (used inside mockup-style frames)
+   ───────────────────────────────────────────────────────────── */
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px 6px;
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--c-text);
+}
+[data-theme='dark'] .status-bar {
+  color: #fff;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   TRANSITIONS — color/border/opacity drift
+   ───────────────────────────────────────────────────────────── */
+button,
+a,
+[role='button'] {
+  transition:
+    color 150ms var(--motion-ease),
+    background-color 150ms var(--motion-ease),
+    border-color 150ms var(--motion-ease),
+    opacity 150ms var(--motion-ease);
 }

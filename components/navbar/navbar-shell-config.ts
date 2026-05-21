@@ -18,7 +18,7 @@ export const TABS: readonly Tab[] = [
   { href: '/', label: 'Accueil', Icon: HomeIcon },
   { href: '/prier', label: 'Prier', Icon: PrayIcon },
   { href: '/communaute', label: 'Communauté', Icon: CommunityIcon },
-  { href: '/notifications', label: 'Notifs', Icon: NotifIcon },
+  { href: '/notifications', label: 'Notifications', Icon: NotifIcon },
   { href: '/parametres', label: 'Paramètres', Icon: SettingsIcon },
 ]
 

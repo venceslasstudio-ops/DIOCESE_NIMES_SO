@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, JetBrains_Mono, Playfair_Display } from 'next/font/google'
+import { Playfair_Display } from 'next/font/google'
+import { GeistSans } from 'geist/font/sans'
+import { GeistMono } from 'geist/font/mono'
 import { cookies, headers } from 'next/headers'
 import Script from 'next/script'
 import type { ReactNode } from 'react'
@@ -8,7 +10,7 @@ import { AppearanceProvider } from '../../components/appearance/appearance-provi
 import { GlobalErrorListener } from '../../components/global-error-listener'
 import { WebVitalsReporter } from '../../components/observability/web-vitals-reporter'
 import { NavbarErrorBoundary } from '../../components/navbar/navbar-error-boundary'
-import { MindfulNav } from '../../components/mindful-nav/mindful-nav'
+import { AuraBottomNav } from '../../components/navbar/aura-bottom-nav'
 import { SkipLinks } from '../../components/a11y/SkipLinks'
 import { RouteAnnouncer } from '../../components/a11y/RouteAnnouncer'
 import { ParishSelector } from '../../components/parish-selector/parish-selector'
@@ -39,24 +41,15 @@ export const dynamic = 'force-dynamic'
 const playfair = Playfair_Display({
   variable: '--font-display',
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
   display: 'swap',
 })
 
-const inter = Inter({
-  variable: '--font-sans',
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
-  display: 'swap',
-  preload: true,
-})
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: '--font-mono',
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  display: 'swap',
-})
+// Geist + Geist Mono via the official `geist` package — provides CSS variables
+// `--font-geist-sans` / `--font-geist-mono`. We re-expose them as `--font-sans`
+// / `--font-mono` via a className composition below so the rest of the app
+// keeps using the established variable names.
 
 const HEX_RE = /^#[0-9a-fA-F]{6}$/
 
@@ -89,7 +82,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#F4EFE7',
+  themeColor: '#F8FAF5',
   viewportFit: 'cover',
   width: 'device-width',
   initialScale: 1,
@@ -168,7 +161,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
     <html
       lang="fr"
       suppressHydrationWarning
-      className={`${playfair.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${playfair.variable} ${GeistSans.variable} ${GeistMono.variable}`}
       data-theme={htmlDataset.theme}
       data-text-size={htmlDataset['text-size']}
       data-density={htmlDataset.density}
@@ -243,7 +236,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           </ParishProvider>
         </AppearanceProvider>
         <NavbarErrorBoundary>
-          <MindfulNav />
+          <AuraBottomNav />
         </NavbarErrorBoundary>
         <ServiceWorkerRegister />
         <ReconnectToast />
