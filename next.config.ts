@@ -173,9 +173,24 @@ const nextConfig: NextConfig = {
     ])
   },
   webpack: (
-    config: { resolve?: { fallback?: Record<string, false | string | string[]> } },
-    { isServer }: { isServer: boolean },
+    config: {
+      cache?: unknown
+      resolve?: { fallback?: Record<string, false | string | string[]> }
+    },
+    { isServer, dev }: { isServer: boolean; dev: boolean },
   ) => {
+    // En dev, Next.js 15 + Payload v3 + Webpack persistent cache produit des
+    // chunks corrompus sous HMR intense : symptômes typiques
+    // « TypeError: Cannot read properties of undefined (reading 'call') »
+    // (`originalFactory.call`) au require asynchrone d'un module dans
+    // `.next/server/webpack-runtime.js`. La cause est un rename ENOENT sur
+    // `0.pack.gz_ → 0.pack.gz` qui laisse le pack dans un état partiel.
+    // Forcer un cache mémoire (au lieu du `filesystem` par défaut) supprime
+    // la cause sans casser la perf — le cache est vidé au redémarrage.
+    if (dev && config.cache && typeof config.cache === 'object') {
+      config.cache = { type: 'memory' }
+    }
+
     if (!isServer) {
       // Client bundle — polyfill Node built-ins avec false
       config.resolve ??= {}
