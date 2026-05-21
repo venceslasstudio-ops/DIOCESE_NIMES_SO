@@ -126,22 +126,30 @@ export async function POST(request: NextRequest) {
         limit: 1,
         overrideAccess: true,
       })
-      const verifieFlag = role !== 'utilisateur'
+      // verifie: on n'écrase PAS le flag verifie sur un user existant — sinon
+      // l'accept E2E qui vient de passer verifie:true serait reset au prochain
+      // login utilisateur de la même fixture. Au create initial uniquement, on
+      // initialise verifie=true pour tout rôle non-utilisateur (staff fixtures).
       if (docs[0]) {
-        if (docs[0].role !== role || docs[0].verifie !== verifieFlag) {
-          // Drizzle raw SQL pour bypasser le bug Payload locked_documents
+        // Ne pousser une mise à jour que si role a changé. verifie reste tel
+        // qu'en base (test-only fixture, l'état post-accept doit persister).
+        if (docs[0].role !== role) {
           const db = (payload as unknown as { db: { drizzle?: unknown; execute?: (q: unknown) => Promise<unknown> } }).db
           const drizzle = db.drizzle as { execute: (q: unknown) => Promise<unknown> } | undefined
+          // Pour tout role !== 'utilisateur', on s'assure que verifie=true
+          // (modos/prêtres/super-admin doivent être vérifiés). Pour 'utilisateur',
+          // on laisse verifie inchangé.
+          const newVerifie = role !== 'utilisateur' ? true : docs[0].verifie
           if (drizzle) {
             const { sql } = await import('drizzle-orm')
             await drizzle.execute(
-              sql`UPDATE utilisateurs SET role = ${role}, verifie = ${verifieFlag}, updated_at = NOW() WHERE id = ${docs[0].id}`,
+              sql`UPDATE utilisateurs SET role = ${role}, verifie = ${newVerifie}, updated_at = NOW() WHERE id = ${docs[0].id}`,
             )
           } else {
             await payload.update({
               collection: 'utilisateurs',
               id: docs[0].id,
-              data: { role, verifie: verifieFlag },
+              data: { role, verifie: newVerifie },
               overrideAccess: true,
             })
           }
@@ -154,7 +162,7 @@ export async function POST(request: NextRequest) {
             email,
             nom: `e2e ${role}`,
             role,
-            verifie: verifieFlag,
+            verifie: role !== 'utilisateur',
             cguAcceptedVersion: '1.0.0',
             cguAcceptedAt: new Date().toISOString(),
             confAcceptedVersion: '1.0.0',
