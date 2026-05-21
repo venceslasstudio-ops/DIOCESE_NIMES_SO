@@ -90,10 +90,17 @@ function ParishSelectorImpl({ mode = 'default' }: ParishSelectorProps) {
     [focusIndex, items, selectedParish, setSelectedParish],
   )
 
-  // Pas de duplication possible : le layout est le seul à monter le sélecteur
-  // global. Le commentaire historique évoquait un sélecteur "hero" sur /
-  // mais celui-ci n'est plus rendu — on l'affiche donc partout.
-  void pathname
+  // Hide on auth / error / admin routes — these screens have their own
+  // self-contained chrome (per mockup: connexion, onboarding, offline, 404).
+  const HIDDEN_PREFIXES = [
+    '/connexion',
+    '/onboarding',
+    '/offline',
+    '/maintenance',
+    '/admin',
+    '/_design-system',
+  ] as const
+  if (pathname && HIDDEN_PREFIXES.some((p) => pathname.startsWith(p))) return null
 
   const isHero = mode === 'hero'
 

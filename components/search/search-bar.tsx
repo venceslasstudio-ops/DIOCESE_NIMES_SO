@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, usePathname } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { toast } from 'sonner'
 
@@ -57,7 +57,22 @@ function useDebouncedSearch(delay: number) {
   return { results, loading, run }
 }
 
+const HIDDEN_PATH_PREFIXES = [
+  '/connexion',
+  '/onboarding',
+  '/offline',
+  '/maintenance',
+  '/admin',
+  '/recherche',
+] as const
+
 export function SearchBar() {
+  const pathname = usePathname()
+  if (pathname && HIDDEN_PATH_PREFIXES.some((p) => pathname.startsWith(p))) return null
+  return <SearchBarInner />
+}
+
+function SearchBarInner() {
   const [query, setQuery] = useState('')
   const [sheetOpen, setSheetOpen] = useState(false)
   const [hintsVisible, setHintsVisible] = useState(false)
