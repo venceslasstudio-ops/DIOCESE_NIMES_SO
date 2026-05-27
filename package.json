@@ -10,8 +10,8 @@
   "packageManager": "pnpm@11.0.7",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "build:cf": "opennextjs-cloudflare build",
+    "build": "NODE_OPTIONS='--max-old-space-size=8192' next build",
+    "build:cf": "NODE_OPTIONS='--max-old-space-size=8192' opennextjs-cloudflare build",
     "build:analyze": "ANALYZE=true next build",
     "preview:cf": "opennextjs-cloudflare preview",
     "deploy:cf": "opennextjs-cloudflare deploy",
