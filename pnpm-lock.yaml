@@ -10,6 +10,7 @@ overrides:
 
 patchedDependencies:
   '@react-pdf/renderer@4.5.1': f42d129e93809a7857f074ee492756b064ec229ef7bcdb4317704bb947c2f346
+  '@sentry/core@8.55.2': e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   openpgp@5.11.3: 1740452285445ef7eb8e5d5ec4bc72b78fa21136e421eb3a9fa835dece331b47
   prettier@3.8.3: 8e2952d60651339290976bb8c11bddf13cfd6c4d11fbb2d016f292785e89564e
 
@@ -13065,21 +13066,21 @@ snapshots:
 
   '@sentry-internal/browser-utils@8.55.2':
     dependencies:
-      '@sentry/core': 8.55.2
+      '@sentry/core': 8.55.2(patch_hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855)
 
   '@sentry-internal/feedback@8.55.2':
     dependencies:
-      '@sentry/core': 8.55.2
+      '@sentry/core': 8.55.2(patch_hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855)
 
   '@sentry-internal/replay-canvas@8.55.2':
     dependencies:
       '@sentry-internal/replay': 8.55.2
-      '@sentry/core': 8.55.2
+      '@sentry/core': 8.55.2(patch_hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855)
 
   '@sentry-internal/replay@8.55.2':
     dependencies:
       '@sentry-internal/browser-utils': 8.55.2
-      '@sentry/core': 8.55.2
+      '@sentry/core': 8.55.2(patch_hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855)
 
   '@sentry/babel-plugin-component-annotate@2.22.7': {}
 
@@ -13089,7 +13090,7 @@ snapshots:
       '@sentry-internal/feedback': 8.55.2
       '@sentry-internal/replay': 8.55.2
       '@sentry-internal/replay-canvas': 8.55.2
-      '@sentry/core': 8.55.2
+      '@sentry/core': 8.55.2(patch_hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855)
 
   '@sentry/bundler-plugin-core@2.22.7':
     dependencies:
@@ -13147,13 +13148,13 @@ snapshots:
 
   '@sentry/cloudflare@8.55.2':
     dependencies:
-      '@sentry/core': 8.55.2
+      '@sentry/core': 8.55.2(patch_hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855)
     optionalDependencies:
       '@cloudflare/workers-types': 4.20260511.1
 
   '@sentry/core@10.54.0': {}
 
-  '@sentry/core@8.55.2': {}
+  '@sentry/core@8.55.2(patch_hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855)': {}
 
   '@sentry/nextjs@8.55.2(@opentelemetry/context-async-hooks@1.30.1(@opentelemetry/api@1.9.1))(@opentelemetry/core@2.7.1(@opentelemetry/api@1.9.1))(@opentelemetry/instrumentation@0.57.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@1.30.1(@opentelemetry/api@1.9.1))(next@15.5.18(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@playwright/test@1.59.1)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(sass@1.77.4))(react@19.1.0)(webpack@5.106.2(esbuild@0.25.12)(lightningcss@1.32.0))':
     dependencies:
@@ -13161,7 +13162,7 @@ snapshots:
       '@opentelemetry/semantic-conventions': 1.40.0
       '@rollup/plugin-commonjs': 28.0.1(rollup@3.30.0)
       '@sentry-internal/browser-utils': 8.55.2
-      '@sentry/core': 8.55.2
+      '@sentry/core': 8.55.2(patch_hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855)
       '@sentry/node': 8.55.2
       '@sentry/opentelemetry': 8.55.2(@opentelemetry/api@1.9.1)(@opentelemetry/context-async-hooks@1.30.1(@opentelemetry/api@1.9.1))(@opentelemetry/core@2.7.1(@opentelemetry/api@1.9.1))(@opentelemetry/instrumentation@0.57.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@1.30.1(@opentelemetry/api@1.9.1))(@opentelemetry/semantic-conventions@1.40.0)
       '@sentry/react': 8.55.2(react@19.1.0)
@@ -13216,7 +13217,7 @@ snapshots:
       '@opentelemetry/sdk-trace-base': 1.30.1(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.40.0
       '@prisma/instrumentation': 5.22.0
-      '@sentry/core': 8.55.2
+      '@sentry/core': 8.55.2(patch_hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855)
       '@sentry/opentelemetry': 8.55.2(@opentelemetry/api@1.9.1)(@opentelemetry/context-async-hooks@1.30.1(@opentelemetry/api@1.9.1))(@opentelemetry/core@1.30.1(@opentelemetry/api@1.9.1))(@opentelemetry/instrumentation@0.57.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@1.30.1(@opentelemetry/api@1.9.1))(@opentelemetry/semantic-conventions@1.40.0)
       import-in-the-middle: 1.15.0
     transitivePeerDependencies:
@@ -13230,7 +13231,7 @@ snapshots:
       '@opentelemetry/instrumentation': 0.57.2(@opentelemetry/api@1.9.1)
       '@opentelemetry/sdk-trace-base': 1.30.1(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.40.0
-      '@sentry/core': 8.55.2
+      '@sentry/core': 8.55.2(patch_hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855)
 
   '@sentry/opentelemetry@8.55.2(@opentelemetry/api@1.9.1)(@opentelemetry/context-async-hooks@1.30.1(@opentelemetry/api@1.9.1))(@opentelemetry/core@2.7.1(@opentelemetry/api@1.9.1))(@opentelemetry/instrumentation@0.57.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@1.30.1(@opentelemetry/api@1.9.1))(@opentelemetry/semantic-conventions@1.40.0)':
     dependencies:
@@ -13240,12 +13241,12 @@ snapshots:
       '@opentelemetry/instrumentation': 0.57.2(@opentelemetry/api@1.9.1)
       '@opentelemetry/sdk-trace-base': 1.30.1(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.40.0
-      '@sentry/core': 8.55.2
+      '@sentry/core': 8.55.2(patch_hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855)
 
   '@sentry/react@8.55.2(react@19.1.0)':
     dependencies:
       '@sentry/browser': 8.55.2
-      '@sentry/core': 8.55.2
+      '@sentry/core': 8.55.2(patch_hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855)
       hoist-non-react-statics: 3.3.2
       react: 19.1.0
 
@@ -13258,7 +13259,7 @@ snapshots:
   '@sentry/vercel-edge@8.55.2':
     dependencies:
       '@opentelemetry/api': 1.9.1
-      '@sentry/core': 8.55.2
+      '@sentry/core': 8.55.2(patch_hash=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855)
 
   '@sentry/webpack-plugin@2.22.7(webpack@5.106.2(esbuild@0.25.12)(lightningcss@1.32.0))':
     dependencies:

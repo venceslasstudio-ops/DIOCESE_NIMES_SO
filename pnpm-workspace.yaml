@@ -13,5 +13,6 @@ allowBuilds:
 
 patchedDependencies:
   '@react-pdf/renderer@4.5.1': patches/@react-pdf__renderer@4.5.1.patch
+  '@sentry/core@8.55.2': patches/@sentry__core@8.55.2.patch
   openpgp@5.11.3: patches/openpgp@5.11.3.patch
   prettier@3.8.3: patches/prettier@3.8.3.patch
