@@ -1,8 +1,10 @@
-# Cloudflare Pages — redirections statiques (story 9.6)
+# Cloudflare Workers — redirections statiques.
+# Format Workers : chemins RELATIFS uniquement (les URLs absolues sont refusées
+# avec code 100324). La règle www → canonique sera gérée différemment :
+#   - via DNS Cloudflare une fois le domaine custom branché
+#   - OU via middleware Next.js si besoin
+#
 # Ordre : du plus spécifique au plus général. S'exécute AVANT middleware Next.js.
-
-# www → canonique (sécurité si record créé par erreur)
-https://www.nimes-sud.catholique.fr/* https://nimes-sud.catholique.fr/:splat 301
 
 # index.html → racine (hygiène URL Next.js)
 /index.html / 301
