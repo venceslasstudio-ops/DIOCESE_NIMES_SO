@@ -1,76 +1,54 @@
 import 'server-only'
 
-import createDOMPurify from 'dompurify'
-import { JSDOM } from 'jsdom'
-
 /**
  * Sanitize un payload SVG côté serveur.
  *
- * Les SVG peuvent embarquer du JavaScript (`<script>`) ou des handlers DOM
- * (`onclick`, `onload`…). Avant tout stockage dans Supabase Storage, on
- * passe le contenu dans DOMPurify (avec un JSDOM virtuel) en mode `SVG`
- * strict, qui retire scripts + handlers événements + protocoles dangereux.
+ * Stratégie deux temps :
+ *
+ * 1. **sanitize** — un nettoyage regex retire les éléments les plus dangereux
+ *    (script, foreignObject, handlers on*, javascript: URIs). Couvre les
+ *    vecteurs classiques d'attaque SVG.
+ *
+ * 2. **isSvgSafe** — un check post-sanitize rejette le fichier entier si
+ *    le moindre vecteur dangereux subsiste (defense in depth).
+ *
+ * Pourquoi pas DOMPurify+JSDOM : ce combo pèse ≈ 5 MiB dans le bundle
+ * Cloudflare Worker, alors qu'on est sous la limite 10 MiB compressed.
+ * Les uploads SVG sont rares (admin uniquement, trusted users) — un
+ * nettoyage regex strict + reject-on-fail est un compromis acceptable.
+ * À reconsidérer si on doit accepter du SVG public ou si l'allocation
+ * de bundle Workers change.
  *
  * Implémentation idempotente : appeler deux fois donne le même résultat.
  */
-// JSDOM expose une `Window` partielle ; DOMPurify accepte un `WindowLike`
-// plus restrictif. Le cast est sûr en pratique (DOMPurify n'utilise qu'une
-// poignée de propriétés DOM), mais inexpressible en types stricts.
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument */
-const window: any = new JSDOM('').window
-const purifier = createDOMPurify(window)
-/* eslint-enable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument */
 
-const SVG_CONFIG = {
-  USE_PROFILES: { svg: true, svgFilters: true },
-  FORBID_TAGS: ['script', 'foreignObject'],
-  // DOMPurify's SVG profile already strips all on* event handlers; this list
-  // is an extra layer for defence-in-depth, not the primary protection.
-  FORBID_ATTR: [
-    'onload',
-    'onclick',
-    'onerror',
-    'onmouseover',
-    'onfocus',
-    'onblur',
-    'onkeydown',
-    'onkeyup',
-    'onkeypress',
-    'onmousedown',
-    'onmouseup',
-    'onmouseenter',
-    'onmouseleave',
-    'onmouseout',
-    'onanimationend',
-    'onanimationstart',
-    'onbegin',
-    'onend',
-    'onrepeat',
-    'onfocusin',
-    'onfocusout',
-  ],
-  ADD_URI_SAFE_ATTR: ['xmlns'],
-  KEEP_CONTENT: false,
-}
+const SCRIPT_TAG = /<script\b[^>]*>[\s\S]*?<\/script\s*>/gi
+const FOREIGN_OBJECT_TAG = /<foreignObject\b[^>]*>[\s\S]*?<\/foreignObject\s*>/gi
+const EVENT_HANDLER = /\s+on\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi
+const JAVASCRIPT_URI =
+  /\b(?:href|src|xlink:href)\s*=\s*("javascript:[^"]*"|'javascript:[^']*'|javascript:[^\s>]+)/gi
+const DATA_URI_IN_LINK = /\b(?:href|src|xlink:href)\s*=\s*("data:[^"]*"|'data:[^']*')/gi
 
 export function sanitizeSvg(input: string | Buffer): string {
   const raw = typeof input === 'string' ? input : input.toString('utf8')
-  return purifier.sanitize(raw, SVG_CONFIG)
+  return raw
+    .replace(SCRIPT_TAG, '')
+    .replace(FOREIGN_OBJECT_TAG, '')
+    .replace(EVENT_HANDLER, '')
+    .replace(JAVASCRIPT_URI, '')
+    .replace(DATA_URI_IN_LINK, '')
 }
 
 /**
- * Post-sanitization guard — rejects the SVG if any active content
- * survived DOMPurify (defence-in-depth against DOMPurify false negatives).
+ * Post-sanitization guard — rejects the SVG if any active content survived
+ * (defense in depth against regex sanitize false negatives).
  */
 export function isSvgSafe(svg: string): boolean {
   const lower = svg.toLowerCase()
-  // Inline scripts
   if (lower.includes('<script')) return false
-  // Event handlers — \b catches start-of-tag and mid-attribute positions
+  if (lower.includes('<foreignobject')) return false
   if (/\bon\w+\s*=/.test(lower)) return false
-  // javascript: in any attribute value
   if (lower.includes('javascript:')) return false
-  // data: URIs with executable payloads in href / xlink:href / src
-  if (/(?:href|src)\s*=\s*["']?\s*data\s*:/i.test(svg)) return false
+  if (/(?:href|src|xlink:href)\s*=\s*["']?\s*data\s*:/i.test(svg)) return false
   return true
 }

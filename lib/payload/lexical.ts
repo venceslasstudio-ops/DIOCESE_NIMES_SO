@@ -4,8 +4,7 @@
 // Pour des rendus plus riches (composants React custom), passer par Payload's
 // LexicalRenderer côté composant — pas dans ce helper.
 
-import DOMPurify from 'dompurify'
-import { JSDOM } from 'jsdom'
+import sanitizeHtml from 'sanitize-html'
 
 export interface LexicalNode {
   type?: string
@@ -71,20 +70,20 @@ const renderNode = (node: LexicalNode): string => {
   }
 }
 
-let _purify: ReturnType<typeof DOMPurify> | null = null
-const getPurify = () => {
-  if (_purify) return _purify
-  // JSDOM window est partiellement compatible avec WindowLike de DOMPurify
-  // mais le typage strict rejette le cast direct — double cast via unknown.
-  const win = new JSDOM('').window as unknown as Parameters<typeof DOMPurify>[0]
-  _purify = DOMPurify(win)
-  return _purify
+// Sanitization via sanitize-html (parser htmlparser2 interne) — équivalent
+// fonctionnel de DOMPurify { USE_PROFILES: { html: true } } sans le coût
+// de JSDOM (≈ 5 MiB bundle). Cf. lib/annonces/lexical-sanitize.ts.
+const HTML_PROFILE_OPTIONS: sanitizeHtml.IOptions = {
+  allowedTags: sanitizeHtml.defaults.allowedTags,
+  allowedAttributes: sanitizeHtml.defaults.allowedAttributes,
+  allowedSchemes: ['http', 'https', 'mailto', 'tel'],
+  allowProtocolRelative: false,
 }
 
 export function serializeLexicalToHtml(content: LexicalRoot): string {
   if (!content?.root.children) return ''
   const raw = renderChildren(content.root.children)
-  return getPurify().sanitize(raw, { USE_PROFILES: { html: true } })
+  return sanitizeHtml(raw, HTML_PROFILE_OPTIONS)
 }
 
 export function extractPlainText(content: LexicalRoot): string {
