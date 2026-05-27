@@ -3,6 +3,11 @@ import withBundleAnalyzer from '@next/bundle-analyzer'
 import withSerwistInit from '@serwist/next'
 import { withSentryConfig } from '@sentry/nextjs'
 import type { NextConfig } from 'next'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const SENTRY_ENABLED = process.env.SENTRY_ENABLED === 'true'
 
 const withSerwist = withSerwistInit({
   swSrc: 'app/sw.ts',
@@ -73,6 +78,24 @@ const nextConfig: NextConfig = {
     'thread-stream',
     '@logtail/node',
     '@logtail/core',
+    // Heavy deps externalized to keep Worker bundle under 64 MiB uncompressed
+    // (Workers Paid hard limit). Each saves ≈ 2-21 MiB. cf. build #8 (75 MiB → fail).
+    'openpgp',
+    'jsdom',
+    'linkedom',
+    '@react-pdf/renderer',
+    '@react-pdf/pdfkit',
+    '@react-pdf/reconciler',
+    '@react-pdf/layout',
+    'puppeteer',
+    'puppeteer-core',
+    'pdf-parse',
+    '@opentelemetry/api',
+    '@opentelemetry/core',
+    '@opentelemetry/resources',
+    '@opentelemetry/sdk-trace-base',
+    '@opentelemetry/instrumentation',
+    '@opentelemetry/semantic-conventions',
   ],
   experimental: {
     reactCompiler: false,
@@ -175,24 +198,18 @@ const nextConfig: NextConfig = {
   webpack: (
     config: {
       cache?: unknown
-      resolve?: { fallback?: Record<string, false | string | string[]> }
+      resolve?: {
+        fallback?: Record<string, false | string | string[]>
+        alias?: Record<string, string | false>
+      }
     },
     { isServer, dev }: { isServer: boolean; dev: boolean },
   ) => {
-    // En dev, Next.js 15 + Payload v3 + Webpack persistent cache produit des
-    // chunks corrompus sous HMR intense : symptômes typiques
-    // « TypeError: Cannot read properties of undefined (reading 'call') »
-    // (`originalFactory.call`) au require asynchrone d'un module dans
-    // `.next/server/webpack-runtime.js`. La cause est un rename ENOENT sur
-    // `0.pack.gz_ → 0.pack.gz` qui laisse le pack dans un état partiel.
-    // Forcer un cache mémoire (au lieu du `filesystem` par défaut) supprime
-    // la cause sans casser la perf — le cache est vidé au redémarrage.
     if (dev && config.cache && typeof config.cache === 'object') {
       config.cache = { type: 'memory' }
     }
 
     if (!isServer) {
-      // Client bundle — polyfill Node built-ins avec false
       config.resolve ??= {}
       config.resolve.fallback = {
         ...config.resolve.fallback,
@@ -201,6 +218,23 @@ const nextConfig: NextConfig = {
         stream: false,
         crypto: false,
         path: false,
+      }
+    }
+
+    // Quand SENTRY_ENABLED=false, alias tous les @sentry/* vers un stub no-op
+    // pour évacuer ~10 MiB de SDK + OpenTelemetry du bundle Worker (limite
+    // CF Workers Paid = 10 MiB compressed). Cf. build #8 fail à 13 MiB gzip.
+    if (!SENTRY_ENABLED) {
+      const stubPath = path.resolve(__dirname, 'lib/sentry/stub.ts')
+      config.resolve ??= {}
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        '@sentry/nextjs': stubPath,
+        '@sentry/cloudflare': stubPath,
+        '@sentry/vercel-edge': stubPath,
+        '@sentry/node': stubPath,
+        '@sentry/browser': stubPath,
+        '@sentry/core': stubPath,
       }
     }
 
