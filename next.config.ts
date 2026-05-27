@@ -219,11 +219,19 @@ const sentryBuildOptions = {
   disableLogger: true,
   tunnelRoute: '/monitoring/tunnel',
   widenClientFileUpload: true,
+  // Réduit drastiquement le bundle Worker en stoppant la génération de
+  // sourcemaps (gain ≈ 20-30 MiB uncompressed). Workers Paid limite 64 MiB
+  // uncompressed / 10 MiB gzip ; sans ce flag, on dépasse (cf. build #7).
+  // À reconsidérer pour Sentry Issue mapping en prod stable.
+  sourcemaps: { disable: true },
 }
 
-export default withSentryConfig(
-  withPayload(withSerwist(analyzer(nextConfig)), {
-    devBundleServerPackages: false,
-  }),
-  sentryBuildOptions,
-)
+const finalNextConfig = withPayload(withSerwist(analyzer(nextConfig)), {
+  devBundleServerPackages: false,
+})
+
+// Bypass total de Sentry si SENTRY_ENABLED=false (cas staging tant qu'on n'a
+// pas de DSN). Évite le bundle du SDK Sentry full + ses dépendances Edge.
+export default process.env.SENTRY_ENABLED === 'true'
+  ? withSentryConfig(finalNextConfig, sentryBuildOptions)
+  : finalNextConfig
