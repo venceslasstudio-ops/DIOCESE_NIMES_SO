@@ -252,9 +252,42 @@ export type Env = z.infer<typeof envSchema>
 
 let cached: Env | null = null
 
+// Placeholder values used ONLY pendant `next build` quand DATABASE_URL/PAYLOAD_SECRET/
+// NEXT_PUBLIC_SITE_URL ne sont pas fournis (cas typique : Cloudflare Workers Builds
+// où le build env est distinct du runtime env). Les vraies valeurs viennent du runtime
+// worker — ces placeholders ne servent qu'à faire passer la validation Zod pendant
+// "Collecting page data" qui importe statiquement chaque route.
+const BUILD_PLACEHOLDERS = {
+  DATABASE_URL: 'postgresql://build:build@localhost:5432/build_placeholder',
+  PAYLOAD_SECRET: '0'.repeat(32),
+  NEXT_PUBLIC_SITE_URL: 'https://build-placeholder.workers.dev',
+} as const
+
 export function getEnv(): Env {
   if (cached) return cached
-  const parsed = envSchema.safeParse(process.env)
+  let parsed = envSchema.safeParse(process.env)
+  if (!parsed.success) {
+    // Build-phase bypass : Workers Builds n'expose pas le runtime env au moment
+    // du `next build`. Plutôt que de bloquer, on injecte des placeholders pour
+    // satisfaire le schéma — le runtime utilisera les vraies valeurs.
+    if (process.env.NEXT_PHASE === 'phase-production-build') {
+      const withPlaceholders = { ...BUILD_PLACEHOLDERS, ...process.env }
+      const retry = envSchema.safeParse(withPlaceholders)
+      if (retry.success) {
+        if (!process.env.SUPPRESS_ENV_WARNINGS) {
+          const filled = (
+            Object.keys(BUILD_PLACEHOLDERS) as (keyof typeof BUILD_PLACEHOLDERS)[]
+          ).filter((k) => !process.env[k])
+          if (filled.length > 0) {
+            console.warn(
+              `⚠️ Build phase: placeholders injectés pour ${filled.join(', ')} (vraies valeurs au runtime).`,
+            )
+          }
+        }
+        parsed = retry
+      }
+    }
+  }
   if (!parsed.success) {
     const issues = parsed.error.issues
       .map((issue) => `  • ${issue.path.join('.')}: ${issue.message}`)
