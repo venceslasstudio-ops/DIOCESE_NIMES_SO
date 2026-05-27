@@ -27,12 +27,11 @@
   },
 
   // KV namespace pour rate limiting distribué (cf. lib/rate-limit/kv.ts).
-  // ⚠️ ACTION : créer le namespace dans CF Dashboard → Workers & Pages → KV,
-  // puis remplacer "PLACEHOLDER_KV_NAMESPACE_ID" par l'ID obtenu (ou via le dashboard du worker en bindings).
+  // Provisionné le 2026-05-27 dans CF Dashboard → KV.
   "kv_namespaces": [
     {
       "binding": "RATE_LIMIT_KV",
-      "id": "PLACEHOLDER_KV_NAMESPACE_ID"
+      "id": "f1832b7c7e5642f4ad6ae38d155a059e"
     }
   ],
 
