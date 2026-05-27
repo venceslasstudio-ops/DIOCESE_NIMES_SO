@@ -7,8 +7,8 @@ const mockKV = {
   put: vi.fn(),
 }
 
-vi.mock('@cloudflare/next-on-pages', () => ({
-  getRequestContext: vi.fn(() => ({ env: { RATE_LIMIT_KV: mockKV } }) as never),
+vi.mock('@opennextjs/cloudflare', () => ({
+  getCloudflareContext: vi.fn(() => ({ env: { RATE_LIMIT_KV: mockKV } }) as never),
 }))
 
 // Simule le plan "free" (limite = 95) pour ces tests, afin de préserver
@@ -68,7 +68,7 @@ describe('checkAndIncrementResendQuota', () => {
   })
 
   it('retourne true si KV est indisponible (dev/test)', async () => {
-    vi.mocked(await import('@cloudflare/next-on-pages')).getRequestContext.mockImplementation(
+    vi.mocked(await import('@opennextjs/cloudflare')).getCloudflareContext.mockImplementation(
       () => {
         throw new Error('No CF context')
       },
@@ -78,7 +78,7 @@ describe('checkAndIncrementResendQuota', () => {
     expect(result).toBe(true)
 
     // Restore for other tests
-    vi.mocked(await import('@cloudflare/next-on-pages')).getRequestContext.mockImplementation(
+    vi.mocked(await import('@opennextjs/cloudflare')).getCloudflareContext.mockImplementation(
       () => ({ env: { RATE_LIMIT_KV: mockKV } }) as never,
     )
   })

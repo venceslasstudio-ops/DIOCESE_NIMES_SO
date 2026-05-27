@@ -1,4 +1,4 @@
-import { getRequestContext } from '@cloudflare/next-on-pages'
+import { getCloudflareContext } from '@opennextjs/cloudflare'
 import { format } from 'date-fns'
 import { getEnv } from '@/lib/env'
 
@@ -39,7 +39,7 @@ interface MinimalKV {
 
 function getKV(): MinimalKV | null {
   try {
-    return getRequestContext().env.RATE_LIMIT_KV ?? null
+    return (getCloudflareContext().env as { RATE_LIMIT_KV?: MinimalKV }).RATE_LIMIT_KV ?? null
   } catch {
     return null
   }

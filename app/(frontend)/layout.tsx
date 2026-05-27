@@ -15,6 +15,7 @@ import { SkipLinks } from '../../components/a11y/SkipLinks'
 import { RouteAnnouncer } from '../../components/a11y/RouteAnnouncer'
 import { ParishSelector } from '../../components/parish-selector/parish-selector'
 import { OfflineBanner } from '../../components/pwa/offline-banner'
+import { PwaInstallPrompt } from '../../components/pwa/install-prompt'
 import { ReconnectToast } from '../../components/pwa/reconnect-toast'
 import { ServiceWorkerRegister } from '../../components/pwa/sw-register'
 import { UpdateBanner } from '../../components/pwa/update-banner'
@@ -59,6 +60,12 @@ export async function generateMetadata(): Promise<Metadata> {
     branding?.metaDescription ?? 'Paroisse Nîmes Sud-Ouest — communauté des 5 paroisses catholiques'
   const ogImage = branding?.ogDefaultImageUrl ?? undefined
 
+  // Anti-indexation tant qu'on n'est pas en NEXT_PUBLIC_ENVIRONMENT=production.
+  // Doublure du robots.txt route handler — couvre le cas des crawlers qui ignorent
+  // robots.txt (LinkedIn, anciens bots) en exposant la meta directement dans le HTML.
+  // Setter NEXT_PUBLIC_ENVIRONMENT=production sur Cloudflare Pages au launch officiel.
+  const isProduction = process.env.NEXT_PUBLIC_ENVIRONMENT === 'production'
+
   return {
     title: { default: appName, template: `%s — ${appName}` },
     description,
@@ -69,9 +76,9 @@ export async function generateMetadata(): Promise<Metadata> {
       statusBarStyle: 'black-translucent',
       startupImage: appleSplashScreens,
     },
-    icons: {
-      apple: [{ url: '/icons/apple-icon-180.png', sizes: '180x180' }],
-    },
+    robots: isProduction
+      ? { index: true, follow: true }
+      : { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
     openGraph: {
       title: appName,
       description,
@@ -237,6 +244,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           <AuraBottomNav />
         </NavbarErrorBoundary>
         <ServiceWorkerRegister />
+        <PwaInstallPrompt />
         <ReconnectToast />
         <GlobalErrorListener />
         <WebVitalsReporter />

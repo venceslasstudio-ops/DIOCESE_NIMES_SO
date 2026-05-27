@@ -11,8 +11,8 @@ interface MinimalKV {
 
 async function getKV(): Promise<MinimalKV | null> {
   try {
-    const mod = await import('@cloudflare/next-on-pages')
-    const ctx = mod.getRequestContext() as { env?: { RATE_LIMIT_KV?: MinimalKV } }
+    const mod = await import('@opennextjs/cloudflare')
+    const ctx = mod.getCloudflareContext() as { env?: { RATE_LIMIT_KV?: MinimalKV } }
     return ctx.env?.RATE_LIMIT_KV ?? null
   } catch {
     return null

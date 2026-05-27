@@ -1,0 +1,66 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "paroisse-nimes-sud-ouest",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-04-01",
+  // nodejs_compat : runtime Node Workers (requis pour Payload, pg, sharp).
+  // global_fetch_strictly_public : empêche les fetch internes (sécurité).
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+
+  // Self-reference utilisée par OpenNext pour ses appels internes (cache, etc.)
+  // Le name du service doit être identique au "name" du worker.
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "paroisse-nimes-sud-ouest"
+    }
+  ],
+
+  // Image optimization native Workers.
+  "images": {
+    "binding": "IMAGES"
+  },
+
+  // KV namespace pour rate limiting distribué (cf. lib/rate-limit/kv.ts).
+  // ⚠️ ACTION : créer le namespace dans CF Dashboard → Workers & Pages → KV,
+  // puis remplacer "PLACEHOLDER_KV_NAMESPACE_ID" par l'ID obtenu (ou via le dashboard du worker en bindings).
+  "kv_namespaces": [
+    {
+      "binding": "RATE_LIMIT_KV",
+      "id": "PLACEHOLDER_KV_NAMESPACE_ID"
+    }
+  ],
+
+  // Observabilité workers (logs CF dashboard).
+  "observability": {
+    "enabled": true
+  },
+
+  // Vars publiques (non secrètes) — duplicables, modifiables aussi via dashboard.
+  "vars": {
+    "NODE_ENV": "production",
+    "NEXT_PUBLIC_ENVIRONMENT": "staging",
+    "NEXT_PUBLIC_SITE_URL": "https://paroisse-nimes-sud-ouest.workers.dev",
+    "NEXT_PUBLIC_CANONICAL_HOST": "nimes-sud.catholique.fr",
+    "S3_BUCKET_MEDIAS": "medias",
+    "S3_REGION": "eu-west-3",
+    "SEARCH_PROVIDER": "noop",
+    "SENTRY_ENABLED": "false",
+    "RESEND_PLAN": "trial",
+    "ENABLE_DEV_AUTH": "false"
+  }
+
+  // ─── Crons (à activer après stabilisation du déploiement initial) ─────
+  // "triggers": {
+  //   "crons": [
+  //     "*/5 * * * *",
+  //     "0 2 * * *",
+  //     ...
+  //   ]
+  // }
+}

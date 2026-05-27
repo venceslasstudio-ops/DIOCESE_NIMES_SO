@@ -14,7 +14,7 @@
 
 import 'server-only'
 import { headers } from 'next/headers'
-import { getRequestContext } from '@cloudflare/next-on-pages'
+import { getCloudflareContext } from '@opennextjs/cloudflare'
 
 const TTL_SECONDS = 60 * 10 // 10 minutes
 
@@ -26,7 +26,7 @@ interface MinimalKV {
 function getKV(): MinimalKV | null {
   if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') return null
   try {
-    return getRequestContext().env.RATE_LIMIT_KV ?? null
+    return (getCloudflareContext().env as { RATE_LIMIT_KV?: MinimalKV }).RATE_LIMIT_KV ?? null
   } catch {
     return null
   }

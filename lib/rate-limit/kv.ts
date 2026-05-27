@@ -13,7 +13,7 @@
  *   3. Bind it in CF Pages Dashboard (preview + production)
  */
 
-import { getRequestContext } from '@cloudflare/next-on-pages'
+import { getCloudflareContext } from '@opennextjs/cloudflare'
 
 export interface RateLimitResult {
   allowed: boolean
@@ -35,7 +35,7 @@ declare global {
 function getKV(): MinimalKV | null {
   if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') return null
   try {
-    return getRequestContext().env.RATE_LIMIT_KV ?? null
+    return getCloudflareContext().env.RATE_LIMIT_KV ?? null
   } catch {
     return null
   }

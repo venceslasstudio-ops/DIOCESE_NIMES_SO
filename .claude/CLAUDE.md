@@ -158,6 +158,13 @@ public/
 - Target : Lighthouse 90+ sur mobile (Android entrée de gamme)
 - Service worker : cache offline des lectures du jour, horaires de messe, et shell de l'app
 
+### Vérification visuelle (obligatoire sur tout changement front)
+
+- **Toujours faire une vérification visuelle quand on touche au front-end.** Le typecheck et les tests unitaires ne détectent pas les bugs visuels évidents (texte sombre sur fond sombre, élément hors-écran, overlay qui masque le contenu, dark/light theme cassé, etc.).
+- **Avant de dire "c'est fait" sur un composant UI** : capturer un screenshot via Playwright (mode mobile + desktop, light + dark si pertinent), lire le PNG résultant avec l'outil Read, et vérifier de mes propres yeux que le rendu est correct. Pas de "ça devrait marcher" — soit je vois le rendu, soit je dis explicitement à l'utilisateur que je n'ai pas pu vérifier visuellement.
+- **Piège classique des CSS vars de thème** : `--color-text-primary` vaut `#1b221c` en light mode et `#ecefe9` en dark. Si on hardcode un fond sombre dans un composant tout en utilisant ces vars pour le texte, le résultat est illisible en light mode. Soit on utilise les deux côtés (`var(--color-surface)` + `var(--color-text-primary)`), soit on hardcode les deux. Jamais de mix.
+- Snippet réutilisable : `scripts/_visual-check-*.mjs` avec `@playwright/test` (déjà installé). Goto + `waitForSelector` + `page.screenshot({ path: '/tmp/...png' })` puis `Read` du fichier.
+
 ### Accessibilité (WCAG AAA)
 
 - Contraste minimum 7:1 pour le texte normal, 4.5:1 pour le texte large
