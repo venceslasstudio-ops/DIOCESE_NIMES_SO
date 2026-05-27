@@ -1,12 +1,11 @@
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import { getPayload } from '@/lib/payload/getPayloadHMR'
 import type { Utilisateur } from '@/payload-types'
 
 /**
  * Liste tous les slugs publics actifs pour SSG.
  */
 export async function getAllPublicSlugs(): Promise<string[]> {
-  const payload = await getPayload({ config })
+  const payload = await getPayload()
   const { docs } = await payload.find({
     collection: 'utilisateurs',
     where: {
@@ -66,7 +65,7 @@ export type PublicProfileUser = Pick<
  * Retourne null si le profil n'est pas public, archivé ou suspendu.
  */
 export async function getBySlug(slug: string): Promise<PublicProfileUser | null> {
-  const payload = await getPayload({ config })
+  const payload = await getPayload()
 
   const { docs } = await payload.find({
     collection: 'utilisateurs',
