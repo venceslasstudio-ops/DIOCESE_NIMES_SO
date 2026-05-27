@@ -238,6 +238,16 @@ const nextConfig: NextConfig = {
       }
     }
 
+    // Alias prettier vers un empty module — @react-email/render le tire pour
+    // pretty-printer le HTML d'email, fonctionnalité inutile au runtime
+    // (≈ 270 KiB économisés dans le bundle Worker).
+    config.resolve ??= {}
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      prettier: path.resolve(__dirname, 'lib/stubs/empty.ts'),
+      'prettier/standalone': path.resolve(__dirname, 'lib/stubs/empty.ts'),
+    }
+
     return config
   },
 }

@@ -1,0 +1,1077 @@
+diff --git a/lib/react-pdf.browser.js b/lib/react-pdf.browser.js
+index 31c0edf9b3ed142f6b11b877e36562ab99f1da9a..0050a1e9d0e0ae5c6c2d9e39335edb61f5f386c6 100644
+--- a/lib/react-pdf.browser.js
++++ b/lib/react-pdf.browser.js
+@@ -1,473 +1,54 @@
+-import * as primitives from '@react-pdf/primitives';
+-export * from '@react-pdf/primitives';
+-import queue from 'queue';
+-import { useRef, useState, useEffect, useCallback, forwardRef } from 'react';
+-import FontStore from '@react-pdf/font';
+-import renderPDF from '@react-pdf/render';
+-import PDFDocument from '@react-pdf/pdfkit';
+-import layoutDocument from '@react-pdf/layout';
+-import { upperFirst } from '@react-pdf/fns';
+-import Reconciler from '@react-pdf/reconciler';
+-import { jsx } from 'react/jsx-runtime';
+-
+-const omitNils = object => Object.fromEntries(Object.entries(object).filter(_ref => {
+-  let [, value] = _ref;
+-  return value !== undefined;
+-}));
+-
+-const createInstance = (type, _ref) => {
+-  let {
+-    style,
+-    children,
+-    ...props
+-  } = _ref;
+-  return {
+-    type,
+-    box: {},
+-    style: style || {},
+-    props: props || {},
+-    children: []
+-  };
+-};
+-const createTextInstance = text => ({
+-  type: 'TEXT_INSTANCE',
+-  value: text
++// Stub: @react-pdf/renderer remplacé par no-op pour fitter dans la limite
++// Workers (3 MiB Free / 10 MiB Paid). Les routes PDF (feuille paroissiale)
++// sont désactivées en staging. Restaurer pour un déploiement production
++// avec architecture worker split.
++const StubComponent = () => null;
++export const Document = StubComponent;
++export const Page = StubComponent;
++export const View = StubComponent;
++export const Text = StubComponent;
++export const Image = StubComponent;
++export const Link = StubComponent;
++export const Note = StubComponent;
++export const Canvas = StubComponent;
++export const Svg = StubComponent;
++export const G = StubComponent;
++export const Path = StubComponent;
++export const Rect = StubComponent;
++export const Circle = StubComponent;
++export const Ellipse = StubComponent;
++export const Line = StubComponent;
++export const Polyline = StubComponent;
++export const Polygon = StubComponent;
++export const Tspan = StubComponent;
++export const PDFViewer = StubComponent;
++export const BlobProvider = StubComponent;
++export const PDFDownloadLink = StubComponent;
++export const StyleSheet = {
++  create: (styles) => styles,
++  flatten: (style) => style || {},
++  hairlineWidth: 1,
++  absoluteFillObject: {},
++};
++export const Font = {
++  register: () => {},
++  registerHyphenationCallback: () => {},
++  registerEmojiSource: () => {},
++  getRegisteredFonts: () => [],
++  getEmojiSource: () => null,
++  load: () => Promise.resolve(),
++  reset: () => {},
++  clear: () => {},
++};
++export const pdf = () => ({
++  toBuffer: () => Promise.reject(new Error('PDF generation disabled in this build')),
++  toBlob: () => Promise.reject(new Error('PDF generation disabled in this build')),
++  toString: () => Promise.reject(new Error('PDF generation disabled in this build')),
+ });
+-const appendChild = (parent, child) => {
+-  const isParentText = parent.type === 'TEXT' || parent.type === 'LINK' || parent.type === 'TSPAN' || parent.type === 'NOTE';
+-  const isChildTextInstance = child.type === 'TEXT_INSTANCE';
+-  const isOrphanTextInstance = isChildTextInstance && !isParentText;
+-
+-  // Ignore orphan text instances.
+-  // Caused by cases such as <>{name && <Text>{name}</Text>}</>
+-  if (isOrphanTextInstance) {
+-    console.warn(`Invalid '${child.value}' string child outside <Text> component`);
+-    return;
+-  }
+-  parent.children.push(child);
+-};
+-const appendChildToContainer = (parentInstance, child) => {
+-  if (parentInstance.type === 'ROOT') {
+-    parentInstance.document = child;
+-  } else {
+-    appendChild(parentInstance, child);
+-  }
+-};
+-const insertBefore = (parentInstance, child, beforeChild) => {
+-  var _parentInstance$child;
+-  const index = (_parentInstance$child = parentInstance.children) === null || _parentInstance$child === void 0 ? void 0 : _parentInstance$child.indexOf(beforeChild);
+-  if (index === undefined) return;
+-  if (index !== -1 && child) parentInstance.children.splice(index, 0, child);
+-};
+-const removeChild = (parentInstance, child) => {
+-  var _parentInstance$child2;
+-  const index = (_parentInstance$child2 = parentInstance.children) === null || _parentInstance$child2 === void 0 ? void 0 : _parentInstance$child2.indexOf(child);
+-  if (index === undefined) return;
+-  if (index !== -1) parentInstance.children.splice(index, 1);
+-};
+-const removeChildFromContainer = (parentInstance, child) => {
+-  var _parentInstance$child3;
+-  const index = (_parentInstance$child3 = parentInstance.children) === null || _parentInstance$child3 === void 0 ? void 0 : _parentInstance$child3.indexOf(child);
+-  if (index === undefined) return;
+-  if (index !== -1) parentInstance.children.splice(index, 1);
+-};
+-const commitTextUpdate = (textInstance, oldText, newText) => {
+-  textInstance.value = newText;
+-};
+-const commitUpdate = (instance, updatePayload, type, oldProps, newProps) => {
+-  const {
+-    style,
+-    ...props
+-  } = newProps;
+-  instance.props = props;
+-  instance.style = style;
+-};
+-const createRenderer = _ref2 => {
+-  let {
+-    onChange = () => {}
+-  } = _ref2;
+-  return Reconciler({
+-    appendChild,
+-    appendChildToContainer,
+-    commitTextUpdate,
+-    commitUpdate,
+-    createInstance,
+-    createTextInstance,
+-    insertBefore,
+-    removeChild,
+-    removeChildFromContainer,
+-    resetAfterCommit: onChange
+-  });
+-};
+-
+-var version$1 = "4.5.1";
+-var packageJson = {
+-	version: version$1};
+-
+-const {
+-  version
+-} = packageJson;
+-const fontStore = new FontStore();
+-
+-// We must keep a single renderer instance, otherwise React will complain
+-let renderer;
+-
+-// The pdf instance acts as an event emitter for DOM usage.
+-// We only want to trigger an update when PDF content changes
+-const events = {};
+-const pdf = initialValue => {
+-  const onChange = () => {
+-    var _events$change;
+-    const listeners = ((_events$change = events.change) === null || _events$change === void 0 ? void 0 : _events$change.slice()) || [];
+-    for (let i = 0; i < listeners.length; i += 1) listeners[i]();
+-  };
+-  const container = {
+-    type: 'ROOT',
+-    document: null
+-  };
+-  renderer = renderer || createRenderer({
+-    onChange
+-  });
+-  const mountNode = renderer.createContainer(container);
+-  const updateContainer = (doc, callback) => {
+-    renderer.updateContainer(doc, mountNode, null, callback);
+-  };
+-  if (initialValue) updateContainer(initialValue);
+-  const render = async function (compress) {
+-    if (compress === void 0) {
+-      compress = true;
+-    }
+-    const props = container.document.props || {};
+-    const {
+-      pdfVersion,
+-      language,
+-      pageLayout,
+-      pageMode,
+-      title,
+-      author,
+-      subject,
+-      keywords,
+-      creator = 'react-pdf',
+-      producer = 'react-pdf',
+-      creationDate = new Date(),
+-      modificationDate,
+-      ownerPassword,
+-      userPassword,
+-      permissions
+-    } = props;
+-    const ctx = new PDFDocument({
+-      compress,
+-      pdfVersion,
+-      lang: language,
+-      displayTitle: true,
+-      autoFirstPage: false,
+-      ownerPassword,
+-      userPassword,
+-      permissions,
+-      pageLayout,
+-      info: omitNils({
+-        Title: title,
+-        Author: author,
+-        Subject: subject,
+-        Keywords: keywords,
+-        Creator: creator,
+-        Producer: producer,
+-        CreationDate: creationDate,
+-        ModificationDate: modificationDate
+-      })
+-    });
+-    if (pageMode) {
+-      ctx._root.data.PageMode = upperFirst(pageMode);
+-    }
+-    const layout = await layoutDocument(container.document, fontStore);
+-    const fileStream = renderPDF(ctx, layout);
+-    return {
+-      layout,
+-      fileStream
+-    };
+-  };
+-  const callOnRender = function (params) {
+-    if (params === void 0) {
+-      params = {};
+-    }
+-    if (container.document.props.onRender) {
+-      container.document.props.onRender(params);
+-    }
+-  };
+-  const toBlob = async () => {
+-    const chunks = [];
+-    const {
+-      layout: _INTERNAL__LAYOUT__DATA_,
+-      fileStream: instance
+-    } = await render();
+-    return new Promise((resolve, reject) => {
+-      instance.on('data', chunk => {
+-        chunks.push(chunk instanceof Uint8Array ? chunk : new Uint8Array(chunk));
+-      });
+-      instance.on('end', () => {
+-        try {
+-          const blob = new Blob(chunks, {
+-            type: 'application/pdf'
+-          });
+-          callOnRender({
+-            blob,
+-            _INTERNAL__LAYOUT__DATA_
+-          });
+-          resolve(blob);
+-        } catch (error) {
+-          reject(error);
+-        }
+-      });
+-    });
+-  };
+-
+-  // TODO: rename this method to `toStream` in next major release, because it return stream not a buffer
+-  const toBuffer = async () => {
+-    const {
+-      layout: _INTERNAL__LAYOUT__DATA_,
+-      fileStream
+-    } = await render();
+-    callOnRender({
+-      _INTERNAL__LAYOUT__DATA_
+-    });
+-    return fileStream;
+-  };
+-
+-  /*
+-   * TODO: remove this method in next major release. it is buggy
+-   * see
+-   * - https://github.com/diegomura/react-pdf/issues/2112
+-   * - https://github.com/diegomura/react-pdf/issues/2095
+-   */
+-  const toString = async () => {
+-    if (process.env.NODE_ENV === 'development') {
+-      console.warn('`toString` is deprecated and will be removed in next major release');
+-    }
+-    let result = '';
+-    const {
+-      fileStream: instance
+-    } = await render(false); // For some reason, when rendering to string if compress=true the document is blank
+-
+-    return new Promise((resolve, reject) => {
+-      try {
+-        instance.on('data', buffer => {
+-          result += buffer;
+-        });
+-        instance.on('end', () => {
+-          callOnRender();
+-          resolve(result);
+-        });
+-      } catch (error) {
+-        reject(error);
+-      }
+-    });
+-  };
+-  const on = (event, listener) => {
+-    if (!events[event]) events[event] = [];
+-    events[event].push(listener);
+-  };
+-  const removeListener = (event, listener) => {
+-    if (!events[event]) return;
+-    const idx = events[event].indexOf(listener);
+-    if (idx > -1) events[event].splice(idx, 1);
+-  };
+-  return {
+-    on,
+-    container,
+-    toBlob,
+-    toBuffer,
+-    toString,
+-    removeListener,
+-    updateContainer
+-  };
+-};
+-const Font = fontStore;
+-const StyleSheet = {
+-  create: s => s
+-};
+-
+-/**
+- * PDF hook
+- *
+- * @param {Object} [options] hook options
+- * @returns {[Object, Function]} pdf state and update function
+- */
+-const usePDF = function (_temp) {
+-  let {
+-    document
+-  } = _temp === void 0 ? {} : _temp;
+-  const pdfInstance = useRef(null);
+-  const [state, setState] = useState({
+-    url: null,
+-    blob: null,
+-    error: null,
+-    loading: !!document
+-  });
+-
+-  // Setup rendering queue
+-  useEffect(() => {
+-    const renderQueue = queue({
+-      autostart: true,
+-      concurrency: 1
+-    });
+-    const queueDocumentRender = () => {
+-      setState(prev => ({
+-        ...prev,
+-        loading: true
+-      }));
+-      renderQueue.splice(0, renderQueue.length, () => state.error ? Promise.resolve() : pdfInstance.current.toBlob());
+-    };
+-    const onRenderFailed = error => {
+-      console.error(error);
+-      setState(prev => ({
+-        ...prev,
+-        loading: false,
+-        error
+-      }));
+-    };
+-    const onRenderSuccessful = blob => {
+-      setState({
+-        blob,
+-        error: null,
+-        loading: false,
+-        url: URL.createObjectURL(blob)
+-      });
+-    };
+-    pdfInstance.current = pdf();
+-    pdfInstance.current.on('change', queueDocumentRender);
+-    if (document) {
+-      pdfInstance.current.updateContainer(document);
+-    }
+-    renderQueue.on('error', onRenderFailed);
+-    renderQueue.on('success', onRenderSuccessful);
+-    return () => {
+-      renderQueue.end();
+-      pdfInstance.current.removeListener('change', queueDocumentRender);
+-    };
+-  }, []);
+-
+-  // Revoke old unused url instances
+-  useEffect(() => {
+-    return () => {
+-      if (state.url) {
+-        URL.revokeObjectURL(state.url);
+-      }
+-    };
+-  }, [state.url]);
+-  const update = useCallback(newDoc => {
+-    pdfInstance.current.updateContainer(newDoc);
+-  }, []);
+-  return [state, update];
+-};
+-
+-const PDFViewer = _ref => {
+-  let {
+-    title,
+-    style,
+-    className,
+-    children,
+-    innerRef,
+-    showToolbar = true,
+-    ...props
+-  } = _ref;
+-  const [instance, updateInstance] = usePDF();
+-  useEffect(() => updateInstance(children), [children]);
+-  const src = instance.url ? `${instance.url}#toolbar=${showToolbar ? 1 : 0}` : null;
+-  return /*#__PURE__*/jsx("iframe", {
+-    src: src,
+-    title: title,
+-    ref: innerRef,
+-    style: style,
+-    className: className,
+-    ...props
+-  });
+-};
+-
+-const BlobProvider = _ref => {
+-  let {
+-    document: doc,
+-    children
+-  } = _ref;
+-  const [instance, updateInstance] = usePDF();
+-  useEffect(() => updateInstance(doc), [doc]);
+-  if (!doc) {
+-    console.warn('You should pass a valid document to BlobProvider');
+-    return null;
+-  }
+-  return children(instance);
+-};
+-
+-const PDFDownloadLinkBase = (_ref, ref) => {
+-  let {
+-    fileName = 'document.pdf',
+-    document: doc,
+-    children,
+-    onClick,
+-    href,
+-    ...rest
+-  } = _ref;
+-  const [instance, updateInstance] = usePDF();
+-  useEffect(() => updateInstance(doc), [doc]);
+-  if (!doc) {
+-    console.warn('You should pass a valid document to PDFDownloadLink');
+-    return null;
+-  }
+-  const handleDownloadIE = () => {
+-    if (instance && window.navigator.msSaveBlob) {
+-      // IE
+-      window.navigator.msSaveBlob(instance.blob, fileName);
+-    }
+-  };
+-  const handleClick = event => {
+-    handleDownloadIE();
+-    if (typeof onClick === 'function') onClick(event, instance);
+-  };
+-  return /*#__PURE__*/jsx("a", {
+-    href: instance.url,
+-    download: fileName,
+-    onClick: handleClick,
+-    ref: ref,
+-    ...rest,
+-    children: typeof children === 'function' ? children(instance) : children
+-  });
+-};
+-const PDFDownloadLink = /*#__PURE__*/forwardRef(PDFDownloadLinkBase);
+-
+-const throwEnvironmentError = name => {
+-  throw new Error(`${name} is a Node specific API. You're either using this method in a browser, or your bundler is not loading react-pdf from the appropriate web build.`);
+-};
+-const renderToStream = () => {
+-  throwEnvironmentError('renderToStream');
+-};
+-const renderToBuffer = () => {
+-  throwEnvironmentError('renderToBuffer');
+-};
+-const renderToString = () => {
+-  throwEnvironmentError('renderToString');
+-};
+-const renderToFile = () => {
+-  throwEnvironmentError('renderToFile');
+-};
+-const render = () => {
+-  throwEnvironmentError('render');
+-};
+-
+-// TODO: remove this default export in next major release because it breaks tree-shacking
+-var index = {
+-  pdf,
+-  usePDF,
+-  Font,
+-  version,
+-  StyleSheet,
+-  PDFViewer,
+-  BlobProvider,
+-  PDFDownloadLink,
+-  renderToStream,
+-  renderToString,
+-  renderToFile,
+-  render,
+-  ...primitives
+-};
+-
+-export { BlobProvider, Font, PDFDownloadLink, PDFViewer, StyleSheet, createRenderer, index as default, pdf, render, renderToBuffer, renderToFile, renderToStream, renderToString, usePDF, version };
+-//# sourceMappingURL=react-pdf.browser.js.map
++export const renderToBuffer = () => Promise.reject(new Error('PDF generation disabled in this build'));
++export const renderToFile = () => Promise.reject(new Error('PDF generation disabled in this build'));
++export const renderToString = () => Promise.reject(new Error('PDF generation disabled in this build'));
++export const renderToStream = () => Promise.reject(new Error('PDF generation disabled in this build'));
++export const render = renderToFile;
++export const usePDF = () => [{ url: null, loading: false }, () => {}];
++export const version = '0.0.0-stub';
+diff --git a/lib/react-pdf.browser.min.js b/lib/react-pdf.browser.min.js
+index 769a5c3c91f50424e5b1c390bcb3672c12c4535f..0050a1e9d0e0ae5c6c2d9e39335edb61f5f386c6 100644
+--- a/lib/react-pdf.browser.min.js
++++ b/lib/react-pdf.browser.min.js
+@@ -1 +1,54 @@
+-import*as e from"@react-pdf/primitives";export*from"@react-pdf/primitives";import r from"queue";import{useRef as o,useState as t,useEffect as n,useCallback as i,forwardRef as a}from"react";import l from"@react-pdf/font";import c from"@react-pdf/render";import d from"@react-pdf/pdfkit";import s from"@react-pdf/layout";import{upperFirst as u}from"@react-pdf/fns";import p from"@react-pdf/reconciler";import{jsx as m}from"react/jsx-runtime";const f=(e,r)=>{let{style:o,children:t,...n}=r;return{type:e,box:{},style:o||{},props:n||{},children:[]}},v=e=>({type:"TEXT_INSTANCE",value:e}),h=(e,r)=>{const o="TEXT"===e.type||"LINK"===e.type||"TSPAN"===e.type||"NOTE"===e.type;"TEXT_INSTANCE"!==r.type||o?e.children.push(r):console.warn(`Invalid '${r.value}' string child outside <Text> component`)},y=(e,r)=>{"ROOT"===e.type?e.document=r:h(e,r)},w=(e,r,o)=>{var t;const n=null===(t=e.children)||void 0===t?void 0:t.indexOf(o);void 0!==n&&-1!==n&&r&&e.children.splice(n,0,r)},T=(e,r)=>{var o;const t=null===(o=e.children)||void 0===o?void 0:o.indexOf(r);void 0!==t&&-1!==t&&e.children.splice(t,1)},b=(e,r)=>{var o;const t=null===(o=e.children)||void 0===o?void 0:o.indexOf(r);void 0!==t&&-1!==t&&e.children.splice(t,1)},g=(e,r,o)=>{e.value=o},C=(e,r,o,t,n)=>{const{style:i,...a}=n;e.props=a,e.style=i},P=e=>{let{onChange:r=(()=>{})}=e;return p({appendChild:h,appendChildToContainer:y,commitTextUpdate:g,commitUpdate:C,createInstance:f,createTextInstance:v,insertBefore:w,removeChild:T,removeChildFromContainer:b,resetAfterCommit:r})};var S={version:"4.5.1"};const{version:N}=S,A=new l;let O;const _={},L=e=>{const r={type:"ROOT",document:null};O=O||P({onChange:()=>{var e;const r=(null===(e=_.change)||void 0===e?void 0:e.slice())||[];for(let e=0;e<r.length;e+=1)r[e]()}});const o=O.createContainer(r),t=(e,r)=>{O.updateContainer(e,o,null,r)};e&&t(e);const n=async function(e){void 0===e&&(e=!0);const o=r.document.props||{},{pdfVersion:t,language:n,pageLayout:i,pageMode:a,title:l,author:p,subject:m,keywords:f,creator:v="react-pdf",producer:h="react-pdf",creationDate:y=new Date,modificationDate:w,ownerPassword:T,userPassword:b,permissions:g}=o,C=new d({compress:e,pdfVersion:t,lang:n,displayTitle:!0,autoFirstPage:!1,ownerPassword:T,userPassword:b,permissions:g,pageLayout:i,info:(P={Title:l,Author:p,Subject:m,Keywords:f,Creator:v,Producer:h,CreationDate:y,ModificationDate:w},Object.fromEntries(Object.entries(P).filter((e=>{let[,r]=e;return void 0!==r}))))});var P;a&&(C._root.data.PageMode=u(a));const S=await s(r.document,A);return{layout:S,fileStream:c(C,S)}},i=function(e){void 0===e&&(e={}),r.document.props.onRender&&r.document.props.onRender(e)};return{on:(e,r)=>{_[e]||(_[e]=[]),_[e].push(r)},container:r,toBlob:async()=>{const e=[],{layout:r,fileStream:o}=await n();return new Promise(((t,n)=>{o.on("data",(r=>{e.push(r instanceof Uint8Array?r:new Uint8Array(r))})),o.on("end",(()=>{try{const o=new Blob(e,{type:"application/pdf"});i({blob:o,_INTERNAL__LAYOUT__DATA_:r}),t(o)}catch(e){n(e)}}))}))},toBuffer:async()=>{const{layout:e,fileStream:r}=await n();return i({_INTERNAL__LAYOUT__DATA_:e}),r},toString:async()=>{"development"===process.env.NODE_ENV&&console.warn("`toString` is deprecated and will be removed in next major release");let e="";const{fileStream:r}=await n(!1);return new Promise(((o,t)=>{try{r.on("data",(r=>{e+=r})),r.on("end",(()=>{i(),o(e)}))}catch(e){t(e)}}))},removeListener:(e,r)=>{if(!_[e])return;const o=_[e].indexOf(r);o>-1&&_[e].splice(o,1)},updateContainer:t}},D=A,x={create:e=>e},E=function(e){let{document:a}=void 0===e?{}:e;const l=o(null),[c,d]=t({url:null,blob:null,error:null,loading:!!a});n((()=>{const e=r({autostart:!0,concurrency:1}),o=()=>{d((e=>({...e,loading:!0}))),e.splice(0,e.length,(()=>c.error?Promise.resolve():l.current.toBlob()))};return l.current=L(),l.current.on("change",o),a&&l.current.updateContainer(a),e.on("error",(e=>{console.error(e),d((r=>({...r,loading:!1,error:e})))})),e.on("success",(e=>{d({blob:e,error:null,loading:!1,url:URL.createObjectURL(e)})})),()=>{e.end(),l.current.removeListener("change",o)}}),[]),n((()=>()=>{c.url&&URL.revokeObjectURL(c.url)}),[c.url]);const s=i((e=>{l.current.updateContainer(e)}),[]);return[c,s]},R=e=>{let{title:r,style:o,className:t,children:i,innerRef:a,showToolbar:l=!0,...c}=e;const[d,s]=E();n((()=>s(i)),[i]);const u=d.url?`${d.url}#toolbar=${l?1:0}`:null;return m("iframe",{src:u,title:r,ref:a,style:o,className:t,...c})},B=e=>{let{document:r,children:o}=e;const[t,i]=E();return n((()=>i(r)),[r]),r?o(t):(console.warn("You should pass a valid document to BlobProvider"),null)},U=a(((e,r)=>{let{fileName:o="document.pdf",document:t,children:i,onClick:a,href:l,...c}=e;const[d,s]=E();if(n((()=>s(t)),[t]),!t)return console.warn("You should pass a valid document to PDFDownloadLink"),null;return m("a",{href:d.url,download:o,onClick:e=>{d&&window.navigator.msSaveBlob&&window.navigator.msSaveBlob(d.blob,o),"function"==typeof a&&a(e,d)},ref:r,...c,children:"function"==typeof i?i(d):i})})),F=e=>{throw new Error(`${e} is a Node specific API. You're either using this method in a browser, or your bundler is not loading react-pdf from the appropriate web build.`)},I=()=>{F("renderToStream")},j=()=>{F("renderToBuffer")},k=()=>{F("renderToString")},Y=()=>{F("renderToFile")},V=()=>{F("render")};var $={pdf:L,usePDF:E,Font:D,version:N,StyleSheet:x,PDFViewer:R,BlobProvider:B,PDFDownloadLink:U,renderToStream:I,renderToString:k,renderToFile:Y,render:V,...e};export{B as BlobProvider,D as Font,U as PDFDownloadLink,R as PDFViewer,x as StyleSheet,P as createRenderer,$ as default,L as pdf,V as render,j as renderToBuffer,Y as renderToFile,I as renderToStream,k as renderToString,E as usePDF,N as version};
++// Stub: @react-pdf/renderer remplacé par no-op pour fitter dans la limite
++// Workers (3 MiB Free / 10 MiB Paid). Les routes PDF (feuille paroissiale)
++// sont désactivées en staging. Restaurer pour un déploiement production
++// avec architecture worker split.
++const StubComponent = () => null;
++export const Document = StubComponent;
++export const Page = StubComponent;
++export const View = StubComponent;
++export const Text = StubComponent;
++export const Image = StubComponent;
++export const Link = StubComponent;
++export const Note = StubComponent;
++export const Canvas = StubComponent;
++export const Svg = StubComponent;
++export const G = StubComponent;
++export const Path = StubComponent;
++export const Rect = StubComponent;
++export const Circle = StubComponent;
++export const Ellipse = StubComponent;
++export const Line = StubComponent;
++export const Polyline = StubComponent;
++export const Polygon = StubComponent;
++export const Tspan = StubComponent;
++export const PDFViewer = StubComponent;
++export const BlobProvider = StubComponent;
++export const PDFDownloadLink = StubComponent;
++export const StyleSheet = {
++  create: (styles) => styles,
++  flatten: (style) => style || {},
++  hairlineWidth: 1,
++  absoluteFillObject: {},
++};
++export const Font = {
++  register: () => {},
++  registerHyphenationCallback: () => {},
++  registerEmojiSource: () => {},
++  getRegisteredFonts: () => [],
++  getEmojiSource: () => null,
++  load: () => Promise.resolve(),
++  reset: () => {},
++  clear: () => {},
++};
++export const pdf = () => ({
++  toBuffer: () => Promise.reject(new Error('PDF generation disabled in this build')),
++  toBlob: () => Promise.reject(new Error('PDF generation disabled in this build')),
++  toString: () => Promise.reject(new Error('PDF generation disabled in this build')),
++});
++export const renderToBuffer = () => Promise.reject(new Error('PDF generation disabled in this build'));
++export const renderToFile = () => Promise.reject(new Error('PDF generation disabled in this build'));
++export const renderToString = () => Promise.reject(new Error('PDF generation disabled in this build'));
++export const renderToStream = () => Promise.reject(new Error('PDF generation disabled in this build'));
++export const render = renderToFile;
++export const usePDF = () => [{ url: null, loading: false }, () => {}];
++export const version = '0.0.0-stub';
+diff --git a/lib/react-pdf.js b/lib/react-pdf.js
+index fa6f82d1ca8036dbef5bf88e8baae992f7f2840a..0050a1e9d0e0ae5c6c2d9e39335edb61f5f386c6 100644
+--- a/lib/react-pdf.js
++++ b/lib/react-pdf.js
+@@ -1,368 +1,54 @@
+-import * as primitives from '@react-pdf/primitives';
+-export * from '@react-pdf/primitives';
+-import fs from 'fs';
+-import { Buffer } from 'buffer';
+-import FontStore from '@react-pdf/font';
+-import renderPDF from '@react-pdf/render';
+-import PDFDocument from '@react-pdf/pdfkit';
+-import layoutDocument from '@react-pdf/layout';
+-import { upperFirst } from '@react-pdf/fns';
+-import Reconciler from '@react-pdf/reconciler';
+-
+-const omitNils = object => Object.fromEntries(Object.entries(object).filter(_ref => {
+-  let [, value] = _ref;
+-  return value !== undefined;
+-}));
+-
+-const createInstance = (type, _ref) => {
+-  let {
+-    style,
+-    children,
+-    ...props
+-  } = _ref;
+-  return {
+-    type,
+-    box: {},
+-    style: style || {},
+-    props: props || {},
+-    children: []
+-  };
+-};
+-const createTextInstance = text => ({
+-  type: 'TEXT_INSTANCE',
+-  value: text
++// Stub: @react-pdf/renderer remplacé par no-op pour fitter dans la limite
++// Workers (3 MiB Free / 10 MiB Paid). Les routes PDF (feuille paroissiale)
++// sont désactivées en staging. Restaurer pour un déploiement production
++// avec architecture worker split.
++const StubComponent = () => null;
++export const Document = StubComponent;
++export const Page = StubComponent;
++export const View = StubComponent;
++export const Text = StubComponent;
++export const Image = StubComponent;
++export const Link = StubComponent;
++export const Note = StubComponent;
++export const Canvas = StubComponent;
++export const Svg = StubComponent;
++export const G = StubComponent;
++export const Path = StubComponent;
++export const Rect = StubComponent;
++export const Circle = StubComponent;
++export const Ellipse = StubComponent;
++export const Line = StubComponent;
++export const Polyline = StubComponent;
++export const Polygon = StubComponent;
++export const Tspan = StubComponent;
++export const PDFViewer = StubComponent;
++export const BlobProvider = StubComponent;
++export const PDFDownloadLink = StubComponent;
++export const StyleSheet = {
++  create: (styles) => styles,
++  flatten: (style) => style || {},
++  hairlineWidth: 1,
++  absoluteFillObject: {},
++};
++export const Font = {
++  register: () => {},
++  registerHyphenationCallback: () => {},
++  registerEmojiSource: () => {},
++  getRegisteredFonts: () => [],
++  getEmojiSource: () => null,
++  load: () => Promise.resolve(),
++  reset: () => {},
++  clear: () => {},
++};
++export const pdf = () => ({
++  toBuffer: () => Promise.reject(new Error('PDF generation disabled in this build')),
++  toBlob: () => Promise.reject(new Error('PDF generation disabled in this build')),
++  toString: () => Promise.reject(new Error('PDF generation disabled in this build')),
+ });
+-const appendChild = (parent, child) => {
+-  const isParentText = parent.type === 'TEXT' || parent.type === 'LINK' || parent.type === 'TSPAN' || parent.type === 'NOTE';
+-  const isChildTextInstance = child.type === 'TEXT_INSTANCE';
+-  const isOrphanTextInstance = isChildTextInstance && !isParentText;
+-
+-  // Ignore orphan text instances.
+-  // Caused by cases such as <>{name && <Text>{name}</Text>}</>
+-  if (isOrphanTextInstance) {
+-    console.warn(`Invalid '${child.value}' string child outside <Text> component`);
+-    return;
+-  }
+-  parent.children.push(child);
+-};
+-const appendChildToContainer = (parentInstance, child) => {
+-  if (parentInstance.type === 'ROOT') {
+-    parentInstance.document = child;
+-  } else {
+-    appendChild(parentInstance, child);
+-  }
+-};
+-const insertBefore = (parentInstance, child, beforeChild) => {
+-  var _parentInstance$child;
+-  const index = (_parentInstance$child = parentInstance.children) === null || _parentInstance$child === void 0 ? void 0 : _parentInstance$child.indexOf(beforeChild);
+-  if (index === undefined) return;
+-  if (index !== -1 && child) parentInstance.children.splice(index, 0, child);
+-};
+-const removeChild = (parentInstance, child) => {
+-  var _parentInstance$child2;
+-  const index = (_parentInstance$child2 = parentInstance.children) === null || _parentInstance$child2 === void 0 ? void 0 : _parentInstance$child2.indexOf(child);
+-  if (index === undefined) return;
+-  if (index !== -1) parentInstance.children.splice(index, 1);
+-};
+-const removeChildFromContainer = (parentInstance, child) => {
+-  var _parentInstance$child3;
+-  const index = (_parentInstance$child3 = parentInstance.children) === null || _parentInstance$child3 === void 0 ? void 0 : _parentInstance$child3.indexOf(child);
+-  if (index === undefined) return;
+-  if (index !== -1) parentInstance.children.splice(index, 1);
+-};
+-const commitTextUpdate = (textInstance, oldText, newText) => {
+-  textInstance.value = newText;
+-};
+-const commitUpdate = (instance, updatePayload, type, oldProps, newProps) => {
+-  const {
+-    style,
+-    ...props
+-  } = newProps;
+-  instance.props = props;
+-  instance.style = style;
+-};
+-const createRenderer = _ref2 => {
+-  let {
+-    onChange = () => {}
+-  } = _ref2;
+-  return Reconciler({
+-    appendChild,
+-    appendChildToContainer,
+-    commitTextUpdate,
+-    commitUpdate,
+-    createInstance,
+-    createTextInstance,
+-    insertBefore,
+-    removeChild,
+-    removeChildFromContainer,
+-    resetAfterCommit: onChange
+-  });
+-};
+-
+-var version$1 = "4.5.1";
+-var packageJson = {
+-	version: version$1};
+-
+-const {
+-  version
+-} = packageJson;
+-const fontStore = new FontStore();
+-
+-// We must keep a single renderer instance, otherwise React will complain
+-let renderer;
+-
+-// The pdf instance acts as an event emitter for DOM usage.
+-// We only want to trigger an update when PDF content changes
+-const events = {};
+-const pdf = initialValue => {
+-  const onChange = () => {
+-    var _events$change;
+-    const listeners = ((_events$change = events.change) === null || _events$change === void 0 ? void 0 : _events$change.slice()) || [];
+-    for (let i = 0; i < listeners.length; i += 1) listeners[i]();
+-  };
+-  const container = {
+-    type: 'ROOT',
+-    document: null
+-  };
+-  renderer = renderer || createRenderer({
+-    onChange
+-  });
+-  const mountNode = renderer.createContainer(container);
+-  const updateContainer = (doc, callback) => {
+-    renderer.updateContainer(doc, mountNode, null, callback);
+-  };
+-  if (initialValue) updateContainer(initialValue);
+-  const render = async function (compress) {
+-    if (compress === void 0) {
+-      compress = true;
+-    }
+-    const props = container.document.props || {};
+-    const {
+-      pdfVersion,
+-      language,
+-      pageLayout,
+-      pageMode,
+-      title,
+-      author,
+-      subject,
+-      keywords,
+-      creator = 'react-pdf',
+-      producer = 'react-pdf',
+-      creationDate = new Date(),
+-      modificationDate,
+-      ownerPassword,
+-      userPassword,
+-      permissions
+-    } = props;
+-    const ctx = new PDFDocument({
+-      compress,
+-      pdfVersion,
+-      lang: language,
+-      displayTitle: true,
+-      autoFirstPage: false,
+-      ownerPassword,
+-      userPassword,
+-      permissions,
+-      pageLayout,
+-      info: omitNils({
+-        Title: title,
+-        Author: author,
+-        Subject: subject,
+-        Keywords: keywords,
+-        Creator: creator,
+-        Producer: producer,
+-        CreationDate: creationDate,
+-        ModificationDate: modificationDate
+-      })
+-    });
+-    if (pageMode) {
+-      ctx._root.data.PageMode = upperFirst(pageMode);
+-    }
+-    const layout = await layoutDocument(container.document, fontStore);
+-    const fileStream = renderPDF(ctx, layout);
+-    return {
+-      layout,
+-      fileStream
+-    };
+-  };
+-  const callOnRender = function (params) {
+-    if (params === void 0) {
+-      params = {};
+-    }
+-    if (container.document.props.onRender) {
+-      container.document.props.onRender(params);
+-    }
+-  };
+-  const toBlob = async () => {
+-    const chunks = [];
+-    const {
+-      layout: _INTERNAL__LAYOUT__DATA_,
+-      fileStream: instance
+-    } = await render();
+-    return new Promise((resolve, reject) => {
+-      instance.on('data', chunk => {
+-        chunks.push(chunk instanceof Uint8Array ? chunk : new Uint8Array(chunk));
+-      });
+-      instance.on('end', () => {
+-        try {
+-          const blob = new Blob(chunks, {
+-            type: 'application/pdf'
+-          });
+-          callOnRender({
+-            blob,
+-            _INTERNAL__LAYOUT__DATA_
+-          });
+-          resolve(blob);
+-        } catch (error) {
+-          reject(error);
+-        }
+-      });
+-    });
+-  };
+-
+-  // TODO: rename this method to `toStream` in next major release, because it return stream not a buffer
+-  const toBuffer = async () => {
+-    const {
+-      layout: _INTERNAL__LAYOUT__DATA_,
+-      fileStream
+-    } = await render();
+-    callOnRender({
+-      _INTERNAL__LAYOUT__DATA_
+-    });
+-    return fileStream;
+-  };
+-
+-  /*
+-   * TODO: remove this method in next major release. it is buggy
+-   * see
+-   * - https://github.com/diegomura/react-pdf/issues/2112
+-   * - https://github.com/diegomura/react-pdf/issues/2095
+-   */
+-  const toString = async () => {
+-    if (process.env.NODE_ENV === 'development') {
+-      console.warn('`toString` is deprecated and will be removed in next major release');
+-    }
+-    let result = '';
+-    const {
+-      fileStream: instance
+-    } = await render(false); // For some reason, when rendering to string if compress=true the document is blank
+-
+-    return new Promise((resolve, reject) => {
+-      try {
+-        instance.on('data', buffer => {
+-          result += buffer;
+-        });
+-        instance.on('end', () => {
+-          callOnRender();
+-          resolve(result);
+-        });
+-      } catch (error) {
+-        reject(error);
+-      }
+-    });
+-  };
+-  const on = (event, listener) => {
+-    if (!events[event]) events[event] = [];
+-    events[event].push(listener);
+-  };
+-  const removeListener = (event, listener) => {
+-    if (!events[event]) return;
+-    const idx = events[event].indexOf(listener);
+-    if (idx > -1) events[event].splice(idx, 1);
+-  };
+-  return {
+-    on,
+-    container,
+-    toBlob,
+-    toBuffer,
+-    toString,
+-    removeListener,
+-    updateContainer
+-  };
+-};
+-const Font = fontStore;
+-const StyleSheet = {
+-  create: s => s
+-};
+-
+-/**
+- * @param {React.ReactElement} element
+- * @returns {Promise<NodeJS.ReadableStream>}
+- */
+-const renderToStream = async element => {
+-  const instance = pdf(element);
+-  const stream = await instance.toBuffer();
+-  return stream;
+-};
+-
+-/**
+- * @param {React.ReactElement} element
+- * @param {string} filePath
+- * @param {Function} [callback]
+- */
+-const renderToFile = async (element, filePath, callback) => {
+-  const output = await renderToStream(element);
+-  const stream = fs.createWriteStream(filePath);
+-  output.pipe(stream);
+-  return new Promise((resolve, reject) => {
+-    stream.on('finish', () => {
+-      if (callback) callback(output, filePath);
+-      resolve(output);
+-    });
+-    stream.on('error', reject);
+-  });
+-};
+-
+-/**
+- * @param {React.ReactElement} element
+- * @returns {Promise<Buffer>}
+- */
+-const renderToBuffer = element => renderToStream(element).then(stream => new Promise((resolve, reject) => {
+-  const chunks = [];
+-  stream.on('data', chunk => chunks.push(chunk));
+-  stream.on('end', () => resolve(Buffer.concat(chunks)));
+-  stream.on('error', error => reject(error));
+-}));
+-const renderToString = element => {
+-  if (process.env.NODE_ENV === 'development') {
+-    console.warn('`renderToString` is deprecated and will be removed in next major release, use `renderToBuffer` instead');
+-  }
+-  return renderToBuffer(element).then(buffer => buffer.toString());
+-};
+-
+-const throwEnvironmentError = name => {
+-  throw new Error(`${name} is a web specific API. You're either using this component on Node, or your bundler is not loading react-pdf from the appropriate web build.`);
+-};
+-const usePDF = () => {
+-  throwEnvironmentError('usePDF');
+-};
+-const PDFViewer = () => {
+-  throwEnvironmentError('PDFViewer');
+-};
+-const PDFDownloadLink = () => {
+-  throwEnvironmentError('PDFDownloadLink');
+-};
+-const BlobProvider = () => {
+-  throwEnvironmentError('BlobProvider');
+-};
+-const render = renderToFile;
+-
+-// TODO: remove this default export in next major release because it breaks tree-shacking
+-var index = {
+-  pdf,
+-  Font,
+-  version,
+-  StyleSheet,
+-  usePDF,
+-  PDFViewer,
+-  BlobProvider,
+-  PDFDownloadLink,
+-  renderToStream,
+-  renderToString,
+-  renderToFile,
+-  render,
+-  ...primitives
+-};
+-
+-export { BlobProvider, Font, PDFDownloadLink, PDFViewer, StyleSheet, createRenderer, index as default, pdf, render, renderToBuffer, renderToFile, renderToStream, renderToString, usePDF, version };
+-//# sourceMappingURL=react-pdf.js.map
++export const renderToBuffer = () => Promise.reject(new Error('PDF generation disabled in this build'));
++export const renderToFile = () => Promise.reject(new Error('PDF generation disabled in this build'));
++export const renderToString = () => Promise.reject(new Error('PDF generation disabled in this build'));
++export const renderToStream = () => Promise.reject(new Error('PDF generation disabled in this build'));
++export const render = renderToFile;
++export const usePDF = () => [{ url: null, loading: false }, () => {}];
++export const version = '0.0.0-stub';
+diff --git a/lib/react-pdf.min.js b/lib/react-pdf.min.js
+index 38104fa7c1963e1819ee3e4123d8fa91e35c75b3..0050a1e9d0e0ae5c6c2d9e39335edb61f5f386c6 100644
+--- a/lib/react-pdf.min.js
++++ b/lib/react-pdf.min.js
+@@ -1 +1,54 @@
+-import*as e from"@react-pdf/primitives";export*from"@react-pdf/primitives";import r from"fs";import{Buffer as t}from"buffer";import o from"@react-pdf/font";import n from"@react-pdf/render";import i from"@react-pdf/pdfkit";import a from"@react-pdf/layout";import{upperFirst as s}from"@react-pdf/fns";import d from"@react-pdf/reconciler";const c=(e,r)=>{let{style:t,children:o,...n}=r;return{type:e,box:{},style:t||{},props:n||{},children:[]}},p=e=>({type:"TEXT_INSTANCE",value:e}),l=(e,r)=>{const t="TEXT"===e.type||"LINK"===e.type||"TSPAN"===e.type||"NOTE"===e.type;"TEXT_INSTANCE"!==r.type||t?e.children.push(r):console.warn(`Invalid '${r.value}' string child outside <Text> component`)},u=(e,r)=>{"ROOT"===e.type?e.document=r:l(e,r)},f=(e,r,t)=>{var o;const n=null===(o=e.children)||void 0===o?void 0:o.indexOf(t);void 0!==n&&-1!==n&&r&&e.children.splice(n,0,r)},m=(e,r)=>{var t;const o=null===(t=e.children)||void 0===t?void 0:t.indexOf(r);void 0!==o&&-1!==o&&e.children.splice(o,1)},v=(e,r)=>{var t;const o=null===(t=e.children)||void 0===t?void 0:t.indexOf(r);void 0!==o&&-1!==o&&e.children.splice(o,1)},w=(e,r,t)=>{e.value=t},y=(e,r,t,o,n)=>{const{style:i,...a}=n;e.props=a,e.style=i},h=e=>{let{onChange:r=(()=>{})}=e;return d({appendChild:l,appendChildToContainer:u,commitTextUpdate:w,commitUpdate:y,createInstance:c,createTextInstance:p,insertBefore:f,removeChild:m,removeChildFromContainer:v,resetAfterCommit:r})};var T={version:"4.5.1"};const{version:P}=T,g=new o;let b;const D={},S=e=>{const r={type:"ROOT",document:null};b=b||h({onChange:()=>{var e;const r=(null===(e=D.change)||void 0===e?void 0:e.slice())||[];for(let e=0;e<r.length;e+=1)r[e]()}});const t=b.createContainer(r),o=(e,r)=>{b.updateContainer(e,t,null,r)};e&&o(e);const d=async function(e){void 0===e&&(e=!0);const t=r.document.props||{},{pdfVersion:o,language:d,pageLayout:c,pageMode:p,title:l,author:u,subject:f,keywords:m,creator:v="react-pdf",producer:w="react-pdf",creationDate:y=new Date,modificationDate:h,ownerPassword:T,userPassword:P,permissions:b}=t,D=new i({compress:e,pdfVersion:o,lang:d,displayTitle:!0,autoFirstPage:!1,ownerPassword:T,userPassword:P,permissions:b,pageLayout:c,info:(S={Title:l,Author:u,Subject:f,Keywords:m,Creator:v,Producer:w,CreationDate:y,ModificationDate:h},Object.fromEntries(Object.entries(S).filter((e=>{let[,r]=e;return void 0!==r}))))});var S;p&&(D._root.data.PageMode=s(p));const _=await a(r.document,g);return{layout:_,fileStream:n(D,_)}},c=function(e){void 0===e&&(e={}),r.document.props.onRender&&r.document.props.onRender(e)};return{on:(e,r)=>{D[e]||(D[e]=[]),D[e].push(r)},container:r,toBlob:async()=>{const e=[],{layout:r,fileStream:t}=await d();return new Promise(((o,n)=>{t.on("data",(r=>{e.push(r instanceof Uint8Array?r:new Uint8Array(r))})),t.on("end",(()=>{try{const t=new Blob(e,{type:"application/pdf"});c({blob:t,_INTERNAL__LAYOUT__DATA_:r}),o(t)}catch(e){n(e)}}))}))},toBuffer:async()=>{const{layout:e,fileStream:r}=await d();return c({_INTERNAL__LAYOUT__DATA_:e}),r},toString:async()=>{"development"===process.env.NODE_ENV&&console.warn("`toString` is deprecated and will be removed in next major release");let e="";const{fileStream:r}=await d(!1);return new Promise(((t,o)=>{try{r.on("data",(r=>{e+=r})),r.on("end",(()=>{c(),t(e)}))}catch(e){o(e)}}))},removeListener:(e,r)=>{if(!D[e])return;const t=D[e].indexOf(r);t>-1&&D[e].splice(t,1)},updateContainer:o}},_=g,A={create:e=>e},C=async e=>{const r=S(e);return await r.toBuffer()},N=async(e,t,o)=>{const n=await C(e),i=r.createWriteStream(t);return n.pipe(i),new Promise(((e,r)=>{i.on("finish",(()=>{o&&o(n,t),e(n)})),i.on("error",r)}))},O=e=>C(e).then((e=>new Promise(((r,o)=>{const n=[];e.on("data",(e=>n.push(e))),e.on("end",(()=>r(t.concat(n)))),e.on("error",(e=>o(e)))})))),E=e=>("development"===process.env.NODE_ENV&&console.warn("`renderToString` is deprecated and will be removed in next major release, use `renderToBuffer` instead"),O(e).then((e=>e.toString()))),x=e=>{throw new Error(`${e} is a web specific API. You're either using this component on Node, or your bundler is not loading react-pdf from the appropriate web build.`)},F=()=>{x("usePDF")},L=()=>{x("PDFViewer")},I=()=>{x("PDFDownloadLink")},B=()=>{x("BlobProvider")},j=N;var R={pdf:S,Font:_,version:P,StyleSheet:A,usePDF:F,PDFViewer:L,BlobProvider:B,PDFDownloadLink:I,renderToStream:C,renderToString:E,renderToFile:N,render:j,...e};export{B as BlobProvider,_ as Font,I as PDFDownloadLink,L as PDFViewer,A as StyleSheet,h as createRenderer,R as default,S as pdf,j as render,O as renderToBuffer,N as renderToFile,C as renderToStream,E as renderToString,F as usePDF,P as version};
++// Stub: @react-pdf/renderer remplacé par no-op pour fitter dans la limite
++// Workers (3 MiB Free / 10 MiB Paid). Les routes PDF (feuille paroissiale)
++// sont désactivées en staging. Restaurer pour un déploiement production
++// avec architecture worker split.
++const StubComponent = () => null;
++export const Document = StubComponent;
++export const Page = StubComponent;
++export const View = StubComponent;
++export const Text = StubComponent;
++export const Image = StubComponent;
++export const Link = StubComponent;
++export const Note = StubComponent;
++export const Canvas = StubComponent;
++export const Svg = StubComponent;
++export const G = StubComponent;
++export const Path = StubComponent;
++export const Rect = StubComponent;
++export const Circle = StubComponent;
++export const Ellipse = StubComponent;
++export const Line = StubComponent;
++export const Polyline = StubComponent;
++export const Polygon = StubComponent;
++export const Tspan = StubComponent;
++export const PDFViewer = StubComponent;
++export const BlobProvider = StubComponent;
++export const PDFDownloadLink = StubComponent;
++export const StyleSheet = {
++  create: (styles) => styles,
++  flatten: (style) => style || {},
++  hairlineWidth: 1,
++  absoluteFillObject: {},
++};
++export const Font = {
++  register: () => {},
++  registerHyphenationCallback: () => {},
++  registerEmojiSource: () => {},
++  getRegisteredFonts: () => [],
++  getEmojiSource: () => null,
++  load: () => Promise.resolve(),
++  reset: () => {},
++  clear: () => {},
++};
++export const pdf = () => ({
++  toBuffer: () => Promise.reject(new Error('PDF generation disabled in this build')),
++  toBlob: () => Promise.reject(new Error('PDF generation disabled in this build')),
++  toString: () => Promise.reject(new Error('PDF generation disabled in this build')),
++});
++export const renderToBuffer = () => Promise.reject(new Error('PDF generation disabled in this build'));
++export const renderToFile = () => Promise.reject(new Error('PDF generation disabled in this build'));
++export const renderToString = () => Promise.reject(new Error('PDF generation disabled in this build'));
++export const renderToStream = () => Promise.reject(new Error('PDF generation disabled in this build'));
++export const render = renderToFile;
++export const usePDF = () => [{ url: null, loading: false }, () => {}];
++export const version = '0.0.0-stub';

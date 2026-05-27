@@ -8,6 +8,11 @@ overrides:
   '@sentry/nextjs>rollup': ^3.30.0
   '@rollup/plugin-commonjs>rollup': ^3.30.0
 
+patchedDependencies:
+  '@react-pdf/renderer@4.5.1': f42d129e93809a7857f074ee492756b064ec229ef7bcdb4317704bb947c2f346
+  openpgp@5.11.3: 1740452285445ef7eb8e5d5ec4bc72b78fa21136e421eb3a9fa835dece331b47
+  prettier@3.8.3: 8e2952d60651339290976bb8c11bddf13cfd6c4d11fbb2d016f292785e89564e
+
 importers:
 
   .:
@@ -74,7 +79,7 @@ importers:
         version: 2.0.8(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
       '@react-pdf/renderer':
         specifier: ^4.5.1
-        version: 4.5.1(react@19.1.0)
+        version: 4.5.1(patch_hash=f42d129e93809a7857f074ee492756b064ec229ef7bcdb4317704bb947c2f346)(react@19.1.0)
       '@sentry/cloudflare':
         specifier: ^8.55.2
         version: 8.55.2
@@ -143,7 +148,7 @@ importers:
         version: 15.5.18(@babel/core@7.29.0)(@opentelemetry/api@1.9.1)(@playwright/test@1.59.1)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(sass@1.77.4)
       openpgp:
         specifier: ^5.11.2
-        version: 5.11.3
+        version: 5.11.3(patch_hash=1740452285445ef7eb8e5d5ec4bc72b78fa21136e421eb3a9fa835dece331b47)
       p-limit:
         specifier: ^7.3.0
         version: 7.3.0
@@ -324,10 +329,10 @@ importers:
         version: 13.1.3
       prettier:
         specifier: ^3
-        version: 3.8.3
+        version: 3.8.3(patch_hash=8e2952d60651339290976bb8c11bddf13cfd6c4d11fbb2d016f292785e89564e)
       prettier-plugin-tailwindcss:
         specifier: ^0.6
-        version: 0.6.14(prettier@3.8.3)
+        version: 0.6.14(prettier@3.8.3(patch_hash=8e2952d60651339290976bb8c11bddf13cfd6c4d11fbb2d016f292785e89564e))
       pwa-asset-generator:
         specifier: ^6.4.0
         version: 6.4.0
@@ -12808,14 +12813,14 @@ snapshots:
   '@react-email/render@2.0.6(react-dom@19.1.0(react@19.1.0))(react@19.1.0)':
     dependencies:
       html-to-text: 9.0.5
-      prettier: 3.8.3
+      prettier: 3.8.3(patch_hash=8e2952d60651339290976bb8c11bddf13cfd6c4d11fbb2d016f292785e89564e)
       react: 19.1.0
       react-dom: 19.1.0(react@19.1.0)
 
   '@react-email/render@2.0.8(react-dom@19.1.0(react@19.1.0))(react@19.1.0)':
     dependencies:
       html-to-text: 9.0.5
-      prettier: 3.8.3
+      prettier: 3.8.3(patch_hash=8e2952d60651339290976bb8c11bddf13cfd6c4d11fbb2d016f292785e89564e)
       react: 19.1.0
       react-dom: 19.1.0(react@19.1.0)
 
@@ -12909,7 +12914,7 @@ snapshots:
       parse-svg-path: 0.1.2
       svg-arc-to-cubic-bezier: 3.2.0
 
-  '@react-pdf/renderer@4.5.1(react@19.1.0)':
+  '@react-pdf/renderer@4.5.1(patch_hash=f42d129e93809a7857f074ee492756b064ec229ef7bcdb4317704bb947c2f346)(react@19.1.0)':
     dependencies:
       '@babel/runtime': 7.29.2
       '@react-pdf/fns': 3.1.3
@@ -16749,7 +16754,7 @@ snapshots:
       js-yaml: 4.1.1
       lodash: 4.18.1
       minimist: 1.2.8
-      prettier: 3.8.3
+      prettier: 3.8.3(patch_hash=8e2952d60651339290976bb8c11bddf13cfd6c4d11fbb2d016f292785e89564e)
       tinyglobby: 0.2.16
 
   json-schema-traverse@0.4.1: {}
@@ -17567,7 +17572,7 @@ snapshots:
 
   opener@1.5.2: {}
 
-  openpgp@5.11.3:
+  openpgp@5.11.3(patch_hash=1740452285445ef7eb8e5d5ec4bc72b78fa21136e421eb3a9fa835dece331b47):
     dependencies:
       asn1.js: 5.4.1
 
@@ -17980,11 +17985,11 @@ snapshots:
 
   prepend-http@3.0.1: {}
 
-  prettier-plugin-tailwindcss@0.6.14(prettier@3.8.3):
+  prettier-plugin-tailwindcss@0.6.14(prettier@3.8.3(patch_hash=8e2952d60651339290976bb8c11bddf13cfd6c4d11fbb2d016f292785e89564e)):
     dependencies:
-      prettier: 3.8.3
+      prettier: 3.8.3(patch_hash=8e2952d60651339290976bb8c11bddf13cfd6c4d11fbb2d016f292785e89564e)
 
-  prettier@3.8.3: {}
+  prettier@3.8.3(patch_hash=8e2952d60651339290976bb8c11bddf13cfd6c4d11fbb2d016f292785e89564e): {}
 
   pretty-bytes@6.1.1: {}
 
