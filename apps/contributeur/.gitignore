@@ -1,0 +1,18 @@
+# Next.js
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# OpenNext / Cloudflare Workers
+.open-next/
+.wrangler/
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Design bundle (local reference only — not deployed)
+_design/

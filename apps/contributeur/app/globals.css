@@ -1,0 +1,338 @@
+@import 'tailwindcss';
+
+/* =========================================================
+   Diocèse Nîmes Sud-Ouest — Espace Contributeur
+   Tokens Mindful Moments (forest green + cream + sage)
+   ========================================================= */
+
+@theme {
+  --color-c-bg: #f4efe7;
+  --color-c-bg-2: #eae3d6;
+  --color-c-bg-warm: #1c322d;
+  --color-c-surface: #ffffff;
+  --color-c-surface-2: #f8f3ee;
+  --color-c-surface-3: #faf6ef;
+  --color-c-primary: #1c322d;
+  --color-c-secondary: #4a5e58;
+  --color-c-tertiary: #ebb552;
+  --color-c-tertiary-2: #d9a03b;
+  --color-c-sage: #a2c2b3;
+  --color-c-sage-soft: #d8e5dc;
+  --color-c-text: #1c322d;
+  --color-c-text-muted: #6b7a75;
+  --color-c-text-mute2: #9aaaa4;
+  --color-c-warning: #b14b4b;
+  --color-c-warning-bg: #f6e1de;
+  --color-c-or: #e8541c;
+  --color-c-or-deep: #c9450d;
+  --color-c-or-soft: #fcdfcc;
+  --color-c-vert-diocese: #6fa838;
+  --color-c-vert-soft: #dceaca;
+}
+
+:root {
+  --c-bg: #f4efe7;
+  --c-bg-2: #eae3d6;
+  --c-bg-warm: #1c322d;
+  --c-surface: #ffffff;
+  --c-surface-2: #f8f3ee;
+  --c-surface-3: #faf6ef;
+  --c-primary: #1c322d;
+  --c-secondary: #4a5e58;
+  --c-tertiary: #ebb552;
+  --c-tertiary-2: #d9a03b;
+  --c-sage: #a2c2b3;
+  --c-sage-soft: #d8e5dc;
+  --c-text: #1c322d;
+  --c-text-muted: #6b7a75;
+  --c-text-mute2: #9aaaa4;
+  --c-border: rgba(28, 50, 45, 0.1);
+  --c-border-2: rgba(28, 50, 45, 0.18);
+  --c-neutral-100: #efe9de;
+  --c-warning: #b14b4b;
+  --c-warning-bg: #f6e1de;
+  --c-or: #e8541c;
+  --c-or-deep: #c9450d;
+  --c-or-soft: #fcdfcc;
+  --c-vert-diocese: #6fa838;
+  --c-vert-soft: #dceaca;
+
+  /* Paroisses */
+  --p-bethleem: #c9a86a;
+  --p-nde: #d26344;
+  --p-caissargues: #7b9f8e;
+  --p-stpierre: #6f8dae;
+  --p-stcesaire: #9b7bb0;
+
+  /* Liturgical colors */
+  --lit-vert: #6fa838;
+  --lit-blanc: #e8dba8;
+  --lit-rouge: #b14b4b;
+  --lit-violet: #6c5da8;
+  --lit-rose: #e8a6b3;
+
+  /* Type */
+  --ff-display: 'Playfair Display', 'EB Garamond', Georgia, serif;
+  --ff-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif;
+  --ff-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* Radii */
+  --r-1: 6px;
+  --r-2: 8px;
+  --r-3: 12px;
+  --r-4: 16px;
+  --r-5: 24px;
+  --r-6: 48px;
+  --r-pill: 9999px;
+
+  /* Shadows */
+  --sh-1: 0 1px 2px rgba(28, 50, 45, 0.05);
+  --sh-2: 0 2px 8px rgba(28, 50, 45, 0.08);
+  --sh-3: 0 12px 32px -8px rgba(28, 50, 45, 0.18);
+  --sh-glow: 0 20px 60px -20px rgba(28, 50, 45, 0.25);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--ff-body);
+  color: var(--c-text);
+  background: var(--c-bg);
+  font-weight: 400;
+  min-height: 100vh;
+}
+
+/* Sage liseré différenciation contributeur — visible on top of every page */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--c-sage);
+  z-index: 100;
+  pointer-events: none;
+}
+
+/* Type helpers */
+.display {
+  font-family: var(--ff-display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.display-italic {
+  font-family: var(--ff-display);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+.micro {
+  font-family: var(--ff-body);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.body-md {
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 400;
+}
+.body-sm {
+  font-size: 12.5px;
+  line-height: 1.5;
+  font-weight: 400;
+  color: var(--c-text-muted);
+}
+.numeric {
+  font-family: var(--ff-mono);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 9999px;
+  font-family: var(--ff-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+}
+.btn-primary {
+  background: var(--c-primary);
+  color: #f4efe7;
+}
+.btn-secondary {
+  background: transparent;
+  color: var(--c-primary);
+  border-color: var(--c-border-2);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--c-text);
+}
+.btn-gold {
+  background: var(--c-tertiary);
+  color: var(--c-primary);
+}
+.btn-danger {
+  background: var(--c-warning);
+  color: #fff;
+}
+.btn-block {
+  width: 100%;
+}
+
+/* Chips */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 9999px;
+  background: var(--c-sage-soft);
+  color: var(--c-primary);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.chip.outline {
+  background: transparent;
+  border: 1px solid var(--c-border-2);
+}
+.chip.dark {
+  background: var(--c-primary);
+  color: #f4efe7;
+}
+.chip.gold {
+  background: #f4dda8;
+  color: #7a5a1a;
+}
+.chip.warn {
+  background: var(--c-warning-bg);
+  color: var(--c-warning);
+}
+.chip.or {
+  background: var(--c-or-soft);
+  color: var(--c-or-deep);
+}
+
+/* Surfaces */
+.surface {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-3);
+}
+.surface-cream {
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-3);
+}
+.surface-sage {
+  background: var(--c-sage-soft);
+  border-radius: var(--r-3);
+}
+.surface-dark {
+  background: var(--c-bg-warm);
+  color: #f4efe7;
+  border-radius: var(--r-3);
+}
+.surface-gold {
+  background: #f4dda8;
+  border-radius: var(--r-3);
+}
+
+/* Inputs */
+.input {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border-2);
+  font-family: var(--ff-body);
+  font-size: 14px;
+  color: var(--c-text);
+  outline: none;
+}
+.input::placeholder {
+  color: var(--c-text-mute2);
+}
+.input:focus {
+  border-color: var(--c-primary);
+}
+
+.textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: var(--r-3);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border-2);
+  font-family: var(--ff-body);
+  font-size: 14px;
+  color: var(--c-text);
+  outline: none;
+  resize: none;
+  min-height: 96px;
+  line-height: 1.5;
+}
+
+/* Hero canvas */
+.hero {
+  padding: 8px 22px 16px;
+}
+.hero .eyebrow {
+  font-family: var(--ff-body);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c-text-muted);
+}
+
+/* Divider */
+.hr {
+  height: 1px;
+  background: var(--c-border);
+  margin: 16px 0;
+}
+
+/* Section header in screens */
+.sec-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 22px 22px 10px;
+}
+.sec-h .t {
+  font-family: var(--ff-display);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.sec-h .l {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--c-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(28, 50, 45, 0.3);
+}
