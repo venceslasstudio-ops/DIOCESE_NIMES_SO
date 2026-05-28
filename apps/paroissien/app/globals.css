@@ -341,3 +341,204 @@ h3 {
   background-color: var(--c-primary);
   color: var(--c-neutral-50);
 }
+
+/* ─────────────────────────────────────────────────────────────
+   Phase 3a — Bottom navbar (CSS-only, pas de WebGL pour l'instant)
+   ───────────────────────────────────────────────────────────── */
+.paroissien-navbar {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  height: 64px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid var(--c-border);
+  box-shadow: var(--sh-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 6px;
+  z-index: 20;
+}
+
+[data-theme='dark'] .paroissien-navbar {
+  background: rgba(31, 36, 33, 0.88);
+}
+
+@media (min-width: 481px) {
+  .paroissien-navbar {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: calc(480px - 20px);
+  }
+}
+
+.paroissien-scroll {
+  flex: 1;
+  padding-bottom: 110px;
+  overflow-x: hidden;
+}
+
+.paroissien-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--c-text-muted);
+  font-size: 10px;
+  font-weight: 500;
+  height: 100%;
+  text-decoration: none;
+  position: relative;
+  transition: color 150ms var(--motion-ease);
+}
+.paroissien-tab[data-active='true'] {
+  color: var(--c-primary);
+}
+.paroissien-tab[data-active='true']::before {
+  content: '';
+  position: absolute;
+  inset: 7px 8px;
+  background: color-mix(in srgb, var(--c-primary) 14%, transparent);
+  border-radius: 9999px;
+  z-index: -1;
+}
+.paroissien-tab .badge {
+  position: absolute;
+  top: 4px;
+  right: calc(50% - 18px);
+  min-width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--c-or);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+}
+
+/* ── Page shell containers ── */
+.par-page {
+  padding: 4px 16px 0;
+}
+.par-section {
+  padding: 0 16px 16px;
+}
+.par-section-title {
+  font-family: var(--ff-display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--c-text);
+  margin: 18px 0 8px;
+}
+.par-section-title-sm {
+  font-family: var(--ff-display);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--c-text);
+  margin: 10px 0 6px;
+}
+.par-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.par-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-4);
+  padding: 14px;
+  color: var(--c-text);
+  text-decoration: none;
+  display: block;
+  transition: border-color 150ms var(--motion-ease);
+}
+.par-card:hover {
+  border-color: var(--c-border-strong);
+}
+.par-card .meta {
+  font-size: 12px;
+  color: var(--c-text-muted);
+  margin-bottom: 4px;
+}
+.par-card .title {
+  font-family: var(--ff-display);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--c-text);
+  line-height: 1.25;
+  margin-bottom: 4px;
+}
+.par-card .excerpt {
+  font-size: 13px;
+  color: var(--c-text-muted);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Calendar */
+.par-cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  padding: 0 16px;
+}
+.par-cal-head {
+  font-size: 10px;
+  text-align: center;
+  color: var(--c-text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 6px 0;
+}
+.par-cal-cell {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 4px 2px;
+  border-radius: var(--r-2);
+  font-size: 12px;
+  color: var(--c-text);
+  position: relative;
+}
+.par-cal-cell.muted {
+  color: var(--c-text-faint);
+}
+.par-cal-cell.today {
+  background: color-mix(in srgb, var(--c-primary) 12%, transparent);
+  font-weight: 600;
+}
+.par-cal-cell .ev-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--c-primary);
+  margin-top: 2px;
+}
+
+.par-empty {
+  text-align: center;
+  padding: 32px 20px;
+  color: var(--c-text-muted);
+  font-size: 14px;
+  background: var(--c-neutral-50);
+  border-radius: var(--r-4);
+  margin: 0 16px;
+}

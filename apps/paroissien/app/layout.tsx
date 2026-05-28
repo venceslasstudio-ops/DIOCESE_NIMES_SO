@@ -5,6 +5,7 @@ import { GeistMono } from 'geist/font/mono'
 import type { ReactNode } from 'react'
 
 import { getBranding } from '../lib/data/get-branding'
+import { BottomNav } from '../components/navbar/bottom-nav'
 import './globals.css'
 
 // Force dynamic rendering : le layout fait des queries Supabase à chaque render.
@@ -95,9 +96,15 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {overrideCss ? <style dangerouslySetInnerHTML={{ __html: overrideCss }} /> : null}
       </head>
       <body className="antialiased">
-        <main id="main-content" tabIndex={-1} style={{ minHeight: '100vh' }}>
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="paroissien-scroll"
+          style={{ minHeight: '100vh' }}
+        >
           {children}
         </main>
+        <BottomNav />
       </body>
     </html>
   )

@@ -107,3 +107,171 @@ export interface SiteSettings {
   wpDioceseUrl: string | null
   enableMaintenance: boolean
 }
+
+/* ─────────────────────────────────────────────────────────────
+   Phase 3a — Sections publiques lecture seule
+   ───────────────────────────────────────────────────────────── */
+
+/** Lexical richText minimal — `unknown` côté contenu, on délègue le rendu à un walker simple. */
+export interface LexicalNode {
+  type: string
+  text?: string
+  format?: number | string
+  tag?: string | null
+  children?: LexicalNode[]
+  [key: string]: unknown
+}
+export interface LexicalRoot {
+  root: { type: 'root'; children: LexicalNode[] }
+}
+
+export interface HomelieRow {
+  id: number
+  titre: string
+  slug: string
+  pretre: string
+  paroisse_id: number | null
+  date: string
+  audio_id: number | null
+  transcript: LexicalRoot | null
+  updated_at: string
+  created_at: string
+}
+
+export interface Homelie {
+  id: number
+  titre: string
+  slug: string
+  pretre: string
+  paroisseId: number | null
+  date: string
+  audioUrl: string | null
+  audioDuration: number | null
+  transcript: LexicalRoot | null
+  updatedAt: string
+}
+
+export interface AnnonceRow {
+  id: number
+  titre: string
+  slug: string
+  contenu: LexicalRoot | null
+  extrait: string | null
+  paroisse_id: number | null
+  categorie: string | null
+  statut: string | null
+  photo_id: number | null
+  lien_externe: string | null
+  date_expiration: string | null
+  auteur_id: number | null
+  published_at: string | null
+  updated_at: string
+  created_at: string
+}
+
+export interface Annonce {
+  id: number
+  titre: string
+  slug: string
+  contenu: LexicalRoot | null
+  extrait: string | null
+  paroisseId: number | null
+  categorie: string | null
+  photoUrl: string | null
+  lienExterne: string | null
+  publishedAt: string | null
+  updatedAt: string
+}
+
+export interface EvenementRow {
+  id: number
+  titre: string
+  slug: string
+  description: LexicalRoot | null
+  date_debut: string
+  date_fin: string | null
+  rrule: string | null
+  lieu: string | null
+  lieu_gps_lat: number | null
+  lieu_gps_lng: number | null
+  places: number | null
+  inscription_active: boolean | null
+  categorie: string | null
+  categorie_speciale: string | null
+  image_id: number | null
+  statut: string | null
+  updated_at: string
+  created_at: string
+}
+
+export interface Evenement {
+  id: number
+  titre: string
+  slug: string
+  description: LexicalRoot | null
+  dateDebut: string
+  dateFin: string | null
+  lieu: string | null
+  categorie: string | null
+  categorieSpeciale: string | null
+  paroisseIds: number[]
+}
+
+export interface GroupeRow {
+  id: number
+  nom: string
+  slug: string
+  description: LexicalRoot | null
+  paroisse_id: number | null
+  categorie_groupe: string | null
+  responsable_nom: string | null
+  responsable_email: string | null
+  responsable_telephone: string | null
+  image_id: number | null
+  actif: boolean | null
+  ordre_priorite: number | null
+  statut: string | null
+  updated_at: string
+  created_at: string
+}
+
+export interface Groupe {
+  id: number
+  nom: string
+  slug: string
+  description: LexicalRoot | null
+  paroisseId: number | null
+  categorie: string | null
+  responsableNom: string | null
+  responsableEmail: string | null
+  responsableTelephone: string | null
+  actif: boolean
+  ordrePriorite: number
+}
+
+export interface VieParoisseRow {
+  id: number
+  type: 'deces' | 'mariage' | 'bapteme'
+  statut: string | null
+  slug: string | null
+  nom_principal: string | null
+  nom_secondaire: string | null
+  date_evenement: string | null
+  paroisse_id: number | null
+  pretre_id: number | null
+  description: LexicalRoot | null
+  photo_id: number | null
+  consentement_photo: boolean | null
+  consentement_publication: boolean | null
+  updated_at: string
+  created_at: string
+}
+
+export interface DecesEntry {
+  id: number
+  slug: string | null
+  nomPrincipal: string | null
+  dateEvenement: string | null
+  paroisseId: number | null
+  description: LexicalRoot | null
+}
