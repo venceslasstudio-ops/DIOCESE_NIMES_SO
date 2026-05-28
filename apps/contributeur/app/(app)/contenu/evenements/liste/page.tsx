@@ -1,104 +1,67 @@
 import Link from 'next/link'
-import { Calendar as CalendarIcon, List, MapPin, RefreshCw, Users } from 'lucide-react'
+import { Calendar as CalendarIcon, List, MapPin } from 'lucide-react'
 import { ParishChip } from '@/components/ui/parish-chip'
 import { CFab } from '@/components/shell/c-fab'
 import { CTopBar } from '@/components/shell/c-top-bar'
-import type { ParishSlug } from '@/lib/constants/parishes'
-import { PARISHES } from '@/lib/constants/parishes'
+import { getCurrentUser } from '@/lib/auth/get-current-user'
+import { getEvenements, type EvenementListItem } from '@/lib/data/get-evenements'
+import { formatDateFr } from '@/lib/utils/format-date'
 
 export const dynamic = 'force-dynamic'
 
-type Ev = {
-  t: string
-  p: ParishSlug
-  time: string
-  place: string
-  rec?: string
-  reg?: string
-  waiting?: number
-  flag?: boolean
+function startOfToday(): string {
+  const d = new Date()
+  d.setHours(0, 0, 0, 0)
+  return d.toISOString()
 }
 
-const DAYS: { date: string; events: Ev[] }[] = [
-  {
-    date: "Aujourd'hui · jeu. 15 mai",
-    events: [
-      {
-        t: 'Messe quotidienne',
-        p: 'stpierre',
-        time: '07:00',
-        place: 'Saint-Pierre',
-        rec: 'Quotidienne',
-      },
-      {
-        t: 'Préparation au mariage — session 3',
-        p: 'caissargues',
-        time: '19:30',
-        place: 'Salle paroissiale',
-        reg: '12/12',
-        waiting: 2,
-      },
-      {
-        t: 'Veillée de prière des Mères',
-        p: 'bethleem',
-        time: '20:30',
-        place: 'Bethléem',
-      },
-    ],
-  },
-  {
-    date: 'Vendredi 16 mai',
-    events: [
-      {
-        t: 'Adoration eucharistique',
-        p: 'nde',
-        time: '20:00',
-        place: 'NDE',
-        rec: 'Hebdomadaire',
-      },
-    ],
-  },
-  {
-    date: 'Samedi 17 mai',
-    events: [
-      {
-        t: 'Mariage de Sophie & Thomas',
-        p: 'nde',
-        time: '15:30',
-        place: 'NDE',
-        flag: true,
-      },
-      {
-        t: 'Confirmation des jeunes',
-        p: 'stpierre',
-        time: '18:00',
-        place: 'Saint-Pierre',
-        reg: '32/32',
-        flag: true,
-      },
-    ],
-  },
-  {
-    date: 'Dimanche 18 mai · Pentecôte',
-    events: [
-      {
-        t: 'Veillée de Pentecôte œcuménique',
-        p: 'bethleem',
-        time: '20:30',
-        place: 'Bethléem',
-        flag: true,
-      },
-    ],
-  },
-]
+function endOfRange(days = 90): string {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  d.setHours(23, 59, 59, 999)
+  return d.toISOString()
+}
 
-export default function EventsListPage() {
+function groupByDay(
+  items: EvenementListItem[],
+): { date: string; label: string; events: EvenementListItem[] }[] {
+  const groups = new Map<string, EvenementListItem[]>()
+  for (const e of items) {
+    const d = new Date(e.dateDebut)
+    const key = d.toISOString().slice(0, 10)
+    const list = groups.get(key) ?? []
+    list.push(e)
+    groups.set(key, list)
+  }
+  const today = new Date().toISOString().slice(0, 10)
+  return Array.from(groups.entries()).map(([date, events]) => {
+    const d = new Date(`${date}T12:00:00`)
+    const labelRaw = formatDateFr(d, 'EEEE d MMMM')
+    const label = labelRaw.charAt(0).toUpperCase() + labelRaw.slice(1)
+    return {
+      date,
+      label: date === today ? `Aujourd'hui · ${label.toLowerCase()}` : label,
+      events,
+    }
+  })
+}
+
+export default async function EventsListPage() {
+  const user = await getCurrentUser()
+  const isContribOnly = user?.role === 'contributeur'
+  const items = await getEvenements({
+    fromIso: startOfToday(),
+    toIso: endOfRange(90),
+    paroisseIds: isContribOnly ? user?.paroisseIds : undefined,
+    limit: 100,
+  })
+  const days = groupByDay(items)
   return (
     <>
       <CTopBar
         back
         title="Événements"
-        subtitle="58 prévus · 12 inscriptions ouvertes"
+        subtitle={`${String(items.length)} prévu${items.length === 1 ? '' : 's'} à venir`}
         action={
           <div style={{ display: 'flex', gap: 4 }}>
             <Link
@@ -146,156 +109,162 @@ export default function EventsListPage() {
             scrollbarWidth: 'none',
           }}
         >
-          <span className="chip dark">À venir · 58</span>
-          <span className="chip outline">Aujourd&apos;hui · 3</span>
-          <span className="chip outline">Cette semaine · 14</span>
-          <span className="chip outline">Avec inscription · 12</span>
+          <span className="chip dark">À venir · {items.length}</span>
         </div>
 
-        {DAYS.map((day, i) => (
-          <div key={i}>
-            <div
+        {items.length === 0 ? (
+          <div
+            className="surface"
+            style={{
+              margin: '0 14px',
+              padding: 30,
+              textAlign: 'center',
+              fontSize: 13,
+              color: 'var(--c-text-muted)',
+            }}
+          >
+            Aucun événement programmé.
+            <br />
+            <Link
+              href="/contenu/evenements/nouveau"
               style={{
-                padding: '16px 16px 8px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
+                color: 'var(--c-primary)',
+                fontWeight: 600,
+                marginTop: 8,
+                display: 'inline-block',
               }}
             >
-              <span className="micro" style={{ color: 'var(--c-text-muted)' }}>
-                {day.date}
-              </span>
-              <div style={{ flex: 1, height: 1, background: 'var(--c-border)' }} />
-            </div>
-            <div
-              style={{
-                padding: '0 16px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 8,
-              }}
-            >
-              {day.events.map((e, j) => {
-                const c = PARISHES[e.p].couleur
-                return (
-                  <div
-                    key={j}
-                    className="surface"
-                    style={{
-                      padding: 12,
-                      display: 'flex',
-                      gap: 12,
-                      alignItems: 'stretch',
-                      borderLeft: e.flag ? `3px solid ${c}` : '1px solid var(--c-border)',
-                    }}
-                  >
+              Créer le premier →
+            </Link>
+          </div>
+        ) : (
+          days.map((day) => (
+            <div key={day.date}>
+              <div
+                style={{
+                  padding: '16px 16px 8px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
+                <span className="micro" style={{ color: 'var(--c-text-muted)' }}>
+                  {day.label}
+                </span>
+                <div style={{ flex: 1, height: 1, background: 'var(--c-border)' }} />
+              </div>
+              <div
+                style={{
+                  padding: '0 16px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 8,
+                }}
+              >
+                {day.events.map((e) => {
+                  const d = new Date(e.dateDebut)
+                  const hh = String(d.getHours()).padStart(2, '0')
+                  const mm = String(d.getMinutes()).padStart(2, '0')
+                  const couleur = e.paroisses[0]?.couleur ?? 'var(--c-primary)'
+                  return (
                     <div
+                      key={e.id}
+                      className="surface"
                       style={{
-                        width: 48,
-                        flexShrink: 0,
-                        borderRadius: 10,
-                        background: 'var(--c-bg-2)',
+                        padding: 12,
                         display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        padding: '6px 0',
+                        gap: 12,
+                        alignItems: 'stretch',
+                        borderLeft: `3px solid ${couleur}`,
                       }}
                     >
-                      <span
-                        style={{
-                          fontSize: 10,
-                          fontFamily: 'var(--ff-mono)',
-                          color: 'var(--c-text-muted)',
-                        }}
-                      >
-                        {e.time.split(':')[0]}h
-                      </span>
-                      <span
-                        style={{
-                          fontSize: 14,
-                          fontFamily: 'var(--ff-display)',
-                          fontWeight: 500,
-                          color: 'var(--c-primary)',
-                        }}
-                      >
-                        {e.time.split(':')[1]}
-                      </span>
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
                       <div
                         style={{
+                          width: 48,
+                          flexShrink: 0,
+                          borderRadius: 10,
+                          background: 'var(--c-bg-2)',
                           display: 'flex',
-                          gap: 6,
-                          marginBottom: 4,
-                          flexWrap: 'wrap',
+                          flexDirection: 'column',
                           alignItems: 'center',
-                        }}
-                      >
-                        <ParishChip slug={e.p} small short />
-                        {e.rec && (
-                          <span
-                            style={{
-                              fontSize: 9,
-                              color: 'var(--c-text-muted)',
-                              display: 'inline-flex',
-                              gap: 3,
-                              alignItems: 'center',
-                            }}
-                          >
-                            <RefreshCw size={10} /> {e.rec}
-                          </span>
-                        )}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: 13,
-                          fontWeight: 600,
-                          lineHeight: 1.2,
-                          marginBottom: 4,
-                        }}
-                      >
-                        {e.t}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: 10.5,
-                          color: 'var(--c-text-muted)',
-                          display: 'flex',
-                          gap: 8,
-                          flexWrap: 'wrap',
+                          justifyContent: 'center',
+                          padding: '6px 0',
                         }}
                       >
                         <span
                           style={{
-                            display: 'inline-flex',
-                            gap: 3,
+                            fontSize: 10,
+                            fontFamily: 'var(--ff-mono)',
+                            color: 'var(--c-text-muted)',
+                          }}
+                        >
+                          {hh}h
+                        </span>
+                        <span
+                          style={{
+                            fontSize: 14,
+                            fontFamily: 'var(--ff-display)',
+                            fontWeight: 500,
+                            color: 'var(--c-primary)',
+                          }}
+                        >
+                          {mm}
+                        </span>
+                      </div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            gap: 6,
+                            marginBottom: 4,
+                            flexWrap: 'wrap',
                             alignItems: 'center',
                           }}
                         >
-                          <MapPin size={11} />
-                          {e.place}
-                        </span>
-                        {e.reg && (
-                          <span
-                            style={{
-                              display: 'inline-flex',
-                              gap: 3,
-                              alignItems: 'center',
-                            }}
-                          >
-                            <Users size={11} />
-                            {e.reg} inscrits {e.waiting ? `· ${e.waiting} en attente` : ''}
-                          </span>
-                        )}
+                          {e.paroisses.length > 0 ? (
+                            e.paroisses.map((p) => (
+                              <ParishChip key={p.slug} slug={p.slug} small short />
+                            ))
+                          ) : (
+                            <span style={{ fontSize: 9, color: 'var(--c-text-muted)' }}>
+                              5 paroisses
+                            </span>
+                          )}
+                        </div>
+                        <div
+                          style={{
+                            fontSize: 13,
+                            fontWeight: 600,
+                            lineHeight: 1.2,
+                            marginBottom: 4,
+                          }}
+                        >
+                          {e.titre}
+                        </div>
+                        <div
+                          style={{
+                            fontSize: 10.5,
+                            color: 'var(--c-text-muted)',
+                            display: 'flex',
+                            gap: 8,
+                            flexWrap: 'wrap',
+                          }}
+                        >
+                          {e.lieu && (
+                            <span style={{ display: 'inline-flex', gap: 3, alignItems: 'center' }}>
+                              <MapPin size={11} />
+                              {e.lieu}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                )
-              })}
+                  )
+                })}
+              </div>
             </div>
-          </div>
-        ))}
+          ))
+        )}
 
         <div style={{ height: 24 }} />
       </main>

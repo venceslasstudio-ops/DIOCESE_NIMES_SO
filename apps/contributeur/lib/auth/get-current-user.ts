@@ -34,12 +34,17 @@ export function mapDbRoleToUi(dbRole: string | null | undefined): RoleId {
 }
 
 export type ContribUser = {
+  /** Supabase auth UUID (`auth.users.id`). */
   id: string
+  /** Payload `utilisateurs.id` (numeric, FK pour les autres collections). */
+  payloadId: number | null
   email: string
   name: string
   role: RoleId
   rawRole: string | null
   photoUrl: string | null
+  /** IDs des paroisses sur lesquelles le user (contributeur) peut publier. */
+  paroisseIds: number[]
 }
 
 /**
@@ -56,7 +61,7 @@ export async function getCurrentUser(): Promise<ContribUser | null> {
 
   const { data: profile } = await supabase
     .from('utilisateurs')
-    .select('nom, role, photo_url')
+    .select('id, nom, role, photo_url')
     .eq('supabase_uid', user.id)
     .maybeSingle()
 
@@ -65,12 +70,29 @@ export async function getCurrentUser(): Promise<ContribUser | null> {
     user.email?.split('@')[0] ??
     'Contributeur'
 
+  const payloadId = (profile?.id as number | undefined) ?? null
+
+  // M2M paroissesContrib via utilisateurs_rels
+  let paroisseIds: number[] = []
+  if (payloadId != null) {
+    const { data: rels } = await supabase
+      .from('utilisateurs_rels')
+      .select('paroisses_id, path')
+      .eq('parent_id', payloadId)
+      .eq('path', 'paroissesContrib')
+    paroisseIds = ((rels ?? []) as { paroisses_id: number | null }[])
+      .map((r) => r.paroisses_id)
+      .filter((id): id is number => typeof id === 'number')
+  }
+
   return {
     id: user.id,
+    payloadId,
     email: user.email ?? '',
     name: (profile?.nom as string | undefined) ?? fallbackName,
     role: mapDbRoleToUi((profile?.role as string | undefined) ?? null),
     rawRole: (profile?.role as string | undefined) ?? null,
     photoUrl: (profile?.photo_url as string | undefined) ?? null,
+    paroisseIds,
   }
 }

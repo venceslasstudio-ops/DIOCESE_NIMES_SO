@@ -1,105 +1,53 @@
+import Link from 'next/link'
 import { BadgeCheck, Flag, MessageSquare } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { Display } from '@/components/ui/display'
 import { RoleBadge } from '@/components/ui/role-badge'
 import { TodoCard } from '@/components/ui/kpi-tile'
 import { CTopBar } from '@/components/shell/c-top-bar'
+import { getCurrentUser } from '@/lib/auth/get-current-user'
+import { getModerateurDashboard } from '@/lib/data/get-dashboard-moderateur'
+import { formatTimeCompactFr } from '@/lib/utils/format-date'
 
 export const dynamic = 'force-dynamic'
 
-type InboxItem = {
-  pcolor: string
-  pic: ReactNode
-  t: string
-  sub: string
-  tag: string
-  time: string
-  unread?: boolean
+function motifColor(motif: string | null): string {
+  switch (motif) {
+    case 'inapproprie':
+    case 'spam':
+      return 'var(--c-warning)'
+    case 'faux_profil':
+      return 'var(--c-tertiary-2)'
+    default:
+      return 'var(--c-text-muted)'
+  }
 }
 
-const INBOX: InboxItem[] = [
-  {
-    pcolor: 'var(--c-warning)',
-    pic: <Flag size={13} />,
-    t: "« Tout ça c'est du sale… »",
-    sub: 'Comm. signalé · Annonce Kermesse · par M. Vidal',
-    tag: 'vulgaire',
-    time: 'il y a 18 min',
-    unread: true,
-  },
-  {
-    pcolor: 'var(--c-warning)',
-    pic: <Flag size={13} />,
-    t: "« C'est une honte de demander de l'argent à… »",
-    sub: 'Comm. signalé · Campagne Carême · 2 signalements',
-    tag: 'diffamation',
-    time: 'il y a 42 min',
-    unread: true,
-  },
-  {
-    pcolor: 'var(--c-tertiary-2)',
-    pic: <BadgeCheck size={13} />,
-    t: 'Demande vérification — Catherine D.',
-    sub: 'Paroissienne NDE · pièce ID jointe',
-    tag: 'vérif.',
-    time: 'il y a 1 h',
-    unread: true,
-  },
-  {
-    pcolor: 'var(--c-tertiary-2)',
-    pic: <MessageSquare size={13} />,
-    t: '« merci pour cette homélie 🙏 »',
-    sub: 'Modération a priori · Homélie 5e dim. Pâques',
-    tag: 'auto',
-    time: 'il y a 3 h',
-    unread: true,
-  },
-  {
-    pcolor: 'var(--c-tertiary-2)',
-    pic: <MessageSquare size={13} />,
-    t: '« Question : à quelle heure exactement ?… »',
-    sub: 'Modération a priori · Veillée Pentecôte',
-    tag: 'auto',
-    time: 'il y a 5 h',
-  },
-  {
-    pcolor: 'var(--c-tertiary-2)',
-    pic: <BadgeCheck size={13} />,
-    t: 'Demande vérification — François P.',
-    sub: 'Paroissien Bethléem · cas litigieux',
-    tag: 'vérif.',
-    time: 'hier',
-  },
-]
-
-export default function DashboardModerateurPage() {
+export default async function DashboardModerateurPage() {
+  const user = await getCurrentUser()
+  const data = await getModerateurDashboard()
   return (
     <>
-      <CTopBar badge={9} user={{ name: 'Sophie Auriol', color: 'var(--lit-violet)' }} />
+      <CTopBar
+        badge={data.totalQueue}
+        user={user ? { name: user.name, color: 'var(--lit-violet)' } : undefined}
+      />
       <main className="contrib-scroll">
         <section style={{ padding: '0 16px 6px' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              marginBottom: 6,
-            }}
-          >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
             <RoleBadge role="moderateur" />
           </div>
           <Display size={26}>
             File de <span className="display-italic">modération</span>
           </Display>
           <p className="body-sm" style={{ marginTop: 8 }}>
-            <strong style={{ color: 'var(--c-text)' }}>9 items</strong> à traiter — temps moyen 4
-            min · objectif 5 min/item.
+            <strong style={{ color: 'var(--c-text)' }}>{data.totalQueue} items</strong> à traiter —
+            objectif 5 min/item.
           </p>
         </section>
 
         <div
           style={{
-            padding: '10px 16px 10px',
+            padding: '10px 16px',
             display: 'grid',
             gridTemplateColumns: '1fr 1fr 1fr',
             gap: 8,
@@ -107,13 +55,21 @@ export default function DashboardModerateurPage() {
         >
           <TodoCard
             icon={<Flag size={15} />}
-            count="2"
+            count={String(data.counts.signalementsUrgents)}
             label="Signalements urgents"
-            urgent
+            urgent={data.counts.signalementsUrgents > 0}
             color="var(--c-warning)"
           />
-          <TodoCard icon={<MessageSquare size={15} />} count="5" label="Commentaires" />
-          <TodoCard icon={<BadgeCheck size={15} />} count="2" label="Comptes" />
+          <TodoCard
+            icon={<MessageSquare size={15} />}
+            count={String(data.counts.commentairesSignales)}
+            label="Commentaires"
+          />
+          <TodoCard
+            icon={<BadgeCheck size={15} />}
+            count={String(data.counts.comptesVerification)}
+            label="Comptes"
+          />
         </div>
 
         <div
@@ -126,10 +82,10 @@ export default function DashboardModerateurPage() {
             scrollbarWidth: 'none',
           }}
         >
-          <span className="chip dark">Tout · 9</span>
-          <span className="chip outline">Urgent · 2</span>
-          <span className="chip outline">Comm. · 5</span>
-          <span className="chip outline">Comptes · 2</span>
+          <span className="chip dark">Tout · {data.totalQueue}</span>
+          <span className="chip outline">Urgent · {data.counts.signalementsUrgents}</span>
+          <span className="chip outline">Comm. · {data.counts.commentairesSignales}</span>
+          <span className="chip outline">Comptes · {data.counts.comptesVerification}</span>
         </div>
 
         <div
@@ -140,98 +96,112 @@ export default function DashboardModerateurPage() {
             gap: 1,
           }}
         >
-          {INBOX.map((it, i) => (
+          {data.recentSignalements.length === 0 ? (
             <div
-              key={i}
+              className="surface"
               style={{
-                background: it.unread ? 'var(--c-surface)' : 'transparent',
-                borderRadius: 12,
-                border: it.unread ? '1px solid var(--c-border)' : '1px solid transparent',
-                padding: '10px 12px',
-                display: 'flex',
-                gap: 10,
-                alignItems: 'center',
+                padding: 20,
+                textAlign: 'center',
+                fontSize: 12,
+                color: 'var(--c-text-muted)',
               }}
             >
-              <div
-                style={{
-                  width: 30,
-                  height: 30,
-                  borderRadius: 8,
-                  background: `color-mix(in srgb, ${it.pcolor} 12%, transparent)`,
-                  color: it.pcolor,
-                  display: 'grid',
-                  placeItems: 'center',
-                  flexShrink: 0,
-                }}
-              >
-                {it.pic}
-              </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    gap: 6,
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: 12.5,
-                      fontWeight: it.unread ? 600 : 400,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {it.t}
-                  </span>
-                  <span
-                    style={{
-                      fontSize: 10,
-                      color: 'var(--c-text-muted)',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {it.time}
-                  </span>
-                </div>
-                <div
-                  style={{
-                    display: 'flex',
-                    gap: 6,
-                    alignItems: 'center',
-                    marginTop: 3,
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: 9,
-                      fontWeight: 600,
-                      padding: '1px 6px',
-                      borderRadius: 999,
-                      background: `color-mix(in srgb, ${it.pcolor} 14%, transparent)`,
-                      color: it.pcolor,
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    {it.tag}
-                  </span>
-                  <span
-                    style={{
-                      fontSize: 10,
-                      color: 'var(--c-text-muted)',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {it.sub}
-                  </span>
-                </div>
-              </div>
+              Aucun signalement en attente. Bonne journée !
             </div>
-          ))}
+          ) : (
+            data.recentSignalements.map((it) => {
+              const color = motifColor(it.motif)
+              const isUnread = it.statut === 'en_attente'
+              return (
+                <Link
+                  key={it.id}
+                  href={`/moderation/signalements/${String(it.id)}`}
+                  style={{
+                    background: isUnread ? 'var(--c-surface)' : 'transparent',
+                    borderRadius: 12,
+                    border: isUnread ? '1px solid var(--c-border)' : '1px solid transparent',
+                    padding: '10px 12px',
+                    display: 'flex',
+                    gap: 10,
+                    alignItems: 'center',
+                    textDecoration: 'none',
+                    color: 'inherit',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 30,
+                      height: 30,
+                      borderRadius: 8,
+                      background: `color-mix(in srgb, ${color} 12%, transparent)`,
+                      color,
+                      display: 'grid',
+                      placeItems: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {it.type === 'commentaire' ? <MessageSquare size={13} /> : <Flag size={13} />}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        gap: 6,
+                      }}
+                    >
+                      <span
+                        style={{
+                          fontSize: 12.5,
+                          fontWeight: isUnread ? 600 : 400,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {it.details ?? `Signalement ${it.type ?? ''} #${String(it.id)}`}
+                      </span>
+                      <span
+                        style={{
+                          fontSize: 10,
+                          color: 'var(--c-text-muted)',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {formatTimeCompactFr(it.createdAt)}
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 3 }}>
+                      <span
+                        style={{
+                          fontSize: 9,
+                          fontWeight: 600,
+                          padding: '1px 6px',
+                          borderRadius: 999,
+                          background: `color-mix(in srgb, ${color} 14%, transparent)`,
+                          color,
+                          textTransform: 'uppercase',
+                        }}
+                      >
+                        {it.motif ?? 'autre'}
+                      </span>
+                      <span
+                        style={{
+                          fontSize: 10,
+                          color: 'var(--c-text-muted)',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {it.signalePar ? `par ${it.signalePar.nom}` : 'signalement anonyme'}
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              )
+            })
+          )}
         </div>
       </main>
     </>

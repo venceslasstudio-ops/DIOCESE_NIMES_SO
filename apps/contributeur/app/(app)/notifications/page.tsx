@@ -1,92 +1,63 @@
 import type { ReactNode } from 'react'
-import { BadgeCheck, Check, Eye, Flag, Flame, MessageSquare, RefreshCw } from 'lucide-react'
+import Link from 'next/link'
+import {
+  BadgeCheck,
+  Bell,
+  Calendar,
+  Check,
+  Eye,
+  Flag,
+  Flame,
+  MessageSquare,
+  RefreshCw,
+} from 'lucide-react'
 import { CTopBar } from '@/components/shell/c-top-bar'
+import { getCurrentUser } from '@/lib/auth/get-current-user'
+import { getNotificationsGroupedForUser, type NotificationItem } from '@/lib/data/get-notifications'
+import { formatTimeCompactFr } from '@/lib/utils/format-date'
 
 export const dynamic = 'force-dynamic'
 
-type Notif = {
-  icon: ReactNode
-  c: string
-  t: string
-  s: string
-  time: string
-  unread?: boolean
-  urg?: boolean
+function iconForType(type: string): { icon: ReactNode; color: string } {
+  switch (type) {
+    case 'moderation':
+      return { icon: <Flag size={15} />, color: 'var(--c-warning)' }
+    case 'annonce':
+      return { icon: <Eye size={15} />, color: 'var(--c-or)' }
+    case 'commentaire':
+      return { icon: <MessageSquare size={15} />, color: 'var(--c-primary)' }
+    case 'intention':
+      return { icon: <Flame size={15} />, color: 'var(--c-or)' }
+    case 'evenement':
+      return { icon: <Calendar size={15} />, color: 'var(--c-primary)' }
+    case 'homelie':
+      return { icon: <Flame size={15} />, color: 'var(--c-tertiary-2)' }
+    case 'vie-paroisse':
+      return { icon: <BadgeCheck size={15} />, color: 'var(--c-primary)' }
+    case 'systeme':
+      return { icon: <RefreshCw size={15} />, color: 'var(--c-text-muted)' }
+    default:
+      return { icon: <Check size={15} />, color: 'var(--c-sage)' }
+  }
 }
 
-const NOW: Notif[] = [
-  {
-    icon: <Flag size={15} />,
-    c: 'var(--c-warning)',
-    t: '2 signalements urgents',
-    s: 'Modération file · file Bethléem',
-    time: 'il y a 18 min',
-    unread: true,
-    urg: true,
-  },
-  {
-    icon: <Eye size={15} />,
-    c: 'var(--c-or)',
-    t: 'Brouillon à valider',
-    s: '« Kermesse 2026 » par Claire Roux (NDE)',
-    time: 'il y a 2 h',
-    unread: true,
-  },
-  {
-    icon: <BadgeCheck size={15} />,
-    c: 'var(--c-primary)',
-    t: 'Demande de vérification',
-    s: 'Catherine Dumont · NDE',
-    time: 'il y a 1 h',
-    unread: true,
-  },
-  {
-    icon: <Flame size={15} />,
-    c: 'var(--c-or)',
-    t: '12 nouvelles intentions de prière',
-    s: 'Reçues depuis dimanche dernier',
-    time: 'il y a 5 h',
-    unread: true,
-  },
-]
-
-const EARLIER: Notif[] = [
-  {
-    icon: <Check size={15} />,
-    c: 'var(--c-sage)',
-    t: 'Annonce publiée',
-    s: '« Pèlerinage Lourdes » · 248 vues',
-    time: '09:21',
-  },
-  {
-    icon: <RefreshCw size={15} />,
-    c: 'var(--c-text-muted)',
-    t: 'Sync WordPress OK',
-    s: '12 événements poussés',
-    time: '08:00',
-  },
-  {
-    icon: <MessageSquare size={15} />,
-    c: 'var(--c-primary)',
-    t: 'S. Auriol a clos un signalement',
-    s: '« Comm. inapproprié » sur Carême',
-    time: '07:42',
-  },
-]
-
-function Row({ n, dim }: { n: Notif; dim?: boolean }) {
-  return (
+function Row({ n, dim }: { n: NotificationItem; dim?: boolean }) {
+  const { icon, color } = iconForType(n.type)
+  const isUrgent = !n.read && n.type === 'moderation'
+  const body = (
     <div
       style={{
         padding: 12,
-        background: n.unread ? 'var(--c-surface)' : 'transparent',
-        border: n.unread ? '1px solid var(--c-border)' : 'none',
-        borderLeft: n.urg ? '3px solid var(--c-warning)' : undefined,
+        background: !n.read ? 'var(--c-surface)' : 'transparent',
+        border: !n.read ? '1px solid var(--c-border)' : 'none',
+        borderLeft: isUrgent ? '3px solid var(--c-warning)' : undefined,
         borderRadius: 12,
         display: 'flex',
         gap: 11,
         alignItems: 'center',
         opacity: dim ? 0.85 : 1,
+        textDecoration: 'none',
+        color: 'inherit',
       }}
     >
       <div
@@ -94,34 +65,28 @@ function Row({ n, dim }: { n: Notif; dim?: boolean }) {
           width: dim ? 32 : 36,
           height: dim ? 32 : 36,
           borderRadius: 10,
-          background: `color-mix(in srgb, ${n.c} 12%, transparent)`,
-          color: n.c,
+          background: `color-mix(in srgb, ${color} 12%, transparent)`,
+          color,
           display: 'grid',
           placeItems: 'center',
           flexShrink: 0,
         }}
       >
-        {n.icon}
+        {icon}
       </div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div
           style={{
             fontSize: 12.5,
-            fontWeight: n.unread ? 600 : 400,
+            fontWeight: !n.read ? 600 : 400,
             lineHeight: 1.25,
           }}
         >
-          {n.t}
+          {n.title}
         </div>
-        <div
-          style={{
-            fontSize: 10.5,
-            color: 'var(--c-text-muted)',
-            marginTop: 3,
-          }}
-        >
-          {n.s}
-        </div>
+        {n.body && (
+          <div style={{ fontSize: 10.5, color: 'var(--c-text-muted)', marginTop: 3 }}>{n.body}</div>
+        )}
       </div>
       <div
         style={{
@@ -131,16 +96,10 @@ function Row({ n, dim }: { n: Notif; dim?: boolean }) {
           gap: 6,
         }}
       >
-        <span
-          style={{
-            fontSize: 10,
-            color: 'var(--c-text-muted)',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {n.time}
+        <span style={{ fontSize: 10, color: 'var(--c-text-muted)', whiteSpace: 'nowrap' }}>
+          {formatTimeCompactFr(n.createdAt)}
         </span>
-        {n.unread && (
+        {!n.read && (
           <span
             style={{
               width: 8,
@@ -153,15 +112,28 @@ function Row({ n, dim }: { n: Notif; dim?: boolean }) {
       </div>
     </div>
   )
+  if (n.url) {
+    return (
+      <Link href={n.url} style={{ textDecoration: 'none', color: 'inherit' }}>
+        {body}
+      </Link>
+    )
+  }
+  return body
 }
 
-export default function NotificationsPage() {
+export default async function NotificationsPage() {
+  const user = await getCurrentUser()
+  const groups = user
+    ? await getNotificationsGroupedForUser(user.id)
+    : { unreadCount: 0, weekCount: 0, urgent: [], now: [], earlier: [], older: [] }
+
   return (
     <>
       <CTopBar
         back
         title="Notifications"
-        subtitle="4 non lues · 18 cette semaine"
+        subtitle={`${String(groups.unreadCount)} non lue${groups.unreadCount === 1 ? '' : 's'} · ${String(groups.weekCount)} cette semaine`}
         action={
           <button
             style={{
@@ -190,73 +162,110 @@ export default function NotificationsPage() {
             scrollbarWidth: 'none',
           }}
         >
-          <span className="chip dark">Tout · 18</span>
-          <span
-            className="chip outline"
+          <span className="chip dark">Tout · {groups.weekCount}</span>
+          {groups.urgent.length > 0 && (
+            <span
+              className="chip outline"
+              style={{
+                background: 'var(--c-warning-bg)',
+                color: 'var(--c-warning)',
+                borderColor: 'transparent',
+              }}
+            >
+              Urgent · {groups.urgent.length}
+            </span>
+          )}
+        </div>
+
+        {groups.weekCount === 0 && groups.urgent.length === 0 && (
+          <div
+            className="surface"
             style={{
-              background: 'var(--c-warning-bg)',
-              color: 'var(--c-warning)',
-              borderColor: 'transparent',
-            }}
-          >
-            Urgent · 2
-          </span>
-          <span className="chip outline">À valider · 3</span>
-          <span className="chip outline">Activité équipe</span>
-        </div>
-
-        <div className="micro" style={{ color: 'var(--c-text-muted)', padding: '10px 16px 6px' }}>
-          Maintenant
-        </div>
-        <div
-          style={{
-            padding: '0 14px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 6,
-          }}
-        >
-          {NOW.map((n, i) => (
-            <Row key={i} n={n} />
-          ))}
-        </div>
-
-        <div className="micro" style={{ color: 'var(--c-text-muted)', padding: '16px 16px 6px' }}>
-          Plus tôt aujourd&apos;hui
-        </div>
-        <div
-          style={{
-            padding: '0 14px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 6,
-          }}
-        >
-          {EARLIER.map((n, i) => (
-            <Row key={i} n={n} dim />
-          ))}
-        </div>
-
-        <div
-          style={{
-            padding: '18px 14px 24px',
-            textAlign: 'center',
-          }}
-        >
-          <button
-            className="btn btn-ghost"
-            style={{
-              height: 36,
-              padding: '0 16px',
+              margin: '0 14px',
+              padding: 30,
+              textAlign: 'center',
+              fontSize: 13,
               color: 'var(--c-text-muted)',
-              textTransform: 'none',
-              letterSpacing: 0,
-              fontSize: 11,
             }}
           >
-            Voir les 28 plus anciennes →
-          </button>
-        </div>
+            <Bell size={20} style={{ marginBottom: 8 }} />
+            <div>Pas de nouvelle notification.</div>
+          </div>
+        )}
+
+        {groups.urgent.length > 0 && (
+          <>
+            <div className="micro" style={{ color: 'var(--c-warning)', padding: '10px 16px 6px' }}>
+              Urgent
+            </div>
+            <div
+              style={{
+                padding: '0 14px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 6,
+              }}
+            >
+              {groups.urgent.map((n) => (
+                <Row key={n.id} n={n} />
+              ))}
+            </div>
+          </>
+        )}
+
+        {groups.now.length > 0 && (
+          <>
+            <div
+              className="micro"
+              style={{ color: 'var(--c-text-muted)', padding: '10px 16px 6px' }}
+            >
+              Maintenant
+            </div>
+            <div
+              style={{
+                padding: '0 14px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 6,
+              }}
+            >
+              {groups.now.map((n) => (
+                <Row key={n.id} n={n} />
+              ))}
+            </div>
+          </>
+        )}
+
+        {groups.earlier.length > 0 && (
+          <>
+            <div
+              className="micro"
+              style={{ color: 'var(--c-text-muted)', padding: '16px 16px 6px' }}
+            >
+              Plus tôt cette semaine
+            </div>
+            <div
+              style={{
+                padding: '0 14px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 6,
+              }}
+            >
+              {groups.earlier.map((n) => (
+                <Row key={n.id} n={n} dim />
+              ))}
+            </div>
+          </>
+        )}
+
+        {groups.older.length > 0 && (
+          <div style={{ padding: '18px 14px 24px', textAlign: 'center' }}>
+            <span style={{ fontSize: 11, color: 'var(--c-text-muted)' }}>
+              {groups.older.length} plus anciennes
+            </span>
+          </div>
+        )}
       </main>
     </>
   )

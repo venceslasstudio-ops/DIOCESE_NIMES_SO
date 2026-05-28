@@ -1,60 +1,36 @@
 import Link from 'next/link'
-import { ChevronRight, Eye, Plus, QrCode, Search, TriangleAlert } from 'lucide-react'
+import { ChevronRight, Eye, Plus, QrCode, Search } from 'lucide-react'
 import { Avatar } from '@/components/ui/avatar'
 import { ParishChip } from '@/components/ui/parish-chip'
 import { RoleBadge } from '@/components/ui/role-badge'
 import { CTopBar } from '@/components/shell/c-top-bar'
-import type { ParishSlug } from '@/lib/constants/parishes'
+import { getEquipe } from '@/lib/data/get-equipe'
+import { PARISHES, type ParishSlug } from '@/lib/constants/parishes'
+import type { RoleId } from '@/lib/constants/roles'
 
 export const dynamic = 'force-dynamic'
 
 const ALL_PAROISSES: ParishSlug[] = ['bethleem', 'nde', 'caissargues', 'stpierre', 'stcesaire']
 
-const EAP = [
-  {
-    id: '1',
-    n: 'Marie-Hélène Blanc',
-    role: 'Coordinatrice EAP',
-    mission: 'Liturgie · Sacrements',
-    on: true,
-  },
-  {
-    id: '2',
-    n: 'François Daléas',
-    role: 'Économe',
-    mission: 'Comptabilité · Bâti',
-    on: true,
-  },
-  {
-    id: '3',
-    n: 'Anne Cardes',
-    role: 'Catéchèse',
-    mission: 'Caté primaire · 1ère com.',
-    on: true,
-  },
-  {
-    id: '4',
-    n: 'Pierre Boyer',
-    role: 'Communication',
-    mission: 'Site · feuille paroissiale',
-    on: true,
-  },
-  {
-    id: '5',
-    n: 'Hubert Vialle',
-    role: 'Logistique',
-    mission: 'Salles · matériel',
-    warn: 'Mission à confirmer',
-  },
-]
+function mapDbRoleToUi(role: string): RoleId {
+  if (role === 'super-admin') return 'super'
+  if (role === 'pretre') return 'pretre'
+  if (role === 'moderateur') return 'moderateur'
+  return 'contributeur'
+}
 
-export default function EquipeListPage() {
+export default async function EquipeListPage() {
+  const members = await getEquipe({})
+  const pretres = members.filter((m) => m.role === 'pretre')
+  const eap = members.filter((m) => m.role === 'contributeur' || m.role === 'moderateur')
+  const others = members.filter((m) => m.role === 'super-admin')
+
   return (
     <>
       <CTopBar
         back
         title="Équipe"
-        subtitle="Bethléem · 14 membres"
+        subtitle={`${String(members.length)} membre${members.length === 1 ? '' : 's'}`}
         action={
           <button
             aria-label="Inviter"
@@ -84,10 +60,10 @@ export default function EquipeListPage() {
             scrollbarWidth: 'none',
           }}
         >
-          <span className="chip dark">Tous · 14</span>
-          <span className="chip outline">Prêtres · 1</span>
-          <span className="chip outline">EAP · 5</span>
-          <span className="chip outline">Bénévoles · 8</span>
+          <span className="chip dark">Tous · {members.length}</span>
+          <span className="chip outline">Prêtres · {pretres.length}</span>
+          <span className="chip outline">EAP · {eap.length}</span>
+          {others.length > 0 && <span className="chip outline">Super-admin · {others.length}</span>}
         </div>
 
         <div style={{ padding: '0 14px 8px' }}>
@@ -119,110 +95,144 @@ export default function EquipeListPage() {
           </div>
         </div>
 
-        <div className="micro" style={{ color: 'var(--c-text-muted)', padding: '18px 16px 6px' }}>
-          Curé
-        </div>
-        <div style={{ padding: '0 14px 8px' }}>
-          <div className="surface" style={{ padding: 14, display: 'flex', gap: 12 }}>
-            <Avatar name="Olivier Martin" size={52} color="var(--p-bethleem)" />
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'flex-start',
-                }}
-              >
-                <span style={{ fontSize: 14, fontWeight: 600 }}>P. Olivier Martin</span>
-                <RoleBadge role="pretre" compact />
-              </div>
-              <div
-                style={{
-                  fontSize: 11,
-                  color: 'var(--c-text-muted)',
-                  marginTop: 3,
-                }}
-              >
-                Curé · ordonné 2009
-              </div>
-              <div style={{ display: 'flex', gap: 4, marginTop: 8, flexWrap: 'wrap' }}>
-                {ALL_PAROISSES.map((p) => (
-                  <ParishChip key={p} slug={p} small short />
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="micro" style={{ color: 'var(--c-text-muted)', padding: '18px 16px 6px' }}>
-          Équipe d&apos;animation pastorale
-        </div>
-        <div
-          style={{
-            padding: '0 14px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 8,
-          }}
-        >
-          {EAP.map((m) => (
-            <Link
-              key={m.id}
-              href={`/equipe/${m.id}`}
-              style={{ textDecoration: 'none', color: 'inherit' }}
+        {members.length === 0 && (
+          <div
+            className="surface"
+            style={{
+              margin: '0 14px',
+              padding: 30,
+              textAlign: 'center',
+              fontSize: 13,
+              color: 'var(--c-text-muted)',
+            }}
+          >
+            Aucun membre dans l&apos;équipe.
+            <br />
+            <span
+              style={{
+                color: 'var(--c-primary)',
+                fontWeight: 600,
+                marginTop: 8,
+                display: 'inline-block',
+              }}
             >
-              <div className="surface" style={{ padding: 12, display: 'flex', gap: 11 }}>
-                <Avatar name={m.n} size={38} />
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'flex-start',
-                    }}
-                  >
-                    <span style={{ fontSize: 13, fontWeight: 600 }}>{m.n}</span>
-                    {m.on && <Eye size={13} color="var(--c-sage)" />}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: 11,
-                      color: 'var(--c-primary)',
-                      marginTop: 1,
-                      fontWeight: 500,
-                    }}
-                  >
-                    {m.role}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: 10.5,
-                      color: 'var(--c-text-muted)',
-                      marginTop: 2,
-                    }}
-                  >
-                    {m.mission}
-                  </div>
-                  {m.warn && (
-                    <div
-                      style={{
-                        fontSize: 10,
-                        color: 'var(--c-or-deep)',
-                        marginTop: 5,
-                        display: 'inline-flex',
-                        gap: 4,
-                        alignItems: 'center',
-                      }}
-                    >
-                      <TriangleAlert size={10} /> {m.warn}
+              Inviter le premier collaborateur →
+            </span>
+          </div>
+        )}
+
+        {pretres.length > 0 && (
+          <>
+            <div
+              className="micro"
+              style={{ color: 'var(--c-text-muted)', padding: '18px 16px 6px' }}
+            >
+              {pretres.length === 1 ? 'Curé' : 'Prêtres'}
+            </div>
+            {pretres.map((m) => (
+              <div key={m.id} style={{ padding: '0 14px 8px' }}>
+                <Link
+                  href={`/equipe/${String(m.id)}`}
+                  style={{ textDecoration: 'none', color: 'inherit' }}
+                >
+                  <div className="surface" style={{ padding: 14, display: 'flex', gap: 12 }}>
+                    <Avatar name={m.nom} size={52} color="var(--p-bethleem)" />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'flex-start',
+                        }}
+                      >
+                        <span style={{ fontSize: 14, fontWeight: 600 }}>{m.nom}</span>
+                        <RoleBadge role="pretre" compact />
+                      </div>
+                      <div style={{ fontSize: 11, color: 'var(--c-text-muted)', marginTop: 3 }}>
+                        {m.jobTitle ?? 'Prêtre'}
+                      </div>
+                      <div style={{ display: 'flex', gap: 4, marginTop: 8, flexWrap: 'wrap' }}>
+                        {(m.paroissesAffichage.length > 0
+                          ? m.paroissesAffichage.map((p) => p.slug)
+                          : ALL_PAROISSES
+                        ).map((slug) => (
+                          <ParishChip key={slug} slug={slug} small short />
+                        ))}
+                      </div>
                     </div>
-                  )}
-                </div>
-                <ChevronRight size={14} color="var(--c-text-mute2)" />
+                  </div>
+                </Link>
               </div>
-            </Link>
-          ))}
-        </div>
+            ))}
+          </>
+        )}
+
+        {eap.length > 0 && (
+          <>
+            <div
+              className="micro"
+              style={{ color: 'var(--c-text-muted)', padding: '18px 16px 6px' }}
+            >
+              Équipe d&apos;animation pastorale
+            </div>
+            <div
+              style={{
+                padding: '0 14px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 8,
+              }}
+            >
+              {eap.map((m) => (
+                <Link
+                  key={m.id}
+                  href={`/equipe/${String(m.id)}`}
+                  style={{ textDecoration: 'none', color: 'inherit' }}
+                >
+                  <div className="surface" style={{ padding: 12, display: 'flex', gap: 11 }}>
+                    <Avatar
+                      name={m.nom}
+                      size={38}
+                      color={m.paroisseSlug ? PARISHES[m.paroisseSlug].couleur : undefined}
+                    />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'flex-start',
+                        }}
+                      >
+                        <span style={{ fontSize: 13, fontWeight: 600 }}>{m.nom}</span>
+                        {m.publicProfile && <Eye size={13} color="var(--c-sage)" />}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: 11,
+                          color: 'var(--c-primary)',
+                          marginTop: 1,
+                          fontWeight: 500,
+                        }}
+                      >
+                        {m.jobTitle ?? (m.role === 'moderateur' ? 'Modérateur' : 'Contributeur')}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: 10.5,
+                          color: 'var(--c-text-muted)',
+                          marginTop: 2,
+                        }}
+                      >
+                        <RoleBadge role={mapDbRoleToUi(m.role)} compact /> {m.paroisseNom ?? ''}
+                      </div>
+                    </div>
+                    <ChevronRight size={14} color="var(--c-text-mute2)" />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
 
         <div style={{ padding: '20px 14px 24px' }}>
           <div
@@ -250,13 +260,7 @@ export default function EquipeListPage() {
             </div>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 12.5, fontWeight: 600 }}>Inviter un nouveau membre</div>
-              <div
-                style={{
-                  fontSize: 10.5,
-                  color: 'var(--c-text-muted)',
-                  marginTop: 2,
-                }}
-              >
+              <div style={{ fontSize: 10.5, color: 'var(--c-text-muted)', marginTop: 2 }}>
                 QR code ou lien d&apos;invitation pré-rempli
               </div>
             </div>

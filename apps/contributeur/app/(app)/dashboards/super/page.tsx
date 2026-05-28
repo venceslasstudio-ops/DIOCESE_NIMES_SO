@@ -3,49 +3,39 @@ import { RoleBadge } from '@/components/ui/role-badge'
 import { KpiTile } from '@/components/ui/kpi-tile'
 import { CSecH } from '@/components/shell/c-section'
 import { CTopBar } from '@/components/shell/c-top-bar'
+import { getCurrentUser } from '@/lib/auth/get-current-user'
+import { getSuperDashboard } from '@/lib/data/get-dashboard-super'
+import { formatDateFr } from '@/lib/utils/format-date'
 
 export const dynamic = 'force-dynamic'
 
-const BAR_DATA = [34, 48, 56, 39, 88, 92, 64]
-const DAY_LABELS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
+function statusColor(s: 'ok' | 'warn' | 'down'): string {
+  if (s === 'ok') return 'var(--c-sage)'
+  if (s === 'warn') return 'var(--c-tertiary-2)'
+  return 'var(--c-warning)'
+}
 
-const PAROISSES = [
-  { n: 'Bethléem', c: 'var(--p-bethleem)', v: 412, pct: 100 },
-  { n: 'Notre-Dame des Enfants', c: 'var(--p-nde)', v: 318, pct: 77 },
-  { n: 'Saint-Pierre', c: 'var(--p-stpierre)', v: 245, pct: 60 },
-  { n: 'Saint-Césaire', c: 'var(--p-stcesaire)', v: 168, pct: 41 },
-  { n: 'Caissargues', c: 'var(--p-caissargues)', v: 105, pct: 25 },
-]
-
-const SYSTEM = [
-  { l: 'Sync WordPress diocèse', v: 'OK · 12 items poussés', c: 'var(--c-sage)' },
-  { l: 'Resend (emails)', v: 'OK · 98.4% delivrabilité', c: 'var(--c-sage)' },
-  { l: 'Meilisearch', v: 'OK · index 14 ms', c: 'var(--c-sage)' },
-  { l: 'Backup quotidien', v: 'OK · 04:02 ce matin', c: 'var(--c-sage)' },
-  { l: 'Worker push', v: 'Lent · 2 retries', c: 'var(--c-tertiary-2)' },
-]
-
-export default function DashboardSuperPage() {
+export default async function DashboardSuperPage() {
+  const user = await getCurrentUser()
+  const data = await getSuperDashboard()
+  const peakDay = data.engagement.sessions.indexOf(data.engagement.peak)
   return (
     <>
-      <CTopBar badge={1} user={{ name: 'Yves Vidal', color: 'var(--c-tertiary-2)' }} />
+      <CTopBar
+        badge={data.kpis.signalementsOuverts}
+        user={user ? { name: user.name, color: 'var(--c-tertiary-2)' } : undefined}
+      />
       <main className="contrib-scroll">
         <section style={{ padding: '0 16px 6px' }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              marginBottom: 6,
-            }}
-          >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
             <RoleBadge role="super" />
           </div>
           <Display size={26}>
             Pilotage <span className="display-italic">hebdo</span>
           </Display>
           <p className="body-sm" style={{ marginTop: 8 }}>
-            Semaine du 12 au 18 mai 2026 — vue d&apos;ensemble des 5 paroisses.
+            Semaine du {formatDateFr(new Date(), 'd MMMM yyyy')} — vue d&apos;ensemble des 5
+            paroisses.
           </p>
         </section>
 
@@ -59,21 +49,26 @@ export default function DashboardSuperPage() {
         >
           <KpiTile
             label="Paroissiens connectés"
-            value="1 248"
-            sub="+12% sem."
+            value={data.kpis.connectes.toLocaleString('fr-FR')}
+            sub="comptes actifs"
             accent="var(--c-primary)"
           />
-          <KpiTile label="Intentions reçues" value="87" sub="↑ 23" accent="var(--c-or)" />
+          <KpiTile
+            label="Intentions reçues"
+            value={String(data.kpis.intentions)}
+            sub="total"
+            accent="var(--c-or)"
+          />
           <KpiTile
             label="Annonces publiées"
-            value="34"
-            sub="22 paroisse / 12 diocèse"
+            value={String(data.kpis.annonces)}
+            sub="toutes paroisses"
             accent="var(--c-primary)"
           />
           <KpiTile
-            label="Signalements"
-            value="3"
-            sub="2 traités · 1 ouvert"
+            label="Signalements ouverts"
+            value={String(data.kpis.signalementsOuverts)}
+            sub="à traiter"
             accent="var(--c-warning)"
           />
         </div>
@@ -81,15 +76,8 @@ export default function DashboardSuperPage() {
         <CSecH title="Engagement par jour" />
         <div style={{ padding: '0 16px' }}>
           <div className="surface" style={{ padding: 16 }}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'flex-end',
-                gap: 6,
-                height: 90,
-              }}
-            >
-              {BAR_DATA.map((h, i) => (
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 90 }}>
+              {data.engagement.sessions.map((h, i) => (
                 <div
                   key={i}
                   style={{
@@ -103,18 +91,24 @@ export default function DashboardSuperPage() {
                   <div
                     style={{
                       width: '100%',
-                      height: `${h}%`,
+                      height: `${String(Math.round((h / data.engagement.peak) * 100))}%`,
                       borderRadius: 4,
-                      background: i === 5 ? 'var(--c-primary)' : 'var(--c-sage)',
+                      background: i === peakDay ? 'var(--c-primary)' : 'var(--c-sage)',
+                      minHeight: 2,
                     }}
                   />
-                  <span style={{ fontSize: 9, color: 'var(--c-text-muted)' }}>{DAY_LABELS[i]}</span>
+                  <span style={{ fontSize: 9, color: 'var(--c-text-muted)' }}>
+                    {data.engagement.dayLabels[i]}
+                  </span>
                 </div>
               ))}
             </div>
             <div style={{ marginTop: 10, fontSize: 11, color: 'var(--c-text-muted)' }}>
-              Pic samedi (préparation messe) —{' '}
-              <strong style={{ color: 'var(--c-text)' }}>1 432 sessions</strong>
+              Pic{' '}
+              <strong style={{ color: 'var(--c-text)' }}>
+                {data.engagement.peak} action{data.engagement.peak === 1 ? '' : 's'}
+              </strong>{' '}
+              cette semaine.
             </div>
           </div>
         </div>
@@ -122,12 +116,13 @@ export default function DashboardSuperPage() {
         <CSecH title="Par paroisse" />
         <div style={{ padding: '0 16px 8px' }}>
           <div className="surface" style={{ padding: '4px 14px' }}>
-            {PAROISSES.map((p, i) => (
+            {data.byParoisse.map((p, i) => (
               <div
-                key={i}
+                key={p.slug}
                 style={{
                   padding: '11px 0',
-                  borderBottom: i < 4 ? '1px solid var(--c-border)' : 'none',
+                  borderBottom:
+                    i < data.byParoisse.length - 1 ? '1px solid var(--c-border)' : 'none',
                 }}
               >
                 <div
@@ -151,10 +146,10 @@ export default function DashboardSuperPage() {
                         width: 8,
                         height: 8,
                         borderRadius: 999,
-                        background: p.c,
+                        background: p.couleur,
                       }}
                     />
-                    {p.n}
+                    {p.nom}
                   </span>
                   <span
                     style={{
@@ -163,7 +158,7 @@ export default function DashboardSuperPage() {
                       fontFamily: 'var(--ff-mono)',
                     }}
                   >
-                    {p.v}
+                    {p.sessions}
                   </span>
                 </div>
                 <div
@@ -177,8 +172,8 @@ export default function DashboardSuperPage() {
                   <div
                     style={{
                       height: '100%',
-                      width: `${p.pct}%`,
-                      background: p.c,
+                      width: `${String(p.pct)}%`,
+                      background: p.couleur,
                     }}
                   />
                 </div>
@@ -190,13 +185,13 @@ export default function DashboardSuperPage() {
         <CSecH title="Santé système" />
         <div style={{ padding: '0 16px 24px' }}>
           <div className="surface" style={{ padding: '0 14px' }}>
-            {SYSTEM.map((s, i) => (
+            {data.systeme.map((s, i) => (
               <div
                 key={i}
                 style={{
                   display: 'flex',
                   padding: '11px 0',
-                  borderBottom: i < SYSTEM.length - 1 ? '1px solid var(--c-border)' : 'none',
+                  borderBottom: i < data.systeme.length - 1 ? '1px solid var(--c-border)' : 'none',
                   alignItems: 'center',
                   gap: 8,
                 }}
@@ -206,12 +201,12 @@ export default function DashboardSuperPage() {
                     width: 8,
                     height: 8,
                     borderRadius: 999,
-                    background: s.c,
+                    background: statusColor(s.status),
                     flexShrink: 0,
                   }}
                 />
-                <span style={{ fontSize: 12, flex: 1 }}>{s.l}</span>
-                <span style={{ fontSize: 10.5, color: 'var(--c-text-muted)' }}>{s.v}</span>
+                <span style={{ fontSize: 12, flex: 1 }}>{s.label}</span>
+                <span style={{ fontSize: 10.5, color: 'var(--c-text-muted)' }}>{s.value}</span>
               </div>
             ))}
           </div>

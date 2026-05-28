@@ -1,70 +1,63 @@
 import Link from 'next/link'
-import {
-  Calendar as CalendarIcon,
-  ChevronLeft,
-  ChevronRight,
-  List,
-  MapPin,
-  Users,
-} from 'lucide-react'
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, List, MapPin } from 'lucide-react'
 import { ParishChip } from '@/components/ui/parish-chip'
 import { CSecH } from '@/components/shell/c-section'
 import { CFab } from '@/components/shell/c-fab'
 import { CTopBar } from '@/components/shell/c-top-bar'
-import type { ParishSlug } from '@/lib/constants/parishes'
-import { PARISHES } from '@/lib/constants/parishes'
+import { getCurrentUser } from '@/lib/auth/get-current-user'
+import { getEvenements } from '@/lib/data/get-evenements'
+import { formatDateFr } from '@/lib/utils/format-date'
+import { PARISHES, type ParishSlug } from '@/lib/constants/parishes'
 
 export const dynamic = 'force-dynamic'
 
-const EVENTS_BY_DAY: Record<number, string[]> = {
-  3: ['var(--p-bethleem)', 'var(--p-nde)'],
-  7: ['var(--p-stpierre)'],
-  10: ['var(--p-bethleem)', 'var(--p-stcesaire)', 'var(--p-caissargues)'],
-  11: ['var(--p-bethleem)'],
-  14: ['var(--p-nde)'],
-  15: ['var(--p-stpierre)', 'var(--p-caissargues)'],
-  17: ['var(--p-bethleem)'],
-  18: ['var(--p-bethleem)', 'var(--c-or)', 'var(--p-nde)'],
-  19: ['var(--c-or)'],
-  21: ['var(--p-caissargues)'],
-  24: ['var(--p-stpierre)'],
-  25: ['var(--p-nde)'],
-  26: ['var(--p-stcesaire)'],
-  31: ['var(--p-bethleem)', 'var(--p-nde)', 'var(--p-stcesaire)'],
-}
+export default async function EventsCalendarPage() {
+  const user = await getCurrentUser()
+  const isContribOnly = user?.role === 'contributeur'
 
-type Ev = {
-  t: string
-  p: ParishSlug
-  time: string
-  place: string
-  reg?: number
-}
+  // Mois courant
+  const now = new Date()
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
+  const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59)
+  const todayDay = now.getDate()
 
-const SELECTED_DAY_EVENTS: Ev[] = [
-  { t: 'Messe quotidienne', p: 'stpierre', time: '07:00', place: 'Saint-Pierre' },
-  {
-    t: 'Préparation au mariage — session 3',
-    p: 'caissargues',
-    time: '19:30',
-    place: 'Salle paroissiale',
-    reg: 12,
-  },
-  {
-    t: 'Veillée de prière des Mères de famille',
-    p: 'bethleem',
-    time: '20:30',
-    place: 'Bethléem',
-  },
-]
+  const events = await getEvenements({
+    fromIso: monthStart.toISOString(),
+    toIso: monthEnd.toISOString(),
+    paroisseIds: isContribOnly ? user?.paroisseIds : undefined,
+    limit: 200,
+  })
 
-export default function EventsCalendarPage() {
+  // Map day → colors
+  const colorsByDay = new Map<number, string[]>()
+  for (const e of events) {
+    const d = new Date(e.dateDebut)
+    if (d.getMonth() !== now.getMonth()) continue
+    const day = d.getDate()
+    const c = e.paroisses[0]?.couleur ?? 'var(--c-primary)'
+    const list = colorsByDay.get(day) ?? []
+    if (!list.includes(c)) list.push(c)
+    colorsByDay.set(day, list)
+  }
+
+  // Sélection : aujourd'hui
+  const selectedDayEvents = events.filter((e) => {
+    const d = new Date(e.dateDebut)
+    return d.getDate() === todayDay && d.getMonth() === now.getMonth()
+  })
+
+  const monthLabelRaw = formatDateFr(now, 'MMMM yyyy')
+  const [monthLabel, yearLabel] = monthLabelRaw.split(' ')
+  const firstDayOfWeek = (monthStart.getDay() + 6) % 7 // L=0
+  const daysInMonth = monthEnd.getDate()
+  const cells = Array.from({ length: 42 }, (_, i) => i - firstDayOfWeek + 1)
+
   return (
     <>
       <CTopBar
         back
         title="Événements"
-        subtitle="Mai 2026"
+        subtitle={`${monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1)} ${yearLabel}`}
         action={
           <div style={{ display: 'flex', gap: 4 }}>
             <button
@@ -103,7 +96,6 @@ export default function EventsCalendarPage() {
       />
 
       <main className="contrib-scroll" style={{ paddingBottom: 110 }}>
-        {/* Month nav */}
         <div
           style={{
             padding: '4px 16px 12px',
@@ -128,14 +120,8 @@ export default function EventsCalendarPage() {
             <ChevronLeft size={15} />
           </button>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-            <span
-              style={{
-                fontFamily: 'var(--ff-display)',
-                fontSize: 22,
-                fontWeight: 500,
-              }}
-            >
-              Mai
+            <span style={{ fontFamily: 'var(--ff-display)', fontSize: 22, fontWeight: 500 }}>
+              {monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1)}
             </span>
             <span
               style={{
@@ -145,7 +131,7 @@ export default function EventsCalendarPage() {
                 color: 'var(--c-text-muted)',
               }}
             >
-              2026
+              {yearLabel}
             </span>
           </div>
           <button
@@ -165,7 +151,6 @@ export default function EventsCalendarPage() {
           </button>
         </div>
 
-        {/* Parish filter chips */}
         <div
           style={{
             padding: '0 14px 12px',
@@ -181,7 +166,6 @@ export default function EventsCalendarPage() {
           ))}
         </div>
 
-        {/* Calendar grid */}
         <div style={{ padding: '0 14px' }}>
           <div
             style={{
@@ -206,18 +190,11 @@ export default function EventsCalendarPage() {
               </div>
             ))}
           </div>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(7, 1fr)',
-              gap: 4,
-            }}
-          >
-            {Array.from({ length: 35 }).map((_, i) => {
-              const day = i - 3
-              const isCur = day >= 1 && day <= 31
-              const today = day === 15
-              const ev = EVENTS_BY_DAY[day] || []
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4 }}>
+            {cells.map((day, i) => {
+              const isCur = day >= 1 && day <= daysInMonth
+              const today = day === todayDay
+              const ev = isCur ? (colorsByDay.get(day) ?? []) : []
               return (
                 <div
                   key={i}
@@ -267,8 +244,10 @@ export default function EventsCalendarPage() {
           </div>
         </div>
 
-        {/* Selected day */}
-        <CSecH title="Jeudi 15 mai" action="3 événements" />
+        <CSecH
+          title={`Aujourd'hui · ${formatDateFr(now, 'EEEE d MMMM').replace(/^./, (c) => c.toUpperCase())}`}
+          action={`${String(selectedDayEvents.length)} événement${selectedDayEvents.length === 1 ? '' : 's'}`}
+        />
         <div
           style={{
             padding: '0 16px',
@@ -277,83 +256,86 @@ export default function EventsCalendarPage() {
             gap: 8,
           }}
         >
-          {SELECTED_DAY_EVENTS.map((e, i) => {
-            const c = PARISHES[e.p].couleur
-            return (
-              <div key={i} className="surface" style={{ padding: 12, display: 'flex', gap: 12 }}>
+          {selectedDayEvents.length === 0 ? (
+            <div
+              className="surface"
+              style={{
+                padding: 20,
+                textAlign: 'center',
+                fontSize: 12,
+                color: 'var(--c-text-muted)',
+              }}
+            >
+              Aucun événement aujourd&apos;hui.
+            </div>
+          ) : (
+            selectedDayEvents.map((e) => {
+              const d = new Date(e.dateDebut)
+              const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+              const c = e.paroisses[0]?.couleur ?? 'var(--c-primary)'
+              return (
                 <div
-                  style={{
-                    width: 4,
-                    borderRadius: 4,
-                    background: c,
-                    alignSelf: 'stretch',
-                  }}
-                />
-                <div style={{ flex: 1 }}>
+                  key={e.id}
+                  className="surface"
+                  style={{ padding: 12, display: 'flex', gap: 12 }}
+                >
                   <div
                     style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      marginBottom: 4,
+                      width: 4,
+                      borderRadius: 4,
+                      background: c,
+                      alignSelf: 'stretch',
                     }}
-                  >
-                    <span
+                  />
+                  <div style={{ flex: 1 }}>
+                    <div
                       style={{
-                        fontSize: 11.5,
-                        fontWeight: 600,
-                        color: c,
-                        fontFamily: 'var(--ff-mono)',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        marginBottom: 4,
                       }}
                     >
-                      {e.time}
-                    </span>
-                    <ParishChip slug={e.p} small short />
-                  </div>
-                  <div
-                    style={{
-                      fontSize: 13,
-                      fontWeight: 600,
-                      marginBottom: 3,
-                      lineHeight: 1.2,
-                    }}
-                  >
-                    {e.t}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: 10.5,
-                      color: 'var(--c-text-muted)',
-                      display: 'flex',
-                      gap: 8,
-                    }}
-                  >
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        gap: 3,
-                        alignItems: 'center',
-                      }}
-                    >
-                      <MapPin size={11} />
-                      {e.place}
-                    </span>
-                    {e.reg && (
                       <span
                         style={{
+                          fontSize: 11.5,
+                          fontWeight: 600,
+                          color: c,
+                          fontFamily: 'var(--ff-mono)',
+                        }}
+                      >
+                        {time}
+                      </span>
+                      {e.paroisses[0] && <ParishChip slug={e.paroisses[0].slug} small short />}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: 13,
+                        fontWeight: 600,
+                        marginBottom: 3,
+                        lineHeight: 1.2,
+                      }}
+                    >
+                      {e.titre}
+                    </div>
+                    {e.lieu && (
+                      <div
+                        style={{
+                          fontSize: 10.5,
+                          color: 'var(--c-text-muted)',
                           display: 'inline-flex',
                           gap: 3,
                           alignItems: 'center',
                         }}
                       >
-                        <Users size={11} />
-                        {e.reg} inscrits
-                      </span>
+                        <MapPin size={11} />
+                        {e.lieu}
+                      </div>
                     )}
                   </div>
                 </div>
-              </div>
-            )
-          })}
+              )
+            })
+          )}
         </div>
 
         <div style={{ height: 24 }} />

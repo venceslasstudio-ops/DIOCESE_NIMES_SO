@@ -1,30 +1,18 @@
-import {
-  ArrowLeft,
-  Ban,
-  Check,
-  Eye,
-  Flag,
-  MoreVertical,
-  Sparkles,
-  Trash2,
-  TriangleAlert,
-} from 'lucide-react'
+import { notFound } from 'next/navigation'
+import { ArrowLeft, Ban, Check, Eye, Flag, MoreVertical, Trash2, TriangleAlert } from 'lucide-react'
 import { Avatar } from '@/components/ui/avatar'
 import { Field } from '@/components/ui/field'
 import { StickyBar } from '@/components/shell/c-section'
 import { CTopBar } from '@/components/shell/c-top-bar'
+import { getSignalements } from '@/lib/data/get-moderation'
+import { formatTimeCompactFr } from '@/lib/utils/format-date'
 
 export const dynamic = 'force-dynamic'
-
-const REPORTS = [
-  { n: 'Marie L.', r: "Diffamation envers l'Église", t: 'il y a 42 min' },
-  { n: 'Sébastien R.', r: 'Propos hostiles, contenu inapproprié', t: 'il y a 1 h 12' },
-]
 
 const DECISIONS = [
   {
     icon: <Check size={16} />,
-    t: 'Garder le commentaire',
+    t: 'Garder le contenu',
     s: "Pas d'action — auteurs notifiés",
     c: 'var(--c-text-muted)',
   },
@@ -49,19 +37,35 @@ const DECISIONS = [
   },
   {
     icon: <Trash2 size={16} />,
-    t: 'Supprimer le commentaire',
+    t: 'Supprimer le contenu',
     s: 'Définitivement — conservé en audit',
     c: 'var(--c-warning)',
   },
 ]
 
-export default function SignalementDetailPage() {
+export default async function SignalementDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}) {
+  const { id } = await params
+  const numericId = parseInt(id, 10)
+  if (Number.isNaN(numericId)) notFound()
+  const all = await getSignalements({ limit: 50 })
+  const signalement = all.find((s) => s.id === numericId)
+  if (!signalement) notFound()
+
+  const sameTarget = all.filter(
+    (s) => s.targetId === signalement.targetId && s.id !== signalement.id,
+  )
+  const queueIndex = all.findIndex((s) => s.id === signalement.id) + 1
+
   return (
     <>
       <CTopBar
         back
         title="Signalement"
-        subtitle="2 sur 9 · Priorité haute"
+        subtitle={`${String(queueIndex)} sur ${String(all.length)}`}
         action={
           <button
             aria-label="Plus"
@@ -83,29 +87,33 @@ export default function SignalementDetailPage() {
 
       <main className="contrib-scroll has-sticky">
         <div style={{ padding: '0 16px 14px' }}>
-          <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-                padding: '3px 9px',
-                borderRadius: 9999,
-                background: 'var(--c-warning-bg)',
-                color: 'var(--c-warning)',
-                fontSize: 10,
-                fontWeight: 600,
-                letterSpacing: 0.04,
-              }}
-            >
-              <Flag size={11} /> URGENT · 2 signalements
-            </span>
-            <span className="chip outline">diffamation</span>
+          <div style={{ display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' }}>
+            {sameTarget.length > 0 && (
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  padding: '3px 9px',
+                  borderRadius: 9999,
+                  background: 'var(--c-warning-bg)',
+                  color: 'var(--c-warning)',
+                  fontSize: 10,
+                  fontWeight: 600,
+                  letterSpacing: 0.04,
+                }}
+              >
+                <Flag size={11} /> URGENT · {sameTarget.length + 1} signalements
+              </span>
+            )}
+            {signalement.motif && (
+              <span className="chip outline">{signalement.motif.replace(/_/g, ' ')}</span>
+            )}
           </div>
 
           <div className="surface" style={{ padding: 14, marginBottom: 12 }}>
             <div className="micro" style={{ color: 'var(--c-text-muted)', marginBottom: 8 }}>
-              Commentaire signalé
+              {signalement.type === 'commentaire' ? 'Commentaire signalé' : 'Annonce signalée'}
             </div>
             <div
               style={{
@@ -119,109 +127,69 @@ export default function SignalementDetailPage() {
                 borderLeft: '3px solid var(--c-warning)',
               }}
             >
-              « C&apos;est une honte de demander de l&apos;argent à des gens qui n&apos;en ont pas.
-              L&apos;Église ferait mieux de [...] et arrêter de mentir à ses fidèles. »
+              {signalement.details ??
+                `Signalement #${String(signalement.id)} — contenu cible #${signalement.targetId ?? '?'}`}
             </div>
+          </div>
+
+          {signalement.signalePar && (
             <div
               style={{
-                marginTop: 10,
-                fontSize: 11,
-                color: 'var(--c-text-muted)',
+                display: 'flex',
+                gap: 11,
+                alignItems: 'center',
+                padding: '12px 14px',
+                background: 'var(--c-surface)',
+                border: '1px solid var(--c-border)',
+                borderRadius: 12,
+                marginBottom: 12,
               }}
             >
-              Sur :{' '}
-              <strong style={{ color: 'var(--c-text)' }}>
-                Campagne de Carême — Aide aux migrants
-              </strong>{' '}
-              · NDE
-            </div>
-          </div>
-
-          <div
-            style={{
-              display: 'flex',
-              gap: 11,
-              alignItems: 'center',
-              padding: '12px 14px',
-              background: 'var(--c-surface)',
-              border: '1px solid var(--c-border)',
-              borderRadius: 12,
-              marginBottom: 12,
-            }}
-          >
-            <Avatar name="François Penot" size={40} />
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 600 }}>François Penot</div>
-              <div style={{ fontSize: 10.5, color: 'var(--c-text-muted)' }}>
-                Paroissien depuis 2024 · 2 anciens signalements · St-Pierre
-              </div>
-            </div>
-            <span
-              className="chip outline"
-              style={{
-                background: 'var(--c-warning-bg)',
-                color: 'var(--c-warning)',
-                borderColor: 'transparent',
-                fontSize: 9.5,
-              }}
-            >
-              Récidiviste
-            </span>
-          </div>
-
-          <div style={{ marginBottom: 10 }}>
-            <div className="micro" style={{ color: 'var(--c-text-muted)', marginBottom: 8 }}>
-              Signalements reçus
-            </div>
-            <div className="surface" style={{ padding: '0 14px' }}>
-              {REPORTS.map((s, i) => (
-                <div
-                  key={i}
-                  style={{
-                    display: 'flex',
-                    gap: 10,
-                    padding: '11px 0',
-                    borderBottom: i === 0 ? '1px solid var(--c-border)' : 'none',
-                    alignItems: 'center',
-                  }}
-                >
-                  <Avatar name={s.n} size={28} />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 12, fontWeight: 500 }}>{s.n}</div>
-                    <div style={{ fontSize: 10.5, color: 'var(--c-text-muted)' }}>{s.r}</div>
-                  </div>
-                  <span style={{ fontSize: 10, color: 'var(--c-text-mute2)' }}>{s.t}</span>
+              <Avatar name={signalement.signalePar.nom} size={40} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 13, fontWeight: 600 }}>{signalement.signalePar.nom}</div>
+                <div style={{ fontSize: 10.5, color: 'var(--c-text-muted)' }}>
+                  Signalé {formatTimeCompactFr(signalement.createdAt)}
                 </div>
-              ))}
+              </div>
             </div>
-          </div>
+          )}
 
-          <div
-            className="surface-cream"
-            style={{
-              padding: 12,
-              display: 'flex',
-              gap: 10,
-              marginBottom: 16,
-            }}
-          >
-            <Sparkles size={14} color="var(--c-or)" />
-            <div>
-              <div style={{ fontSize: 11, fontWeight: 600, marginBottom: 3 }}>
-                Suggestion IA · pré-modération
+          {sameTarget.length > 0 && (
+            <div style={{ marginBottom: 10 }}>
+              <div className="micro" style={{ color: 'var(--c-text-muted)', marginBottom: 8 }}>
+                Autres signalements de ce contenu
               </div>
-              <div
-                style={{
-                  fontSize: 11,
-                  color: 'var(--c-text-muted)',
-                  lineHeight: 1.45,
-                }}
-              >
-                Probabilité diffamation : <strong>78%</strong>. Vocabulaire hostile détecté.{' '}
-                <strong>Suppression + avertissement</strong> recommandés.
+              <div className="surface" style={{ padding: '0 14px' }}>
+                {sameTarget.map((s, i) => (
+                  <div
+                    key={s.id}
+                    style={{
+                      display: 'flex',
+                      gap: 10,
+                      padding: '11px 0',
+                      borderBottom:
+                        i < sameTarget.length - 1 ? '1px solid var(--c-border)' : 'none',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <Avatar name={s.signalePar?.nom ?? '?'} size={28} />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: 12, fontWeight: 500 }}>
+                        {s.signalePar?.nom ?? 'Anonyme'}
+                      </div>
+                      <div style={{ fontSize: 10.5, color: 'var(--c-text-muted)' }}>
+                        {s.motif?.replace(/_/g, ' ') ?? 'autre'} — {s.details?.slice(0, 60) ?? ''}
+                      </div>
+                    </div>
+                    <span style={{ fontSize: 10, color: 'var(--c-text-mute2)' }}>
+                      {formatTimeCompactFr(s.createdAt)}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
-          </div>
+          )}
 
           <div className="micro" style={{ color: 'var(--c-text-muted)', marginBottom: 10 }}>
             Votre décision
@@ -254,14 +222,7 @@ export default function SignalementDetailPage() {
                   }}
                 >
                   {a.on && (
-                    <div
-                      style={{
-                        width: 8,
-                        height: 8,
-                        borderRadius: 999,
-                        background: a.c,
-                      }}
-                    />
+                    <div style={{ width: 8, height: 8, borderRadius: 999, background: a.c }} />
                   )}
                 </div>
                 <div style={{ flex: 1 }}>
@@ -274,13 +235,7 @@ export default function SignalementDetailPage() {
                   >
                     {a.t}
                   </div>
-                  <div
-                    style={{
-                      fontSize: 10.5,
-                      color: 'var(--c-text-muted)',
-                      marginTop: 2,
-                    }}
-                  >
+                  <div style={{ fontSize: 10.5, color: 'var(--c-text-muted)', marginTop: 2 }}>
                     {a.s}
                   </div>
                 </div>
@@ -293,7 +248,7 @@ export default function SignalementDetailPage() {
             <Field label="Note interne" hint="Visible par les autres modérateurs">
               <textarea
                 className="textarea"
-                placeholder="Ex : Premier avertissement après 2 modérations souples. Si récidive sous 30 j → suspension."
+                placeholder="Ex : Premier avertissement après 2 modérations souples."
                 style={{ minHeight: 72 }}
               />
             </Field>

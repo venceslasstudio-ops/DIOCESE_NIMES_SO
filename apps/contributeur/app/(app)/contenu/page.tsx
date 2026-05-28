@@ -13,90 +13,118 @@ import { Display } from '@/components/ui/display'
 import { CSecH } from '@/components/shell/c-section'
 import { CTopBar } from '@/components/shell/c-top-bar'
 import { CFab } from '@/components/shell/c-fab'
+import { getCurrentUser } from '@/lib/auth/get-current-user'
+import { getAnnoncesCounts } from '@/lib/data/get-annonces'
+import { getEvenements } from '@/lib/data/get-evenements'
+import { getHomelies } from '@/lib/data/get-homelies'
+import { getIntentionsCount } from '@/lib/data/get-intentions'
+import { getMissions } from '@/lib/data/get-missions'
 
 export const dynamic = 'force-dynamic'
 
-const SECTIONS: {
-  title: string
-  items: { icon: React.ReactNode; t: string; s: string; href: string; c: string }[]
-}[] = [
-  {
-    title: 'Publier',
-    items: [
-      {
-        icon: <Megaphone size={15} />,
-        t: 'Annonces',
-        s: '34 publiées · 3 en attente',
-        href: '/contenu/annonces',
-        c: 'var(--c-primary)',
-      },
-      {
-        icon: <Calendar size={15} />,
-        t: 'Événements',
-        s: '58 prévus · 12 inscriptions',
-        href: '/contenu/evenements',
-        c: 'var(--p-bethleem)',
-      },
-      {
-        icon: <Flame size={15} />,
-        t: 'Homélies & pensées',
-        s: '12 publiées · 1 programmée',
-        href: '/contenu/homelies',
-        c: 'var(--c-or)',
-      },
-    ],
-  },
-  {
-    title: 'Communication',
-    items: [
-      {
-        icon: <Mail size={15} />,
-        t: 'Newsletter hebdo',
-        s: 'Envoi vendredi · 1 248 abonnés',
-        href: '/contenu/newsletter',
-        c: 'var(--p-nde)',
-      },
-      {
-        icon: <FileText size={15} />,
-        t: 'Feuille paroissiale',
-        s: '5 éditions · semaine 20',
-        href: '/contenu/feuille',
-        c: 'var(--p-bethleem)',
-      },
-    ],
-  },
-  {
-    title: 'Vie paroissiale',
-    items: [
-      {
-        icon: <Users size={15} />,
-        t: 'Intentions de prière',
-        s: '14 à traiter',
-        href: '/intentions',
-        c: 'var(--c-or)',
-      },
-      {
-        icon: <HandHeart size={15} />,
-        t: 'Missions bénévoles',
-        s: '18 ouvertes · 4 urgentes',
-        href: '/missions',
-        c: 'var(--c-primary)',
-      },
-      {
-        icon: <Users size={15} />,
-        t: 'Groupes & mouvements',
-        s: '8 actifs',
-        href: '/groupes',
-        c: 'var(--c-primary)',
-      },
-    ],
-  },
-]
+export default async function ContenuHubPage() {
+  const user = await getCurrentUser()
+  const role = user?.role ?? 'contributeur'
+  const paroisseIds = user?.paroisseIds ?? []
+  const isContribOnly = role === 'contributeur'
 
-export default function ContenuHubPage() {
+  const [annoncesCounts, evts, homelies, intentions, missions] = await Promise.all([
+    getAnnoncesCounts({ role, paroisseIds }),
+    getEvenements({
+      fromIso: new Date().toISOString(),
+      paroisseIds: isContribOnly ? paroisseIds : undefined,
+      limit: 200,
+    }),
+    getHomelies({ paroisseIds: isContribOnly ? paroisseIds : undefined, limit: 30 }),
+    getIntentionsCount(),
+    getMissions({ paroisseIds: isContribOnly ? paroisseIds : undefined, limit: 50 }),
+  ])
+
+  const missionsUrgentes = missions.filter((m) => m.isUrgent).length
+  const missionsOuvertes = missions.filter((m) => m.statut === 'ouverte').length
+
+  const sections: {
+    title: string
+    items: { icon: React.ReactNode; t: string; s: string; href: string; c: string }[]
+  }[] = [
+    {
+      title: 'Publier',
+      items: [
+        {
+          icon: <Megaphone size={15} />,
+          t: 'Annonces',
+          s: `${String(annoncesCounts.total)} publiée${annoncesCounts.total === 1 ? '' : 's'} · ${String(annoncesCounts.pending)} en attente`,
+          href: '/contenu/annonces',
+          c: 'var(--c-primary)',
+        },
+        {
+          icon: <Calendar size={15} />,
+          t: 'Événements',
+          s: `${String(evts.length)} à venir`,
+          href: '/contenu/evenements',
+          c: 'var(--p-bethleem)',
+        },
+        {
+          icon: <Flame size={15} />,
+          t: 'Homélies & pensées',
+          s: `${String(homelies.length)} publiée${homelies.length === 1 ? '' : 's'}`,
+          href: '/contenu/homelies',
+          c: 'var(--c-or)',
+        },
+      ],
+    },
+    {
+      title: 'Communication',
+      items: [
+        {
+          icon: <Mail size={15} />,
+          t: 'Newsletter hebdo',
+          s: 'À venir',
+          href: '/contenu/newsletter',
+          c: 'var(--p-nde)',
+        },
+        {
+          icon: <FileText size={15} />,
+          t: 'Feuille paroissiale',
+          s: 'À venir',
+          href: '/contenu/feuille',
+          c: 'var(--p-bethleem)',
+        },
+      ],
+    },
+    {
+      title: 'Vie paroissiale',
+      items: [
+        {
+          icon: <Users size={15} />,
+          t: 'Intentions de prière',
+          s: `${String(intentions.pending)} à traiter`,
+          href: '/intentions',
+          c: 'var(--c-or)',
+        },
+        {
+          icon: <HandHeart size={15} />,
+          t: 'Missions bénévoles',
+          s: `${String(missionsOuvertes)} ouverte${missionsOuvertes === 1 ? '' : 's'} · ${String(missionsUrgentes)} urgente${missionsUrgentes === 1 ? '' : 's'}`,
+          href: '/missions',
+          c: 'var(--c-primary)',
+        },
+        {
+          icon: <Users size={15} />,
+          t: 'Groupes & mouvements',
+          s: 'Annuaire',
+          href: '/groupes',
+          c: 'var(--c-primary)',
+        },
+      ],
+    },
+  ]
+
+  const badge = annoncesCounts.pending + intentions.pending
+
   return (
     <>
-      <CTopBar badge={4} />
+      <CTopBar badge={badge} />
       <main className="contrib-scroll">
         <section style={{ padding: '0 16px 6px' }}>
           <Display size={26}>
@@ -107,7 +135,7 @@ export default function ContenuHubPage() {
           </p>
         </section>
 
-        {SECTIONS.map((sec) => (
+        {sections.map((sec) => (
           <div key={sec.title}>
             <CSecH title={sec.title} />
             <div style={{ padding: '0 14px' }}>
@@ -142,13 +170,7 @@ export default function ContenuHubPage() {
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 13, fontWeight: 500 }}>{it.t}</div>
-                      <div
-                        style={{
-                          fontSize: 10.5,
-                          color: 'var(--c-text-muted)',
-                          marginTop: 2,
-                        }}
-                      >
+                      <div style={{ fontSize: 10.5, color: 'var(--c-text-muted)', marginTop: 2 }}>
                         {it.s}
                       </div>
                     </div>

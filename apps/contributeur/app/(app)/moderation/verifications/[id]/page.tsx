@@ -3,21 +3,50 @@ import { Avatar } from '@/components/ui/avatar'
 import { ParishChip } from '@/components/ui/parish-chip'
 import { StickyBar } from '@/components/shell/c-section'
 import { CTopBar } from '@/components/shell/c-top-bar'
+import { getEquipe } from '@/lib/data/get-equipe'
+import { PARISHES } from '@/lib/constants/parishes'
 
 export const dynamic = 'force-dynamic'
 
-const FIELDS = [
-  { l: 'Nom complet', v: 'Catherine Marie Dumont' },
-  { l: 'Paroisse', v: 'Notre-Dame des Enfants' },
-  { l: 'Sacrements reçus', v: 'Baptême · Confirmation · Mariage' },
-  { l: 'Engagement paroissial', v: 'Catéchiste depuis 2019' },
-  { l: 'Recommandée par', v: 'P. Marc Dubois (vérifié ✓)' },
-]
-
-export default function VerificationPage() {
+export default async function VerificationPage() {
+  const members = await getEquipe({ includeArchived: true })
+  const pending = members.filter((m) => !m.verifie && !m.archived)
+  const u = pending[0]
+  if (!u) {
+    return (
+      <>
+        <CTopBar back title="Demande vérification" subtitle="0 en attente" />
+        <main className="contrib-scroll">
+          <div
+            className="surface"
+            style={{
+              margin: '20px 14px',
+              padding: 30,
+              textAlign: 'center',
+              fontSize: 13,
+              color: 'var(--c-text-muted)',
+            }}
+          >
+            Aucune demande de vérification en attente. Bonne journée !
+          </div>
+        </main>
+      </>
+    )
+  }
+  const fields = [
+    { l: 'Nom complet', v: u.nom },
+    { l: 'Paroisse', v: u.paroisseNom ?? '—' },
+    { l: 'Fonction', v: u.jobTitle ?? '—' },
+    { l: 'Catégorie', v: u.categoriePastorale ?? '—' },
+    { l: 'E-mail', v: u.email ?? '—' },
+  ]
   return (
     <>
-      <CTopBar back title="Demande vérification" subtitle="2 sur 2 en attente" />
+      <CTopBar
+        back
+        title="Demande vérification"
+        subtitle={`${String(pending.length)} en attente`}
+      />
 
       <main className="contrib-scroll has-sticky">
         <div style={{ padding: '4px 16px 14px' }}>
@@ -30,7 +59,12 @@ export default function VerificationPage() {
               textAlign: 'center',
             }}
           >
-            <Avatar name="Catherine Dumont" size={72} color="var(--p-nde)" />
+            <Avatar
+              name={u.nom}
+              size={72}
+              src={u.photoUrl ?? undefined}
+              color={u.paroisseSlug ? PARISHES[u.paroisseSlug].couleur : undefined}
+            />
             <div
               style={{
                 fontFamily: 'var(--ff-display)',
@@ -39,16 +73,10 @@ export default function VerificationPage() {
                 marginTop: 12,
               }}
             >
-              Catherine Dumont
+              {u.nom}
             </div>
-            <div
-              style={{
-                fontSize: 11,
-                color: 'var(--c-text-muted)',
-                marginTop: 4,
-              }}
-            >
-              catherine.d@orange.fr · inscrite le 8 avril 2026
+            <div style={{ fontSize: 11, color: 'var(--c-text-muted)', marginTop: 4 }}>
+              {u.email ?? '—'}
             </div>
             <div
               style={{
@@ -58,10 +86,7 @@ export default function VerificationPage() {
                 marginTop: 10,
               }}
             >
-              <ParishChip slug="nde" small short />
-              <span className="chip outline" style={{ fontSize: 9.5 }}>
-                3 commentaires
-              </span>
+              {u.paroisseSlug && <ParishChip slug={u.paroisseSlug} small short />}
             </div>
           </div>
 
@@ -70,13 +95,13 @@ export default function VerificationPage() {
               Informations déclarées
             </div>
             <div className="surface" style={{ padding: '0 14px' }}>
-              {FIELDS.map((f, i) => (
+              {fields.map((f, i) => (
                 <div
                   key={i}
                   style={{
                     display: 'flex',
                     padding: '11px 0',
-                    borderBottom: i < FIELDS.length - 1 ? '1px solid var(--c-border)' : 'none',
+                    borderBottom: i < fields.length - 1 ? '1px solid var(--c-border)' : 'none',
                     justifyContent: 'space-between',
                   }}
                 >
@@ -96,67 +121,9 @@ export default function VerificationPage() {
             </div>
           </div>
 
-          <div style={{ marginTop: 16 }}>
-            <div className="micro" style={{ color: 'var(--c-text-muted)', marginBottom: 8 }}>
-              Pièce d&apos;identité paroissien
-            </div>
-            <div className="surface" style={{ padding: 12 }}>
-              <div
-                style={{
-                  height: 130,
-                  borderRadius: 10,
-                  background: 'var(--c-bg-2)',
-                  backgroundImage:
-                    'repeating-linear-gradient(45deg, var(--c-bg-2), var(--c-bg-2) 10px, var(--c-surface-3) 10px, var(--c-surface-3) 20px)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  position: 'relative',
-                  marginBottom: 10,
-                }}
-              >
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: 8,
-                    right: 8,
-                    padding: '2px 7px',
-                    borderRadius: 999,
-                    background: 'rgba(255,255,255,0.9)',
-                    fontSize: 9.5,
-                    fontFamily: 'var(--ff-mono)',
-                    color: 'var(--c-text-muted)',
-                  }}
-                >
-                  JPG · 1.2 MB
-                </div>
-                <span
-                  style={{
-                    fontFamily: 'var(--ff-mono)',
-                    fontSize: 10.5,
-                    color: 'var(--c-text-muted)',
-                    padding: '3px 8px',
-                    background: 'rgba(255,255,255,0.85)',
-                    borderRadius: 4,
-                  }}
-                >
-                  CARTE PAROISSIEN — 2026
-                </span>
-              </div>
-              <button className="btn btn-secondary" style={{ height: 34, fontSize: 11 }}>
-                <Eye size={13} /> Agrandir
-              </button>
-            </div>
-          </div>
-
           <div
             className="surface-sage"
-            style={{
-              padding: 12,
-              display: 'flex',
-              gap: 10,
-              marginTop: 16,
-            }}
+            style={{ padding: 12, display: 'flex', gap: 10, marginTop: 16 }}
           >
             <BadgeCheck size={15} color="var(--c-primary)" />
             <div>
@@ -168,19 +135,21 @@ export default function VerificationPage() {
                   marginBottom: 3,
                 }}
               >
-                Vérifications automatiques · 3/3
+                Vérifications automatiques
               </div>
-              <div
-                style={{
-                  fontSize: 10.5,
-                  color: 'var(--c-secondary)',
-                  lineHeight: 1.45,
-                }}
-              >
-                Email actif · Domicile cohérent avec paroisse · Recommandant prêtre vérifié.
+              <div style={{ fontSize: 10.5, color: 'var(--c-secondary)', lineHeight: 1.45 }}>
+                E-mail confirmé · Compte rattaché à une paroisse. Pièces justificatives à venir en
+                Phase 3b-3.
               </div>
             </div>
           </div>
+
+          <button
+            className="btn btn-secondary"
+            style={{ marginTop: 12, height: 34, fontSize: 11, width: '100%' }}
+          >
+            <Eye size={13} /> Voir l&apos;historique d&apos;activité
+          </button>
         </div>
       </main>
 
@@ -200,7 +169,7 @@ export default function VerificationPage() {
         }
         right={
           <button className="btn btn-primary" style={{ flex: 1 }}>
-            <BadgeCheck size={14} /> Vérifier le compte
+            Vérifier ✓
           </button>
         }
       />

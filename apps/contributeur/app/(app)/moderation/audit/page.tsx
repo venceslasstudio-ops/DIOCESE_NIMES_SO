@@ -1,102 +1,52 @@
-import {
-  Download,
-  Megaphone,
-  RefreshCw,
-  Search,
-  Settings,
-  Trash2,
-  TriangleAlert,
-  Upload,
-  X,
-} from 'lucide-react'
 import type { ReactNode } from 'react'
+import { Download, FileEdit, Megaphone, Search, X } from 'lucide-react'
 import { CTopBar } from '@/components/shell/c-top-bar'
+import { getAuditLog, type AuditEntry } from '@/lib/data/get-moderation'
+import { formatDateFr, formatTimeCompactFr } from '@/lib/utils/format-date'
 
 export const dynamic = 'force-dynamic'
 
-type Entry = {
-  t: string
-  d: string
-  who: string
-  what: string
-  target: string
-  ico: ReactNode
-  c: string
+function iconForAction(action: string): { icon: ReactNode; color: string } {
+  if (/delete/i.test(action) || /reject/i.test(action))
+    return { icon: <X size={12} />, color: 'var(--c-warning)' }
+  if (/publish/i.test(action) || /create/i.test(action))
+    return { icon: <Megaphone size={12} />, color: 'var(--c-sage)' }
+  return { icon: <FileEdit size={12} />, color: 'var(--c-primary)' }
 }
 
-const ENTRIES: Entry[] = [
-  {
-    t: '10:42',
-    d: "Aujourd'hui",
-    who: 'Modérateur · S. Auriol',
-    what: 'a supprimé un commentaire',
-    target: 'Sur « Campagne Carême »',
-    ico: <Trash2 size={12} />,
-    c: 'var(--c-warning)',
-  },
-  {
-    t: '10:38',
-    d: "Aujourd'hui",
-    who: 'Modérateur · S. Auriol',
-    what: 'a averti',
-    target: 'François Penot',
-    ico: <TriangleAlert size={12} />,
-    c: 'var(--c-or)',
-  },
-  {
-    t: '09:21',
-    d: "Aujourd'hui",
-    who: 'Prêtre · P. Olivier M.',
-    what: 'a publié',
-    target: '« Pèlerinage de Lourdes »',
-    ico: <Megaphone size={12} />,
-    c: 'var(--c-sage)',
-  },
-  {
-    t: '08:14',
-    d: "Aujourd'hui",
-    who: 'Super-admin · Y. Vidal',
-    what: 'a modifié les paramètres push',
-    target: 'Notifications globales',
-    ico: <Settings size={12} />,
-    c: 'var(--c-tertiary-2)',
-  },
-  {
-    t: '22:18',
-    d: 'Hier',
-    who: 'Prêtre · P. Marc D.',
-    what: 'a refusé un brouillon',
-    target: '« Repas partagé » (Claire R.)',
-    ico: <X size={12} />,
-    c: 'var(--c-warning)',
-  },
-  {
-    t: '20:02',
-    d: 'Hier',
-    who: 'Système',
-    what: 'a synchronisé',
-    target: '12 événements → WordPress diocèse',
-    ico: <RefreshCw size={12} />,
-    c: 'var(--c-text-muted)',
-  },
-  {
-    t: '16:45',
-    d: 'Hier',
-    who: 'Contributeur · C. Roux',
-    what: 'a envoyé pour validation',
-    target: '« Kermesse 2026 »',
-    ico: <Upload size={12} />,
-    c: 'var(--c-primary)',
-  },
-]
+function describeAction(e: AuditEntry): string {
+  const target = e.targetType.replace(/[-_]/g, ' ')
+  const verbs: Record<string, string> = {
+    publish: 'a publié',
+    create: 'a créé',
+    update: 'a modifié',
+    delete: 'a supprimé',
+    reject: 'a refusé',
+    archive: 'a archivé',
+  }
+  const v = Object.entries(verbs).find(([k]) => e.action.includes(k))?.[1] ?? `a ${e.action}`
+  return `${v} ${target}`
+}
 
-export default function AuditLogPage() {
+function dayLabel(iso: string): string {
+  const d = new Date(iso)
+  const now = new Date()
+  const sameDay = d.toDateString() === now.toDateString()
+  if (sameDay) return "Aujourd'hui"
+  const y = new Date(now)
+  y.setDate(now.getDate() - 1)
+  if (d.toDateString() === y.toDateString()) return 'Hier'
+  return formatDateFr(d, 'EEE d MMMM')
+}
+
+export default async function AuditLogPage() {
+  const entries = await getAuditLog(80)
   return (
     <>
       <CTopBar
         back
         title="Journal d'audit"
-        subtitle="3 425 entrées · 30 derniers jours"
+        subtitle={`${String(entries.length)} entrée${entries.length === 1 ? '' : 's'} récente${entries.length === 1 ? '' : 's'}`}
         action={
           <button
             aria-label="Exporter"
@@ -146,117 +96,99 @@ export default function AuditLogPage() {
           </div>
         </div>
 
-        <div
-          style={{
-            padding: '0 14px 8px',
-            display: 'flex',
-            gap: 6,
-            overflowX: 'auto',
-            scrollbarWidth: 'none',
-          }}
-        >
-          <span className="chip dark">Toutes</span>
-          <span className="chip outline">Publications</span>
-          <span className="chip outline">Modération</span>
-          <span className="chip outline">Suppressions</span>
-          <span className="chip outline">Comptes</span>
-          <span className="chip outline">Configuration</span>
-        </div>
-
-        <div
-          style={{
-            padding: '0 14px 8px',
-            display: 'flex',
-            gap: 6,
-            overflowX: 'auto',
-            scrollbarWidth: 'none',
-            fontSize: 10,
-          }}
-        >
-          <span className="chip outline" style={{ fontSize: 9.5 }}>
-            Toute personne
-          </span>
-          <span className="chip outline" style={{ fontSize: 9.5 }}>
-            Période : 7 j
-          </span>
-          <span className="chip outline" style={{ fontSize: 9.5 }}>
-            Toute paroisse
-          </span>
-        </div>
-
-        <div style={{ padding: '8px 16px' }}>
-          {ENTRIES.map((e, i, arr) => (
-            <div key={i}>
-              {(i === 0 || arr[i - 1].d !== e.d) && (
-                <div
-                  className="micro"
-                  style={{ color: 'var(--c-text-muted)', margin: '10px 0 8px' }}
-                >
-                  {e.d}
-                </div>
-              )}
-              <div style={{ display: 'flex', gap: 11, padding: '8px 0' }}>
-                <div
-                  style={{
-                    width: 30,
-                    flexShrink: 0,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: 26,
-                      height: 26,
-                      borderRadius: 8,
-                      background: `color-mix(in srgb, ${e.c} 12%, transparent)`,
-                      color: e.c,
-                      display: 'grid',
-                      placeItems: 'center',
-                    }}
-                  >
-                    {e.ico}
-                  </div>
-                  <div
-                    style={{
-                      flex: 1,
-                      width: 1,
-                      background: 'var(--c-border)',
-                      marginTop: 4,
-                    }}
-                  />
-                </div>
-                <div style={{ flex: 1, paddingBottom: 8 }}>
-                  <div style={{ fontSize: 12.5, lineHeight: 1.35 }}>
-                    <strong>{e.who}</strong>{' '}
-                    <span style={{ color: 'var(--c-text-muted)' }}>{e.what}</span>
-                  </div>
-                  <div
-                    style={{
-                      fontSize: 11,
-                      color: 'var(--c-text-muted)',
-                      marginTop: 3,
-                      fontStyle: 'italic',
-                    }}
-                  >
-                    {e.target}
+        {entries.length === 0 ? (
+          <div
+            className="surface"
+            style={{
+              margin: '0 14px',
+              padding: 30,
+              textAlign: 'center',
+              fontSize: 13,
+              color: 'var(--c-text-muted)',
+            }}
+          >
+            Aucune transition récente.
+          </div>
+        ) : (
+          <div style={{ padding: '8px 16px' }}>
+            {entries.map((e, i, arr) => {
+              const prevDay = i > 0 ? dayLabel(arr[i - 1].createdAt) : ''
+              const day = dayLabel(e.createdAt)
+              const { icon, color } = iconForAction(e.action)
+              return (
+                <div key={e.id}>
+                  {prevDay !== day && (
+                    <div
+                      className="micro"
+                      style={{ color: 'var(--c-text-muted)', margin: '10px 0 8px' }}
+                    >
+                      {day}
+                    </div>
+                  )}
+                  <div style={{ display: 'flex', gap: 11, padding: '8px 0' }}>
+                    <div
+                      style={{
+                        width: 30,
+                        flexShrink: 0,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: 26,
+                          height: 26,
+                          borderRadius: 8,
+                          background: `color-mix(in srgb, ${color} 12%, transparent)`,
+                          color,
+                          display: 'grid',
+                          placeItems: 'center',
+                        }}
+                      >
+                        {icon}
+                      </div>
+                      <div
+                        style={{
+                          flex: 1,
+                          width: 1,
+                          background: 'var(--c-border)',
+                          marginTop: 4,
+                        }}
+                      />
+                    </div>
+                    <div style={{ flex: 1, paddingBottom: 8 }}>
+                      <div style={{ fontSize: 12.5, lineHeight: 1.35 }}>
+                        <strong>Utilisateur #{e.userId.slice(0, 8)}</strong>{' '}
+                        <span style={{ color: 'var(--c-text-muted)' }}>{describeAction(e)}</span>
+                      </div>
+                      <div
+                        style={{
+                          fontSize: 11,
+                          color: 'var(--c-text-muted)',
+                          marginTop: 3,
+                          fontStyle: 'italic',
+                        }}
+                      >
+                        cible #{e.targetId}
+                      </div>
+                    </div>
+                    <span
+                      style={{
+                        fontSize: 10,
+                        color: 'var(--c-text-mute2)',
+                        fontFamily: 'var(--ff-mono)',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {formatTimeCompactFr(e.createdAt)}
+                    </span>
                   </div>
                 </div>
-                <span
-                  style={{
-                    fontSize: 10,
-                    color: 'var(--c-text-mute2)',
-                    fontFamily: 'var(--ff-mono)',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {e.t}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
+              )
+            })}
+          </div>
+        )}
 
         <div style={{ height: 20 }} />
       </main>
