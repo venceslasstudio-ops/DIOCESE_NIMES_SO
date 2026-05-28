@@ -1,0 +1,27 @@
+{
+  "name": "Paroisse Nîmes Sud-Ouest",
+  "short_name": "Paroisse NSO",
+  "description": "La vie des 5 paroisses catholiques de Nîmes Sud-Ouest",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#7A9E7E",
+  "background_color": "#F8FAF5",
+  "lang": "fr",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
