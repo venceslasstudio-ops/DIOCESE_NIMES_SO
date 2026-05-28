@@ -6,9 +6,17 @@ import { CTopBar } from '@/components/shell/c-top-bar'
 import { getEquipe } from '@/lib/data/get-equipe'
 import { PARISHES } from '@/lib/constants/parishes'
 
+import { verifyUserAction } from './actions'
+
 export const dynamic = 'force-dynamic'
 
-export default async function VerificationPage() {
+export default async function VerificationPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const sp = await searchParams
+  const errorParam = typeof sp.error === 'string' ? sp.error : null
   const members = await getEquipe({ includeArchived: true })
   const pending = members.filter((m) => !m.verifie && !m.archived)
   const u = pending[0]
@@ -50,6 +58,22 @@ export default async function VerificationPage() {
 
       <main className="contrib-scroll has-sticky">
         <div style={{ padding: '4px 16px 14px' }}>
+          {errorParam && (
+            <div
+              className="surface"
+              style={{
+                marginBottom: 10,
+                padding: 12,
+                borderLeft: '3px solid var(--c-warning)',
+                background: 'var(--c-warning-bg)',
+                fontSize: 12,
+                color: 'var(--c-warning)',
+              }}
+              role="alert"
+            >
+              {errorParam}
+            </div>
+          )}
           <div
             style={{
               background: 'var(--c-surface)',
@@ -155,22 +179,31 @@ export default async function VerificationPage() {
 
       <StickyBar
         left={
-          <button
-            className="btn"
-            style={{
-              padding: '0 16px',
-              background: 'transparent',
-              color: 'var(--c-warning)',
-              border: '1px solid var(--c-warning)',
-            }}
-          >
-            Refuser
-          </button>
+          <form action={verifyUserAction}>
+            <input type="hidden" name="userId" value={u.id} />
+            <input type="hidden" name="decision" value="reject" />
+            <button
+              type="submit"
+              className="btn"
+              style={{
+                padding: '0 16px',
+                background: 'transparent',
+                color: 'var(--c-warning)',
+                border: '1px solid var(--c-warning)',
+              }}
+            >
+              Refuser
+            </button>
+          </form>
         }
         right={
-          <button className="btn btn-primary" style={{ flex: 1 }}>
-            Vérifier ✓
-          </button>
+          <form action={verifyUserAction} style={{ flex: 1, display: 'flex' }}>
+            <input type="hidden" name="userId" value={u.id} />
+            <input type="hidden" name="decision" value="verify" />
+            <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>
+              Vérifier ✓
+            </button>
+          </form>
         }
       />
     </>

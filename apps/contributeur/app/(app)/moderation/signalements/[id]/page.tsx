@@ -7,67 +7,77 @@ import { CTopBar } from '@/components/shell/c-top-bar'
 import { getSignalements } from '@/lib/data/get-moderation'
 import { formatTimeCompactFr } from '@/lib/utils/format-date'
 
+import { resolveSignalementAction } from './actions'
+
 export const dynamic = 'force-dynamic'
 
-const DECISIONS = [
+const DECISIONS: { value: string; icon: React.ReactNode; t: string; s: string; c: string }[] = [
   {
+    value: 'keep',
     icon: <Check size={16} />,
     t: 'Garder le contenu',
-    s: "Pas d'action — auteurs notifiés",
+    s: 'Aucune action — ticket rejeté',
     c: 'var(--c-text-muted)',
   },
   {
+    value: 'hide',
     icon: <Eye size={16} />,
     t: 'Masquer pour les paroissiens',
-    s: "Reste visible pour l'auteur",
+    s: "L'annonce est archivée — visible uniquement pour l'auteur",
     c: 'var(--c-tertiary-2)',
   },
   {
+    value: 'warn',
     icon: <TriangleAlert size={16} />,
     t: "Avertir l'auteur",
-    s: 'Email + note dans son dossier',
+    s: 'Note dans son dossier (notification à venir)',
     c: 'var(--c-or)',
-    on: true,
   },
   {
-    icon: <Ban size={16} />,
-    t: 'Suspendre 7 jours',
-    s: 'Le compte ne pourra plus commenter',
-    c: 'var(--c-warning)',
-  },
-  {
+    value: 'delete_content',
     icon: <Trash2 size={16} />,
     t: 'Supprimer le contenu',
-    s: 'Définitivement — conservé en audit',
+    s: "L'annonce est archivée (conservée pour audit)",
     c: 'var(--c-warning)',
   },
 ]
 
 export default async function SignalementDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   const { id } = await params
+  const sp = await searchParams
   const numericId = parseInt(id, 10)
   if (Number.isNaN(numericId)) notFound()
   const all = await getSignalements({ limit: 50 })
   const signalement = all.find((s) => s.id === numericId)
   if (!signalement) notFound()
 
+  const errorParam = typeof sp.error === 'string' ? sp.error : null
+
   const sameTarget = all.filter(
     (s) => s.targetId === signalement.targetId && s.id !== signalement.id,
   )
   const queueIndex = all.findIndex((s) => s.id === signalement.id) + 1
 
+  // Décision pré-sélectionnée : "warn" par défaut (la moins destructive).
+  const defaultDecision = signalement.statut === 'en_attente' ? 'warn' : 'keep'
+
   return (
-    <>
+    <form action={resolveSignalementAction} noValidate>
+      <input type="hidden" name="ticketId" value={signalement.id} />
+
       <CTopBar
         back
         title="Signalement"
         subtitle={`${String(queueIndex)} sur ${String(all.length)}`}
         action={
           <button
+            type="button"
             aria-label="Plus"
             style={{
               width: 36,
@@ -87,6 +97,23 @@ export default async function SignalementDetailPage({
 
       <main className="contrib-scroll has-sticky">
         <div style={{ padding: '0 16px 14px' }}>
+          {errorParam && (
+            <div
+              className="surface"
+              style={{
+                padding: 12,
+                marginBottom: 10,
+                borderLeft: '3px solid var(--c-warning)',
+                background: 'var(--c-warning-bg)',
+                fontSize: 12,
+                color: 'var(--c-warning)',
+              }}
+              role="alert"
+            >
+              {errorParam}
+            </div>
+          )}
+
           <div style={{ display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' }}>
             {sameTarget.length > 0 && (
               <span
@@ -195,46 +222,30 @@ export default async function SignalementDetailPage({
             Votre décision
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {DECISIONS.map((a, i) => (
+            {DECISIONS.map((a) => (
               <label
-                key={i}
+                key={a.value}
                 style={{
                   display: 'flex',
                   gap: 12,
                   alignItems: 'center',
                   padding: '12px 14px',
-                  background: a.on
-                    ? `color-mix(in srgb, ${a.c} 10%, transparent)`
-                    : 'var(--c-surface)',
-                  border: a.on ? `1px solid ${a.c}` : '1px solid var(--c-border)',
+                  background: 'var(--c-surface)',
+                  border: '1px solid var(--c-border)',
                   borderRadius: 12,
+                  cursor: 'pointer',
                 }}
               >
-                <div
-                  style={{
-                    width: 18,
-                    height: 18,
-                    borderRadius: 999,
-                    border: `2px solid ${a.on ? a.c : 'var(--c-border-2)'}`,
-                    display: 'grid',
-                    placeItems: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  {a.on && (
-                    <div style={{ width: 8, height: 8, borderRadius: 999, background: a.c }} />
-                  )}
-                </div>
+                <input
+                  type="radio"
+                  name="decision"
+                  value={a.value}
+                  defaultChecked={a.value === defaultDecision}
+                  required
+                  style={{ width: 16, height: 16, accentColor: a.c, flexShrink: 0 }}
+                />
                 <div style={{ flex: 1 }}>
-                  <div
-                    style={{
-                      fontSize: 13,
-                      fontWeight: 500,
-                      color: a.on ? a.c : 'var(--c-text)',
-                    }}
-                  >
-                    {a.t}
-                  </div>
+                  <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--c-text)' }}>{a.t}</div>
                   <div style={{ fontSize: 10.5, color: 'var(--c-text-muted)', marginTop: 2 }}>
                     {a.s}
                   </div>
@@ -247,28 +258,49 @@ export default async function SignalementDetailPage({
           <div style={{ marginTop: 14 }}>
             <Field label="Note interne" hint="Visible par les autres modérateurs">
               <textarea
+                name="note"
+                maxLength={1000}
                 className="textarea"
                 placeholder="Ex : Premier avertissement après 2 modérations souples."
                 style={{ minHeight: 72 }}
               />
             </Field>
           </div>
+
+          {/* Décoration : Ban actuellement non câblé (cf. TODO actions.ts) */}
+          <div
+            style={{
+              marginTop: 14,
+              padding: 10,
+              fontSize: 10.5,
+              color: 'var(--c-text-muted)',
+              display: 'flex',
+              gap: 6,
+              alignItems: 'center',
+            }}
+          >
+            <Ban size={11} /> Suspension auteur : à venir (colonne DB manquante).
+          </div>
         </div>
       </main>
 
       <StickyBar
         left={
-          <button className="btn btn-ghost" style={{ padding: '0 14px' }}>
-            <ArrowLeft size={14} /> Suivant
-          </button>
+          <a
+            className="btn btn-ghost"
+            href="/moderation/signalements"
+            style={{ padding: '0 14px' }}
+          >
+            <ArrowLeft size={14} /> Liste
+          </a>
         }
         right={
-          <button className="btn btn-primary" style={{ flex: 1 }}>
+          <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>
             Confirmer la décision →
           </button>
         }
         center=" "
       />
-    </>
+    </form>
   )
 }

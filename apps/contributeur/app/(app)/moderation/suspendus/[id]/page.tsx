@@ -2,9 +2,17 @@ import { Avatar } from '@/components/ui/avatar'
 import { CTopBar } from '@/components/shell/c-top-bar'
 import { getSuspendedUsers } from '@/lib/data/get-moderation'
 
+import { liftSuspensionAction } from './actions'
+
 export const dynamic = 'force-dynamic'
 
-export default async function SuspendusPage() {
+export default async function SuspendusPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const sp = await searchParams
+  const errorParam = typeof sp.error === 'string' ? sp.error : null
   const items = await getSuspendedUsers({ limit: 30 })
   const itemsExpired = await getSuspendedUsers({ includeExpired: true, limit: 30 })
   const expired = itemsExpired.filter(
@@ -20,6 +28,22 @@ export default async function SuspendusPage() {
       />
 
       <main className="contrib-scroll" style={{ paddingBottom: 110 }}>
+        {errorParam && (
+          <div
+            className="surface"
+            style={{
+              margin: '4px 14px',
+              padding: 12,
+              borderLeft: '3px solid var(--c-warning)',
+              background: 'var(--c-warning-bg)',
+              fontSize: 12,
+              color: 'var(--c-warning)',
+            }}
+            role="alert"
+          >
+            {errorParam}
+          </div>
+        )}
         <div
           style={{
             padding: '4px 14px 10px',
@@ -88,20 +112,28 @@ export default async function SuspendusPage() {
                       </div>
                     )}
                     <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
+                      <form action={liftSuspensionAction}>
+                        <input type="hidden" name="userId" value={s.id} />
+                        <button
+                          type="submit"
+                          className="btn btn-secondary"
+                          style={{ height: 30, fontSize: 10.5, padding: '0 12px' }}
+                        >
+                          Lever la suspension
+                        </button>
+                      </form>
                       <button
-                        className="btn btn-secondary"
-                        style={{ height: 30, fontSize: 10.5, padding: '0 12px' }}
-                      >
-                        Lever la suspension
-                      </button>
-                      <button
+                        type="button"
                         className="btn btn-ghost"
+                        disabled
                         style={{
                           height: 30,
                           fontSize: 10.5,
                           padding: '0 12px',
                           color: 'var(--c-warning)',
+                          opacity: 0.6,
                         }}
+                        title="À venir"
                       >
                         Bannir
                       </button>

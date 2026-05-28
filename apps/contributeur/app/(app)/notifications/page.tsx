@@ -16,6 +16,8 @@ import { getCurrentUser } from '@/lib/auth/get-current-user'
 import { getNotificationsGroupedForUser, type NotificationItem } from '@/lib/data/get-notifications'
 import { formatTimeCompactFr } from '@/lib/utils/format-date'
 
+import { markAllNotificationsReadAction } from './actions'
+
 export const dynamic = 'force-dynamic'
 
 function iconForType(type: string): { icon: ReactNode; color: string } {
@@ -135,20 +137,26 @@ export default async function NotificationsPage() {
         title="Notifications"
         subtitle={`${String(groups.unreadCount)} non lue${groups.unreadCount === 1 ? '' : 's'} · ${String(groups.weekCount)} cette semaine`}
         action={
-          <button
-            style={{
-              height: 32,
-              padding: '0 12px',
-              borderRadius: 999,
-              background: 'var(--c-surface)',
-              border: '1px solid var(--c-border)',
-              fontSize: 11,
-              fontWeight: 500,
-              color: 'var(--c-primary)',
-            }}
-          >
-            Tout marquer
-          </button>
+          groups.unreadCount > 0 ? (
+            <form action={markAllNotificationsReadAction}>
+              <button
+                type="submit"
+                style={{
+                  height: 32,
+                  padding: '0 12px',
+                  borderRadius: 999,
+                  background: 'var(--c-surface)',
+                  border: '1px solid var(--c-border)',
+                  fontSize: 11,
+                  fontWeight: 500,
+                  color: 'var(--c-primary)',
+                  cursor: 'pointer',
+                }}
+              >
+                Tout marquer
+              </button>
+            </form>
+          ) : null
         }
       />
 
