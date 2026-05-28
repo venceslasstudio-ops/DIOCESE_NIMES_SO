@@ -59,23 +59,29 @@ type StickyBarProps = {
   left?: ReactNode
   center?: ReactNode
   right?: ReactNode
+  /**
+   * When true (default in app shell), the StickyBar sits ABOVE the bottom
+   * navbar (64px nav + 10px gap = 84px). Set to false on auth pages where
+   * there is no bottom navbar.
+   */
+  aboveNav?: boolean
 }
 
-export function StickyBar({ left, center, right }: StickyBarProps) {
+export function StickyBar({ left, center, right, aboveNav = true }: StickyBarProps) {
   return (
     <div
       style={{
         position: 'fixed',
         left: 0,
         right: 0,
-        bottom: 0,
-        padding: '12px 14px 26px',
+        bottom: aboveNav ? 84 : 0,
+        padding: aboveNav ? '14px 14px 16px' : '12px 14px 26px',
         background:
-          'linear-gradient(180deg, rgba(244,239,231,0) 0%, rgba(244,239,231,0.95) 30%, var(--c-bg) 100%)',
+          'linear-gradient(180deg, rgba(244,239,231,0) 0%, rgba(244,239,231,0.92) 35%, var(--c-bg) 70%, var(--c-bg) 100%)',
         display: 'flex',
         gap: 8,
         alignItems: 'center',
-        zIndex: 22,
+        zIndex: 19,
         maxWidth: 480,
         margin: '0 auto',
       }}

@@ -52,7 +52,7 @@ export default function EventCreatePage() {
         </div>
       </div>
 
-      <main className="contrib-scroll" style={{ paddingBottom: 110 }}>
+      <main className="contrib-scroll has-sticky">
         <div style={{ padding: '4px 16px' }}>
           <Field label="Type" required>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>

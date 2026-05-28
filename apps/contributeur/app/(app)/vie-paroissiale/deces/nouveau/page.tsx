@@ -98,7 +98,7 @@ export default function DecesCreatePage() {
         </div>
       </div>
 
-      <main className="contrib-scroll" style={{ paddingBottom: 110 }}>
+      <main className="contrib-scroll has-sticky">
         <div style={{ padding: '4px 16px' }}>
           <div
             style={{

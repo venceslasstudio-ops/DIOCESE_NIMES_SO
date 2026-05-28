@@ -164,6 +164,7 @@ export default function InvitationPage() {
         </div>
       </main>
       <StickyBar
+        aboveNav={false}
         left={
           <button className="btn btn-secondary" style={{ flex: 1 }}>
             Refuser

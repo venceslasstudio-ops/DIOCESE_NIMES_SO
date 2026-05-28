@@ -186,6 +186,7 @@ export default function RolesPage() {
         </div>
       </main>
       <StickyBar
+        aboveNav={false}
         left={
           <Link
             href="/login"

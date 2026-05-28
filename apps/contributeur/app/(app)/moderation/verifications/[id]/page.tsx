@@ -19,7 +19,7 @@ export default function VerificationPage() {
     <>
       <CTopBar back title="Demande vérification" subtitle="2 sur 2 en attente" />
 
-      <main className="contrib-scroll" style={{ paddingBottom: 130 }}>
+      <main className="contrib-scroll has-sticky">
         <div style={{ padding: '4px 16px 14px' }}>
           <div
             style={{

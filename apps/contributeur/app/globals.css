@@ -351,11 +351,20 @@ body::before {
   }
 }
 
-/* Scrollable page main — reserves space for nav */
+/* Scrollable page main — reserves space for nav.
+   Navbar = 64px tall + 10px bottom = 74px occupied;
+   we add 36px breathing room so the last card isn't clipped. */
 .contrib-scroll {
   flex: 1;
-  padding-bottom: 100px;
+  padding-bottom: 110px;
   overflow-x: hidden;
+}
+
+/* When the page renders a <StickyBar /> action footer above the nav,
+   reserve extra space so form content isn't hidden under the sticky CTA.
+   StickyBar lives at bottom: 84px and is ~80px tall, so total = ~164px. */
+.contrib-scroll.has-sticky {
+  padding-bottom: 180px;
 }
 
 /* Section header in screens */

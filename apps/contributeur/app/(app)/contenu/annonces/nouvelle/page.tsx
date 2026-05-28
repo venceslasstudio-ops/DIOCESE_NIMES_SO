@@ -73,7 +73,7 @@ export default function AnnonceCreatePage() {
         </div>
       </div>
 
-      <main className="contrib-scroll" style={{ paddingBottom: 110 }}>
+      <main className="contrib-scroll has-sticky">
         <div style={{ padding: '4px 16px 6px' }}>
           <Field label="Titre" required hint="50 car. max recommandé">
             <input

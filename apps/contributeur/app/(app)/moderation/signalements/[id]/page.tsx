@@ -81,7 +81,7 @@ export default function SignalementDetailPage() {
         }
       />
 
-      <main className="contrib-scroll" style={{ paddingBottom: 130 }}>
+      <main className="contrib-scroll has-sticky">
         <div style={{ padding: '0 16px 14px' }}>
           <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
             <span

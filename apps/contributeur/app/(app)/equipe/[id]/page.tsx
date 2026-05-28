@@ -37,7 +37,7 @@ export default function MemberEditPage() {
         action={<SavedBanner text="Sauvegardé · 4 s" />}
       />
 
-      <main className="contrib-scroll" style={{ paddingBottom: 110 }}>
+      <main className="contrib-scroll has-sticky">
         <div style={{ padding: '0 16px 0', textAlign: 'center' }}>
           <div style={{ position: 'relative', display: 'inline-block' }}>
             <Avatar name="Anne Cardes" size={88} color="var(--p-nde)" />
