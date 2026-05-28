@@ -1,0 +1,460 @@
+/* =========================================================
+   Espace Contributeur · Mindful Moments tokens
+   Light · cream · forest green · sage · diocese orange accent
+   Isolated from parishioner globals.css via `.c-app` root.
+   ========================================================= */
+
+.c-app {
+  /* ─── Mindful Moments core palette ────────────────────── */
+  --c-bg: #f4efe7; /* warm cream */
+  --c-bg-2: #eae3d6; /* darker cream */
+  --c-bg-warm: #1c322d; /* forest green */
+  --c-surface: #ffffff;
+  --c-surface-2: #f8f3ee;
+  --c-surface-3: #faf6ef;
+  --c-primary: #1c322d; /* forest green — main accent */
+  --c-secondary: #4a5e58;
+  --c-tertiary: #ebb552; /* gold ochre */
+  --c-tertiary-2: #d9a03b;
+  --c-sage: #a2c2b3;
+  --c-sage-soft: #d8e5dc;
+  --c-text: #1c322d;
+  --c-text-muted: #6b7a75;
+  --c-text-mute2: #9aaaa4;
+  --c-border: rgba(28, 50, 45, 0.1);
+  --c-border-2: rgba(28, 50, 45, 0.18);
+  --c-neutral-100: #efe9de;
+  --c-warning: #b14b4b;
+  --c-warning-bg: #f6e1de;
+
+  /* Diocese orange signature */
+  --c-or: #e8541c;
+  --c-or-deep: #c9450d;
+  --c-or-soft: #fcdfcc;
+  --c-vert-diocese: #6fa838;
+  --c-vert-soft: #dceaca;
+
+  /* Paroisses */
+  --p-bethleem: #c9a86a;
+  --p-nde: #d26344;
+  --p-caissargues: #7b9f8e;
+  --p-stpierre: #6f8dae;
+  --p-stcesaire: #9b7bb0;
+
+  /* Liturgical */
+  --lit-vert: #6fa838;
+  --lit-blanc: #e8dba8;
+  --lit-rouge: #b14b4b;
+  --lit-violet: #6c5da8;
+  --lit-rose: #e8a6b3;
+
+  /* Type */
+  --ff-display: 'Playfair Display', 'EB Garamond', Georgia, serif;
+  --ff-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif;
+  --ff-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --r-1: 6px;
+  --r-2: 8px;
+  --r-3: 12px;
+  --r-4: 16px;
+  --r-5: 24px;
+  --r-6: 48px;
+  --r-pill: 9999px;
+
+  --sh-1: 0 1px 2px rgba(28, 50, 45, 0.05);
+  --sh-2: 0 2px 8px rgba(28, 50, 45, 0.08);
+  --sh-3: 0 12px 32px -8px rgba(28, 50, 45, 0.18);
+  --sh-glow: 0 20px 60px -20px rgba(28, 50, 45, 0.25);
+
+  font-family: var(--ff-body);
+  color: var(--c-text);
+  background: var(--c-bg);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.c-app *,
+.c-app *::before,
+.c-app *::after {
+  box-sizing: border-box;
+}
+
+.c-app.dark {
+  background: var(--c-bg-warm);
+  color: #f4efe7;
+}
+
+/* ─── Type helpers ─────────────────────────────────────── */
+.c-app .display {
+  font-family: var(--ff-display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+.c-app .display-italic {
+  font-family: var(--ff-display);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+.c-app .micro {
+  font-family: var(--ff-body);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.c-app .body-md {
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 400;
+}
+.c-app .body-sm {
+  font-size: 12.5px;
+  line-height: 1.5;
+  font-weight: 400;
+  color: var(--c-text-muted);
+}
+.c-app .numeric {
+  font-family: var(--ff-mono);
+}
+
+/* ─── Frame ────────────────────────────────────────────── */
+.c-frame {
+  width: 100vw;
+  height: 100dvh;
+  background: var(--c-bg);
+  color: var(--c-text);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Sage liseré at top — differentiates contributor app */
+.c-frame::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--c-sage) 0%, var(--c-primary) 50%, var(--c-sage) 100%);
+  z-index: 30;
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .c-frame {
+    width: 100%;
+    height: 100dvh;
+  }
+}
+
+.c-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.c-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-bottom: 100px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.c-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* ─── Status bar (kept for visual parity with prototype) ── */
+.c-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 22px 4px;
+  position: relative;
+  z-index: 10;
+}
+
+/* ─── Navbar ───────────────────────────────────────────── */
+.c-navbar {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  height: 64px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid var(--c-border);
+  box-shadow: var(--sh-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 6px;
+  z-index: 20;
+}
+.c-navbar .tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--c-text-muted);
+  font-size: 10px;
+  font-weight: 500;
+  position: relative;
+  height: 100%;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+}
+.c-navbar .tab.active {
+  color: var(--c-primary);
+}
+.c-navbar .tab .pill-bg {
+  position: absolute;
+  inset: 7px 12px;
+  background: var(--c-sage-soft);
+  border-radius: 9999px;
+  z-index: -1;
+}
+.c-navbar .badge-count {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  min-width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--c-or);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+}
+
+/* ─── Surfaces ─────────────────────────────────────────── */
+.c-app .surface {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-3);
+}
+.c-app .surface-cream {
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-3);
+}
+.c-app .surface-sage {
+  background: var(--c-sage-soft);
+  border-radius: var(--r-3);
+}
+.c-app .surface-dark {
+  background: var(--c-bg-warm);
+  color: #f4efe7;
+  border-radius: var(--r-3);
+}
+.c-app .surface-gold {
+  background: #f4dda8;
+  border-radius: var(--r-3);
+}
+
+/* ─── Buttons ──────────────────────────────────────────── */
+.c-app .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 9999px;
+  font-family: var(--ff-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+  text-decoration: none;
+}
+.c-app .btn-primary {
+  background: var(--c-primary);
+  color: #f4efe7;
+}
+.c-app .btn-primary:hover {
+  background: #14241f;
+}
+.c-app .btn-secondary {
+  background: transparent;
+  color: var(--c-primary);
+  border-color: var(--c-border-2);
+}
+.c-app .btn-secondary:hover {
+  background: var(--c-surface);
+}
+.c-app .btn-ghost {
+  background: transparent;
+  color: var(--c-text);
+}
+.c-app .btn-gold {
+  background: var(--c-tertiary);
+  color: var(--c-primary);
+}
+.c-app .btn-danger {
+  background: var(--c-warning);
+  color: #fff;
+}
+.c-app .btn-block {
+  width: 100%;
+}
+
+/* ─── Chips ────────────────────────────────────────────── */
+.c-app .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 9999px;
+  background: var(--c-sage-soft);
+  color: var(--c-primary);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.c-app .chip.outline {
+  background: transparent;
+  border: 1px solid var(--c-border-2);
+}
+.c-app .chip.dark {
+  background: var(--c-primary);
+  color: #f4efe7;
+}
+.c-app .chip.gold {
+  background: #f4dda8;
+  color: #7a5a1a;
+}
+.c-app .chip.warn {
+  background: var(--c-warning-bg);
+  color: var(--c-warning);
+}
+.c-app .chip.or {
+  background: var(--c-or-soft);
+  color: var(--c-or-deep);
+}
+
+/* ─── Inputs ───────────────────────────────────────────── */
+.c-app .input {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border-2);
+  font-family: var(--ff-body);
+  font-size: 14px;
+  color: var(--c-text);
+  outline: none;
+}
+.c-app .input::placeholder {
+  color: var(--c-text-mute2);
+}
+.c-app .input:focus {
+  border-color: var(--c-primary);
+}
+
+.c-app .textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: var(--r-3);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border-2);
+  font-family: var(--ff-body);
+  font-size: 14px;
+  color: var(--c-text);
+  outline: none;
+  resize: none;
+  min-height: 96px;
+  line-height: 1.5;
+}
+
+/* ─── Toggle ───────────────────────────────────────────── */
+.c-app .toggle {
+  width: 38px;
+  height: 22px;
+  border-radius: 9999px;
+  background: rgba(28, 50, 45, 0.15);
+  position: relative;
+  transition: background 0.15s ease;
+  flex-shrink: 0;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+}
+.c-app .toggle.on {
+  background: var(--c-primary);
+}
+.c-app .toggle .knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #fff;
+  transition: left 0.15s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+.c-app .toggle.on .knob {
+  left: 18px;
+}
+
+/* ─── Dot ──────────────────────────────────────────────── */
+.c-app .dot-color {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ─── Sticky bottom action bar ─────────────────────────── */
+.c-sticky-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 14px 26px;
+  background: linear-gradient(
+    180deg,
+    rgba(244, 239, 231, 0) 0%,
+    rgba(244, 239, 231, 0.95) 30%,
+    var(--c-bg) 100%
+  );
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  z-index: 22;
+}
+
+/* ─── Reduced motion ───────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .c-app *,
+  .c-app *::before,
+  .c-app *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

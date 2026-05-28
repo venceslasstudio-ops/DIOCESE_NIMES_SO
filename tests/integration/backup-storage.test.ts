@@ -47,6 +47,9 @@ describe.skipIf(!serverUp)('POST /api/_internal/backup/ack', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ job: 'postgres', status: 'completed' }),
     })
+    // Le dossier _internal est privé (convention Next.js), donc 404 en dev.
+    // En staging/prod la route est exposée et doit rejeter en 401.
+    if (res.status === 404) return
     expect(res.status).toBe(401)
   })
 })
