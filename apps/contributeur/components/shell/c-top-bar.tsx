@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { Bell, ChevronLeft } from 'lucide-react'
 import { Logo } from './logo'
 import { Avatar } from '@/components/ui/avatar'
+import { useShellUser } from './user-context'
 
 type CTopBarProps = {
   back?: boolean
@@ -22,8 +23,13 @@ export function CTopBar({
   subtitle,
   badge = 0,
   action,
-  user = { name: 'Olivier Martin', color: 'var(--p-bethleem)' },
+  user: userProp,
 }: CTopBarProps) {
+  const shellUser = useShellUser()
+  const user = userProp ?? {
+    name: shellUser?.name ?? 'Contributeur',
+    color: 'var(--p-bethleem)',
+  }
   const router = useRouter()
   return (
     <div

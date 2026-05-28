@@ -3,15 +3,10 @@ import { Avatar } from '@/components/ui/avatar'
 import { RoleBadge } from '@/components/ui/role-badge'
 import { Toggle } from '@/components/ui/toggle'
 import { CTopBar } from '@/components/shell/c-top-bar'
+import { getCurrentUser } from '@/lib/auth/get-current-user'
+import { logout } from './actions'
 
 export const dynamic = 'force-dynamic'
-
-const COMPTE = [
-  { l: 'Nom & photo', v: 'Modifier' },
-  { l: 'Adresse e-mail', v: 'olivier.martin@…' },
-  { l: 'Mes paroisses', v: '5 paroisses · changer →' },
-  { l: 'Mon rôle', v: 'Prêtre · ordonné 2009' },
-]
 
 const NOTIFS = [
   { l: 'Nouveau signalement', on: true },
@@ -27,7 +22,17 @@ const SECURITY = [
   { l: 'Téléchargements mes données', v: 'RGPD' },
 ]
 
-export default function ComptePage() {
+export default async function ComptePage() {
+  const user = await getCurrentUser()
+  const displayName = user?.name ?? 'Contributeur'
+  const displayEmail = user?.email ?? '—'
+  const uiRole = user?.role ?? 'contributeur'
+  const COMPTE = [
+    { l: 'Nom & photo', v: 'Modifier' },
+    { l: 'Adresse e-mail', v: displayEmail },
+    { l: 'Mes paroisses', v: '— · à venir' },
+    { l: 'Mon rôle', v: user?.rawRole ?? 'En attente de promotion' },
+  ]
   return (
     <>
       <CTopBar back title="Mon compte" />
@@ -42,7 +47,7 @@ export default function ComptePage() {
                 marginBottom: 12,
               }}
             >
-              <Avatar name="Olivier Martin" size={80} color="var(--p-bethleem)" />
+              <Avatar name={displayName} size={80} color="var(--p-bethleem)" />
               <button
                 aria-label="Changer la photo"
                 style={{
@@ -69,7 +74,7 @@ export default function ComptePage() {
                 fontWeight: 500,
               }}
             >
-              P. Olivier Martin
+              {displayName}
             </div>
             <div
               style={{
@@ -78,7 +83,7 @@ export default function ComptePage() {
                 marginTop: 4,
               }}
             >
-              olivier.martin@nimes-sud.catholique.fr
+              {displayEmail}
             </div>
             <div
               style={{
@@ -88,10 +93,7 @@ export default function ComptePage() {
                 marginTop: 10,
               }}
             >
-              <RoleBadge role="pretre" />
-              <span className="chip outline" style={{ fontSize: 9.5 }}>
-                5 paroisses
-              </span>
+              <RoleBadge role={uiRole} />
             </div>
           </div>
         </div>
@@ -212,17 +214,20 @@ export default function ComptePage() {
             ))}
           </div>
 
-          <button
-            className="btn btn-ghost btn-block"
-            style={{
-              marginTop: 20,
-              color: 'var(--c-warning)',
-              border: '1px solid var(--c-warning)',
-              background: 'transparent',
-            }}
-          >
-            <LogOut size={14} /> Se déconnecter
-          </button>
+          <form action={logout}>
+            <button
+              type="submit"
+              className="btn btn-ghost btn-block"
+              style={{
+                marginTop: 20,
+                color: 'var(--c-warning)',
+                border: '1px solid var(--c-warning)',
+                background: 'transparent',
+              }}
+            >
+              <LogOut size={14} /> Se déconnecter
+            </button>
+          </form>
 
           <div
             style={{

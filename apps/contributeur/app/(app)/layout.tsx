@@ -1,22 +1,40 @@
 import type { ReactNode } from 'react'
 import { AppFrame } from '@/components/shell/app-frame'
 import { CNavbar } from '@/components/shell/c-navbar'
+import { UserProvider } from '@/components/shell/user-context'
+import { getCurrentUser } from '@/lib/auth/get-current-user'
 
 export const dynamic = 'force-dynamic'
 
 /**
  * Shell layout for authenticated contributor pages.
- * - Renders AppFrame (mobile-first centered) + bottom CNavbar
- * - Each page renders its own <CTopBar> (default or back={true} for detail screens)
- * - Pages put content in <main className="contrib-scroll">
+ * - Fetches the current Supabase user + Payload `utilisateurs` row
+ * - Provides the user via UserContext so CTopBar shows the right name/avatar
+ * - Drives CNavbar role from the DB role (super-admin → super, etc.)
  *
- * Mocked: role=pretre + badge counts. Real role wiring lands with auth.
+ * The middleware (`middleware.ts`) already redirects unauthenticated users to
+ * `/login`, so `user` is normally non-null here. We still guard defensively.
  */
-export default function AppLayout({ children }: { children: ReactNode }) {
+export default async function AppLayout({ children }: { children: ReactNode }) {
+  const user = await getCurrentUser()
   return (
-    <AppFrame>
-      {children}
-      <CNavbar role="pretre" badge={{ contenu: 3, moderation: 2 }} />
-    </AppFrame>
+    <UserProvider
+      user={
+        user
+          ? {
+              id: user.id,
+              name: user.name,
+              email: user.email,
+              role: user.rawRole ?? 'utilisateur',
+              photoUrl: user.photoUrl,
+            }
+          : null
+      }
+    >
+      <AppFrame>
+        {children}
+        <CNavbar role={user?.role ?? 'contributeur'} badge={{ contenu: 3, moderation: 2 }} />
+      </AppFrame>
+    </UserProvider>
   )
 }

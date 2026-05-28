@@ -1,7 +1,7 @@
-import { ArrowRight, Lock, QrCode } from 'lucide-react'
+import { Lock, QrCode } from 'lucide-react'
 import { Display } from '@/components/ui/display'
-import { Field } from '@/components/ui/field'
 import { Logo } from '@/components/shell/logo'
+import { LoginForm } from './login-form'
 
 export const dynamic = 'force-dynamic'
 
@@ -29,18 +29,7 @@ export default function LoginPage() {
       </div>
 
       <div style={{ padding: '0 22px 14px' }}>
-        <Field label="Adresse e-mail" hint="Celle de votre paroisse">
-          <input
-            className="input"
-            defaultValue="olivier.martin@nimes-sud.catholique.fr"
-            type="email"
-            autoComplete="email"
-          />
-        </Field>
-
-        <button className="btn btn-primary btn-block" style={{ marginTop: 8 }}>
-          Recevoir un lien magique <ArrowRight size={14} />
-        </button>
+        <LoginForm />
 
         <div
           style={{
@@ -57,11 +46,12 @@ export default function LoginPage() {
           <div style={{ flex: 1, height: 1, background: 'var(--c-border)' }} />
         </div>
 
-        <button className="btn btn-secondary btn-block" style={{ marginBottom: 8 }}>
+        <button className="btn btn-secondary btn-block" style={{ marginBottom: 8 }} disabled>
           <QrCode size={15} /> Scanner mon QR d&apos;invitation
         </button>
         <button
           className="btn btn-ghost btn-block"
+          disabled
           style={{
             height: 40,
             textTransform: 'none',
