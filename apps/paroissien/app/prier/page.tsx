@@ -173,10 +173,13 @@ export default async function PrierPage() {
         )}
       </div>
 
-      {/* CTA homélies */}
-      <div style={{ padding: '4px 16px 16px' }}>
+      {/* CTAs : homélies + intentions */}
+      <div style={{ padding: '4px 16px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
         <Link href="/prier/homelies" className="btn btn-secondary btn-block">
           Écouter les homélies
+        </Link>
+        <Link href="/prier/intentions" className="btn btn-primary btn-block">
+          Confier une intention de prière
         </Link>
       </div>
     </div>

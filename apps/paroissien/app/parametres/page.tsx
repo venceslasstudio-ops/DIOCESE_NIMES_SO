@@ -1,5 +1,9 @@
 import type { Metadata } from 'next'
-import { Wordmark } from '../../components/design-system/primitives'
+import Link from 'next/link'
+
+import { getCurrentUser } from '@/lib/auth/get-current-user'
+import { signOut } from '@/lib/auth/actions'
+import { Wordmark } from '@/components/design-system/primitives'
 
 export const dynamic = 'force-dynamic'
 
@@ -8,7 +12,9 @@ export const metadata: Metadata = {
   description: 'Préférences personnelles, notifications, confidentialité.',
 }
 
-export default function ParametresPage() {
+export default async function ParametresPage() {
+  const user = await getCurrentUser()
+
   return (
     <div className="par-page">
       <div
@@ -27,35 +33,86 @@ export default function ParametresPage() {
 
       <h1 className="par-section-title">Paramètres</h1>
 
-      <div
-        style={{
-          margin: '16px',
-          padding: 18,
-          borderRadius: 'var(--r-4)',
-          background: 'var(--c-neutral-50)',
-          border: '1px solid var(--c-border)',
-        }}
-      >
+      {user ? (
+        <>
+          <div
+            style={{
+              margin: '8px 0 14px',
+              padding: 18,
+              borderRadius: 'var(--r-4)',
+              background: 'var(--c-neutral-50)',
+              border: '1px solid var(--c-border)',
+            }}
+          >
+            <div
+              style={{
+                fontFamily: 'var(--ff-display)',
+                fontSize: 18,
+                fontWeight: 600,
+                color: 'var(--c-text)',
+                marginBottom: 4,
+              }}
+            >
+              {user.name}
+            </div>
+            <div style={{ fontSize: 13, color: 'var(--c-text-muted)' }}>{user.email}</div>
+            {user.role ? (
+              <div style={{ marginTop: 8 }}>
+                <span className="pill">{user.role}</span>
+              </div>
+            ) : null}
+          </div>
+
+          <form action={signOut}>
+            <button
+              type="submit"
+              className="btn btn-secondary btn-block"
+              style={{ marginBottom: 14 }}
+            >
+              Se déconnecter
+            </button>
+          </form>
+        </>
+      ) : (
         <div
           style={{
-            fontFamily: 'var(--ff-display)',
-            fontSize: 17,
-            fontWeight: 600,
-            color: 'var(--c-text)',
-            marginBottom: 8,
+            margin: '8px 0 14px',
+            padding: 18,
+            borderRadius: 'var(--r-4)',
+            background: 'var(--c-neutral-50)',
+            border: '1px solid var(--c-border)',
           }}
         >
-          Connexion bientôt disponible
+          <div
+            style={{
+              fontFamily: 'var(--ff-display)',
+              fontSize: 17,
+              fontWeight: 600,
+              color: 'var(--c-text)',
+              marginBottom: 8,
+            }}
+          >
+            Pas encore connecté
+          </div>
+          <p
+            style={{
+              fontSize: 14,
+              color: 'var(--c-text-muted)',
+              lineHeight: 1.55,
+              marginBottom: 12,
+            }}
+          >
+            Créez votre compte avec un simple lien e-mail pour suivre votre paroisse, recevoir les
+            notifications et confier vos intentions de prière.
+          </p>
+          <Link href="/login" className="btn btn-primary btn-block">
+            Se connecter avec un lien magique
+          </Link>
         </div>
-        <p style={{ fontSize: 14, color: 'var(--c-text-muted)', lineHeight: 1.55 }}>
-          La gestion du compte, des notifications et des préférences arrive dans la prochaine phase.
-          En attendant, vous pouvez consulter toutes les pages publiques sans inscription.
-        </p>
-      </div>
+      )}
 
       <div
         style={{
-          margin: '0 16px 16px',
           padding: 14,
           borderRadius: 'var(--r-4)',
           background: 'var(--c-surface)',

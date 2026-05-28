@@ -31,6 +31,13 @@ const TILES = [
     bg: 'var(--c-or-soft)',
     color: 'var(--c-or)',
   },
+  {
+    href: '/communaute/contact',
+    label: 'Contacter ma paroisse',
+    desc: 'Question, demande, témoignage',
+    bg: 'var(--c-diocese-orange-soft)',
+    color: 'var(--c-diocese-orange)',
+  },
 ]
 
 export default function CommunautePage() {

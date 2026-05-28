@@ -18,6 +18,21 @@ const PublicEnvSchema = z.object({
 
 const ServerEnvSchema = PublicEnvSchema.extend({
   SUPABASE_SECRET_KEY: z.string().min(1).optional(),
+  /**
+   * Clé API Resend (optionnelle).
+   * Si absente, le formulaire de contact insère/journalise sans envoi e-mail.
+   */
+  RESEND_API_KEY: z.string().min(1).optional(),
+  /**
+   * Expéditeur par défaut pour les e-mails transactionnels (paroissien).
+   * Doit être un domaine vérifié dans Resend.
+   */
+  RESEND_FROM_EMAIL: z.string().email().optional(),
+  /**
+   * Adresse e-mail générique de l'équipe paroissiale (fallback si la paroisse
+   * n'a pas d'e-mail propre côté DB).
+   */
+  CONTACT_FALLBACK_EMAIL: z.string().email().optional(),
 })
 
 export type PublicEnv = z.infer<typeof PublicEnvSchema>
@@ -46,6 +61,9 @@ export function getEnv(): ServerEnv {
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     NEXT_PUBLIC_ENVIRONMENT: process.env.NEXT_PUBLIC_ENVIRONMENT,
     SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY,
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+    RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL,
+    CONTACT_FALLBACK_EMAIL: process.env.CONTACT_FALLBACK_EMAIL,
   }
 
   const parsed = ServerEnvSchema.safeParse(candidates)
