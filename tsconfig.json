@@ -33,5 +33,5 @@
     ".next/types/**/*.ts",
     "tests/e2e/.auth/**/*.ts"
   ],
-  "exclude": ["node_modules", "_bmad", "_bmad-output", ".next", "crons"]
+  "exclude": ["node_modules", "_bmad", "_bmad-output", ".next", "crons", "apps"]
 }

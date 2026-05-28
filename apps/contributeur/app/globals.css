@@ -315,6 +315,49 @@ body::before {
   margin: 16px 0;
 }
 
+/* Bottom nav — Liquid Glass, mobile-first, capped at frame width on desktop */
+.contrib-navbar {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  height: 64px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid var(--c-border);
+  box-shadow: var(--sh-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 6px;
+  z-index: 20;
+}
+
+.contrib-fab {
+  right: 18px;
+}
+
+@media (min-width: 481px) {
+  .contrib-navbar {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: calc(480px - 20px);
+  }
+  .contrib-fab {
+    right: calc(50% - 240px + 18px);
+  }
+}
+
+/* Scrollable page main — reserves space for nav */
+.contrib-scroll {
+  flex: 1;
+  padding-bottom: 100px;
+  overflow-x: hidden;
+}
+
 /* Section header in screens */
 .sec-h {
   display: flex;
