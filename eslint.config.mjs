@@ -26,10 +26,16 @@ const eslintConfig = [
   {
     ignores: [
       'node_modules/**',
+      '**/node_modules/**',
       '.next/**',
+      '**/.next/**',
       'out/**',
       '.vercel/**',
       'build/**',
+      '.open-next/**',
+      '**/.open-next/**',
+      '.wrangler/**',
+      '**/.wrangler/**',
       'coverage/**',
       'playwright-report/**',
       'test-results/**',
@@ -38,11 +44,16 @@ const eslintConfig = [
       '.claude/**',
       '.agents/**',
       'next-env.d.ts',
+      '**/next-env.d.ts',
       'public/sw.js',
       'app/sw.ts',
       'payload-types.ts',
       // Cloudflare Worker autonome (story 1.13) — runtime Workers, lint dédié via crons/tsconfig.json.
       'crons/**',
+      // App paroissien (apps/paroissien) — projet Next.js séparé avec sa propre config TS,
+      // lint indépendant via `pnpm --filter @nso/paroissien typecheck`. À réactiver quand
+      // on extraira un eslint.config par app.
+      'apps/**',
     ],
   },
 

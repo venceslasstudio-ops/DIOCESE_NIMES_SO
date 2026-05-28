@@ -1,7 +1,150 @@
+@import 'tailwindcss';
+
+/* ─────────────────────────────────────────────────────────────
+   AURA DESIGN SYSTEM — Diocèse Nîmes Sud-Ouest — sous-app paroissien
+   Subset des tokens du repo principal (`app/globals.css`).
+   Source: copie 2026-05-27 ; ne pas diverger sans synchroniser.
+   ───────────────────────────────────────────────────────────── */
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display), 'Playfair Display', Georgia, serif;
+  }
+  .font-sans {
+    font-family: var(--font-sans), 'Geist', 'Inter', system-ui, sans-serif;
+  }
+  .font-mono {
+    font-family: var(--font-mono), 'Geist Mono', ui-monospace, Menlo, monospace;
+  }
+}
+
 :root {
+  /* ─── Aura palette (sage) ─────────────────────────────────── */
+  --c-primary: #7a9e7e;
+  --c-primary-dim: #6a8e6e;
+  --c-secondary: #4a634d;
+  --c-tertiary: #79a9a0;
+  --c-neutral: #e1e5df;
+  --c-neutral-50: #f4f6f2;
+  --c-neutral-100: #ecefe9;
+  --c-neutral-200: #d7dcd4;
+  --c-neutral-300: #bac2b6;
+  --c-text: #1b221c;
+  --c-text-secondary: #2c3b31;
+  --c-text-muted: #5c6b5f;
+  --c-text-faint: #8d9a8f;
+  --c-bg: #f8faf5;
+  --c-bg-warm: #fbfaf4;
+  --c-surface: #ffffff;
+  --c-surface-elev: #ffffff;
+  --c-border: rgba(122, 158, 126, 0.22);
+  --c-border-strong: rgba(122, 158, 126, 0.45);
+  --c-divider: rgba(28, 50, 45, 0.08);
+
+  --c-diocese-orange: #e84e0f;
+  --c-diocese-orange-soft: #fce6da;
+  --c-diocese-green: #6cb23e;
+
+  --c-violet: #6c5da8;
+  --c-violet-soft: #ece7fa;
+  --c-or: #c99a4d;
+  --c-or-soft: #f6ecd3;
+  --c-urgent: #b83b3b;
+  --c-success: #5e8b6f;
+  --c-accent: #c99a4d;
+
+  --p-bethleem: #c58a3d;
+  --p-nde: #4a6e94;
+  --p-caissargues: #8e4a6e;
+  --p-stpierre: #b14b4b;
+  --p-stcesaire: #5e8b6f;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+
+  --r-1: 2px;
+  --r-2: 6px;
+  --r-3: 10px;
+  --r-4: 14px;
+  --r-5: 20px;
+  --r-6: 28px;
+  --r-pill: 9999px;
+
+  --font-sans: var(--font-geist-sans), 'Inter', system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
+  --ff-display: var(--font-display), 'Playfair Display', Georgia, serif;
+  --ff-ui: var(--font-geist-sans), 'Inter', system-ui, sans-serif;
+  --ff-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
+
+  --sh-1: 0 1px 2px rgba(28, 50, 45, 0.06);
+  --sh-2: 0 1px 3px rgba(28, 50, 45, 0.06), 0 4px 12px rgba(28, 50, 45, 0.04);
+  --sh-3: 0 4px 24px rgba(28, 50, 45, 0.08), 0 1px 2px rgba(28, 50, 45, 0.04);
+  --sh-hero: 0 40px 80px -20px rgba(28, 50, 45, 0.15);
+
+  --motion-fast: 150ms;
+  --motion-base: 300ms;
+  --motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --color-primary: var(--c-primary);
+  --color-secondary: var(--c-secondary);
+  --color-background: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-text-primary: var(--c-text);
+  --color-text-secondary: var(--c-text-secondary);
+  --color-text-muted: var(--c-text-muted);
+  --color-border: var(--c-border);
+}
+
+[data-theme='dark'] {
+  --c-bg: #14181a;
+  --c-bg-warm: #181c19;
+  --c-surface: #1f2421;
+  --c-surface-elev: #262c28;
+  --c-text: #ecefe9;
+  --c-text-secondary: #c7cfc8;
+  --c-text-muted: #8d9a8f;
+  --c-text-faint: #6c7770;
+  --c-border: rgba(122, 158, 126, 0.18);
+  --c-border-strong: rgba(122, 158, 126, 0.4);
+  --c-divider: rgba(225, 229, 223, 0.06);
+  --c-neutral-100: #262c28;
+  --c-neutral-200: #2e3530;
+  --color-background: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-text-primary: var(--c-text);
+  --color-text-secondary: var(--c-text-secondary);
+  --color-text-muted: var(--c-text-muted);
+  --color-border: var(--c-border);
+}
+
+@theme {
   --color-primary: #7a9e7e;
-  --color-bg: #f8faf5;
-  --color-text: #1b221c;
+  --color-secondary: #4a634d;
+  --color-background: #f8faf5;
+  --color-surface: #ffffff;
+  --color-text-primary: #1b221c;
+  --color-text-secondary: #2c3b31;
+  --color-text-muted: #5c6b5f;
+  --color-border: rgba(122, 158, 126, 0.22);
+
+  --color-paroisse-bethleem: #c58a3d;
+  --color-paroisse-nde: #4a6e94;
+  --color-paroisse-caissargues: #8e4a6e;
+  --color-paroisse-stpierre: #b14b4b;
+  --color-paroisse-stcesaire: #5e8b6f;
+
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 9999px;
+
+  --font-display: var(--font-display), 'Playfair Display', Georgia, serif;
+  --font-sans: var(--font-geist-sans), 'Inter', system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
 }
 
 * {
@@ -10,19 +153,191 @@
   padding: 0;
 }
 
-html,
-body {
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    'Helvetica Neue',
-    Arial,
-    sans-serif;
-  background: var(--color-bg);
-  color: var(--color-text);
-  min-height: 100vh;
-  line-height: 1.5;
+html {
+  font-family: var(--font-sans), 'Geist', 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--c-bg);
+  min-height: 100vh;
+}
+
+body {
+  background-color: var(--c-bg);
+  color: var(--c-text);
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 400;
+  transition: color var(--motion-base) var(--motion-ease);
+  min-height: 100vh;
+}
+
+p,
+li,
+dd {
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--ff-display);
+  font-weight: 500;
+  color: inherit;
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: clamp(28px, 6vw, 48px);
+  line-height: 1.05;
+}
+h2 {
+  font-size: clamp(22px, 4.5vw, 36px);
+  line-height: 1.15;
+}
+h3 {
+  font-size: clamp(18px, 3.5vw, 28px);
+  line-height: 1.2;
+}
+
+.micro {
+  font-family: var(--ff-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-text-muted);
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 3px;
+  border-radius: var(--r-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Atomic classes ── */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  background: var(--c-neutral-100);
+  color: var(--c-text-secondary);
+  border: 1px solid var(--c-border);
+  white-space: nowrap;
+}
+
+.parish-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--c-text-secondary);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 150ms var(--motion-ease);
+  text-decoration: none;
+}
+.parish-pill:hover {
+  border-color: var(--c-border-strong);
+}
+.parish-pill.active {
+  background: var(--c-secondary);
+  color: var(--c-neutral-50);
+  border-color: var(--c-secondary);
+}
+.parish-pill .dot {
+  width: 8px;
+  height: 8px;
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-4);
+  padding: var(--s-4);
+  color: var(--c-text);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  min-height: 44px;
+  border-radius: var(--r-pill);
+  border: none;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 150ms var(--motion-ease);
+  text-decoration: none;
+}
+.btn-primary {
+  background: var(--c-secondary);
+  color: var(--c-neutral-50);
+}
+.btn-primary:hover {
+  background: #3a5240;
+}
+.btn-secondary {
+  background: var(--c-surface);
+  color: var(--c-secondary);
+  border: 1px solid var(--c-border-strong);
+}
+.btn-block {
+  width: 100%;
+}
+
+.parish-bar {
+  display: flex;
+  gap: 6px;
+  padding: 10px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 0.5px solid var(--c-divider);
+  background: var(--c-bg);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.parish-bar::-webkit-scrollbar {
+  display: none;
+}
+
+::selection {
+  background-color: var(--c-primary);
+  color: var(--c-neutral-50);
 }

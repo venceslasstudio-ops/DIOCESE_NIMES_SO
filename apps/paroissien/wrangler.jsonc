@@ -28,6 +28,12 @@
   "vars": {
     "NODE_ENV": "production",
     "NEXT_PUBLIC_ENVIRONMENT": "staging",
-    "NEXT_PUBLIC_SITE_URL": "https://paroisse-nimes-sud-ouest-paroissien.workers.dev"
+    "NEXT_PUBLIC_SITE_URL": "https://paroisse-nimes-sud-ouest-paroissien.workers.dev",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://pwkguejpxaiilzdajlkk.supabase.co"
   }
+
+  // NOTE: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY doit être ajoutée via
+  //   wrangler secret put NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  // (publishable key — pas un secret au sens RLS mais on évite de la
+  // committer dans wrangler.jsonc pour ne pas exposer le repo).
 }
