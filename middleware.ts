@@ -175,6 +175,32 @@ export async function middleware(request: NextRequest) {
   const isPagesDev = host === PAGES_DEV_HOST || host.endsWith(`.${PAGES_DEV_HOST}`)
   const isProdEnv = getEnv().NEXT_PUBLIC_ENVIRONMENT === 'production'
 
+  // ─── Sous-domaine contributeur : admin.* / contributeur.* → /c/* ─────
+  // L'app contributeur est sur app/(contributeur)/c/*. En prod elle est
+  // exposée via admin.nimes-sud.catholique.fr. On rewrite (pas de redirect
+  // visible) pour conserver l'URL "/" propre côté contributeur, sauf pour
+  // les chemins déjà servis (Payload admin, API publiques, assets statiques).
+  const hostnameOnly = (host.split(':')[0] ?? '').toLowerCase()
+  const isContribHost =
+    hostnameOnly.startsWith('admin.') || hostnameOnly.startsWith('contributeur.')
+  const isExemptFromContribRewrite =
+    pathname.startsWith('/c/') ||
+    pathname === '/c' ||
+    pathname.startsWith('/api/') ||
+    pathname.startsWith('/admin') ||
+    pathname.startsWith('/_next') ||
+    pathname.startsWith('/icons/') ||
+    pathname === '/favicon.ico' ||
+    pathname === '/robots.txt' ||
+    pathname.startsWith('/sitemap')
+  if (isContribHost && !isExemptFromContribRewrite) {
+    const target = pathname === '/' ? '/c' : `/c${pathname}`
+    const rewriteUrl = new URL(target + request.nextUrl.search, request.url)
+    const res = NextResponse.rewrite(rewriteUrl)
+    res.headers.set(REQUEST_ID_HEADER, requestId)
+    return res
+  }
+
   // Redirection canonique : pages.dev (production) → domaine officiel
   if (host === PAGES_DEV_HOST && isProdEnv) {
     const canonicalUrl = new URL(
