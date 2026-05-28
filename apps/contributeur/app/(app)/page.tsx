@@ -5,12 +5,14 @@ import { StatusChip } from '@/components/ui/status-chip'
 import { TodoCard } from '@/components/ui/kpi-tile'
 import { CSecH, ActivityRow } from '@/components/shell/c-section'
 import { CFab } from '@/components/shell/c-fab'
+import { CTopBar } from '@/components/shell/c-top-bar'
 
 export const dynamic = 'force-dynamic'
 
 export default function DashboardPretrePage() {
   return (
     <>
+      <CTopBar badge={4} />
       <main className="contrib-scroll">
         {/* Greeting */}
         <section style={{ padding: '0 16px 6px' }}>
