@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Playfair_Display } from 'next/font/google'
+import { Fraunces } from 'next/font/google'
 import { GeistSans } from 'geist/font/sans'
 import { GeistMono } from 'geist/font/mono'
 import { cookies, headers } from 'next/headers'
@@ -37,11 +37,18 @@ import '../globals.css'
 // et peut hang indéfiniment si une connexion Postgres reste idle. Voir CLAUDE.md.
 export const dynamic = 'force-dynamic'
 
-const playfair = Playfair_Display({
+// Fraunces — modern slab-serif with optical sizing, matches the direction-2
+// "Lumineux/Prie en chemin" art direction validated 2026-05-30. `axes: ['opsz']`
+// enables the optical-sizing variable axis so display-tuned glyphs kick in at
+// larger sizes (the 9..144 range). Replaces Playfair Display as the project's
+// display face.
+const fraunces = Fraunces({
   variable: '--font-display',
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  // No explicit `weight`: Next.js requires it to be omitted (or `variable`)
+  // when `axes` is set. The variable face covers 100-900 + the opsz range.
   style: ['normal', 'italic'],
+  axes: ['opsz'],
   display: 'swap',
 })
 
@@ -160,7 +167,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
     <html
       lang="fr"
       suppressHydrationWarning
-      className={`${playfair.variable} ${GeistSans.variable} ${GeistMono.variable}`}
+      className={`${fraunces.variable} ${GeistSans.variable} ${GeistMono.variable}`}
       data-theme={htmlDataset.theme}
       data-text-size={htmlDataset['text-size']}
       data-density={htmlDataset.density}

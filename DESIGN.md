@@ -3,10 +3,10 @@ name: Aura — Paroisse Nîmes Sud-Ouest
 description: Sage-warm community PWA design system for 5 catholic parishes in southwest Nîmes
 colors:
   # Brand sage (the spine)
-  primary: '#7a9e7e'
+  primary: oklch(0.42 0.085 210)
   primary-dim: '#6a8e6e'
-  secondary: '#4a634d'
-  tertiary: '#79a9a0'
+  secondary: oklch(0.30 0.07 215)
+  tertiary: oklch(0.55 0.09 205)
   # Neutrals (always tinted toward primary)
   neutral: '#e1e5df'
   neutral-50: '#f4f6f2'
@@ -14,8 +14,8 @@ colors:
   neutral-200: '#d7dcd4'
   neutral-300: '#bac2b6'
   # Surfaces
-  bg: '#f8faf5'
-  bg-warm: '#fbfaf4'
+  bg: oklch(0.985 0.005 80)
+  bg-warm: oklch(0.97 0.012 80)
   surface: '#ffffff'
   # Ink ramp
   text-primary: '#1b221c'
@@ -47,25 +47,25 @@ colors:
   success: '#5e8b6f'
 typography:
   display:
-    fontFamily: 'Playfair Display, Georgia, serif'
+    fontFamily: 'Fraunces, Georgia, serif'
     fontSize: 'clamp(28px, 6vw, 48px)'
     fontWeight: 500
     lineHeight: 1.05
     letterSpacing: '-0.02em'
   headline:
-    fontFamily: 'Playfair Display, Georgia, serif'
+    fontFamily: 'Fraunces, Georgia, serif'
     fontSize: 'clamp(22px, 4.5vw, 36px)'
     fontWeight: 500
     lineHeight: 1.15
     letterSpacing: '-0.02em'
   title:
-    fontFamily: 'Playfair Display, Georgia, serif'
+    fontFamily: 'Fraunces, Georgia, serif'
     fontSize: 'clamp(18px, 3.5vw, 28px)'
     fontWeight: 500
     lineHeight: 1.2
     letterSpacing: '-0.015em'
   subtitle:
-    fontFamily: 'Playfair Display, Georgia, serif'
+    fontFamily: 'Fraunces, Georgia, serif'
     fontSize: '18px'
     fontWeight: 500
     lineHeight: 1.3
@@ -185,11 +185,11 @@ This system is the **Lumineux** direction crystallised: it borrows the openness 
 
 **Mood adjectives:** lumineux, fraternel, accueillant, ancré, posé, joyeux-sans-clinquant.
 
-## 2. Colors · Sage, Cream and One Warm Light
+## 2. Colors · Deep Teal, Warm Cream and One Sage Thread
 
-The system commits to **Restrained** (per impeccable color-strategy taxonomy): tinted neutrals dominate, sage carries identity, a single warm ochre accent ≤10% of surface. The five parish hues are identifiers, not surfaces — they appear in pills, badges, parish-card borders, never as page backgrounds. Liturgical hues (violet, rouge, rose, or, bleu) are seasonal data, used only by date/liturgical-context.
+The system commits to **Restrained** (per impeccable color-strategy taxonomy): tinted neutrals dominate, deep teal carries identity, a single warm ochre accent ≤10% of surface, sage runs as a thin accent thread (Saint icon, gospel label dot). The five parish hues are identifiers, not surfaces — they appear in pills, badges, parish-card borders, never as page backgrounds. Liturgical hues (violet, rouge, rose, or, bleu) are seasonal data, used only by date/liturgical-context.
 
-**Primary — sage (`#7a9e7e`):** the brand spine. A muted, oxidised-copper green, neither garden-green nor SaaS-emerald. Used on pill-active, link hover, focus ring, brand wordmark accent. _Avoid using sage as a body background_ — that's the cliché. Sage is for interactive surfaces and identity, not pages.
+**Primary — deep teal (`oklch(0.42 0.085 210)` ≈ `#1d5e72`):** the brand spine, validated 2026-05-30 from direction-2 mock. Used on pill-active, link hover, focus ring, brand wordmark accent. _Avoid using teal as a body background_ — that's the cliché. Teal is for interactive surfaces and identity, not pages.
 
 **Secondary — deep sage (`#4a634d`):** the load-bearing color for primary buttons, hero cards, navigation active states. Reaches ≥7:1 against bg-warm. The "committed" color we lean on when we need authority.
 
@@ -224,8 +224,8 @@ Each parish carries its hue in three places: the active pill in the selector, th
 
 Two families, three roles:
 
-- **Display (Playfair Display, 500):** every h1-h4. A Didone with high stroke contrast and warm humanist curves. Set tight (letter-spacing -0.02em) and large with `text-wrap: balance` to keep lines even. Body weight 500 — never 400 (too thin at display sizes), never 700 (too heavy, brutal).
-- **Body (Geist Sans, 400):** all prose, captions, body copy. Geist is a modern geometric sans with neutral character — it lets Playfair carry the voice while staying invisible. Body size 16px minimum.
+- **Display (Fraunces, 500):** every h1-h4. A Didone with high stroke contrast and warm humanist curves. Set tight (letter-spacing -0.02em) and large with `text-wrap: balance` to keep lines even. Body weight 500 — never 400 (too thin at display sizes), never 700 (too heavy, brutal).
+- **Body (Geist Sans, 400):** all prose, captions, body copy. Geist is a modern geometric sans with neutral character — it lets Fraunces carry the voice while staying invisible. Body size 16px minimum.
 - **Mono (Geist Mono, 400):** code, technical data (Liturgy reference codes "Jean 15, 4-9", calendar times in tabular contexts). Used sparingly.
 
 **Scale:**
@@ -275,11 +275,11 @@ Scrollable row at top of /, sticky on scroll. Each parish = a pill with parish n
 
 ### Hero card (`/`, prochaine messe)
 
-Filled card on `secondary` deep sage with `neutral-50` text. Background-layered radial gradients (warm ochre top-right + sage-tertiary bottom-left, both at ≤30% opacity) — the Prie en chemin signature warmth without being a "gradient text" anti-pattern. Title in Playfair Display 38-42px with the time accent in ochre italic ("Mercredi **18h00**"). Rounded `2xl` (28px).
+Filled card on `secondary` deep sage with `neutral-50` text. Background-layered radial gradients (warm ochre top-right + sage-tertiary bottom-left, both at ≤30% opacity) — the Prie en chemin signature warmth without being a "gradient text" anti-pattern. Title in Fraunces 38-42px with the time accent in ochre italic ("Mercredi **18h00**"). Rounded `2xl` (28px).
 
 ### Card · gospel / reading-of-the-day
 
-`neutral-100` background, `rounded.xl` (20px), `padding 20px`. Saint name in `label` style (uppercase tracked) with a small `success` sage dot before. Quote in Playfair Display italic 18-19px (`text-wrap: pretty`, line-height 1.4). Reference (e.g. "Jean 15, 4-9") at the bottom in `body-sm` `text-muted`.
+`neutral-100` background, `rounded.xl` (20px), `padding 20px`. Saint name in `label` style (uppercase tracked) with a small `success` sage dot before. Quote in Fraunces italic 18-19px (`text-wrap: pretty`, line-height 1.4). Reference (e.g. "Jean 15, 4-9") at the bottom in `body-sm` `text-muted`.
 
 ### Card · vie de la paroisse
 
@@ -303,7 +303,7 @@ Transparent background, `text-secondary` color, `rounded.md`. Used as tertiary a
 
 ### Empty state
 
-Centered, large Playfair italic h2 ("Aucune annonce pour l'instant"), supporting body-sm in `text-muted`, single ghost-button CTA. No illustration unless the empty state is permanent (`/messagerie` empty, `/notifications` empty). Decorative cross `✠` in `accent` ochre at 0.4 opacity allowed.
+Centered, large Fraunces italic h2 ("Aucune annonce pour l'instant"), supporting body-sm in `text-muted`, single ghost-button CTA. No illustration unless the empty state is permanent (`/messagerie` empty, `/notifications` empty). Decorative cross `✠` in `accent` ochre at 0.4 opacity allowed.
 
 ### Error state
 
@@ -318,7 +318,7 @@ Same shape as empty state. Headline tone is human, not technical ("Cette page n'
 - Cap body line length at 65-75ch — particularly on /prier, /prier/homelies/[slug], any long content page.
 - Use the parish-X color only as identifier (pill, dot, border accent). Never as a page or large surface fill.
 - Reserve ochre `accent` for ≤10% of any screen — countdowns, liturgical badges, the one decorative cross.
-- Use Playfair Display 500 for all h1-h4. Never Playfair 400 (too thin) or 700 (too brutal).
+- Use Fraunces 500 for all h1-h4. Never Fraunces 400 (too thin) or 700 (too brutal).
 - Use radial-gradient overlays on hero cards to bring Prie en chemin warmth (warm-ochre 25% + sage-tertiary 35%).
 - Provide a `prefers-reduced-motion` alternative for every animation.
 - Use semantic HTML landmarks (`<main>`, `<nav>`, `<article>`, `<aside>`).
@@ -331,7 +331,7 @@ Same shape as empty state. Headline tone is human, not technical ("Cette page n'
 - **Don't add an eyebrow above every section.** One per screen at most. Numbered eyebrows (01 / 02 / 03) are banned outside of literally sequenced flows.
 - **Don't stack pure-white cards on white surfaces.** Use `neutral-100` for nested context, or remove the inner card.
 - **Don't use `text-faint` for body copy** — its 4.5:1 fails AAA. Reserved for placeholder text only.
-- **Don't use Playfair Display for body copy.** It's a display face; readability collapses below 18px.
+- **Don't use Fraunces for body copy.** It's a display face; readability collapses below 18px.
 - **Don't introduce a new font family.** We have display + sans + mono and that's the cap.
 - **Don't use em-dashes (—)** in copy. Commas, colons, semicolons, periods, parentheses. Also not `--`.
 - **Don't write "streamline", "empower", "leverage", "seamless".** Specific verbs only.
