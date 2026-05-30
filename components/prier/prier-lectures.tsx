@@ -1,5 +1,4 @@
 import sanitizeHtml from 'sanitize-html'
-import Link from 'next/link'
 import { getLecturesDuJour } from '@/lib/aelf/get-lectures'
 
 const ALLOWED_TAGS = ['b', 'i', 'em', 'strong', 'a', 'p', 'br', 'span', 'div'] as const
@@ -252,18 +251,21 @@ export async function PrierLectures({ date: _date, dateStr }: PrierLecturesProps
   if ('fallbackIframeUrl' in data) {
     return (
       <>
-        {/* Saint section placeholder */}
-        <SectionHead>Saint du jour</SectionHead>
+        {/* Saint section graceful fallback — warmer than a flat "données
+            indisponibles". A decorative cross + sentence that owns the gap. */}
+        <SectionHead>Aujourd&apos;hui</SectionHead>
         <div style={{ padding: '0 16px' }}>
           <div
             style={{
-              background: 'var(--c-surface)',
-              border: '1px solid var(--c-border)',
-              borderRadius: 'var(--r-4)',
-              padding: 14,
+              background: 'var(--c-or-soft)',
+              border: '1px solid color-mix(in srgb, var(--c-or) 22%, transparent)',
+              borderRadius: 'var(--r-5)',
+              padding: '18px 18px 16px',
               display: 'flex',
               alignItems: 'center',
-              gap: 12,
+              gap: 14,
+              position: 'relative',
+              overflow: 'hidden',
             }}
           >
             <div
@@ -271,37 +273,105 @@ export async function PrierLectures({ date: _date, dateStr }: PrierLecturesProps
                 width: 56,
                 height: 56,
                 borderRadius: '50%',
-                background: 'var(--c-or-soft)',
+                background: 'color-mix(in srgb, var(--c-or) 22%, transparent)',
+                color: 'var(--c-or)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
                 flexShrink: 0,
+                fontFamily: 'var(--ff-display)',
+                fontSize: 32,
+                lineHeight: 1,
               }}
               aria-hidden="true"
-            />
-            <p style={{ fontSize: 13, color: 'var(--c-text-muted)', margin: 0 }}>
-              Données indisponibles
-            </p>
+            >
+              ✠
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <p
+                style={{
+                  fontFamily: 'var(--ff-display)',
+                  fontSize: 17,
+                  fontWeight: 500,
+                  color: 'var(--c-text)',
+                  margin: 0,
+                  lineHeight: 1.2,
+                  letterSpacing: '-0.01em',
+                }}
+              >
+                Saint du jour
+              </p>
+              <p
+                style={{
+                  fontSize: 12.5,
+                  color: 'var(--c-text-muted)',
+                  marginTop: 4,
+                  marginBottom: 0,
+                  lineHeight: 1.4,
+                  fontStyle: 'italic',
+                }}
+              >
+                Les informations liturgiques arrivent depuis aelf.org. Si elles ne s&apos;affichent
+                pas,{' '}
+                <a
+                  href={`https://www.aelf.org/${dateStr}/romain/messe`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    color: 'var(--c-or)',
+                    textDecoration: 'underline',
+                    textUnderlineOffset: 2,
+                  }}
+                >
+                  voir directement sur AELF
+                </a>
+                .
+              </p>
+            </div>
           </div>
         </div>
 
-        <SectionHead
-          right={
-            <Link
-              href="#"
-              style={{
-                fontSize: 12,
-                color: 'var(--c-secondary)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-                textDecoration: 'none',
-              }}
-            >
-              <HeadphonesIcon />
-              Écouter
-            </Link>
-          }
+        <div
+          style={{
+            padding: '24px 16px 8px',
+            display: 'flex',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+            gap: 12,
+          }}
         >
-          Lectures du jour
-        </SectionHead>
+          <h3
+            style={{
+              fontFamily: 'var(--ff-display)',
+              fontSize: 22,
+              fontWeight: 500,
+              letterSpacing: '-0.015em',
+              color: 'var(--c-text)',
+              margin: 0,
+            }}
+          >
+            Lectures du jour
+          </h3>
+          <a
+            href={`https://www.aelf.org/${dateStr}/romain/messe`}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              fontSize: 12,
+              fontWeight: 500,
+              color: 'var(--c-secondary)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              textDecoration: 'none',
+              whiteSpace: 'nowrap',
+            }}
+            aria-label="Écouter les lectures sur AELF"
+          >
+            <HeadphonesIcon />
+            Écouter
+          </a>
+        </div>
         <LecturesFallback url={data.fallbackIframeUrl} />
       </>
     )
@@ -329,34 +399,52 @@ export async function PrierLectures({ date: _date, dateStr }: PrierLecturesProps
 
   return (
     <>
-      {/* Saint du jour */}
-      <SectionHead>Saint du jour</SectionHead>
+      {/* Saint du jour — single eyebrow "Aujourd'hui" governs the whole strip */}
+      <SectionHead>Aujourd&apos;hui</SectionHead>
       <SaintCard nom={saintNom} description={saintDescription} />
 
-      {/* Lectures du jour */}
-      <SectionHead
-        right={
-          <a
-            href={`https://www.aelf.org/${dateStr}/romain/messe`}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              fontSize: 12,
-              color: 'var(--c-secondary)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 4,
-              textDecoration: 'none',
-            }}
-            aria-label="Écouter les lectures sur AELF"
-          >
-            <HeadphonesIcon />
-            Écouter
-          </a>
-        }
+      {/* Lectures du jour as a display h3 (no second eyebrow) */}
+      <div
+        style={{
+          padding: '24px 16px 8px',
+          display: 'flex',
+          alignItems: 'baseline',
+          justifyContent: 'space-between',
+          gap: 12,
+        }}
       >
-        Lectures du jour
-      </SectionHead>
+        <h3
+          style={{
+            fontFamily: 'var(--ff-display)',
+            fontSize: 22,
+            fontWeight: 500,
+            letterSpacing: '-0.015em',
+            color: 'var(--c-text)',
+            margin: 0,
+          }}
+        >
+          Lectures du jour
+        </h3>
+        <a
+          href={`https://www.aelf.org/${dateStr}/romain/messe`}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            fontSize: 12,
+            fontWeight: 500,
+            color: 'var(--c-secondary)',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 4,
+            textDecoration: 'none',
+            whiteSpace: 'nowrap',
+          }}
+          aria-label="Écouter les lectures sur AELF"
+        >
+          <HeadphonesIcon />
+          Écouter
+        </a>
+      </div>
 
       <div style={{ padding: '0 16px' }}>
         {lectures.length === 0 ? (

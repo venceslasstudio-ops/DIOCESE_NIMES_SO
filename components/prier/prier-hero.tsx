@@ -62,20 +62,27 @@ export function PrierHero({ date }: PrierHeroProps) {
     <div
       style={{
         margin: '14px 16px 0',
-        padding: '20px 18px',
-        borderRadius: 'var(--r-5)',
-        background: 'linear-gradient(170deg, #ECF4E5 0%, var(--c-surface) 80%)',
+        padding: '24px 22px',
+        borderRadius: 'var(--r-6)',
+        background: `
+          radial-gradient(circle at 100% 0%, color-mix(in srgb, ${pillColors.dot} 18%, transparent) 0%, transparent 55%),
+          radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--c-or) 10%, transparent) 0%, transparent 50%),
+          var(--c-bg-warm)
+        `,
         border: '1px solid var(--c-border)',
+        position: 'relative',
+        overflow: 'hidden',
       }}
     >
       {/* Micro date */}
       <p
+        className="text-label"
         style={{
-          fontSize: 10.5,
-          fontWeight: 600,
-          letterSpacing: '0.12em',
-          textTransform: 'uppercase',
-          color: 'var(--c-text-muted)',
+          fontSize: 11,
+          fontWeight: 500,
+          letterSpacing: '0.06em',
+          textTransform: 'none',
+          color: 'var(--c-text-secondary)',
           margin: 0,
         }}
       >
@@ -86,33 +93,40 @@ export function PrierHero({ date }: PrierHeroProps) {
       <h2
         style={{
           fontFamily: 'var(--ff-display)',
-          fontSize: 28,
-          fontWeight: 600,
-          lineHeight: 1.1,
-          letterSpacing: '-0.02em',
+          fontSize: 'clamp(28px, 7vw, 36px)',
+          fontWeight: 500,
+          lineHeight: 1.0,
+          letterSpacing: '-0.025em',
           color: 'var(--c-text)',
-          margin: '4px 0 0',
+          margin: '6px 0 0',
+          textWrap: 'balance',
         }}
       >
         {season.name}
       </h2>
 
-      {/* Pills row */}
-      <div style={{ marginTop: 12, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        {/* Liturgical colour pill */}
+      {/* Pills row — liturgical color dot inline with optional octave */}
+      <div
+        style={{
+          marginTop: 14,
+          display: 'flex',
+          gap: 8,
+          flexWrap: 'wrap',
+          alignItems: 'center',
+        }}
+      >
         <span
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 6,
-            padding: '4px 10px',
+            gap: 7,
+            padding: '5px 12px',
             borderRadius: 'var(--r-pill)',
             background: pillColors.bg,
             color: pillColors.fg,
-            fontSize: 11,
-            fontWeight: 600,
-            letterSpacing: '0.04em',
-            textTransform: 'uppercase',
+            fontSize: 11.5,
+            fontWeight: 500,
+            letterSpacing: '0.02em',
           }}
         >
           <span
@@ -123,25 +137,24 @@ export function PrierHero({ date }: PrierHeroProps) {
               background: pillColors.dot,
               flexShrink: 0,
             }}
+            aria-hidden="true"
           />
-          {season.name}
+          Couleur liturgique
         </span>
 
-        {/* Octave pill — shown only during octave periods */}
         {octave ? (
           <span
             style={{
               display: 'inline-flex',
               alignItems: 'center',
               gap: 6,
-              padding: '4px 10px',
+              padding: '5px 12px',
               borderRadius: 'var(--r-pill)',
-              fontSize: 12,
+              fontSize: 11.5,
               fontWeight: 500,
               lineHeight: 1,
-              background: 'var(--c-neutral-100)',
-              color: 'var(--c-text-secondary)',
-              border: '1px solid var(--c-border)',
+              background: 'var(--c-or-soft)',
+              color: 'var(--c-or)',
             }}
           >
             <FlameIcon />

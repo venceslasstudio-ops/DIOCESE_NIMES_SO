@@ -15,7 +15,6 @@ import { logger } from '../../lib/logger'
 import { buildPageMetadata } from '../../lib/seo/build-page-metadata'
 import { buildOrganization } from '../../lib/seo/schema/build-organization'
 import { buildWebsite } from '../../lib/seo/schema/build-website'
-import { getCurrentSeason } from '../../lib/liturgique/get-current-season'
 import { JsonLd } from '../../components/seo/json-ld'
 
 import { HomeHero } from '../../components/home/home-hero'
@@ -28,13 +27,7 @@ import { SiteFooter } from '../../components/footer/site-footer'
 import { NotifBanner } from '../../components/home/notif-banner'
 import { SigninBanner } from '../../components/home/signin-banner'
 import { WelcomeToast } from '../../components/home/welcome-toast'
-import {
-  Wordmark,
-  IconSearch,
-  IconCandle,
-  IconPeople,
-  IconDoor,
-} from '../../components/design-system/primitives'
+import { Wordmark, IconSearch } from '../../components/design-system/primitives'
 
 import type { FeedType } from '../../lib/home/types'
 import { VALID_PAROISSES } from '../../lib/feed/params'
@@ -169,16 +162,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       return null
     }),
   ])
-
-  const liturgicalSeason = getCurrentSeason()
-
-  const prierAccent = (() => {
-    if (!liturgicalSeason) return 'var(--c-violet)'
-    if (liturgicalSeason === 'avent' || liturgicalSeason === 'careme') return 'var(--c-violet)'
-    if (liturgicalSeason === 'paques' || liturgicalSeason === 'noel') return 'var(--c-or)'
-    if (liturgicalSeason === 'temps-ordinaire') return 'var(--c-secondary)'
-    return 'var(--c-violet)'
-  })()
 
   const durationMs = Date.now() - start
   logger.debug(
@@ -353,160 +336,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               type={feedType}
             />
           </Suspense>
-        </div>
-      </div>
-
-      {/* ── Explorer ── */}
-      <div>
-        {/* Section heading */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'baseline',
-            padding: '20px 16px 8px',
-          }}
-        >
-          <span
-            style={{
-              fontFamily: 'var(--ff-ui)',
-              fontSize: 11,
-              fontWeight: 600,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
-              color: 'var(--c-text-muted)',
-            }}
-          >
-            Explorer
-          </span>
-        </div>
-        <div
-          style={{
-            padding: '0 16px 24px',
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr 1fr',
-            gap: 8,
-          }}
-        >
-          {/* Prier */}
-          <Link
-            href="/prier"
-            style={{ textDecoration: 'none', color: 'inherit' }}
-            aria-label="Aller à la rubrique Prier"
-          >
-            <div
-              style={{
-                padding: 14,
-                borderRadius: 'var(--r-3)',
-                background: 'var(--c-violet-soft)',
-                border: '1px solid var(--c-border)',
-                minHeight: 96,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-              }}
-            >
-              <IconCandle size={22} color={prierAccent} />
-              <div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--c-violet)' }}>Prier</div>
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="var(--c-violet)"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{ marginTop: 4 }}
-                  aria-hidden="true"
-                >
-                  <path d="m9 6 6 6-6 6" />
-                </svg>
-              </div>
-            </div>
-          </Link>
-
-          {/* Communauté */}
-          <Link
-            href="/communaute"
-            style={{ textDecoration: 'none', color: 'inherit' }}
-            aria-label="Aller à la rubrique Communauté"
-          >
-            <div
-              style={{
-                padding: 14,
-                borderRadius: 'var(--r-3)',
-                background: 'var(--c-neutral-100)',
-                border: '1px solid var(--c-border)',
-                minHeight: 96,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-              }}
-            >
-              <IconPeople size={22} color="var(--c-secondary)" />
-              <div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--c-secondary)' }}>
-                  Communauté
-                </div>
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="var(--c-secondary)"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{ marginTop: 4 }}
-                  aria-hidden="true"
-                >
-                  <path d="m9 6 6 6-6 6" />
-                </svg>
-              </div>
-            </div>
-          </Link>
-
-          {/* Démarches */}
-          <Link
-            href="/demarches"
-            style={{ textDecoration: 'none', color: 'inherit' }}
-            aria-label="Aller à la rubrique Démarches"
-          >
-            <div
-              style={{
-                padding: 14,
-                borderRadius: 'var(--r-3)',
-                background: 'var(--c-diocese-orange-soft)',
-                border: '1px solid var(--c-border)',
-                minHeight: 96,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-              }}
-            >
-              <IconDoor size={22} color="var(--c-diocese-orange)" />
-              <div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--c-diocese-orange)' }}>
-                  Démarches
-                </div>
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="var(--c-diocese-orange)"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{ marginTop: 4 }}
-                  aria-hidden="true"
-                >
-                  <path d="m9 6 6 6-6 6" />
-                </svg>
-              </div>
-            </div>
-          </Link>
         </div>
       </div>
 

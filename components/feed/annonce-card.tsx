@@ -28,55 +28,39 @@ function resolveParoisse(paroisse: Annonce['paroisse']): Paroisse | null {
   return paroisse
 }
 
-// SVG inline icons — pas de dépendance externe, cohérents avec le canvas
-const HeartIcon = () => (
+// Single discreet prayer-reaction glyph + chat (read-only count). Replaces
+// the earlier heart + chat + share trio that read as a social-media footer.
+const PrayIcon = () => (
   <svg
     aria-hidden="true"
-    width={14}
-    height={14}
+    width={13}
+    height={13}
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    strokeWidth={1.6}
+    strokeWidth={1.5}
     strokeLinecap="round"
     strokeLinejoin="round"
   >
-    <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" />
+    <path d="M7 14V6a2 2 0 0 1 4 0v8" />
+    <path d="M17 14V6a2 2 0 0 0-4 0v8" />
+    <path d="M5 14h14a2 2 0 0 1 2 2v2a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-2a2 2 0 0 1 2-2z" />
   </svg>
 )
 
 const ChatIcon = () => (
   <svg
     aria-hidden="true"
-    width={14}
-    height={14}
+    width={13}
+    height={13}
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    strokeWidth={1.6}
+    strokeWidth={1.5}
     strokeLinecap="round"
     strokeLinejoin="round"
   >
     <path d="M21 12a8 8 0 0 1-12 7l-5 1 1.5-4.5A8 8 0 1 1 21 12z" />
-  </svg>
-)
-
-const ShareIcon = () => (
-  <svg
-    aria-hidden="true"
-    width={14}
-    height={14}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={1.6}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <circle cx="6" cy="12" r="3" />
-    <circle cx="18" cy="6" r="3" />
-    <circle cx="18" cy="18" r="3" />
-    <path d="m9 11 6-3.5M9 13l6 3.5" />
   </svg>
 )
 
@@ -215,27 +199,27 @@ export function AnnonceCard({ annonce, priority = false, showParoisse = true }: 
           </p>
         ) : null}
 
-        {/* Footer: réactions + commentaires + share */}
+        {/* Footer: prière + commentaires (discreet, no share). Counts are
+            placeholder zeroes until reactions wire up; the section is intentionally
+            quiet so the feed reads as a noticeboard, not a timeline. */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 14,
-            marginTop: 12,
-            fontSize: 12,
-            color: 'var(--c-text-muted)',
+            gap: 12,
+            marginTop: 10,
+            fontSize: 11.5,
+            color: 'var(--c-text-faint)',
           }}
         >
-          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-            <HeartIcon />
-            <span className="sr-only">réactions : </span>0
+          <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <PrayIcon />
+            <span className="sr-only">prières : </span>0
           </span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <ChatIcon />
             <span className="sr-only">commentaires : </span>0
           </span>
-          <span style={{ flex: 1 }} />
-          <ShareIcon />
         </div>
       </Link>
     </article>
