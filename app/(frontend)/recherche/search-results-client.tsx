@@ -181,16 +181,94 @@ export function SearchResultsClient() {
           {error}
         </p>
       ) : !loading && hits.length === 0 && q ? (
-        <p
+        <div
           style={{
-            color: 'var(--c-text-muted)',
+            padding: '48px 24px',
             textAlign: 'center',
-            padding: '32px 0',
-            fontSize: 13,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 12,
           }}
         >
-          Aucun résultat pour «&nbsp;{q}&nbsp;». Essayez sans accent ou avec un mot plus court.
-        </p>
+          <span
+            aria-hidden="true"
+            style={{
+              fontFamily: 'var(--ff-display)',
+              fontSize: 48,
+              lineHeight: 1,
+              color: 'var(--c-text-muted)',
+              opacity: 0.35,
+            }}
+          >
+            ?
+          </span>
+          <p
+            style={{
+              fontFamily: 'var(--ff-display)',
+              fontStyle: 'italic',
+              fontSize: 17,
+              lineHeight: 1.4,
+              color: 'var(--c-text)',
+              margin: 0,
+              maxWidth: '32ch',
+            }}
+          >
+            Rien trouvé pour « {q} ».
+          </p>
+          <p style={{ fontSize: 13, color: 'var(--c-text-muted)', margin: 0, lineHeight: 1.5 }}>
+            Essayez sans accent ou avec un mot plus court.
+          </p>
+        </div>
+      ) : !loading && hits.length === 0 && !q ? (
+        <div
+          style={{
+            padding: '64px 24px 48px',
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 14,
+          }}
+        >
+          <span
+            aria-hidden="true"
+            style={{
+              fontFamily: 'var(--ff-display)',
+              fontSize: 48,
+              lineHeight: 1,
+              color: 'var(--c-or)',
+              opacity: 0.4,
+            }}
+          >
+            ✠
+          </span>
+          <p
+            style={{
+              fontFamily: 'var(--ff-display)',
+              fontStyle: 'italic',
+              fontSize: 18,
+              lineHeight: 1.4,
+              color: 'var(--c-text)',
+              margin: 0,
+              maxWidth: '36ch',
+              textWrap: 'balance',
+            }}
+          >
+            Que cherchez-vous aujourd&apos;hui ?
+          </p>
+          <p
+            style={{
+              fontSize: 13,
+              color: 'var(--c-text-muted)',
+              margin: 0,
+              maxWidth: '40ch',
+              lineHeight: 1.55,
+            }}
+          >
+            Annonces, homélies, événements, groupes, membres de l&apos;équipe. Tapez un mot.
+          </p>
+        </div>
       ) : (
         <div>
           {hits.map((hit) => {

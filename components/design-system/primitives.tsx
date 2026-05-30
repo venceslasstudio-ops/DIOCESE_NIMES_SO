@@ -567,14 +567,14 @@ export const AppBar = ({
   <div
     style={{
       display: 'flex',
-      alignItems: 'center',
+      alignItems: 'flex-end',
       gap: 12,
-      padding: '8px 12px 12px',
-      minHeight: 48,
+      padding: '12px 16px 14px',
     }}
   >
     {back ? (
       <button
+        type="button"
         style={{
           width: 36,
           height: 36,
@@ -586,18 +586,40 @@ export const AppBar = ({
           justifyContent: 'center',
           cursor: 'pointer',
           color: 'var(--c-text)',
+          marginBottom: 4,
         }}
       >
         <ChevLeft size={22} />
       </button>
     ) : null}
     <div style={{ flex: 1, minWidth: 0 }}>
-      <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2 }}>{title}</div>
+      <div
+        style={{
+          fontFamily: 'var(--ff-display)',
+          fontSize: 'clamp(26px, 7vw, 32px)',
+          fontWeight: 500,
+          lineHeight: 1.0,
+          letterSpacing: '-0.025em',
+          color: 'var(--c-text)',
+          textWrap: 'balance',
+        }}
+      >
+        {title}
+      </div>
       {subtitle ? (
-        <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>{subtitle}</div>
+        <div
+          style={{
+            fontSize: 13,
+            color: 'var(--c-text-muted)',
+            marginTop: 6,
+            lineHeight: 1.5,
+          }}
+        >
+          {subtitle}
+        </div>
       ) : null}
     </div>
-    {action}
+    {action ? <div style={{ marginBottom: 4 }}>{action}</div> : null}
   </div>
 )
 AppBar.displayName = 'AppBar'
@@ -632,19 +654,35 @@ export const Frame = ({
 )
 Frame.displayName = 'Frame'
 
-// Section header
+/**
+ * Section header — Playfair display h2, not the uppercase-tracked eyebrow
+ * it used to be. Impeccable absolute ban: tiny tracked eyebrow above every
+ * section is the saturated AI scaffold; one eyebrow per page is the budget,
+ * section heads should be display headings.
+ */
 export const SectionHead = ({ children, right }: { children: ReactNode; right?: ReactNode }) => (
   <div
     style={{
       display: 'flex',
       alignItems: 'baseline',
       justifyContent: 'space-between',
-      padding: '20px 16px 8px',
+      padding: '28px 16px 10px',
+      gap: 12,
     }}
   >
-    <div className="micro" style={{ color: 'var(--c-text-muted)' }}>
+    <h2
+      style={{
+        fontFamily: 'var(--ff-display)',
+        fontSize: 22,
+        fontWeight: 500,
+        lineHeight: 1.2,
+        letterSpacing: '-0.015em',
+        color: 'var(--c-text)',
+        margin: 0,
+      }}
+    >
       {children}
-    </div>
+    </h2>
     {right}
   </div>
 )

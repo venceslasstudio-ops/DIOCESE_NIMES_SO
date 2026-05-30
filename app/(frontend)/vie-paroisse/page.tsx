@@ -166,22 +166,20 @@ function VieParoisseAppBar() {
 
 function SectionHead({ children }: { children: React.ReactNode }) {
   return (
-    <div
-      style={{
-        padding: '20px 16px 8px',
-      }}
-    >
-      <div
+    <div style={{ padding: '28px 16px 10px' }}>
+      <h2
         style={{
-          fontSize: 10,
-          fontWeight: 600,
-          letterSpacing: '0.1em',
-          textTransform: 'uppercase',
-          color: 'var(--c-text-muted)',
+          fontFamily: 'var(--ff-display)',
+          fontSize: 22,
+          fontWeight: 500,
+          lineHeight: 1.2,
+          letterSpacing: '-0.015em',
+          color: 'var(--c-text)',
+          margin: 0,
         }}
       >
         {children}
-      </div>
+      </h2>
     </div>
   )
 }
@@ -209,13 +207,50 @@ function EmptyState() {
   return (
     <div
       style={{
-        padding: '32px 16px',
+        padding: '48px 24px',
         textAlign: 'center',
-        color: 'var(--c-text-muted)',
-        fontSize: 14,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 14,
       }}
     >
-      Aucun événement pour ces critères.
+      <span
+        aria-hidden="true"
+        style={{
+          fontFamily: 'var(--ff-display)',
+          fontSize: 48,
+          lineHeight: 1,
+          color: 'var(--c-or)',
+          opacity: 0.35,
+        }}
+      >
+        ✠
+      </span>
+      <p
+        style={{
+          fontFamily: 'var(--ff-display)',
+          fontStyle: 'italic',
+          fontSize: 17,
+          lineHeight: 1.4,
+          color: 'var(--c-text)',
+          margin: 0,
+          maxWidth: '32ch',
+        }}
+      >
+        Rien à signaler ces jours-ci.
+      </p>
+      <p
+        style={{
+          fontSize: 13,
+          color: 'var(--c-text-muted)',
+          margin: 0,
+          maxWidth: '38ch',
+          lineHeight: 1.5,
+        }}
+      >
+        Les baptêmes, mariages et obsèques annoncés par les familles apparaîtront ici.
+      </p>
     </div>
   )
 }
