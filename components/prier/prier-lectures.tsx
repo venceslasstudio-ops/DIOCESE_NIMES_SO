@@ -54,18 +54,20 @@ function SaintCard({ nom, description }: { nom: string; description?: string }) 
           alignItems: 'center',
         }}
       >
-        {/* Golden circle with star */}
+        {/* Sage circle with star — l'or est réservé à la couleur liturgique
+            "Or" (fêtes). Pour le Saint du jour quotidien, sage = continuité
+            spirituelle sans voler la sémantique liturgique (fix I5). */}
         <div
           style={{
             width: 56,
             height: 56,
             borderRadius: '50%',
-            background: 'var(--c-or-soft)',
+            background: 'var(--c-sage-soft)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             flexShrink: 0,
-            color: 'var(--c-or)',
+            color: 'var(--c-sage)',
           }}
           aria-hidden="true"
         >
@@ -257,8 +259,8 @@ export async function PrierLectures({ date: _date, dateStr }: PrierLecturesProps
         <div style={{ padding: '0 16px' }}>
           <div
             style={{
-              background: 'var(--c-or-soft)',
-              border: '1px solid color-mix(in srgb, var(--c-or) 22%, transparent)',
+              background: 'var(--c-primary-soft)',
+              border: '1px solid color-mix(in srgb, var(--c-primary) 18%, transparent)',
               borderRadius: 'var(--r-5)',
               padding: '18px 18px 16px',
               display: 'flex',
@@ -273,14 +275,14 @@ export async function PrierLectures({ date: _date, dateStr }: PrierLecturesProps
                 width: 56,
                 height: 56,
                 borderRadius: '50%',
-                background: 'color-mix(in srgb, var(--c-or) 22%, transparent)',
-                color: 'var(--c-or)',
+                background: 'color-mix(in srgb, var(--c-sage) 22%, transparent)',
+                color: 'var(--c-sage)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 flexShrink: 0,
                 fontFamily: 'var(--ff-display)',
-                fontSize: 32,
+                fontSize: 30,
                 lineHeight: 1,
               }}
               aria-hidden="true"
@@ -318,7 +320,7 @@ export async function PrierLectures({ date: _date, dateStr }: PrierLecturesProps
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
-                    color: 'var(--c-or)',
+                    color: 'var(--c-primary)',
                     textDecoration: 'underline',
                     textUnderlineOffset: 2,
                   }}

@@ -3,6 +3,7 @@
 import React, {
   memo,
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   type CSSProperties,
@@ -14,6 +15,21 @@ void React
 
 import { ALL_PAROISSES, useParish } from '../../lib/parish-context'
 import { ParishPill } from './parish-pill'
+
+/**
+ * Couleurs territoriales canoniques par paroisse — source de vérité pour les
+ * pills, les halos hero, les dots, les borders. Mirroir des tokens CSS
+ * `--p-*` définis dans globals.css. La DB stocke encore une valeur sage
+ * legacy `#7a9e7e` sur chaque paroisse depuis un ancien seed ; ce mapping
+ * override silencieusement pour ne pas exiger une migration DB.
+ */
+const PAROISSE_HEX: Record<string, string> = {
+  bethleem: '#c58a3d',
+  'notre-dame-des-enfants': '#4a6e94',
+  caissargues: '#8e4a6e',
+  'saint-pierre': '#b14b4b',
+  'saint-cesaire': '#5e8b6f',
+}
 
 interface PillItem {
   slug: string
@@ -30,6 +46,11 @@ function ParishSelectorImpl({ mode = 'default' }: ParishSelectorProps) {
   const { selectedParish, setSelectedParish, paroisses } = useParish()
   const buttonsRef = useRef<(HTMLButtonElement | null)[]>([])
 
+  // Override the DB-stored `p.couleur` (currently seeded with a legacy sage
+  // value on every paroisse) with the canonical per-slug palette — the
+  // 5 paroisses each have their own territorial hue in tokens (see
+  // globals.css :root --p-*). This is the source of truth for the
+  // identity-by-paroisse principle of direction-2.
   const items = useMemo<PillItem[]>(
     () => [
       { slug: ALL_PAROISSES, label: 'Toutes', color: null },
@@ -37,7 +58,7 @@ function ParishSelectorImpl({ mode = 'default' }: ParishSelectorProps) {
         const maybeNomCourt = (p as { nomCourt?: unknown }).nomCourt
         const label =
           typeof maybeNomCourt === 'string' && maybeNomCourt.length > 0 ? maybeNomCourt : p.nom
-        return { slug: p.slug, label, color: p.couleur ?? null }
+        return { slug: p.slug, label, color: PAROISSE_HEX[p.slug] ?? p.couleur ?? null }
       }),
     ],
     [paroisses],
@@ -89,6 +110,19 @@ function ParishSelectorImpl({ mode = 'default' }: ParishSelectorProps) {
     },
     [focusIndex, items, selectedParish, setSelectedParish],
   )
+
+  // Auto-scroll vers la pill active au mount et quand la paroisse change.
+  // Sans ça, sélectionner Caissargues / Saint-Pierre / Saint-Césaire laisse
+  // la pill hors viewport (au-delà des 3 premières) et l'utilisateur ne sait
+  // pas quelle paroisse est sélectionnée.
+  useEffect(() => {
+    const idx = items.findIndex((it) => it.slug === selectedParish)
+    if (idx < 0) return
+    const target = buttonsRef.current[idx]
+    if (target && typeof target.scrollIntoView === 'function') {
+      target.scrollIntoView({ behavior: 'instant', block: 'nearest', inline: 'center' })
+    }
+  }, [selectedParish, items])
 
   // Hide on auth / error / admin routes — these screens have their own
   // self-contained chrome (per mockup: connexion, onboarding, offline, 404).

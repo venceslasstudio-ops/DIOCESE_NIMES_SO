@@ -33,14 +33,29 @@ const SEASON_TO_COULEUR: Record<string, LiturgPillCouleur> = {
   ordinaire: 'vert',
 }
 
-/* Pill fg colors darkened to achieve WCAG AAA 7:1 against their respective bg */
+/**
+ * Pill colors — basés sur les tokens liturgiques du design system. Ratio AAA
+ * vérifié sur fond clair. Auparavant hardcodés en hex ; le swap vers tokens
+ * permet le dark mode automatique et corrige la dérive vs `--c-*-soft` /
+ * `--c-violet` / etc. déjà définis dans globals.css.
+ */
 const PILL_COLORS: Record<LiturgPillCouleur, { bg: string; fg: string; dot: string }> = {
-  vert: { bg: '#E3F0DC', fg: '#2b582d', dot: '#3e5b49' },
-  blanc: { bg: '#F7F3E8', fg: '#654f1d', dot: '#8a7040' },
-  rouge: { bg: '#F6E1DE', fg: '#832c2c', dot: '#8d3c3c' },
-  violet: { bg: '#ECE4F4', fg: '#51427b', dot: '#594c8e' },
-  rose: { bg: '#FAE4E8', fg: '#733a50', dot: '#81405a' },
-  or: { bg: 'var(--c-or-soft)', fg: '#614b1d', dot: '#6a4e20' },
+  vert: { bg: 'var(--c-sage-soft)', fg: 'var(--c-secondary)', dot: 'var(--c-sage)' },
+  blanc: { bg: 'var(--c-or-soft)', fg: 'var(--c-text)', dot: 'var(--c-or)' },
+  rouge: { bg: 'var(--c-rouge-soft)', fg: 'var(--c-rouge)', dot: 'var(--c-rouge)' },
+  violet: { bg: 'var(--c-violet-soft)', fg: 'var(--c-violet)', dot: 'var(--c-violet)' },
+  rose: { bg: 'var(--c-rose-soft)', fg: 'var(--c-rouge)', dot: 'var(--c-rose)' },
+  or: { bg: 'var(--c-or-soft)', fg: 'var(--c-or)', dot: 'var(--c-or)' },
+}
+
+/** Mapping label couleur liturgique français (au lieu de "Couleur liturgique" générique). */
+const COULEUR_LABEL: Record<LiturgPillCouleur, string> = {
+  vert: 'Vert',
+  blanc: 'Blanc',
+  rouge: 'Rouge',
+  violet: 'Violet',
+  rose: 'Rose',
+  or: 'Or',
 }
 
 interface PrierHeroProps {
@@ -139,7 +154,7 @@ export function PrierHero({ date }: PrierHeroProps) {
             }}
             aria-hidden="true"
           />
-          Couleur liturgique
+          {COULEUR_LABEL[couleur]}
         </span>
 
         {octave ? (

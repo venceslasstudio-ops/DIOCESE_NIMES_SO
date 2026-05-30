@@ -15,35 +15,122 @@ export const revalidate = 60
 
 export default function IntentionsPage() {
   return (
-    <div className="container mx-auto max-w-3xl px-4 py-8">
-      <header className="mb-8">
-        <h1 className="text-foreground mb-4 font-serif text-3xl font-bold tracking-tight md:text-4xl">
+    <main
+      className="mx-auto max-w-[60ch] px-4 py-8"
+      style={{ paddingBottom: 'calc(96px + env(safe-area-inset-bottom))' }}
+    >
+      <header style={{ marginBottom: 28 }}>
+        <p
+          className="text-label"
+          style={{ color: 'var(--c-sage)', letterSpacing: '0.14em', marginBottom: 6 }}
+        >
+          Prier
+        </p>
+        <h1
+          className="font-display"
+          style={{
+            fontSize: 'clamp(28px, 7vw, 40px)',
+            fontWeight: 500,
+            lineHeight: 1.0,
+            letterSpacing: '-0.025em',
+            color: 'var(--c-text)',
+            textWrap: 'balance',
+            margin: 0,
+            fontVariationSettings: '"opsz" 144',
+          }}
+        >
           Intentions de prière
         </h1>
-        <p className="text-muted-foreground text-lg leading-relaxed">
-          « Demandez, on vous donnera ; cherchez, vous trouverez ; frappez, on vous ouvrira. » (Mt
-          7, 7)
-          <br />
+        <blockquote
+          style={{
+            margin: '20px 0 0',
+            padding: '0 0 0 20px',
+            position: 'relative',
+            fontFamily: 'var(--ff-display)',
+            fontStyle: 'italic',
+            fontSize: 'clamp(17px, 4.4vw, 21px)',
+            lineHeight: 1.45,
+            color: 'var(--c-text-secondary)',
+            textWrap: 'pretty',
+          }}
+        >
+          <span
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              top: -4,
+              left: 0,
+              fontFamily: 'var(--ff-display)',
+              fontSize: 32,
+              lineHeight: 1,
+              color: 'var(--c-sage)',
+              opacity: 0.55,
+            }}
+          >
+            “
+          </span>
+          Demandez, on vous donnera ; cherchez, vous trouverez ; frappez, on vous ouvrira.
+          <cite
+            style={{
+              display: 'block',
+              marginTop: 10,
+              fontSize: 12,
+              fontStyle: 'normal',
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+              color: 'var(--c-text-muted)',
+              fontFamily: 'var(--ff-ui)',
+            }}
+          >
+            Matthieu 7, 7
+          </cite>
+        </blockquote>
+        <p
+          style={{
+            marginTop: 18,
+            fontSize: 14,
+            color: 'var(--c-text-muted)',
+            lineHeight: 1.55,
+            maxWidth: '52ch',
+          }}
+        >
           Confiez vos joies, vos peines et vos espérances à la prière de notre communauté.
         </p>
       </header>
 
       <IntentionForm />
 
-      <section>
-        <h2 className="text-foreground mb-6 font-serif text-2xl font-semibold">
+      <section style={{ marginTop: 36 }}>
+        <h2
+          className="font-display"
+          style={{
+            fontSize: 22,
+            fontWeight: 500,
+            lineHeight: 1.2,
+            letterSpacing: '-0.015em',
+            color: 'var(--c-text)',
+            margin: '0 0 16px',
+          }}
+        >
           Intentions de la communauté
         </h2>
         <Suspense
           fallback={
-            <div className="text-muted-foreground animate-pulse py-8 text-center">
-              Chargement des intentions...
+            <div
+              style={{
+                color: 'var(--c-text-muted)',
+                padding: '32px 0',
+                textAlign: 'center',
+                fontSize: 14,
+              }}
+            >
+              Chargement des intentions…
             </div>
           }
         >
           <IntentionsFeed />
         </Suspense>
       </section>
-    </div>
+    </main>
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -57,6 +58,8 @@ export function NewsletterForm({ source = 'page newsletter' }: NewsletterFormPro
   const [loading, setLoading] = useState(false)
   const [selectedParoisse, setSelectedParoisse] = useState<string>('')
   const [selectOpen, setSelectOpen] = useState(false)
+  // Mirror du state RHF pour rendre visuellement l'état coché — fix bug B2.
+  const [consentChecked, setConsentChecked] = useState(false)
 
   const {
     register,
@@ -387,32 +390,75 @@ export function NewsletterForm({ source = 'page newsletter' }: NewsletterFormPro
           type="checkbox"
           aria-required="true"
           aria-describedby={errors.consentChecked ? 'nl-consent-error' : undefined}
+          checked={consentChecked}
           onChange={(e) => {
-            if (e.target.checked) setValue('consentChecked', true)
+            const checked = e.target.checked
+            setConsentChecked(checked)
+            if (checked) setValue('consentChecked', true)
+            else setValue('consentChecked', undefined as never)
           }}
-          style={{ display: 'none' }}
+          // sr-only — input réel pour clavier/lecteur, présentation déléguée
+          // au span ci-dessous. Fix bug B2 : auparavant l'état coché/décoché
+          // n'avait aucun signal visuel (consent RGPD non-prouvable côté UI).
+          style={{
+            position: 'absolute',
+            width: 1,
+            height: 1,
+            padding: 0,
+            margin: -1,
+            overflow: 'hidden',
+            clip: 'rect(0,0,0,0)',
+            whiteSpace: 'nowrap',
+            border: 0,
+          }}
         />
-        {/* Custom checkbox visual */}
+        {/* Visual checkbox — synced on `consentChecked` state */}
         <span
           aria-hidden="true"
           style={{
-            width: 18,
-            height: 18,
-            borderRadius: 4,
-            border: `1.5px solid ${errors.consentChecked ? 'var(--c-urgent)' : 'var(--c-border-strong)'}`,
+            width: 20,
+            height: 20,
+            borderRadius: 5,
+            border: `1.5px solid ${
+              errors.consentChecked
+                ? 'var(--c-urgent)'
+                : consentChecked
+                  ? 'var(--c-primary)'
+                  : 'var(--c-border-strong)'
+            }`,
+            background: consentChecked ? 'var(--c-primary)' : 'transparent',
+            color: 'var(--c-neutral-50)',
             flexShrink: 0,
             marginTop: 1,
-            display: 'inline-block',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            transition: 'background-color 150ms ease-out, border-color 150ms ease-out',
           }}
-        />
+        >
+          {consentChecked ? (
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          ) : null}
+        </span>
         <span style={{ color: 'var(--c-text-secondary)' }}>
           J&apos;accepte de recevoir le digest hebdomadaire et de me désabonner à tout moment.{' '}
-          <a
+          <Link
             href="/mentions-legales#rgpd"
             style={{ color: 'var(--c-secondary)', textDecoration: 'underline' }}
           >
             En savoir plus
-          </a>
+          </Link>
         </span>
       </label>
       {errors.consentChecked ? (

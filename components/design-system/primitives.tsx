@@ -387,22 +387,40 @@ export const Logo = ({
 }
 Logo.displayName = 'Logo'
 
-export const Wordmark = ({ color = 'var(--c-secondary)' }: { color?: string }) => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-    <Logo size={28} />
-    <div style={{ lineHeight: 1, fontFamily: 'var(--ff-display)', color }}>
-      <div style={{ fontSize: 13, fontWeight: 600, letterSpacing: 0 }}>Nîmes</div>
-      <div
-        style={{
-          fontSize: 11,
-          fontWeight: 500,
-          letterSpacing: 0.04,
-          color: 'var(--c-text-muted)',
-        }}
-      >
-        Sud-Ouest
-      </div>
-    </div>
+/**
+ * Wordmark — direction-2 mock validates a single editorial line "Nîmes
+ * Sud-Ouest" in Fraunces optical-size 144, weight 500, preceded by a sage
+ * eyebrow "Ensemble paroissial". Replaces the previous stacked logomark
+ * (Logo + two-line 13/11px sans). Logo SVG kept available as `<Logo>` for
+ * places that genuinely need a mark (favicon, OG, install prompt).
+ */
+export const Wordmark = ({ color = 'var(--c-primary)' }: { color?: string }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+    <span
+      style={{
+        fontFamily: 'var(--ff-ui)',
+        fontSize: 11,
+        fontWeight: 500,
+        letterSpacing: '0.14em',
+        textTransform: 'uppercase',
+        color: 'var(--c-sage)',
+      }}
+    >
+      Ensemble paroissial
+    </span>
+    <span
+      style={{
+        fontFamily: 'var(--ff-display)',
+        fontVariationSettings: '"opsz" 144',
+        fontWeight: 500,
+        fontSize: 24,
+        lineHeight: 1.0,
+        letterSpacing: '-0.015em',
+        color,
+      }}
+    >
+      Nîmes Sud-Ouest
+    </span>
   </div>
 )
 Wordmark.displayName = 'Wordmark'

@@ -456,9 +456,11 @@ export default async function EquipePage({ searchParams }: Props) {
         )}
       </div>
 
-      {/* Hidden for SEO — list of all paroisses for context */}
-      <div className="sr-only" aria-hidden="true">
-        {paroisses.map((p) => p.nom).join(', ')}
+      {/* Hidden visually but readable by screen readers — list of all paroisses
+          for crawler & a11y context. `aria-hidden` ENLEVÉ : combiné avec
+          `sr-only` il cachait le texte à TOUT LE MONDE (anti-pattern). */}
+      <div className="sr-only">
+        Liste des paroisses de l&apos;ensemble : {paroisses.map((p) => p.nom).join(', ')}.
       </div>
     </div>
   )
