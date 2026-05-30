@@ -33,6 +33,10 @@ const routes = (process.argv[3] ?? 'home,prier,communaute,connexion,cgu').split(
     cgu: '/cgu',
     'mentions-legales': '/mentions-legales',
     'politique-de-confidentialite': '/politique-de-confidentialite',
+    'newsletter-confirmation-reussie': '/newsletter/confirmation-reussie',
+    'newsletter-deja-inscrit': '/newsletter/deja-inscrit',
+    'newsletter-desabonne': '/newsletter/desabonne',
+    'newsletter-lien-invalide': '/newsletter/lien-invalide',
   }
   return { slug, path: pathMap[slug] ?? `/${slug}` }
 })

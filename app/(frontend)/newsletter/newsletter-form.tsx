@@ -120,18 +120,17 @@ export function NewsletterForm({ source = 'page newsletter' }: NewsletterFormPro
           padding: '20px 16px',
           textAlign: 'center',
           borderRadius: 'var(--r-3)',
-          border: '1px solid rgba(108,93,168,0.2)',
-          background: 'var(--c-violet-soft)',
+          border: '1px solid color-mix(in srgb, var(--c-primary) 18%, transparent)',
+          background: 'var(--c-primary-soft)',
         }}
       >
         <div style={{ fontSize: 28, marginBottom: 8 }}>
-          {/* mail icon */}
           <svg
             width={28}
             height={28}
             viewBox="0 0 24 24"
             fill="none"
-            stroke="var(--c-violet)"
+            stroke="var(--c-primary)"
             strokeWidth={1.6}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -142,8 +141,8 @@ export function NewsletterForm({ source = 'page newsletter' }: NewsletterFormPro
             <path d="m3 7 9 6 9-6" />
           </svg>
         </div>
-        <p style={{ fontSize: 16, fontWeight: 600, color: 'var(--c-violet)' }}>
-          Vérifie ta boîte mail !
+        <p style={{ fontSize: 16, fontWeight: 600, color: 'var(--c-primary)' }}>
+          Vérifie ta boîte mail
         </p>
         <p style={{ marginTop: 4, fontSize: 13, color: 'var(--c-text-secondary)' }}>
           Un email de confirmation vient d&apos;être envoyé. Clique sur le lien pour finaliser ton
