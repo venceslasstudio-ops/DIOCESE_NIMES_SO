@@ -55,16 +55,24 @@ export function AnnoncesAppBar() {
         <div
           style={{
             fontFamily: 'var(--ff-display)',
-            fontSize: 20,
-            fontWeight: 600,
-            lineHeight: 1.15,
+            fontSize: 'clamp(26px, 7vw, 32px)',
+            fontWeight: 500,
+            lineHeight: 1.0,
+            letterSpacing: '-0.025em',
             color: 'var(--c-text)',
           }}
         >
           Annonces
         </div>
-        <div style={{ fontSize: 12, color: 'var(--c-text-muted)', marginTop: 1 }}>
-          Tous les contenus de l&apos;ensemble
+        <div
+          style={{
+            fontSize: 13,
+            color: 'var(--c-text-muted)',
+            marginTop: 6,
+            lineHeight: 1.5,
+          }}
+        >
+          Tous les contenus de l&apos;ensemble paroissial
         </div>
       </div>
       <button

@@ -66,16 +66,28 @@ export default async function GroupesPage({ searchParams }: Props) {
         <div style={{ flex: 1, minWidth: 0 }}>
           <h1
             style={{
-              fontSize: 16,
-              fontWeight: 600,
-              lineHeight: 1.2,
+              fontFamily: 'var(--ff-display)',
+              fontSize: 'clamp(26px, 7vw, 32px)',
+              fontWeight: 500,
+              lineHeight: 1.0,
+              letterSpacing: '-0.025em',
               color: 'var(--c-text)',
               margin: 0,
+              textWrap: 'balance',
             }}
           >
             Groupes et mouvements
           </h1>
-          <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>{subtitle}</div>
+          <div
+            style={{
+              fontSize: 13,
+              color: 'var(--c-text-muted)',
+              marginTop: 6,
+              lineHeight: 1.5,
+            }}
+          >
+            {subtitle}
+          </div>
         </div>
         <svg
           width={20}

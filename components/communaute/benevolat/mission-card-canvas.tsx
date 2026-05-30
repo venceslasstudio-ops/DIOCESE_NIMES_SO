@@ -68,54 +68,36 @@ export function MissionCardCanvas({ mission, nbEngages, isUserVolunteer, userRol
         marginBottom: 10,
       }}
     >
-      {/* Row meta */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+      {/* Row meta : parish dot + name on the left, single category pill on
+          the right. Removed the redundant "Urgent" badge — the section
+          "À pourvoir vite" above already conveys urgency, stacking two
+          badges per card was the anti-pattern. */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
         <span
           style={{
             display: 'inline-block',
-            width: 8,
-            height: 8,
+            width: 7,
+            height: 7,
             borderRadius: '50%',
             background: paroisseColor,
             flexShrink: 0,
           }}
+          aria-hidden="true"
         />
         {paroisseLabel ? (
-          <span style={{ fontSize: 11.5, color: 'var(--c-text-muted)' }}>{paroisseLabel}</span>
+          <span style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>{paroisseLabel}</span>
         ) : null}
         <span style={{ flex: 1 }} />
-        {isUrgent ? (
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 4,
-              padding: '2px 7px',
-              borderRadius: 2,
-              fontSize: 10.5,
-              fontWeight: 600,
-              letterSpacing: '0.04em',
-              textTransform: 'uppercase',
-              background: 'var(--c-rouge-soft)',
-              color: 'var(--c-urgent)',
-            }}
-          >
-            Urgent
-          </span>
-        ) : null}
         <span
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 4,
-            padding: '2px 7px',
-            borderRadius: 2,
-            fontSize: 10.5,
-            fontWeight: 600,
-            letterSpacing: '0.04em',
-            textTransform: 'uppercase',
-            background: 'var(--c-neutral-100)',
-            color: 'var(--c-text-secondary)',
+            padding: '3px 9px',
+            borderRadius: 'var(--r-pill)',
+            fontSize: 11,
+            fontWeight: 500,
+            background: isUrgent ? 'var(--c-rouge-soft)' : 'var(--c-neutral-100)',
+            color: isUrgent ? 'var(--c-urgent)' : 'var(--c-text-secondary)',
           }}
         >
           {catLabel}
