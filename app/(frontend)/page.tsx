@@ -259,19 +259,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         <HomeHero paroisse={paroisse} initialNextMass={initialNextMass} isIOS={isIOS} />
       ) : null}
 
-      {!user ? (
-        <Suspense
-          fallback={
-            <div
-              aria-hidden="true"
-              className="bg-muted/40 mx-4 mt-2 h-14 animate-pulse rounded-md"
-            />
-          }
-        >
-          <SigninBanner />
-        </Suspense>
-      ) : null}
-
       {/* ── Today strip ── */}
       <Suspense fallback={<div style={{ height: 8 }} aria-hidden="true" />}>
         <TodayLiturgicalStrip intention={intention} />
@@ -522,6 +509,19 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           </Link>
         </div>
       </div>
+
+      {!user ? (
+        <Suspense
+          fallback={
+            <div
+              aria-hidden="true"
+              className="bg-muted/40 mx-4 mt-2 h-14 animate-pulse rounded-md"
+            />
+          }
+        >
+          <SigninBanner />
+        </Suspense>
+      ) : null}
 
       <SiteFooter />
 

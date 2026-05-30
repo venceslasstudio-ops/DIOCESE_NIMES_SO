@@ -68,7 +68,7 @@ export function AuraBottomNav() {
               {isNotifs ? <NotificationBadgeBridge onCount={setUnreadCount} /> : null}
               <span className="sr-only">{tab.label}</span>
             </span>
-            <span aria-hidden="true">{tab.label}</span>
+            <span aria-hidden="true">{tab.shortLabel ?? tab.label}</span>
           </Link>
         )
       })}

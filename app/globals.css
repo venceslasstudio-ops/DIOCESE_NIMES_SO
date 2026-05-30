@@ -910,6 +910,18 @@ article,
   border: none;
   text-decoration: none;
   transition: color 150ms var(--motion-ease);
+  white-space: nowrap;
+}
+
+/* Hide Next.js dev indicator (the "N" badge bottom-left in dev mode) — it
+   overlaps the Accueil tab of the bottom nav and pollutes UI screenshots.
+   Selectors target the multiple shapes Next has shipped between 14 → 15.x;
+   the element does not exist in production builds so the rule is a no-op there. */
+[data-nextjs-toast],
+[data-next-mark],
+nextjs-portal,
+button[data-nextjs-dev-tools-button] {
+  display: none !important;
 }
 .navbar .tab.active {
   color: var(--c-secondary);
