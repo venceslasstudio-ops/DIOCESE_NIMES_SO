@@ -1,0 +1,236 @@
+[
+  {
+    "slug": "home",
+    "path": "/",
+    "status": 200,
+    "finalUrl": "/",
+    "errors": []
+  },
+  {
+    "slug": "prier",
+    "path": "/prier",
+    "status": 200,
+    "finalUrl": "/prier",
+    "errors": [
+      "[console] Framing 'https://www.aelf.org/' violates the following report-only Content Security Policy directive: \"default-src 'self'\". The violation has been logged, but no further action has been taken. Note that 'frame-src' was not explicitly set, so 'default-src' is used as a fallback.\n",
+      "[console] Framing 'https://www.aelf.org/' violates the following report-only Content Security Policy directive: \"default-src 'self'\". The violation has been logged, but no further action has been taken. Note that 'frame-src' was not explicitly set, so 'default-src' is used as a fallback.\n",
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "slug": "prier-homelies",
+    "path": "/prier/homelies",
+    "status": 200,
+    "finalUrl": "/prier/homelies",
+    "errors": [
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "slug": "prier-intentions",
+    "path": "/prier/intentions",
+    "status": 200,
+    "finalUrl": "/prier/intentions",
+    "errors": [
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "slug": "communaute",
+    "path": "/communaute",
+    "status": 200,
+    "finalUrl": "/communaute",
+    "errors": [
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "slug": "communaute-annonces",
+    "path": "/communaute/annonces",
+    "status": 200,
+    "finalUrl": "/communaute/annonces",
+    "errors": []
+  },
+  {
+    "slug": "communaute-annonces-publier",
+    "path": "/communaute/annonces/publier",
+    "status": 200,
+    "finalUrl": "/communaute/annonces/publier",
+    "errors": [
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "slug": "communaute-calendrier",
+    "path": "/communaute/calendrier",
+    "status": 200,
+    "finalUrl": "/communaute/calendrier",
+    "errors": [
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "slug": "communaute-benevolat",
+    "path": "/communaute/benevolat",
+    "status": 200,
+    "finalUrl": "/communaute/benevolat",
+    "errors": [
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "slug": "communaute-groupes",
+    "path": "/communaute/groupes",
+    "status": 200,
+    "finalUrl": "/communaute/groupes",
+    "errors": [
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "slug": "annonces",
+    "path": "/annonces",
+    "status": 200,
+    "finalUrl": "/annonces",
+    "errors": [
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "slug": "demarches",
+    "path": "/demarches",
+    "status": 200,
+    "finalUrl": "/demarches",
+    "errors": [
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "slug": "dons",
+    "path": "/dons",
+    "status": 200,
+    "finalUrl": "/dons",
+    "errors": [
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "slug": "equipe",
+    "path": "/equipe",
+    "status": 200,
+    "finalUrl": "/equipe",
+    "errors": [
+      "[console] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\n%s%s https://react.dev/link/hydration-mismatch \n\n  ...\n    <RenderFromTemplateContext>\n      <ScrollAndFocusHandler segmentPath={[...]}>\n        <InnerScrollAndFocusHandler segmentPath={[...]} focusAndScrollRef={{apply:false, ...}}>\n          <ErrorBoundary errorComponent={undefined} errorStyles={undefined} errorScripts={undefined}>\n            <LoadingBoundary loading={null}>\n              <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>\n                <RedirectBoundary>\n                  <RedirectErrorBoundary router={{...}}>\n                    <InnerLayoutRouter url=\"/equipe\" tree={[...]} cacheNode={{lazyData:null, ...}} segmentPath={[...]}>\n                      <SegmentViewNode type=\"page\" pagePath=\"(frontend)...\">\n                        <SegmentTrieNode>\n                        <EquipePage>\n                          <div>\n                            <h1>\n                            <script\n+                             nonce=\"jGvmDhELEks9rHL11vd45ZnL0c5-kou0sJmD20X1Uzg\"\n-                             nonce=\"\"\n                              type=\"application/ld+json\"\n                              dangerouslySetInnerHTML={{__html:\"[{\\\"@conte...\"}}\n                            >\n                            ...\n                      ...\n                    ...\n          ...\n    ...\n",
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "slug": "newsletter",
+    "path": "/newsletter",
+    "status": 200,
+    "finalUrl": "/newsletter",
+    "errors": [
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "slug": "newsletter-confirmation-reussie",
+    "path": "/newsletter/confirmation-reussie",
+    "status": 200,
+    "finalUrl": "/newsletter/confirmation-reussie",
+    "errors": [
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "slug": "notifications",
+    "path": "/notifications",
+    "status": 200,
+    "finalUrl": "/connexion?next=%2Fnotifications",
+    "errors": []
+  },
+  {
+    "slug": "offline",
+    "path": "/offline",
+    "status": 200,
+    "finalUrl": "/offline",
+    "errors": [
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "slug": "onboarding",
+    "path": "/onboarding",
+    "status": 200,
+    "finalUrl": "/connexion?next=%2Fonboarding",
+    "errors": []
+  },
+  {
+    "slug": "parametres",
+    "path": "/parametres",
+    "status": 200,
+    "finalUrl": "/connexion?next=%2Fparametres",
+    "errors": []
+  },
+  {
+    "slug": "recherche",
+    "path": "/recherche",
+    "status": 200,
+    "finalUrl": "/recherche",
+    "errors": [
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "slug": "veille-obseques",
+    "path": "/veille-obseques",
+    "status": 200,
+    "finalUrl": "/veille-obseques",
+    "errors": [
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "slug": "vie-paroisse",
+    "path": "/vie-paroisse",
+    "status": 200,
+    "finalUrl": "/vie-paroisse",
+    "errors": [
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "slug": "connexion",
+    "path": "/connexion",
+    "status": 200,
+    "finalUrl": "/connexion",
+    "errors": []
+  },
+  {
+    "slug": "cgu",
+    "path": "/cgu",
+    "status": 200,
+    "finalUrl": "/cgu",
+    "errors": [
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "slug": "mentions-legales",
+    "path": "/mentions-legales",
+    "status": 200,
+    "finalUrl": "/mentions-legales",
+    "errors": [
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "slug": "politique-de-confidentialite",
+    "path": "/politique-de-confidentialite",
+    "status": 200,
+    "finalUrl": "/politique-de-confidentialite",
+    "errors": [
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  }
+]

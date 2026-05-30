@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direction 2 — Lumineux, chaleureux, accueillant (Prie en chemin)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" />
+<style>
+  :root {
+    --bg: oklch(0.985 0.005 80);            /* warm off-white */
+    --surface: oklch(0.96 0.008 80);
+    --ink: oklch(0.22 0.015 220);           /* deep teal-tinged ink */
+    --muted: oklch(0.48 0.018 220);
+    --primary: oklch(0.42 0.085 210);       /* deep teal */
+    --primary-soft: oklch(0.93 0.030 210);
+    --primary-ink: oklch(0.985 0.005 80);
+    --sage: oklch(0.65 0.10 150);
+    --ochre: oklch(0.70 0.13 60);
+    --border: oklch(0.90 0.012 220);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: oklch(0.85 0.025 210); }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    padding: 24px;
+  }
+  .phone {
+    width: 390px;
+    height: 844px;
+    background: var(--bg);
+    border-radius: 44px;
+    box-shadow: 0 30px 80px -20px rgba(20,50,80,.35);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .statusbar {
+    height: 40px;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    padding: 0 28px 6px;
+    font: 600 14px 'Inter'; color: var(--ink);
+  }
+  .header { padding: 14px 24px 4px; }
+  .eyebrow {
+    font: 500 11px 'Inter';
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sage);
+  }
+  .wordmark {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: 'opsz' 144;
+    font-weight: 500;
+    font-size: 24px;
+    letter-spacing: -0.015em;
+    color: var(--primary);
+    display: block;
+    margin-top: 2px;
+  }
+  .parish-pills {
+    display: flex; gap: 8px;
+    padding: 14px 24px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .parish-pills::-webkit-scrollbar { display: none; }
+  .pill {
+    flex: 0 0 auto;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    font: 500 13px 'Inter';
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .pill.active {
+    background: var(--primary);
+    color: var(--primary-ink);
+    border-color: var(--primary);
+  }
+  .content { flex: 1; overflow-y: auto; padding: 22px 24px 110px; }
+
+  .hero {
+    position: relative;
+    background: var(--primary);
+    color: var(--primary-ink);
+    border-radius: 28px;
+    padding: 26px 24px 24px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 85% -10%, oklch(0.85 0.12 80 / 0.45), transparent 55%),
+      radial-gradient(circle at 0% 110%, oklch(0.70 0.10 145 / 0.35), transparent 50%);
+    pointer-events: none;
+  }
+  .hero > * { position: relative; }
+  .hero-eyebrow {
+    font: 500 11px 'Inter';
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.78;
+    margin-bottom: 8px;
+  }
+  .hero h2 {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: 'opsz' 144;
+    font-weight: 500;
+    font-size: 38px;
+    line-height: 1.0;
+    letter-spacing: -0.025em;
+  }
+  .hero h2 .time { color: oklch(0.85 0.12 80); font-style: italic; }
+  .hero .meta {
+    display: flex; gap: 14px; align-items: center;
+    font: 500 13px 'Inter';
+    opacity: 0.85;
+    margin-top: 14px;
+  }
+  .hero .meta .dot { width: 4px; height: 4px; border-radius: 999px; background: currentColor; opacity: 0.5; }
+  .hero .cta {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: oklch(0.985 0.005 80 / 0.18);
+    backdrop-filter: blur(8px);
+    color: var(--primary-ink);
+    padding: 10px 14px;
+    border-radius: 999px;
+    margin-top: 16px;
+    font: 500 13px 'Inter';
+    border: 1px solid oklch(0.985 0.005 80 / 0.25);
+  }
+
+  .section { margin-top: 30px; }
+  .section-h {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .section-h h3 {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: 'opsz' 144;
+    font-weight: 500;
+    font-size: 22px;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .section-h a {
+    font: 500 12px 'Inter';
+    color: var(--primary);
+    text-decoration: none;
+  }
+
+  .gospel-card {
+    background: var(--primary-soft);
+    border-radius: 22px;
+    padding: 20px;
+  }
+  .gospel-card .saint {
+    display: flex; gap: 8px; align-items: center;
+    font: 500 12px 'Inter';
+    color: var(--primary);
+    margin-bottom: 12px;
+  }
+  .gospel-card .saint::before {
+    content: ''; width: 8px; height: 8px;
+    border-radius: 999px; background: var(--sage);
+  }
+  .gospel-card blockquote {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: 'opsz' 18;
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .gospel-card .ref { font: 500 12px 'Inter'; color: var(--primary); margin-top: 10px; }
+
+  .vie-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .vie-icon {
+    width: 44px; height: 44px;
+    border-radius: 14px;
+    background: var(--sage);
+    color: var(--bg);
+    display: grid; place-items: center;
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .vie-card h4 { font: 600 15px 'Inter'; color: var(--ink); margin-bottom: 4px; }
+  .vie-card p { font: 400 13px 'Inter'; color: var(--muted); line-height: 1.4; }
+  .vie-card time {
+    display: inline-block;
+    font: 500 11px 'Inter';
+    color: var(--sage);
+    background: oklch(0.93 0.030 145);
+    padding: 3px 8px;
+    border-radius: 999px;
+    margin-top: 8px;
+  }
+
+  .nav {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 92px;
+    padding: 10px 20px 28px;
+    background: oklch(0.985 0.005 80 / 0.88);
+    backdrop-filter: blur(24px);
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    color: var(--muted);
+    font: 500 10px 'Inter';
+    width: 56px;
+  }
+  .nav-item.active { color: var(--primary); }
+  .nav-icon {
+    width: 28px; height: 28px;
+    display: grid; place-items: center;
+    font-size: 20px;
+  }
+  .nav-item.active .nav-icon {
+    background: var(--primary-soft);
+    border-radius: 12px;
+  }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+    <div class="header">
+      <span class="eyebrow">Ensemble paroissial</span>
+      <span class="wordmark">Nîmes Sud-Ouest</span>
+    </div>
+    <div class="parish-pills">
+      <span class="pill active">Bethléem</span>
+      <span class="pill">N.-D. des Enfants</span>
+      <span class="pill">Caissargues</span>
+      <span class="pill">Saint-Pierre</span>
+      <span class="pill">Saint-Césaire</span>
+    </div>
+    <div class="content">
+      <div class="hero">
+        <div class="hero-eyebrow">Prochaine messe</div>
+        <h2>Mercredi <span class="time">18h00</span></h2>
+        <div class="meta">
+          <span>Église de Bethléem</span>
+          <span class="dot"></span>
+          <span>dans 2 jours</span>
+        </div>
+        <a class="cta" href="#">Tous les horaires →</a>
+      </div>
+
+      <div class="section">
+        <div class="section-h">
+          <h3>Évangile du jour</h3>
+          <a href="#">Lire en entier →</a>
+        </div>
+        <div class="gospel-card">
+          <div class="saint">Sainte Jeanne d'Arc · Vendredi 30 mai</div>
+          <blockquote>« Demeurez en moi, comme moi en vous. De même que le sarment ne peut porter de fruit par lui-même… »</blockquote>
+          <div class="ref">Jean 15, 4-9</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-h">
+          <h3>Vie de la paroisse</h3>
+          <a href="#">Tout voir →</a>
+        </div>
+        <div class="vie-card">
+          <div class="vie-icon">✝</div>
+          <div>
+            <h4>Funérailles de Marcel Dupré</h4>
+            <p>La communauté prie pour Marcel et sa famille.</p>
+            <time>Vendredi 14h · Bethléem</time>
+          </div>
+        </div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-item active"><div class="nav-icon">⌂</div>Accueil</div>
+      <div class="nav-item"><div class="nav-icon">☩</div>Prier</div>
+      <div class="nav-item"><div class="nav-icon">◐</div>Communauté</div>
+      <div class="nav-item"><div class="nav-icon">●</div>Notifs</div>
+      <div class="nav-item"><div class="nav-icon">○</div>Profil</div>
+    </nav>
+  </div>
+</body>
+</html>
