@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { EngagementHero } from '../../../components/cluster-engagement/engagement-hero'
 
 import { HubPlausibleTracker } from '../../../components/demarches/hub-plausible-tracker'
 import { TrackedDemarcheCard } from '../../../components/demarches/tracked-demarche-card'
@@ -179,49 +180,14 @@ export default async function DemarchesHubPage({ searchParams }: DemarchesPagePr
       <HubPlausibleTracker paroisseSlug={safeParoisseSlug} />
       <JsonLd data={jsonLd} />
 
-      {/* AppBar */}
-      <div
-        role="banner"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 12,
-          padding: '8px 12px 12px',
-          minHeight: 52,
-        }}
-      >
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <h1
-            style={{
-              fontFamily: 'var(--ff-display)',
-              fontSize: 'clamp(26px, 7vw, 32px)',
-              fontWeight: 500,
-              lineHeight: 1.0,
-              letterSpacing: '-0.025em',
-              color: 'var(--c-text)',
-              margin: 0,
-              textWrap: 'balance',
-            }}
-          >
-            Démarches
-          </h1>
-        </div>
-      </div>
+      <EngagementHero
+        eyebrow="Vivre les sacrements"
+        title="Démarches"
+        subtitle="Baptême, mariage, obsèques, première fois à l'église. Voici comment t'orienter."
+      />
 
-      {/* Intro + parish selector */}
-      <div style={{ padding: '6px 20px 0' }}>
-        <p
-          style={{
-            fontSize: 14,
-            color: 'var(--c-text-muted)',
-            lineHeight: 1.5,
-            margin: 0,
-            maxWidth: '50ch',
-          }}
-        >
-          Baptême, mariage, obsèques, première fois à l&apos;église. Voici comment t&apos;orienter.
-        </p>
-
+      {/* Parish selector */}
+      <div style={{ padding: '14px 20px 0' }}>
         {/* Parish selector pill */}
         <Link
           href={safeParoisseSlug ? '/demarches' : '#'}

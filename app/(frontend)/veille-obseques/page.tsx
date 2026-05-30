@@ -5,6 +5,7 @@ import { getVeilleObsequesContact } from '../../../lib/veille-obseques/get-conta
 import { buildPageMetadata } from '../../../lib/seo/build-page-metadata'
 import { getEnv } from '../../../lib/env'
 import { NavbarSuppressor } from './navbar-suppressor'
+import { EngagementHero } from '../../../components/cluster-engagement/engagement-hero'
 
 export const dynamic = 'force-dynamic'
 
@@ -229,84 +230,59 @@ export default async function VeilleObsequesPage() {
 
       {/* Main scroll area */}
       <div style={{ paddingBottom: 90 }}>
-        {/* ── Hero card ── */}
-        <div
-          style={{
-            margin: '0 16px',
-            padding: '24px 20px',
-            borderRadius: 'var(--r-5)',
-            background: 'linear-gradient(170deg, var(--c-rouge-soft) 0%, var(--c-surface) 100%)',
-            border: '1px solid color-mix(in srgb, var(--c-urgent) 20%, transparent)',
-          }}
-        >
-          <span className="micro" style={{ color: 'var(--c-urgent)' }}>
-            En cas de décès
-          </span>
-
-          <h1
-            style={{
-              fontFamily: 'var(--ff-display)',
-              fontSize: 26,
-              fontWeight: 600,
-              lineHeight: 1.1,
-              letterSpacing: '-0.02em',
-              color: 'var(--c-text)',
-              margin: 0,
-              marginTop: 6,
-            }}
-          >
-            Veille obsèques
-            <br />
-            24 h / 24, 7 j / 7
-          </h1>
-
-          <p
-            style={{
-              fontSize: 13.5,
-              color: 'var(--c-text-secondary)',
-              marginTop: 12,
-              marginBottom: 0,
-              lineHeight: 1.55,
-            }}
-          >
-            Un prêtre est joignable à tout moment pour t&apos;accompagner. N&apos;hésite pas à
-            appeler, même la nuit.
-          </p>
-
-          {/* Tel button */}
-          <a
-            href={hrefTel}
-            aria-label={`Appeler la permanence diocésaine au ${contact.phoneDisplay}, disponible vingt-quatre heures sur vingt-quatre`}
-            data-plausible-event-name="obseques-tel-click"
-            className="btn btn-urgent btn-block"
-            style={{
-              marginTop: 20,
-              padding: '18px 16px',
-              fontSize: 18,
-              fontFamily: 'var(--ff-mono)',
-              fontWeight: 600,
-              letterSpacing: 0.3,
-              boxShadow: '0 8px 24px rgba(184,59,59,0.3)',
-              gap: 6,
-              textDecoration: 'none',
-            }}
-          >
-            <PhoneIcon size={22} />
-            {contact.phoneDisplay}
-          </a>
-
-          <p
-            style={{
-              marginTop: 10,
-              textAlign: 'center',
-              fontSize: 11.5,
-              color: 'var(--c-text-muted)',
-              marginBottom: 0,
-            }}
-          >
-            Tap pour appeler · Permanence diocésaine
-          </p>
-        </div>
+        {/* Hero rouge plein — signature direction-2 pour cette page d'urgence,
+            avec CTA téléphone Fraunces (vs mono "terminal" hors-registre). */}
+        <EngagementHero
+          variant="rouge"
+          eyebrow="En cas de décès"
+          title={
+            <>
+              Veille obsèques,
+              <br />
+              24 h / 24, 7 j / 7
+            </>
+          }
+          subtitle="Un prêtre est joignable à tout moment pour t'accompagner. N'hésite pas à appeler, même la nuit."
+          trailing={
+            <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <a
+                href={hrefTel}
+                aria-label={`Appeler la permanence diocésaine au ${contact.phoneDisplay}, disponible vingt-quatre heures sur vingt-quatre`}
+                data-plausible-event-name="obseques-tel-click"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 10,
+                  padding: '16px 22px',
+                  borderRadius: 'var(--r-pill)',
+                  background: 'rgba(255,255,255,0.16)',
+                  backdropFilter: 'blur(10px)',
+                  border: '1.5px solid rgba(255,255,255,0.32)',
+                  color: 'var(--c-neutral-50)',
+                  fontFamily: 'var(--ff-display)',
+                  fontSize: 22,
+                  fontWeight: 500,
+                  letterSpacing: '-0.01em',
+                  textDecoration: 'none',
+                }}
+              >
+                <PhoneIcon size={22} />
+                {contact.phoneDisplay}
+              </a>
+              <p
+                style={{
+                  textAlign: 'center',
+                  fontSize: 12,
+                  color: 'color-mix(in srgb, var(--c-neutral-50) 80%, transparent)',
+                  margin: 0,
+                }}
+              >
+                Appel direct, permanence diocésaine
+              </p>
+            </div>
+          }
+        />
 
         {/* ── Section : Démarches immédiates ── */}
         <div
