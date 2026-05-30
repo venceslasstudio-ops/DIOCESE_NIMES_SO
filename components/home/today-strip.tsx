@@ -75,21 +75,6 @@ export async function TodayLiturgicalStrip({ intention }: TodayLiturgicalStripPr
             overflow: 'hidden',
           }}
         >
-          <div
-            aria-hidden="true"
-            style={{
-              position: 'absolute',
-              top: 14,
-              right: 16,
-              fontFamily: 'var(--ff-display)',
-              fontSize: 36,
-              lineHeight: 1,
-              color: 'var(--c-or)',
-              opacity: 0.35,
-            }}
-          >
-            ✠
-          </div>
           <h3
             style={{
               fontFamily: 'var(--ff-display)',

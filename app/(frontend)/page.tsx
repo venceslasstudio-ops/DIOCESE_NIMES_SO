@@ -8,7 +8,9 @@ import { getCurrentUser } from '../../lib/auth/getCurrentUser'
 import { getAllParoisses } from '../../lib/payload/getParoisses'
 import { getSetting } from '../../lib/payload/getSettings'
 import { getBranding } from '../../lib/payload/getBranding'
-import { getHomeFeed } from '../../lib/home/get-home-feed'
+// getHomeFeed retiré : la section "Annonces récentes" a quitté le home
+// (redondante avec /annonces standalone). Les données du feed sont fetchées
+// uniquement depuis /annonces désormais.
 import { getIntentionDuJour } from '../../lib/prier/getIntentionDuJour'
 import { getNextMass } from '../../lib/horaires/get-next-mass'
 import { logger } from '../../lib/logger'
@@ -19,9 +21,6 @@ import { JsonLd } from '../../components/seo/json-ld'
 
 import { HomeHero } from '../../components/home/home-hero'
 import { TodayLiturgicalStrip } from '../../components/home/today-strip'
-import { HomeFeed } from '../../components/home/home-feed'
-import { HomeFeedSkeleton } from '../../components/home/home-feed-skeleton'
-import { HomeFeedFilter } from '../../components/home/home-feed-filter'
 import { VieParoisseSectionGuarded } from '../../components/home/vie-paroisse-section-guarded'
 import { SiteFooter } from '../../components/footer/site-footer'
 import { NotifBanner } from '../../components/home/notif-banner'
@@ -29,7 +28,6 @@ import { SigninBanner } from '../../components/home/signin-banner'
 import { WelcomeToast } from '../../components/home/welcome-toast'
 import { Wordmark, IconSearch } from '../../components/design-system/primitives'
 
-import type { FeedType } from '../../lib/home/types'
 import { VALID_PAROISSES } from '../../lib/feed/params'
 
 export const dynamic = 'force-dynamic'
@@ -130,23 +128,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const paroisseSlug = resolveParoisseSlug(rawSlug, userParoisseSlug, defaultParishSlug)
   const paroisse = paroisses.find((p) => p.slug === paroisseSlug)
 
-  const typeParam = typeof resolvedParams.type === 'string' ? resolvedParams.type : 'tout'
-  const feedType: FeedType = ['annonces', 'evenements', 'homelies'].includes(typeParam)
-    ? (typeParam as FeedType)
-    : 'tout'
-
   // Détection iOS côté serveur pour le CTA itinéraire (Apple Maps)
   const userAgent = (await headers()).get('user-agent') ?? ''
   const isIOS = /iPad|iPhone|iPod/.test(userAgent)
 
-  const [feedResult, intention, initialNextMass] = await Promise.all([
-    getHomeFeed({ paroisseSlug, type: feedType }).catch((err: unknown) => {
-      logger.warn(
-        { source: 'feed', errorMessage: err instanceof Error ? err.message : String(err) },
-        'home.fetch_fail',
-      )
-      return { docs: [], nextCursor: null, hasMore: false }
-    }),
+  const [intention, initialNextMass] = await Promise.all([
     getIntentionDuJour().catch((err: unknown) => {
       logger.warn(
         { source: 'intention', errorMessage: err instanceof Error ? err.message : String(err) },
@@ -164,10 +150,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   ])
 
   const durationMs = Date.now() - start
-  logger.debug(
-    { userId: user?.id, paroisseSlug, durationMs, feedItemsCount: feedResult.docs.length },
-    'home.render',
-  )
+  logger.debug({ userId: user?.id, paroisseSlug, durationMs }, 'home.render')
 
   const notifCount = user ? 0 : 0 // Fetched client-side by NotifBanner
 
@@ -295,49 +278,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </div>
       </div>
 
-      {/* ── Annonces récentes ── */}
-      <div>
-        {/* Section heading */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'baseline',
-            justifyContent: 'space-between',
-            padding: '20px 16px 8px',
-          }}
-        >
-          <span
-            style={{
-              fontFamily: 'var(--ff-ui)',
-              fontSize: 11,
-              fontWeight: 600,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
-              color: 'var(--c-text-muted)',
-            }}
-          >
-            Annonces récentes
-          </span>
-          <Suspense
-            fallback={
-              <div aria-hidden="true" className="bg-muted/40 h-7 w-32 animate-pulse rounded-full" />
-            }
-          >
-            <HomeFeedFilter />
-          </Suspense>
-        </div>
-        <div style={{ padding: '0 16px' }}>
-          <Suspense fallback={<HomeFeedSkeleton />}>
-            <HomeFeed
-              initialItems={feedResult.docs}
-              nextCursor={feedResult.nextCursor}
-              hasMore={feedResult.hasMore}
-              paroisseSlug={paroisseSlug}
-              type={feedType}
-            />
-          </Suspense>
-        </div>
-      </div>
+      {/* Annonces récentes — section retirée du home : redondante avec
+          /annonces (feed global) qui existe en standalone. Le home reste
+          un résumé éditorial du jour ; la liste paginée vit ailleurs.
+          Suppression validée par FINDINGS-v2 §P0.5 + agent 1. */}
 
       {!user ? (
         <Suspense
