@@ -1,4 +1,6 @@
 import * as migration_20260514_010000_rls_payload_kv from './20260514_010000_rls_payload_kv'
+import * as migration_20260603_000000_rls_all_tables from './20260603_000000_rls_all_tables'
+import * as migration_20260603_010000_supabase_linter_hardening from './20260603_010000_supabase_linter_hardening'
 import * as migration_20260516_000000_missions_collecte_fields from './20260516_000000_missions_collecte_fields'
 import * as migration_20260518_120000_wp_synced_versions from './20260518_120000_wp_synced_versions'
 import * as migration_20260521_180000_locked_documents_missing_fks from './20260521_180000_locked_documents_missing_fks'
@@ -311,5 +313,15 @@ export const migrations = [
     up: migration_20260521_181000_locked_documents_calendar_tokens_col.up,
     down: migration_20260521_181000_locked_documents_calendar_tokens_col.down,
     name: '20260521_181000_locked_documents_calendar_tokens_col',
+  },
+  {
+    up: migration_20260603_000000_rls_all_tables.up,
+    down: migration_20260603_000000_rls_all_tables.down,
+    name: '20260603_000000_rls_all_tables',
+  },
+  {
+    up: migration_20260603_010000_supabase_linter_hardening.up,
+    down: migration_20260603_010000_supabase_linter_hardening.down,
+    name: '20260603_010000_supabase_linter_hardening',
   },
 ]
