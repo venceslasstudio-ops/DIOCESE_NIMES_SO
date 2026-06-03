@@ -2,6 +2,7 @@ import * as migration_20260514_010000_rls_payload_kv from './20260514_010000_rls
 import * as migration_20260603_000000_rls_all_tables from './20260603_000000_rls_all_tables'
 import * as migration_20260603_010000_supabase_linter_hardening from './20260603_010000_supabase_linter_hardening'
 import * as migration_20260603_020000_rls_policies_no_policy from './20260603_020000_rls_policies_no_policy'
+import * as migration_20260603_030000_drop_soft_delete_comment_fn from './20260603_030000_drop_soft_delete_comment_fn'
 import * as migration_20260516_000000_missions_collecte_fields from './20260516_000000_missions_collecte_fields'
 import * as migration_20260518_120000_wp_synced_versions from './20260518_120000_wp_synced_versions'
 import * as migration_20260521_180000_locked_documents_missing_fks from './20260521_180000_locked_documents_missing_fks'
@@ -329,5 +330,10 @@ export const migrations = [
     up: migration_20260603_020000_rls_policies_no_policy.up,
     down: migration_20260603_020000_rls_policies_no_policy.down,
     name: '20260603_020000_rls_policies_no_policy',
+  },
+  {
+    up: migration_20260603_030000_drop_soft_delete_comment_fn.up,
+    down: migration_20260603_030000_drop_soft_delete_comment_fn.down,
+    name: '20260603_030000_drop_soft_delete_comment_fn',
   },
 ]
