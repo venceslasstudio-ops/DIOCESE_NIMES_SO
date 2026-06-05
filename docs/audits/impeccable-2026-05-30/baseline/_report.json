@@ -4,7 +4,9 @@
     "path": "/",
     "status": 200,
     "finalUrl": "/",
-    "errors": []
+    "errors": [
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
   },
   {
     "slug": "prier",
@@ -13,8 +15,7 @@
     "finalUrl": "/prier",
     "errors": [
       "[console] Framing 'https://www.aelf.org/' violates the following report-only Content Security Policy directive: \"default-src 'self'\". The violation has been logged, but no further action has been taken. Note that 'frame-src' was not explicitly set, so 'default-src' is used as a fallback.\n",
-      "[console] Framing 'https://www.aelf.org/' violates the following report-only Content Security Policy directive: \"default-src 'self'\". The violation has been logged, but no further action has been taken. Note that 'frame-src' was not explicitly set, so 'default-src' is used as a fallback.\n",
-      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      "[console] Framing 'https://www.aelf.org/' violates the following report-only Content Security Policy directive: \"default-src 'self'\". The violation has been logged, but no further action has been taken. Note that 'frame-src' was not explicitly set, so 'default-src' is used as a fallback.\n"
     ]
   },
   {
@@ -49,7 +50,9 @@
     "path": "/communaute/annonces",
     "status": 200,
     "finalUrl": "/communaute/annonces",
-    "errors": []
+    "errors": [
+      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
   },
   {
     "slug": "communaute-annonces-publier",
@@ -120,7 +123,7 @@
     "status": 200,
     "finalUrl": "/equipe",
     "errors": [
-      "[console] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\n%s%s https://react.dev/link/hydration-mismatch \n\n  ...\n    <RenderFromTemplateContext>\n      <ScrollAndFocusHandler segmentPath={[...]}>\n        <InnerScrollAndFocusHandler segmentPath={[...]} focusAndScrollRef={{apply:false, ...}}>\n          <ErrorBoundary errorComponent={undefined} errorStyles={undefined} errorScripts={undefined}>\n            <LoadingBoundary loading={null}>\n              <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>\n                <RedirectBoundary>\n                  <RedirectErrorBoundary router={{...}}>\n                    <InnerLayoutRouter url=\"/equipe\" tree={[...]} cacheNode={{lazyData:null, ...}} segmentPath={[...]}>\n                      <SegmentViewNode type=\"page\" pagePath=\"(frontend)...\">\n                        <SegmentTrieNode>\n                        <EquipePage>\n                          <div>\n                            <h1>\n                            <script\n+                             nonce=\"jGvmDhELEks9rHL11vd45ZnL0c5-kou0sJmD20X1Uzg\"\n-                             nonce=\"\"\n                              type=\"application/ld+json\"\n                              dangerouslySetInnerHTML={{__html:\"[{\\\"@conte...\"}}\n                            >\n                            ...\n                      ...\n                    ...\n          ...\n    ...\n",
+      "[console] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\n%s%s https://react.dev/link/hydration-mismatch \n\n  ...\n    <RenderFromTemplateContext>\n      <ScrollAndFocusHandler segmentPath={[...]}>\n        <InnerScrollAndFocusHandler segmentPath={[...]} focusAndScrollRef={{apply:false, ...}}>\n          <ErrorBoundary errorComponent={undefined} errorStyles={undefined} errorScripts={undefined}>\n            <LoadingBoundary loading={null}>\n              <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>\n                <RedirectBoundary>\n                  <RedirectErrorBoundary router={{...}}>\n                    <InnerLayoutRouter url=\"/equipe\" tree={[...]} cacheNode={{lazyData:null, ...}} segmentPath={[...]}>\n                      <SegmentViewNode type=\"page\" pagePath=\"(frontend)...\">\n                        <SegmentTrieNode>\n                        <EquipePage>\n                          <div>\n                            <h1>\n                            <script\n+                             nonce=\"NPwOKCKjXLi-emOQZTRHnUK7359UK_y68MQw_Lz4wi0\"\n-                             nonce=\"\"\n                              type=\"application/ld+json\"\n                              dangerouslySetInnerHTML={{__html:\"[{\\\"@conte...\"}}\n                            >\n                            ...\n                      ...\n                    ...\n          ...\n    ...\n",
       "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
     ]
   },
@@ -138,9 +141,7 @@
     "path": "/newsletter/confirmation-reussie",
     "status": 200,
     "finalUrl": "/newsletter/confirmation-reussie",
-    "errors": [
-      "[console] Failed to load resource: the server responded with a status of 401 (Unauthorized)"
-    ]
+    "errors": []
   },
   {
     "slug": "notifications",
