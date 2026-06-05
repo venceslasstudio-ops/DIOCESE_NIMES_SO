@@ -108,22 +108,39 @@ function renderLexNode(node: LexNode, key: string, paroisseColor: string): React
       )
 
     case 'quote':
-      // Canvas blockquote : marge 16 0, padding 12 16, border-left 3px couleur paroisse,
-      // background neutral-100, r-2, italic text-secondary
+      // Editorial blockquote — no left-stripe (anti-pattern). Italic Playfair
+      // pulled left of the column with subtle paroisse-tinted quote glyphs
+      // does the emphasis instead.
       return (
         <blockquote
           key={key}
           style={{
-            margin: '16px 0',
-            padding: '12px 16px',
-            borderLeft: `3px solid ${paroisseColor}`,
-            background: 'var(--c-neutral-100)',
-            borderRadius: 'var(--r-2)',
+            margin: '20px 0',
+            padding: '0 16px 0 20px',
+            position: 'relative',
+            fontFamily: 'var(--ff-display)',
             fontStyle: 'italic',
-            color: 'var(--c-text-secondary)',
-            fontSize: 14,
+            color: 'var(--c-text)',
+            fontSize: 17,
+            lineHeight: 1.5,
+            textWrap: 'pretty',
           }}
         >
+          <span
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              top: -2,
+              left: 0,
+              fontFamily: 'var(--ff-display)',
+              fontSize: 28,
+              lineHeight: 1,
+              color: paroisseColor,
+              opacity: 0.55,
+            }}
+          >
+            “
+          </span>
           {kids(children, key, paroisseColor)}
         </blockquote>
       )

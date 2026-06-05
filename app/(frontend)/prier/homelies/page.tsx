@@ -27,23 +27,43 @@ export default async function HomeliesPage({ searchParams }: Props) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
       <nav
-        className="text-muted-foreground mb-4 flex items-center text-sm"
+        className="text-muted-foreground mb-3 flex items-center text-xs"
         aria-label="Fil d'ariane"
       >
         <Link href="/prier" className="hover:text-foreground transition-colors">
           Prier
         </Link>
-        <ChevronRight className="mx-2 h-4 w-4" />
-        <span className="text-foreground font-medium" aria-current="page">
-          Homélies
-        </span>
+        <ChevronRight className="mx-1 h-3.5 w-3.5" />
+        <span aria-current="page">Homélies</span>
       </nav>
 
-      <h1 className="font-display mb-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+      <h1
+        className="font-display mb-1"
+        style={{
+          fontSize: 'clamp(28px, 7vw, 40px)',
+          fontWeight: 500,
+          lineHeight: 1.0,
+          letterSpacing: '-0.025em',
+          color: 'var(--c-text)',
+          textWrap: 'balance',
+        }}
+      >
         Homélies
       </h1>
+      <p
+        style={{
+          fontSize: 14,
+          color: 'var(--c-text-muted)',
+          marginTop: 8,
+          marginBottom: 0,
+          lineHeight: 1.5,
+          maxWidth: '60ch',
+        }}
+      >
+        Les textes et enregistrements de nos prêtres, par date et par paroisse.
+      </p>
 
-      <Suspense fallback={<div className="mt-4 mb-6 h-9" />}>
+      <Suspense fallback={<div className="mt-6 mb-6 h-9" />}>
         <HomeliesFilters />
       </Suspense>
 

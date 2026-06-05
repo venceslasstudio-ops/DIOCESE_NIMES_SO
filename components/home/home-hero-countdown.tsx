@@ -6,6 +6,13 @@ import type { NextMassInfo } from '../../lib/horaires/types'
 interface HomeHeroCountdownProps {
   initial: NextMassInfo | null
   isIOS?: boolean
+  /**
+   * Visual variant. `card` (default) keeps the original sage-on-cream
+   * styling for legacy contexts. `hero` adapts to the deep-sage hero
+   * surface: italic Playfair ochre countdown, white-tinted secondary text,
+   * fete is suppressed (the hero is already busy).
+   */
+  variant?: 'card' | 'hero'
 }
 
 const MASSE_DUREE_MS = 75 * 60_000
@@ -52,7 +59,11 @@ function getItineraryUrl(
   return `https://www.google.com/maps/dir/?api=1&destination=${encoded}`
 }
 
-export function HomeHeroCountdown({ initial, isIOS = false }: HomeHeroCountdownProps) {
+export function HomeHeroCountdown({
+  initial,
+  isIOS = false,
+  variant = 'card',
+}: HomeHeroCountdownProps) {
   const [massInfo, setMassInfo] = useState<NextMassInfo | null>(initial)
   const [remainingMs, setRemainingMs] = useState<number>(() => {
     if (!initial) return 0
@@ -101,10 +112,20 @@ export function HomeHeroCountdown({ initial, isIOS = false }: HomeHeroCountdownP
     }
   }, [massInfo, target])
 
+  const isHero = variant === 'hero'
+
   if (!massInfo) {
     return (
       <span
-        style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--c-text-secondary)' }}
+        style={{
+          fontSize: isHero ? 14 : 12.5,
+          fontStyle: isHero ? 'italic' : 'normal',
+          fontFamily: isHero ? 'var(--ff-display)' : 'inherit',
+          fontWeight: 500,
+          color: isHero
+            ? 'color-mix(in srgb, var(--c-neutral-50) 70%, transparent)'
+            : 'var(--c-text-secondary)',
+        }}
         aria-live="polite"
       >
         Horaires indisponibles
@@ -117,13 +138,21 @@ export function HomeHeroCountdown({ initial, isIOS = false }: HomeHeroCountdownP
   return (
     <>
       <span
-        style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--c-secondary)' }}
+        style={{
+          fontSize: isHero ? 14 : 12.5,
+          fontFamily: isHero ? 'var(--ff-display)' : 'inherit',
+          fontStyle: isHero ? 'italic' : 'normal',
+          fontWeight: 500,
+          color: isHero ? 'var(--c-or)' : 'var(--c-secondary)',
+        }}
         aria-live="polite"
         data-testid="hero-countdown-text"
       >
         {countdownText}
       </span>
-      <span style={{ fontSize: 11.5, color: 'var(--c-text-muted)' }}>{fete ?? ' '}</span>
+      {!isHero ? (
+        <span style={{ fontSize: 11.5, color: 'var(--c-text-muted)' }}>{fete ?? ' '}</span>
+      ) : null}
       {imminent ? (
         <a
           href={getItineraryUrl(
@@ -135,11 +164,14 @@ export function HomeHeroCountdown({ initial, isIOS = false }: HomeHeroCountdownP
           target="_blank"
           rel="noopener noreferrer"
           style={{
-            fontSize: 11,
+            fontSize: isHero ? 12 : 11,
             fontWeight: 600,
-            color: 'var(--c-secondary)',
+            color: isHero
+              ? 'color-mix(in srgb, var(--c-neutral-50) 90%, transparent)'
+              : 'var(--c-secondary)',
             textDecoration: 'underline',
             textUnderlineOffset: 2,
+            marginLeft: isHero ? 4 : 0,
           }}
           aria-label={`Itinéraire vers ${massInfo.paroisseNom}`}
         >

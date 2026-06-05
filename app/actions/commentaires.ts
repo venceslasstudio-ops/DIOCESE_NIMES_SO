@@ -1,7 +1,7 @@
 'use server'
 
 import { z } from 'zod'
-import { createServerClient } from '@/lib/supabase/server'
+import { createServerClient, createAdminClient } from '@/lib/supabase/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { getBadwordList } from '@/lib/moderation/get-badword-list'
@@ -206,20 +206,29 @@ export async function softDeleteComment(input: unknown): Promise<CommentActionRe
     return { ok: false, error: 'Données invalides.', status: 400 }
   }
 
-  // SECURITY DEFINER function bypasses the 5-min UPDATE policy
-  const { error } = await supabase.rpc('soft_delete_comment', {
-    p_comment_id: parsed.data.commentId,
-  })
+  // Soft-delete via le client admin (service_role → bypass RLS, donc pas besoin
+  // d'une fonction SECURITY DEFINER exposée en RPC). L'appartenance est garantie
+  // par le `user_id = user.id` ci-dessous, et `deleted_at IS NULL` évite les
+  // doubles suppressions — mêmes garanties que l'ancienne fonction SQL.
+  const admin = createAdminClient()
+  const { data: deleted, error } = await admin
+    .from('annonce_commentaires')
+    .update({ deleted_at: new Date().toISOString() })
+    .eq('id', parsed.data.commentId)
+    .eq('user_id', user.id)
+    .is('deleted_at', null)
+    .select('id')
 
   if (error) {
-    // Distinguish P0001 (not found/unauthorized) from DB errors
-    const isNotFound = error.code === 'P0001'
+    return { ok: false, error: 'Impossible de supprimer ce commentaire.', status: 500 }
+  }
+
+  // Aucune ligne touchée → introuvable, déjà supprimé, ou pas le propriétaire.
+  if (deleted.length === 0) {
     return {
       ok: false,
-      error: isNotFound
-        ? "Ce commentaire est introuvable ou vous n'êtes pas autorisé à le supprimer."
-        : 'Impossible de supprimer ce commentaire.',
-      status: isNotFound ? 400 : 500,
+      error: "Ce commentaire est introuvable ou vous n'êtes pas autorisé à le supprimer.",
+      status: 400,
     }
   }
 

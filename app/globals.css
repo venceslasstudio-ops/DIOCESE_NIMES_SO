@@ -1,14 +1,17 @@
 @import 'tailwindcss';
 
 /* ─────────────────────────────────────────────────────────────
-   AURA DESIGN SYSTEM — Diocèse Nîmes Sud-Ouest
-   Source: Claude Design mockup tokens.css (palette sage, fonts Geist + Playfair).
-   Decision 2026-05-21 — replaces previous Mindful Moments tokens.
+   LUMINEUX DESIGN SYSTEM — Diocèse Nîmes Sud-Ouest
+   Source: direction-2 mock validated 2026-05-30 (Prie en chemin
+   reference). Replaces the AURA sage system with a deep-teal spine
+   while preserving the 5 paroisse hues (territorial identity) and
+   the AURA token names (kept to minimise blast radius across the
+   codebase — only values changed). Sage is demoted to accent.
    ───────────────────────────────────────────────────────────── */
 
 @layer utilities {
   .font-display {
-    font-family: var(--font-display), 'Playfair Display', Georgia, serif;
+    font-family: var(--font-display), 'Fraunces', Georgia, serif;
   }
   .font-sans {
     font-family: var(--font-sans), 'Geist', 'Inter', system-ui, sans-serif;
@@ -19,27 +22,39 @@
 }
 
 :root {
-  /* ─── Aura palette (sage) ─────────────────────────────────── */
-  --c-primary: #7a9e7e;
-  --c-primary-dim: #6a8e6e;
-  --c-secondary: #4a634d;
-  --c-tertiary: #79a9a0;
-  --c-neutral: #e1e5df;
-  --c-neutral-50: #f4f6f2;
-  --c-neutral-100: #ecefe9;
-  --c-neutral-200: #d7dcd4;
-  --c-neutral-300: #bac2b6;
-  --c-text: #1b221c;
-  --c-text-secondary: #2c3b31;
-  --c-text-muted: #5c6b5f;
-  --c-text-faint: #8d9a8f;
-  --c-bg: #f8faf5;
-  --c-bg-warm: #fbfaf4;
+  /* ─── Lumineux palette (deep teal spine) ──────────────────── */
+  /* Primary teal — mock oklch(0.42 0.085 210); used for active pills,
+     hero cards, link hover, focus ring. The brand spine. */
+  --c-primary: oklch(0.42 0.085 210);
+  --c-primary-dim: oklch(0.36 0.085 210);
+  /* Secondary deep teal — buttons, navigation active, authority moments */
+  --c-secondary: oklch(0.3 0.07 215);
+  /* Tertiary lighter teal — secondary states, hover bg */
+  --c-tertiary: oklch(0.55 0.09 205);
+  /* Primary-soft : the gospel-card bg in mock 2 */
+  --c-primary-soft: oklch(0.93 0.03 210);
+  --c-neutral: #e3e8e6;
+  --c-neutral-50: oklch(0.97 0.005 210);
+  --c-neutral-100: oklch(0.95 0.008 210);
+  --c-neutral-200: oklch(0.9 0.01 210);
+  --c-neutral-300: #b8c1c5;
+  /* Ink ramp — slightly teal-tinged (mock oklch 0.22 0.015 220) */
+  --c-text: oklch(0.22 0.015 220);
+  --c-text-secondary: oklch(0.34 0.018 220);
+  --c-text-muted: oklch(0.48 0.018 220);
+  --c-text-faint: oklch(0.62 0.015 220);
+  /* Surfaces — warm off-white (mock oklch 0.985 0.005 80) */
+  --c-bg: oklch(0.985 0.005 80);
+  --c-bg-warm: oklch(0.97 0.012 80);
   --c-surface: #ffffff;
   --c-surface-elev: #ffffff;
-  --c-border: rgba(122, 158, 126, 0.22);
-  --c-border-strong: rgba(122, 158, 126, 0.45);
-  --c-divider: rgba(28, 50, 45, 0.08);
+  --c-border: oklch(0.9 0.012 220);
+  --c-border-strong: oklch(0.78 0.02 215);
+  --c-divider: oklch(0.92 0.008 220);
+  /* Sage — DEMOTED from primary to accent. Still used on Saint-du-jour
+     icon container, gospel-card label dot, success states. */
+  --c-sage: oklch(0.65 0.1 150);
+  --c-sage-soft: oklch(0.93 0.04 150);
 
   /* ─── Diocese brand accents ───────────────────────────────── */
   --c-diocese-orange: #e84e0f;
@@ -102,16 +117,18 @@
     var(--font-geist-sans), 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
 
-  --ff-display: var(--font-display), 'Playfair Display', Georgia, serif;
+  --ff-display: var(--font-display), 'Fraunces', Georgia, serif;
   --ff-ui:
     var(--font-geist-sans), 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --ff-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
 
-  /* ─── Shadows ─────────────────────────────────────────────── */
-  --sh-1: 0 1px 2px rgba(28, 50, 45, 0.06);
-  --sh-2: 0 1px 3px rgba(28, 50, 45, 0.06), 0 4px 12px rgba(28, 50, 45, 0.04);
-  --sh-3: 0 4px 24px rgba(28, 50, 45, 0.08), 0 1px 2px rgba(28, 50, 45, 0.04);
-  --sh-hero: 0 40px 80px -20px rgba(28, 50, 45, 0.15);
+  /* ─── Shadows ─────────────────────────────────────────────────
+     Tinted with the deep-teal hue so cards lift on the warm bg without
+     reading as a Material grey shadow. */
+  --sh-1: 0 1px 2px rgba(20, 50, 80, 0.06);
+  --sh-2: 0 1px 3px rgba(20, 50, 80, 0.06), 0 4px 12px rgba(20, 50, 80, 0.04);
+  --sh-3: 0 4px 24px rgba(20, 50, 80, 0.08), 0 1px 2px rgba(20, 50, 80, 0.04);
+  --sh-hero: 0 30px 80px -20px rgba(20, 50, 80, 0.22);
 
   /* ─── Motion ──────────────────────────────────────────────── */
   --motion-fast: 150ms;
@@ -258,24 +275,30 @@
    TAILWIND THEME (v4 @theme block) — exposes Aura tokens as utilities
    ───────────────────────────────────────────────────────────── */
 @theme {
-  --color-primary: #7a9e7e;
-  --color-primary-dim: #6a8e6e;
-  --color-secondary: #4a634d;
-  --color-tertiary: #79a9a0;
-  --color-neutral: #e1e5df;
-  --color-neutral-50: #f4f6f2;
-  --color-neutral-100: #ecefe9;
-  --color-neutral-200: #d7dcd4;
-  --color-neutral-300: #bac2b6;
-  --color-background: #f8faf5;
-  --color-background-warm: #fbfaf4;
+  /* Lumineux palette — deep teal spine, sage demoted to accent. Mirrors
+     the :root tokens above so Tailwind utility classes (`bg-primary`,
+     `text-secondary`, …) match the CSS variable values. */
+  --color-primary: oklch(0.42 0.085 210);
+  --color-primary-dim: oklch(0.36 0.085 210);
+  --color-secondary: oklch(0.3 0.07 215);
+  --color-tertiary: oklch(0.55 0.09 205);
+  --color-primary-soft: oklch(0.93 0.03 210);
+  --color-neutral: #e3e8e6;
+  --color-neutral-50: oklch(0.97 0.005 210);
+  --color-neutral-100: oklch(0.95 0.008 210);
+  --color-neutral-200: oklch(0.9 0.01 210);
+  --color-neutral-300: #b8c1c5;
+  --color-background: oklch(0.985 0.005 80);
+  --color-background-warm: oklch(0.97 0.012 80);
   --color-surface: #ffffff;
-  --color-text-primary: #1b221c;
-  --color-text-secondary: #2c3b31;
-  --color-text-muted: #5c6b5f;
-  --color-text-faint: #8d9a8f;
-  --color-border: rgba(122, 158, 126, 0.22);
+  --color-text-primary: oklch(0.22 0.015 220);
+  --color-text-secondary: oklch(0.34 0.018 220);
+  --color-text-muted: oklch(0.48 0.018 220);
+  --color-text-faint: oklch(0.62 0.015 220);
+  --color-border: oklch(0.9 0.012 220);
   --color-accent: #c99a4d;
+  --color-sage: oklch(0.65 0.1 150);
+  --color-sage-soft: oklch(0.93 0.04 150);
   --color-destructive: #b83b3b;
   --color-success: #5e8b6f;
 
@@ -316,7 +339,7 @@
   --spacing-12: 48px;
   --spacing-16: 64px;
 
-  --font-display: var(--font-display), 'Playfair Display', Georgia, serif;
+  --font-display: var(--font-display), 'Fraunces', Georgia, serif;
   --font-sans: var(--font-geist-sans), 'Inter', system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
 }
@@ -353,7 +376,7 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-display), 'Playfair Display', Georgia, serif;
+  font-family: var(--font-display), 'Fraunces', Georgia, serif;
   font-weight: 500;
   color: inherit;
   letter-spacing: var(--letter-spacing-tight);
@@ -494,7 +517,7 @@ h4 {
 }
 
 .display {
-  font-family: var(--font-display), 'Playfair Display', Georgia, serif;
+  font-family: var(--font-display), 'Fraunces', Georgia, serif;
   letter-spacing: -0.02em;
 }
 
@@ -910,6 +933,18 @@ article,
   border: none;
   text-decoration: none;
   transition: color 150ms var(--motion-ease);
+  white-space: nowrap;
+}
+
+/* Hide Next.js dev indicator (the "N" badge bottom-left in dev mode) — it
+   overlaps the Accueil tab of the bottom nav and pollutes UI screenshots.
+   Selectors target the multiple shapes Next has shipped between 14 → 15.x;
+   the element does not exist in production builds so the rule is a no-op there. */
+[data-nextjs-toast],
+[data-next-mark],
+nextjs-portal,
+button[data-nextjs-dev-tools-button] {
+  display: none !important;
 }
 .navbar .tab.active {
   color: var(--c-secondary);

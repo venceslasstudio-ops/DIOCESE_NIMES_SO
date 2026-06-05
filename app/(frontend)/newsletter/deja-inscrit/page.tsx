@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { ResultPageTemplate } from '@/components/newsletter/result-page-template'
 
 export const dynamic = 'force-dynamic'
 
@@ -8,24 +9,36 @@ export const metadata: Metadata = {
   robots: { index: false },
 }
 
+function CheckIcon() {
+  return (
+    <svg
+      width="40"
+      height="40"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <polyline points="8.5 12.5 11 15 15.5 9.5" />
+    </svg>
+  )
+}
+
 export default function DejaInscritPage() {
   return (
-    <main className="mx-auto max-w-md px-4 py-16 text-center">
-      <p className="mb-4 text-5xl" aria-hidden="true">
-        ✨
-      </p>
-      <h1 className="font-display mb-3 text-2xl font-bold text-stone-900 dark:text-stone-50">
-        Tu es déjà inscrit !
-      </h1>
-      <p className="mb-8 text-stone-600 dark:text-stone-400">
-        Tu reçois déjà notre newsletter. Merci pour ta fidélité !
-      </p>
-      <Link
-        href="/"
-        className="inline-block rounded-lg bg-violet-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-violet-700"
-      >
+    <ResultPageTemplate
+      tone="sage"
+      icon={<CheckIcon />}
+      title="Tu es déjà inscrit"
+      body="Tu reçois déjà le digest hebdomadaire. La prochaine édition arrive mercredi soir."
+    >
+      <Link href="/" className="btn btn-primary" style={{ paddingInline: 28 }}>
         Retour à l&apos;accueil
       </Link>
-    </main>
+    </ResultPageTemplate>
   )
 }

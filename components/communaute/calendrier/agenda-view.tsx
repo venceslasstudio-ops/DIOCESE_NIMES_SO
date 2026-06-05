@@ -59,33 +59,64 @@ function EventRow({ slug, id, heure, titre, lieu, cat, col, special }: EventRowP
       href={`/communaute/calendrier/${slug ?? id}`}
       style={{
         display: 'flex',
-        gap: 12,
-        padding: '10px 0',
+        gap: 14,
+        padding: '12px 0',
         borderBottom: '1px solid var(--c-divider)',
         textDecoration: 'none',
         color: 'inherit',
       }}
     >
-      {/* Heure mono */}
-      <div style={{ width: 56, flexShrink: 0 }}>
+      {/* Heure block — left rail with parish-tinted dot + time. Replaces the
+          old 3px vertical bar (side-tab anti-pattern). The dot carries parish
+          identity without painting a stripe. */}
+      <div
+        style={{
+          width: 58,
+          flexShrink: 0,
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: 8,
+          paddingTop: 3,
+        }}
+      >
+        <span
+          aria-hidden="true"
+          style={{
+            width: 7,
+            height: 7,
+            borderRadius: '50%',
+            background: col,
+            flexShrink: 0,
+            marginTop: 5,
+          }}
+        />
         <span
           style={{
             fontFamily: 'var(--ff-mono)',
             fontSize: 13,
             fontWeight: 500,
             color: 'var(--c-text)',
+            letterSpacing: '-0.01em',
           }}
         >
           {heure}
         </span>
       </div>
 
-      {/* Barre verticale couleur paroisse */}
-      <div style={{ width: 3, background: col, borderRadius: 2, flexShrink: 0 }} />
-
       {/* Contenu */}
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--c-text)' }}>{titre}</div>
+        <div
+          style={{
+            fontFamily: 'var(--ff-display)',
+            fontSize: 15.5,
+            fontWeight: 500,
+            lineHeight: 1.25,
+            letterSpacing: '-0.01em',
+            color: 'var(--c-text)',
+          }}
+        >
+          {titre}
+        </div>
 
         {lieu ? (
           <div
@@ -115,25 +146,15 @@ function EventRow({ slug, id, heure, titre, lieu, cat, col, special }: EventRowP
           </div>
         ) : null}
 
-        <div style={{ display: 'flex', gap: 5, marginTop: 6 }}>
-          <span
-            style={{
-              fontSize: 11,
-              fontWeight: 500,
-              padding: '2px 6px',
-              borderRadius: 'var(--r-pill)',
-              background: `color-mix(in srgb, ${col} 14%, transparent)`,
-              color: col,
-            }}
-          >
-            {cat}
-          </span>
+        {/* One badge at most : prefer Spéciale over category when both apply.
+            Avoids the "URGENT · NETTOYAGE" stacked-badge clutter elsewhere. */}
+        <div style={{ display: 'flex', gap: 5, marginTop: 8 }}>
           {special ? (
             <span
               style={{
                 fontSize: 11,
                 fontWeight: 500,
-                padding: '2px 6px',
+                padding: '2px 8px',
                 borderRadius: 'var(--r-pill)',
                 background: 'var(--c-violet-soft)',
                 color: 'var(--c-violet)',
@@ -141,7 +162,20 @@ function EventRow({ slug, id, heure, titre, lieu, cat, col, special }: EventRowP
             >
               Spéciale
             </span>
-          ) : null}
+          ) : (
+            <span
+              style={{
+                fontSize: 11,
+                fontWeight: 500,
+                padding: '2px 8px',
+                borderRadius: 'var(--r-pill)',
+                background: `color-mix(in srgb, ${col} 14%, transparent)`,
+                color: col,
+              }}
+            >
+              {cat}
+            </span>
+          )}
         </div>
       </div>
     </Link>

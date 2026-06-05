@@ -8,6 +8,82 @@ export const dynamic = 'force-dynamic'
 
 const emailSchema = z.email()
 
+function HourglassIcon() {
+  return (
+    <svg
+      width="40"
+      height="40"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M6 3h12M6 21h12" />
+      <path d="M8 3v3a4 4 0 0 0 8 0V3" />
+      <path d="M8 21v-3a4 4 0 0 1 8 0v3" />
+    </svg>
+  )
+}
+
+function MailSentIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+      <path d="m3 7 9 7 9-7" />
+    </svg>
+  )
+}
+
+const wrapStyle: React.CSSProperties = {
+  minHeight: 'calc(100svh - 72px)',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  justifyContent: 'center',
+  padding: '32px 24px',
+  textAlign: 'center',
+  gap: 18,
+}
+
+const titleStyle: React.CSSProperties = {
+  fontFamily: 'var(--ff-display)',
+  fontSize: 'clamp(26px, 7vw, 32px)',
+  fontWeight: 500,
+  fontStyle: 'italic',
+  lineHeight: 1.15,
+  letterSpacing: '-0.02em',
+  color: 'var(--c-text)',
+  margin: 0,
+  maxWidth: '22ch',
+  textWrap: 'balance',
+  fontVariationSettings: '"opsz" 144',
+}
+
+const inputStyle: React.CSSProperties = {
+  padding: '12px 14px',
+  border: '1px solid var(--c-border)',
+  borderRadius: 'var(--r-3)',
+  background: 'var(--c-surface)',
+  fontSize: 14,
+  width: '100%',
+  boxSizing: 'border-box',
+  color: 'var(--c-text)',
+  outline: 'none',
+}
+
 export default function LienInvalidePage() {
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
@@ -49,14 +125,32 @@ export default function LienInvalidePage() {
   }
 
   return (
-    <main className="mx-auto max-w-md px-4 py-16 text-center">
-      <p className="mb-4 text-5xl" aria-hidden="true">
-        ⏳
-      </p>
-      <h1 className="font-display mb-3 text-2xl font-bold text-stone-900 dark:text-stone-50">
-        Lien expiré ou invalide
-      </h1>
-      <p className="mb-6 text-stone-600 dark:text-stone-400">
+    <main style={wrapStyle}>
+      <div
+        style={{
+          width: 88,
+          height: 88,
+          borderRadius: '50%',
+          background: 'var(--c-or-soft)',
+          color: 'var(--c-or)',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+        aria-hidden="true"
+      >
+        <HourglassIcon />
+      </div>
+      <h1 style={titleStyle}>Lien expiré ou invalide</h1>
+      <p
+        style={{
+          color: 'var(--c-text-muted)',
+          fontSize: 14,
+          lineHeight: 1.55,
+          maxWidth: '42ch',
+          margin: 0,
+        }}
+      >
         Le lien de confirmation a expiré (valable 24 h) ou est invalide. Saisis ton email pour
         recevoir un nouveau lien.
       </p>
@@ -65,11 +159,20 @@ export default function LienInvalidePage() {
         <div
           role="status"
           aria-live="polite"
-          className="mb-4 rounded-xl border border-violet-200 bg-violet-50 p-4 dark:bg-violet-950/20"
+          style={{
+            marginTop: 8,
+            padding: '12px 16px',
+            borderRadius: 'var(--r-3)',
+            background: 'var(--c-primary-soft)',
+            color: 'var(--c-primary)',
+            fontSize: 14,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+          }}
         >
-          <p className="text-violet-800 dark:text-violet-300">
-            ✉️ Un nouveau lien a été envoyé. Vérifie ta boîte mail.
-          </p>
+          <MailSentIcon />
+          Un nouveau lien a été envoyé. Vérifie ta boîte mail.
         </div>
       ) : (
         <form
@@ -77,11 +180,25 @@ export default function LienInvalidePage() {
             void resend(e)
           }}
           noValidate
-          className="flex flex-col gap-3 text-left"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
+            marginTop: 8,
+            width: '100%',
+            maxWidth: 360,
+          }}
         >
           <label
             htmlFor="nl-resend-email"
-            className="text-sm font-medium text-stone-700 dark:text-stone-300"
+            style={{
+              fontSize: 11,
+              fontWeight: 600,
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+              color: 'var(--c-text-muted)',
+              textAlign: 'left',
+            }}
           >
             Email
           </label>
@@ -94,25 +211,39 @@ export default function LienInvalidePage() {
               setEmail(e.target.value)
             }}
             aria-describedby={error ? 'nl-resend-error' : undefined}
-            className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:ring-2 focus:ring-violet-500 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100"
+            style={inputStyle}
             required
           />
           {error ? (
-            <p id="nl-resend-error" role="alert" className="text-sm text-red-600 dark:text-red-400">
+            <p
+              id="nl-resend-error"
+              role="alert"
+              style={{ fontSize: 13, color: 'var(--c-urgent)', margin: 0 }}
+            >
               {error}
             </p>
           ) : null}
           <button
             type="submit"
             disabled={loading}
-            className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-violet-700 disabled:opacity-60"
+            className="btn btn-primary"
+            style={{ width: '100%', minHeight: 48, opacity: loading ? 0.6 : 1 }}
           >
             {loading ? 'Envoi en cours…' : 'Renvoyer le lien'}
           </button>
         </form>
       )}
 
-      <Link href="/" className="mt-8 inline-block text-sm text-stone-500 underline">
+      <Link
+        href="/"
+        style={{
+          marginTop: 12,
+          fontSize: 13,
+          color: 'var(--c-text-muted)',
+          textDecoration: 'underline',
+          textUnderlineOffset: 3,
+        }}
+      >
         Retour à l&apos;accueil
       </Link>
     </main>

@@ -158,20 +158,11 @@ export default async function CommunautePage() {
     getUpcomingEvents(),
   ])
 
-  const destinationCards = [
-    {
-      href: '/communaute/calendrier',
-      titre: 'Calendrier',
-      description: 'Messes, événements, fêtes',
-      bg: '#ECF4E5',
-      fg: 'var(--c-secondary)',
-      icon: 'calendar' as const,
-      iconType: 'I' as const,
-    },
+  const secondaryDestinations = [
     {
       href: '/communaute/groupes',
       titre: 'Groupes',
-      description: `${groupesCount} groupe${groupesCount !== 1 ? 's' : ''} paroissiaux`,
+      meta: `${groupesCount} groupe${groupesCount !== 1 ? 's' : ''} paroissiaux`,
       bg: 'var(--c-bleu-soft)',
       fg: 'var(--c-bleu)',
       icon: 'people' as const,
@@ -180,7 +171,7 @@ export default async function CommunautePage() {
     {
       href: '/communaute/benevolat',
       titre: 'Bénévolat',
-      description: `${missionsCount} mission${missionsCount !== 1 ? 's' : ''} ouvertes`,
+      meta: `${missionsCount} mission${missionsCount !== 1 ? 's' : ''} ouverte${missionsCount !== 1 ? 's' : ''}`,
       bg: 'var(--c-rose-soft)',
       fg: 'var(--c-rouge)',
       icon: 'handHeart' as const,
@@ -189,7 +180,7 @@ export default async function CommunautePage() {
     {
       href: '/communaute/annonces',
       titre: 'Petites annonces',
-      description: 'Entre paroissiens',
+      meta: 'Entre paroissiens',
       bg: 'var(--c-or-soft)',
       fg: 'var(--c-or)',
       icon: 'chatBubble' as const,
@@ -199,16 +190,16 @@ export default async function CommunautePage() {
 
   return (
     <main id="main-content" style={{ paddingBottom: 90 }}>
-      {/* ── En-tête ── */}
+      {/* ── En-tête — single eyebrow governs the page ── */}
       <div style={{ padding: '12px 16px 4px' }}>
         <div
           style={{
             fontSize: 11,
-            fontWeight: 600,
-            letterSpacing: '0.08em',
+            fontWeight: 500,
+            letterSpacing: '0.14em',
             textTransform: 'uppercase',
             color: 'var(--c-text-muted)',
-            marginBottom: 4,
+            marginBottom: 6,
           }}
         >
           Ensemble paroissial
@@ -216,73 +207,192 @@ export default async function CommunautePage() {
         <h1
           style={{
             fontFamily: 'var(--ff-display)',
-            fontSize: 26,
-            fontWeight: 600,
-            lineHeight: 1.1,
-            letterSpacing: '-0.02em',
+            fontSize: 'clamp(28px, 7vw, 36px)',
+            fontWeight: 500,
+            lineHeight: 1.0,
+            letterSpacing: '-0.025em',
             color: 'var(--c-text)',
             margin: 0,
+            textWrap: 'balance',
           }}
         >
           La communauté
         </h1>
-        <p style={{ fontSize: 13.5, color: 'var(--c-text-muted)', marginTop: 8, marginBottom: 0 }}>
+        <p
+          style={{
+            fontSize: 14,
+            color: 'var(--c-text-muted)',
+            marginTop: 10,
+            marginBottom: 0,
+            lineHeight: 1.5,
+            maxWidth: '50ch',
+          }}
+        >
           Calendrier, groupes, missions, échanges. Tout ce qui fait vivre nos paroisses.
         </p>
       </div>
 
-      {/* ── Grille 4 destinations ── */}
-      <div
+      {/* ── Calendrier — hero destination (full-width) ── */}
+      <Link
+        href="/communaute/calendrier"
         style={{
-          padding: '14px 16px 0',
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: 10,
+          display: 'block',
+          margin: '18px 16px 0',
+          padding: '22px 22px 20px',
+          borderRadius: 'var(--r-6)',
+          background: `
+            radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--c-success) 30%, transparent) 0%, transparent 55%),
+            radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--c-or) 14%, transparent) 0%, transparent 50%),
+            var(--c-secondary)
+          `,
+          color: 'var(--c-neutral-50)',
+          textDecoration: 'none',
+          boxShadow: 'var(--sh-2)',
+          position: 'relative',
+          overflow: 'hidden',
         }}
       >
-        {destinationCards.map((card) => {
-          const RawIcon =
-            card.iconType === 'HandHeart'
-              ? HandHeart
-              : card.iconType === 'ChatBubble'
-                ? I.chatBubble
-                : I[card.icon]
-          const IconEl = <RawIcon size={26} color={card.fg} />
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+            gap: 12,
+          }}
+        >
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div
+              style={{
+                fontSize: 11,
+                fontWeight: 500,
+                letterSpacing: '0.14em',
+                textTransform: 'uppercase',
+                color: 'color-mix(in srgb, var(--c-neutral-50) 78%, transparent)',
+                marginBottom: 10,
+              }}
+            >
+              Calendrier
+            </div>
+            <div
+              style={{
+                fontFamily: 'var(--ff-display)',
+                fontSize: 'clamp(24px, 6vw, 30px)',
+                fontWeight: 500,
+                lineHeight: 1.0,
+                letterSpacing: '-0.025em',
+                color: 'var(--c-neutral-50)',
+                textWrap: 'balance',
+              }}
+            >
+              {upcomingEvents.length > 0
+                ? `${upcomingEvents.length} rendez-vous cette semaine`
+                : 'Messes, événements, fêtes'}
+            </div>
+            <div
+              style={{
+                marginTop: 12,
+                fontSize: 13,
+                color: 'color-mix(in srgb, var(--c-neutral-50) 88%, transparent)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+              }}
+            >
+              Voir l&apos;agenda
+              <span aria-hidden="true">→</span>
+            </div>
+          </div>
+          <div
+            style={{
+              flexShrink: 0,
+              width: 52,
+              height: 52,
+              borderRadius: 'var(--r-3)',
+              background: 'rgba(255,255,255,0.12)',
+              border: '1px solid rgba(255,255,255,0.18)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'var(--c-neutral-50)',
+            }}
+          >
+            <I.calendar size={26} color="var(--c-neutral-50)" />
+          </div>
+        </div>
+      </Link>
 
+      {/* ── Secondary destinations — compact list, varied from hero ── */}
+      <div
+        style={{
+          padding: '12px 16px 0',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 8,
+        }}
+      >
+        {secondaryDestinations.map((dest) => {
+          const RawIcon =
+            dest.iconType === 'HandHeart'
+              ? HandHeart
+              : dest.iconType === 'ChatBubble'
+                ? I.chatBubble
+                : I[dest.icon]
           return (
             <Link
-              key={card.href}
-              href={card.href}
+              key={dest.href}
+              href={dest.href}
               style={{
-                padding: 16,
-                borderRadius: 'var(--r-4)',
-                background: card.bg,
-                border: '1px solid var(--c-border)',
-                minHeight: 130,
                 display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
+                gap: 14,
+                alignItems: 'center',
+                padding: '14px 16px',
+                borderRadius: 'var(--r-4)',
+                background: 'var(--c-surface)',
+                border: '1px solid var(--c-border)',
                 textDecoration: 'none',
                 color: 'inherit',
               }}
             >
-              {IconEl}
-              <div>
+              <div
+                style={{
+                  width: 42,
+                  height: 42,
+                  borderRadius: 'var(--r-3)',
+                  background: dest.bg,
+                  color: dest.fg,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+                aria-hidden="true"
+              >
+                <RawIcon size={20} color={dest.fg} />
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
                 <div
                   style={{
                     fontFamily: 'var(--ff-display)',
                     fontSize: 17,
                     fontWeight: 500,
-                    color: card.fg,
-                    marginBottom: 4,
+                    lineHeight: 1.15,
+                    letterSpacing: '-0.01em',
+                    color: 'var(--c-text)',
                   }}
                 >
-                  {card.titre}
+                  {dest.titre}
                 </div>
-                <div style={{ fontSize: 11.5, color: 'var(--c-text-muted)' }}>
-                  {card.description}
+                <div
+                  style={{
+                    fontSize: 12.5,
+                    color: 'var(--c-text-muted)',
+                    marginTop: 2,
+                  }}
+                >
+                  {dest.meta}
                 </div>
               </div>
+              <ChevRight size={18} color="var(--c-text-faint)" />
             </Link>
           )
         })}
@@ -331,7 +441,7 @@ export default async function CommunautePage() {
         </Link>
       </div>
 
-      {/* ── À ne pas manquer cette semaine ── */}
+      {/* ── Cette semaine — Playfair display heading (no second eyebrow) ── */}
       {upcomingEvents.length > 0 ? (
         <>
           <div
@@ -339,20 +449,32 @@ export default async function CommunautePage() {
               display: 'flex',
               alignItems: 'baseline',
               justifyContent: 'space-between',
-              padding: '20px 16px 8px',
+              padding: '28px 16px 10px',
             }}
           >
-            <div
+            <h2
               style={{
-                fontSize: 11,
-                fontWeight: 600,
-                letterSpacing: '0.08em',
-                textTransform: 'uppercase',
-                color: 'var(--c-text-muted)',
+                fontFamily: 'var(--ff-display)',
+                fontSize: 22,
+                fontWeight: 500,
+                letterSpacing: '-0.015em',
+                color: 'var(--c-text)',
+                margin: 0,
               }}
             >
-              À ne pas manquer cette semaine
-            </div>
+              Cette semaine
+            </h2>
+            <Link
+              href="/communaute/calendrier"
+              style={{
+                fontSize: 12,
+                fontWeight: 500,
+                color: 'var(--c-secondary)',
+                textDecoration: 'none',
+              }}
+            >
+              Tout voir →
+            </Link>
           </div>
           <div style={{ padding: '0 16px 24px' }}>
             {upcomingEvents.map((event) => {

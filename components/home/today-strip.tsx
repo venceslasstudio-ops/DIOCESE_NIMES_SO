@@ -20,37 +20,30 @@ export async function TodayLiturgicalStrip({ intention }: TodayLiturgicalStripPr
     .find(
       (l) => l.type.toLowerCase().includes('évangile') || l.type.toLowerCase().includes('evangile'),
     )
-  const firstLecture = firstEvangile ?? messes[0]?.lectures[0] ?? null
 
   const saint = informations?.fete ?? informations?.jour_liturgique_nom ?? null
-
-  // Extract a short gospel citation + reference
-  const lectureRef = firstLecture?.ref ?? null
-  const lectureBody = firstLecture?.verset_evangile
-    ? `« ${firstLecture.verset_evangile} »`
-    : firstLecture?.contenu
-      ? `« ${firstLecture.contenu.slice(0, 100).trim()}… »`
-      : null
+  const lectureRef = firstEvangile?.ref ?? null
+  const lectureBody =
+    firstEvangile?.verset_evangile ??
+    (firstEvangile?.contenu ? `${firstEvangile.contenu.slice(0, 120).trim()}…` : null)
 
   const intentionAuteur = intention?.anonyme || !intention?.prenom ? 'Anonyme' : intention.prenom
+  const intentionText = intention?.texte ?? null
 
   return (
-    <section aria-label="Aujourd'hui">
-      {/* Section heading */}
+    <section aria-label="Aujourd'hui" style={{ marginTop: 18 }}>
+      {/* Section heading — kept as the single eyebrow allowed on this stack */}
       <div
         style={{
-          display: 'flex',
-          alignItems: 'baseline',
-          justifyContent: 'space-between',
-          padding: '20px 16px 8px',
+          padding: '0 16px 10px',
         }}
       >
         <span
+          className="text-label"
           style={{
-            fontFamily: 'var(--ff-ui)',
             fontSize: 11,
             fontWeight: 600,
-            letterSpacing: '0.06em',
+            letterSpacing: '0.14em',
             textTransform: 'uppercase',
             color: 'var(--c-text-muted)',
           }}
@@ -59,224 +52,224 @@ export async function TodayLiturgicalStrip({ intention }: TodayLiturgicalStripPr
         </span>
       </div>
 
-      {/* Horizontal scrollable row */}
+      {/* Lead card (intention) takes 1.6fr, saint takes 1fr — varied hierarchy */}
       <div
         style={{
-          display: 'flex',
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1.6fr) minmax(0, 1fr)',
           gap: 10,
-          padding: '0 16px 4px',
-          overflowX: 'auto',
-          scrollbarWidth: 'none',
+          padding: '0 16px',
         }}
-        className="[&::-webkit-scrollbar]:hidden"
       >
-        {/* ── Card 1 : Intention du jour ── */}
-        <div
+        {/* ── Lead · Intention du jour ── */}
+        <article
           style={{
-            flex: '0 0 220px',
-            padding: 14,
-            borderRadius: 'var(--r-3)',
+            padding: '18px 18px 16px',
+            borderRadius: 'var(--r-5)',
             background: 'var(--c-or-soft)',
-            border: '1px solid var(--c-border)',
+            border: '1px solid color-mix(in srgb, var(--c-or) 22%, transparent)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 8,
+            position: 'relative',
+            overflow: 'hidden',
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: 8,
-            }}
-          >
-            <span
-              style={{ fontSize: 10, fontWeight: 600, letterSpacing: 0.12, color: 'var(--c-or)' }}
-            >
-              BOUGIE
-            </span>
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="var(--c-or)"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 2c-.8 1.5-2 2.5-2 4a2 2 0 0 0 4 0c0-1.5-1.2-2.5-2-4z" />
-              <rect x="9" y="9" width="6" height="11" rx="1" />
-              <path d="M9 14h6" />
-            </svg>
-          </div>
-          <div
+          <h3
             style={{
               fontFamily: 'var(--ff-display)',
-              fontSize: 16,
+              fontSize: 20,
               fontWeight: 500,
-              lineHeight: 1.2,
+              lineHeight: 1.15,
+              letterSpacing: '-0.015em',
+              color: 'var(--c-text)',
+              margin: 0,
             }}
           >
             Intention du jour
-          </div>
-          <p
-            style={{
-              fontSize: 12.5,
-              color: 'var(--c-text-secondary)',
-              marginTop: 6,
-              lineHeight: 1.4,
-              fontStyle: 'italic',
-            }}
-          >
-            {intention
-              ? intention.texte.length > 80
-                ? `${intention.texte.slice(0, 80)}…`
-                : intention.texte
-              : 'Aucune intention aujourd’hui.'}
-          </p>
-          <div style={{ fontSize: 10.5, color: 'var(--c-text-muted)', marginTop: 8 }}>
-            — {intention ? intentionAuteur : ''}
-          </div>
-        </div>
-
-        {/* ── Card 2 : Saint du jour ── */}
-        <Link href="/prier" style={{ flex: '0 0 220px', textDecoration: 'none', color: 'inherit' }}>
-          <div
-            style={{
-              height: '100%',
-              padding: 14,
-              borderRadius: 'var(--r-3)',
-              background: 'var(--c-bleu-soft)',
-              border: '1px solid var(--c-border)',
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: 8,
-              }}
-            >
-              <span
+          </h3>
+          {intentionText ? (
+            <>
+              <p
                 style={{
-                  fontSize: 10,
-                  fontWeight: 600,
-                  letterSpacing: 0.12,
-                  color: 'var(--c-bleu)',
+                  fontFamily: 'var(--ff-display)',
+                  fontStyle: 'italic',
+                  fontSize: 15.5,
+                  lineHeight: 1.45,
+                  color: 'var(--c-text)',
+                  margin: 0,
+                  textWrap: 'pretty',
                 }}
               >
-                FÊTE
-              </span>
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="var(--c-bleu)"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+                «{' '}
+                {intentionText.length > 110
+                  ? `${intentionText.slice(0, 110).trim()}…`
+                  : intentionText}{' '}
+                »
+              </p>
+              <div
+                style={{
+                  fontSize: 11.5,
+                  color: 'var(--c-text-muted)',
+                  marginTop: 'auto',
+                  paddingTop: 6,
+                }}
               >
-                <path d="M12 3l2.5 6 6.5.5-5 4.5 1.5 6.5L12 17l-5.5 3.5L8 14 3 9.5 9.5 9z" />
-              </svg>
+                Confiée par {intentionAuteur}
+              </div>
+            </>
+          ) : (
+            <p
+              style={{
+                fontFamily: 'var(--ff-display)',
+                fontStyle: 'italic',
+                fontSize: 14.5,
+                lineHeight: 1.45,
+                color: 'var(--c-text-muted)',
+                margin: 0,
+              }}
+            >
+              Aucune intention partagée aujourd&apos;hui.{' '}
+              <Link
+                href="/prier/intentions"
+                style={{
+                  color: 'var(--c-or)',
+                  textDecoration: 'underline',
+                  textUnderlineOffset: 3,
+                }}
+              >
+                Confier la vôtre
+              </Link>
+            </p>
+          )}
+        </article>
+
+        {/* ── Saint du jour · secondary ── */}
+        <Link
+          href="/prier"
+          aria-label={`Saint du jour : ${saint ?? 'voir les lectures'}`}
+          style={{ textDecoration: 'none', color: 'inherit' }}
+        >
+          <article
+            style={{
+              height: '100%',
+              padding: 16,
+              borderRadius: 'var(--r-5)',
+              background: 'var(--c-bleu-soft)',
+              border: '1px solid color-mix(in srgb, var(--c-bleu) 18%, transparent)',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              gap: 6,
+            }}
+          >
+            <div>
+              <div
+                style={{
+                  fontSize: 11,
+                  fontWeight: 500,
+                  letterSpacing: '0.04em',
+                  color: 'var(--c-bleu)',
+                  marginBottom: 4,
+                }}
+              >
+                Saint du jour
+              </div>
+              <div
+                style={{
+                  fontFamily: 'var(--ff-display)',
+                  fontSize: 17,
+                  fontWeight: 500,
+                  lineHeight: 1.15,
+                  letterSpacing: '-0.01em',
+                  color: 'var(--c-text)',
+                  textWrap: 'balance',
+                }}
+              >
+                {saint ?? 'À découvrir'}
+              </div>
             </div>
             <div
               style={{
-                fontFamily: 'var(--ff-display)',
-                fontSize: 16,
-                fontWeight: 500,
-                lineHeight: 1.2,
+                fontSize: 12,
+                color: 'var(--c-bleu)',
+                marginTop: 'auto',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
               }}
             >
-              Saint du jour
+              Voir les lectures →
             </div>
-            <p
-              style={{
-                fontSize: 12.5,
-                color: 'var(--c-text-secondary)',
-                marginTop: 6,
-                lineHeight: 1.4,
-              }}
-            >
-              {saint ?? 'Informations liturgiques indisponibles'}
-            </p>
-          </div>
+          </article>
         </Link>
+      </div>
 
-        {/* ── Card 3 : Lectures ── */}
-        <Link href="/prier" style={{ flex: '0 0 220px', textDecoration: 'none', color: 'inherit' }}>
+      {/* ── Évangile du jour — full-width editorial band, not a card ── */}
+      {lectureBody ? (
+        <Link
+          href="/prier"
+          aria-label="Lire l'évangile du jour en entier"
+          style={{ textDecoration: 'none', color: 'inherit' }}
+        >
           <div
             style={{
-              height: '100%',
-              padding: 14,
-              borderRadius: 'var(--r-3)',
-              background: 'var(--c-neutral-100)',
-              border: '1px solid var(--c-border)',
+              margin: '14px 16px 0',
+              padding: '20px 4px 18px',
+              borderTop: '1px solid var(--c-divider)',
+              borderBottom: '1px solid var(--c-divider)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
             }}
           >
             <div
               style={{
                 display: 'flex',
                 justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: 8,
+                alignItems: 'baseline',
               }}
             >
               <span
                 style={{
-                  fontSize: 10,
-                  fontWeight: 600,
-                  letterSpacing: 0.12,
+                  fontSize: 11,
+                  fontWeight: 500,
+                  letterSpacing: '0.04em',
+                  color: 'var(--c-text-muted)',
+                }}
+              >
+                Évangile du jour
+              </span>
+              <span
+                style={{
+                  fontSize: 12,
+                  fontWeight: 500,
                   color: 'var(--c-secondary)',
                 }}
               >
-                AELF
+                Lire en entier →
               </span>
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="var(--c-secondary)"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M4 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H4z" />
-                <path d="M20 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z" />
-              </svg>
             </div>
-            <div
+            <blockquote
               style={{
+                margin: 0,
                 fontFamily: 'var(--ff-display)',
-                fontSize: 16,
-                fontWeight: 500,
-                lineHeight: 1.2,
+                fontStyle: 'italic',
+                fontSize: 18,
+                lineHeight: 1.45,
+                color: 'var(--c-text)',
+                textWrap: 'pretty',
+                maxWidth: '60ch',
               }}
             >
-              Lectures
-            </div>
-            <p
-              style={{
-                fontSize: 12.5,
-                color: 'var(--c-text-secondary)',
-                marginTop: 6,
-                lineHeight: 1.4,
-              }}
-            >
-              {lectureBody ?? 'Lire les lectures du jour →'}
-            </p>
+              « {lectureBody} »
+            </blockquote>
             {lectureRef ? (
-              <div style={{ fontSize: 10.5, color: 'var(--c-text-muted)', marginTop: 8 }}>
-                — {lectureRef}
-              </div>
+              <div style={{ fontSize: 12.5, color: 'var(--c-text-muted)' }}>{lectureRef}</div>
             ) : null}
           </div>
         </Link>
-      </div>
+      ) : null}
     </section>
   )
 }

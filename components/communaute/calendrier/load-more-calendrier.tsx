@@ -60,21 +60,53 @@ function EventRow({ slug, id, heure, titre, lieu, cat, col, special }: EventRowP
         color: 'inherit',
       }}
     >
-      <div style={{ width: 56, flexShrink: 0 }}>
+      {/* Heure block with leading parish dot — replaces 3px side-tab bar */}
+      <div
+        style={{
+          width: 58,
+          flexShrink: 0,
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: 8,
+          paddingTop: 3,
+        }}
+      >
+        <span
+          aria-hidden="true"
+          style={{
+            width: 7,
+            height: 7,
+            borderRadius: '50%',
+            background: col,
+            flexShrink: 0,
+            marginTop: 5,
+          }}
+        />
         <span
           style={{
             fontFamily: 'var(--ff-mono)',
             fontSize: 13,
             fontWeight: 500,
             color: 'var(--c-text)',
+            letterSpacing: '-0.01em',
           }}
         >
           {heure}
         </span>
       </div>
-      <div style={{ width: 3, background: col, borderRadius: 2, flexShrink: 0 }} />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--c-text)' }}>{titre}</div>
+        <div
+          style={{
+            fontFamily: 'var(--ff-display)',
+            fontSize: 15.5,
+            fontWeight: 500,
+            lineHeight: 1.25,
+            letterSpacing: '-0.01em',
+            color: 'var(--c-text)',
+          }}
+        >
+          {titre}
+        </div>
         {lieu ? (
           <div
             style={{
@@ -102,25 +134,13 @@ function EventRow({ slug, id, heure, titre, lieu, cat, col, special }: EventRowP
             {lieu}
           </div>
         ) : null}
-        <div style={{ display: 'flex', gap: 5, marginTop: 6 }}>
-          <span
-            style={{
-              fontSize: 11,
-              fontWeight: 500,
-              padding: '2px 6px',
-              borderRadius: 'var(--r-pill)',
-              background: `color-mix(in srgb, ${col} 14%, transparent)`,
-              color: col,
-            }}
-          >
-            {cat}
-          </span>
+        <div style={{ display: 'flex', gap: 5, marginTop: 8 }}>
           {special ? (
             <span
               style={{
                 fontSize: 11,
                 fontWeight: 500,
-                padding: '2px 6px',
+                padding: '2px 8px',
                 borderRadius: 'var(--r-pill)',
                 background: 'var(--c-violet-soft)',
                 color: 'var(--c-violet)',
@@ -128,7 +148,20 @@ function EventRow({ slug, id, heure, titre, lieu, cat, col, special }: EventRowP
             >
               Spéciale
             </span>
-          ) : null}
+          ) : (
+            <span
+              style={{
+                fontSize: 11,
+                fontWeight: 500,
+                padding: '2px 8px',
+                borderRadius: 'var(--r-pill)',
+                background: `color-mix(in srgb, ${col} 14%, transparent)`,
+                color: col,
+              }}
+            >
+              {cat}
+            </span>
+          )}
         </div>
       </div>
     </Link>

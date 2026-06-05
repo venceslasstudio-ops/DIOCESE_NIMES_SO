@@ -10,16 +10,20 @@ export const VEL_SMOOTHING = 0.25
 
 export interface Tab {
   href: string
+  /** Full accessible label (aria-label, screen readers). */
   label: string
+  /** Shorter label used in the bottom nav visible text — keeps 5 tabs from
+   * overlapping on 390px viewports. Falls back to label when not set. */
+  shortLabel?: string
   Icon: (props: { className?: string }) => ReactNode
 }
 
 export const TABS: readonly Tab[] = [
   { href: '/', label: 'Accueil', Icon: HomeIcon },
   { href: '/prier', label: 'Prier', Icon: PrayIcon },
-  { href: '/communaute', label: 'Communauté', Icon: CommunityIcon },
-  { href: '/notifications', label: 'Notifications', Icon: NotifIcon },
-  { href: '/parametres', label: 'Paramètres', Icon: SettingsIcon },
+  { href: '/communaute', label: 'Communauté', shortLabel: 'Commu.', Icon: CommunityIcon },
+  { href: '/notifications', label: 'Notifications', shortLabel: 'Notifs', Icon: NotifIcon },
+  { href: '/parametres', label: 'Paramètres', shortLabel: 'Profil', Icon: SettingsIcon },
 ]
 
 export const NAV_STYLE: CSSProperties = {

@@ -8,35 +8,26 @@ import { getCurrentUser } from '../../lib/auth/getCurrentUser'
 import { getAllParoisses } from '../../lib/payload/getParoisses'
 import { getSetting } from '../../lib/payload/getSettings'
 import { getBranding } from '../../lib/payload/getBranding'
-import { getHomeFeed } from '../../lib/home/get-home-feed'
+// getHomeFeed retiré : la section "Annonces récentes" a quitté le home
+// (redondante avec /annonces standalone). Les données du feed sont fetchées
+// uniquement depuis /annonces désormais.
 import { getIntentionDuJour } from '../../lib/prier/getIntentionDuJour'
 import { getNextMass } from '../../lib/horaires/get-next-mass'
 import { logger } from '../../lib/logger'
 import { buildPageMetadata } from '../../lib/seo/build-page-metadata'
 import { buildOrganization } from '../../lib/seo/schema/build-organization'
 import { buildWebsite } from '../../lib/seo/schema/build-website'
-import { getCurrentSeason } from '../../lib/liturgique/get-current-season'
 import { JsonLd } from '../../components/seo/json-ld'
 
 import { HomeHero } from '../../components/home/home-hero'
 import { TodayLiturgicalStrip } from '../../components/home/today-strip'
-import { HomeFeed } from '../../components/home/home-feed'
-import { HomeFeedSkeleton } from '../../components/home/home-feed-skeleton'
-import { HomeFeedFilter } from '../../components/home/home-feed-filter'
 import { VieParoisseSectionGuarded } from '../../components/home/vie-paroisse-section-guarded'
 import { SiteFooter } from '../../components/footer/site-footer'
 import { NotifBanner } from '../../components/home/notif-banner'
 import { SigninBanner } from '../../components/home/signin-banner'
 import { WelcomeToast } from '../../components/home/welcome-toast'
-import {
-  Wordmark,
-  IconSearch,
-  IconCandle,
-  IconPeople,
-  IconDoor,
-} from '../../components/design-system/primitives'
+import { Wordmark, IconSearch } from '../../components/design-system/primitives'
 
-import type { FeedType } from '../../lib/home/types'
 import { VALID_PAROISSES } from '../../lib/feed/params'
 
 export const dynamic = 'force-dynamic'
@@ -137,23 +128,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const paroisseSlug = resolveParoisseSlug(rawSlug, userParoisseSlug, defaultParishSlug)
   const paroisse = paroisses.find((p) => p.slug === paroisseSlug)
 
-  const typeParam = typeof resolvedParams.type === 'string' ? resolvedParams.type : 'tout'
-  const feedType: FeedType = ['annonces', 'evenements', 'homelies'].includes(typeParam)
-    ? (typeParam as FeedType)
-    : 'tout'
-
   // Détection iOS côté serveur pour le CTA itinéraire (Apple Maps)
   const userAgent = (await headers()).get('user-agent') ?? ''
   const isIOS = /iPad|iPhone|iPod/.test(userAgent)
 
-  const [feedResult, intention, initialNextMass] = await Promise.all([
-    getHomeFeed({ paroisseSlug, type: feedType }).catch((err: unknown) => {
-      logger.warn(
-        { source: 'feed', errorMessage: err instanceof Error ? err.message : String(err) },
-        'home.fetch_fail',
-      )
-      return { docs: [], nextCursor: null, hasMore: false }
-    }),
+  const [intention, initialNextMass] = await Promise.all([
     getIntentionDuJour().catch((err: unknown) => {
       logger.warn(
         { source: 'intention', errorMessage: err instanceof Error ? err.message : String(err) },
@@ -170,21 +149,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     }),
   ])
 
-  const liturgicalSeason = getCurrentSeason()
-
-  const prierAccent = (() => {
-    if (!liturgicalSeason) return 'var(--c-violet)'
-    if (liturgicalSeason === 'avent' || liturgicalSeason === 'careme') return 'var(--c-violet)'
-    if (liturgicalSeason === 'paques' || liturgicalSeason === 'noel') return 'var(--c-or)'
-    if (liturgicalSeason === 'temps-ordinaire') return 'var(--c-secondary)'
-    return 'var(--c-violet)'
-  })()
-
   const durationMs = Date.now() - start
-  logger.debug(
-    { userId: user?.id, paroisseSlug, durationMs, feedItemsCount: feedResult.docs.length },
-    'home.render',
-  )
+  logger.debug({ userId: user?.id, paroisseSlug, durationMs }, 'home.render')
 
   const notifCount = user ? 0 : 0 // Fetched client-side by NotifBanner
 
@@ -259,19 +225,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         <HomeHero paroisse={paroisse} initialNextMass={initialNextMass} isIOS={isIOS} />
       ) : null}
 
-      {!user ? (
-        <Suspense
-          fallback={
-            <div
-              aria-hidden="true"
-              className="bg-muted/40 mx-4 mt-2 h-14 animate-pulse rounded-md"
-            />
-          }
-        >
-          <SigninBanner />
-        </Suspense>
-      ) : null}
-
       {/* ── Today strip ── */}
       <Suspense fallback={<div style={{ height: 8 }} aria-hidden="true" />}>
         <TodayLiturgicalStrip intention={intention} />
@@ -325,203 +278,23 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </div>
       </div>
 
-      {/* ── Annonces récentes ── */}
-      <div>
-        {/* Section heading */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'baseline',
-            justifyContent: 'space-between',
-            padding: '20px 16px 8px',
-          }}
-        >
-          <span
-            style={{
-              fontFamily: 'var(--ff-ui)',
-              fontSize: 11,
-              fontWeight: 600,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
-              color: 'var(--c-text-muted)',
-            }}
-          >
-            Annonces récentes
-          </span>
-          <Suspense
-            fallback={
-              <div aria-hidden="true" className="bg-muted/40 h-7 w-32 animate-pulse rounded-full" />
-            }
-          >
-            <HomeFeedFilter />
-          </Suspense>
-        </div>
-        <div style={{ padding: '0 16px' }}>
-          <Suspense fallback={<HomeFeedSkeleton />}>
-            <HomeFeed
-              initialItems={feedResult.docs}
-              nextCursor={feedResult.nextCursor}
-              hasMore={feedResult.hasMore}
-              paroisseSlug={paroisseSlug}
-              type={feedType}
+      {/* Annonces récentes — section retirée du home : redondante avec
+          /annonces (feed global) qui existe en standalone. Le home reste
+          un résumé éditorial du jour ; la liste paginée vit ailleurs.
+          Suppression validée par FINDINGS-v2 §P0.5 + agent 1. */}
+
+      {!user ? (
+        <Suspense
+          fallback={
+            <div
+              aria-hidden="true"
+              className="bg-muted/40 mx-4 mt-2 h-14 animate-pulse rounded-md"
             />
-          </Suspense>
-        </div>
-      </div>
-
-      {/* ── Explorer ── */}
-      <div>
-        {/* Section heading */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'baseline',
-            padding: '20px 16px 8px',
-          }}
+          }
         >
-          <span
-            style={{
-              fontFamily: 'var(--ff-ui)',
-              fontSize: 11,
-              fontWeight: 600,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
-              color: 'var(--c-text-muted)',
-            }}
-          >
-            Explorer
-          </span>
-        </div>
-        <div
-          style={{
-            padding: '0 16px 24px',
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr 1fr',
-            gap: 8,
-          }}
-        >
-          {/* Prier */}
-          <Link
-            href="/prier"
-            style={{ textDecoration: 'none', color: 'inherit' }}
-            aria-label="Aller à la rubrique Prier"
-          >
-            <div
-              style={{
-                padding: 14,
-                borderRadius: 'var(--r-3)',
-                background: 'var(--c-violet-soft)',
-                border: '1px solid var(--c-border)',
-                minHeight: 96,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-              }}
-            >
-              <IconCandle size={22} color={prierAccent} />
-              <div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--c-violet)' }}>Prier</div>
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="var(--c-violet)"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{ marginTop: 4 }}
-                  aria-hidden="true"
-                >
-                  <path d="m9 6 6 6-6 6" />
-                </svg>
-              </div>
-            </div>
-          </Link>
-
-          {/* Communauté */}
-          <Link
-            href="/communaute"
-            style={{ textDecoration: 'none', color: 'inherit' }}
-            aria-label="Aller à la rubrique Communauté"
-          >
-            <div
-              style={{
-                padding: 14,
-                borderRadius: 'var(--r-3)',
-                background: 'var(--c-neutral-100)',
-                border: '1px solid var(--c-border)',
-                minHeight: 96,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-              }}
-            >
-              <IconPeople size={22} color="var(--c-secondary)" />
-              <div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--c-secondary)' }}>
-                  Communauté
-                </div>
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="var(--c-secondary)"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{ marginTop: 4 }}
-                  aria-hidden="true"
-                >
-                  <path d="m9 6 6 6-6 6" />
-                </svg>
-              </div>
-            </div>
-          </Link>
-
-          {/* Démarches */}
-          <Link
-            href="/demarches"
-            style={{ textDecoration: 'none', color: 'inherit' }}
-            aria-label="Aller à la rubrique Démarches"
-          >
-            <div
-              style={{
-                padding: 14,
-                borderRadius: 'var(--r-3)',
-                background: 'var(--c-diocese-orange-soft)',
-                border: '1px solid var(--c-border)',
-                minHeight: 96,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-              }}
-            >
-              <IconDoor size={22} color="var(--c-diocese-orange)" />
-              <div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--c-diocese-orange)' }}>
-                  Démarches
-                </div>
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="var(--c-diocese-orange)"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{ marginTop: 4 }}
-                  aria-hidden="true"
-                >
-                  <path d="m9 6 6 6-6 6" />
-                </svg>
-              </div>
-            </div>
-          </Link>
-        </div>
-      </div>
+          <SigninBanner />
+        </Suspense>
+      ) : null}
 
       <SiteFooter />
 

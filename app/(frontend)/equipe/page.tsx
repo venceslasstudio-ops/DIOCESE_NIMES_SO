@@ -12,7 +12,8 @@ import { getEnv } from '@/lib/env'
 import { logger } from '@/lib/logger'
 import { getParoisseColor } from '@/lib/equipe/paroisse-color'
 
-import { AppBar, SectionHead, Avatar, I } from '@/components/design-system/primitives'
+import { SectionHead, Avatar } from '@/components/design-system/primitives'
+import { EngagementHero } from '@/components/cluster-engagement/engagement-hero'
 import type { TeamMember } from '@/lib/equipe/get-all-team-members'
 
 export const dynamic = 'force-dynamic'
@@ -248,12 +249,10 @@ export default async function EquipePage({ searchParams }: Props) {
         dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }}
       />
 
-      {/* AppBar */}
-      <AppBar
+      <EngagementHero
+        eyebrow="Ensemble pastoral"
         title="L'équipe"
-        subtitle="Ensemble pastoral"
-        back={false}
-        action={<I.filter size={20} aria-label="Filtrer" />}
+        subtitle="Les prêtres, diacres, religieux et laïcs engagés au service des cinq paroisses."
       />
 
       {/* Category chips */}
@@ -456,9 +455,11 @@ export default async function EquipePage({ searchParams }: Props) {
         )}
       </div>
 
-      {/* Hidden for SEO — list of all paroisses for context */}
-      <div className="sr-only" aria-hidden="true">
-        {paroisses.map((p) => p.nom).join(', ')}
+      {/* Hidden visually but readable by screen readers — list of all paroisses
+          for crawler & a11y context. `aria-hidden` ENLEVÉ : combiné avec
+          `sr-only` il cachait le texte à TOUT LE MONDE (anti-pattern). */}
+      <div className="sr-only">
+        Liste des paroisses de l&apos;ensemble : {paroisses.map((p) => p.nom).join(', ')}.
       </div>
     </div>
   )

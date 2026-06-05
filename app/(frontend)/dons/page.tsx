@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { ArrRight, I, SectionHead } from '../../../components/design-system/primitives'
+import { EngagementHero } from '../../../components/cluster-engagement/engagement-hero'
 import { JsonLd } from '../../../components/seo/json-ld'
 import { getPayload } from '../../../lib/payload/getPayloadHMR'
 import { getSetting } from '../../../lib/payload/getSettings'
@@ -425,20 +426,11 @@ export default async function DonsPage() {
       <h1 className="sr-only">Faire un don</h1>
       <JsonLd data={jsonLd} />
 
-      {/* Intro */}
-      <div style={{ padding: '4px 20px 0' }}>
-        <p
-          style={{
-            fontSize: 14,
-            color: 'var(--c-text-secondary)',
-            lineHeight: 1.55,
-            margin: 0,
-          }}
-        >
-          Soutiens la vie de l&apos;Église à Nîmes Sud-Ouest. Chaque don, petit ou grand, fait
-          grandir nos paroisses.
-        </p>
-      </div>
+      <EngagementHero
+        eyebrow="Soutenir l'Église"
+        title="Faire vivre nos paroisses"
+        subtitle="Chaque don, petit ou grand, fait grandir les cinq paroisses du Sud-Ouest nîmois."
+      />
 
       {/* Section — Comment soutenir */}
       <SectionHead>Comment soutenir</SectionHead>

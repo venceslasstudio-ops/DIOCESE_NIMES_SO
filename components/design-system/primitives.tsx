@@ -387,22 +387,40 @@ export const Logo = ({
 }
 Logo.displayName = 'Logo'
 
-export const Wordmark = ({ color = 'var(--c-secondary)' }: { color?: string }) => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-    <Logo size={28} />
-    <div style={{ lineHeight: 1, fontFamily: 'var(--ff-display)', color }}>
-      <div style={{ fontSize: 13, fontWeight: 600, letterSpacing: 0 }}>Nîmes</div>
-      <div
-        style={{
-          fontSize: 11,
-          fontWeight: 500,
-          letterSpacing: 0.04,
-          color: 'var(--c-text-muted)',
-        }}
-      >
-        Sud-Ouest
-      </div>
-    </div>
+/**
+ * Wordmark — direction-2 mock validates a single editorial line "Nîmes
+ * Sud-Ouest" in Fraunces optical-size 144, weight 500, preceded by a sage
+ * eyebrow "Ensemble paroissial". Replaces the previous stacked logomark
+ * (Logo + two-line 13/11px sans). Logo SVG kept available as `<Logo>` for
+ * places that genuinely need a mark (favicon, OG, install prompt).
+ */
+export const Wordmark = ({ color = 'var(--c-primary)' }: { color?: string }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+    <span
+      style={{
+        fontFamily: 'var(--ff-ui)',
+        fontSize: 11,
+        fontWeight: 500,
+        letterSpacing: '0.14em',
+        textTransform: 'uppercase',
+        color: 'var(--c-sage)',
+      }}
+    >
+      Ensemble paroissial
+    </span>
+    <span
+      style={{
+        fontFamily: 'var(--ff-display)',
+        fontVariationSettings: '"opsz" 144',
+        fontWeight: 500,
+        fontSize: 24,
+        lineHeight: 1.0,
+        letterSpacing: '-0.015em',
+        color,
+      }}
+    >
+      Nîmes Sud-Ouest
+    </span>
   </div>
 )
 Wordmark.displayName = 'Wordmark'
@@ -567,14 +585,14 @@ export const AppBar = ({
   <div
     style={{
       display: 'flex',
-      alignItems: 'center',
+      alignItems: 'flex-end',
       gap: 12,
-      padding: '8px 12px 12px',
-      minHeight: 48,
+      padding: '12px 16px 14px',
     }}
   >
     {back ? (
       <button
+        type="button"
         style={{
           width: 36,
           height: 36,
@@ -586,18 +604,40 @@ export const AppBar = ({
           justifyContent: 'center',
           cursor: 'pointer',
           color: 'var(--c-text)',
+          marginBottom: 4,
         }}
       >
         <ChevLeft size={22} />
       </button>
     ) : null}
     <div style={{ flex: 1, minWidth: 0 }}>
-      <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2 }}>{title}</div>
+      <div
+        style={{
+          fontFamily: 'var(--ff-display)',
+          fontSize: 'clamp(26px, 7vw, 32px)',
+          fontWeight: 500,
+          lineHeight: 1.0,
+          letterSpacing: '-0.025em',
+          color: 'var(--c-text)',
+          textWrap: 'balance',
+        }}
+      >
+        {title}
+      </div>
       {subtitle ? (
-        <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>{subtitle}</div>
+        <div
+          style={{
+            fontSize: 13,
+            color: 'var(--c-text-muted)',
+            marginTop: 6,
+            lineHeight: 1.5,
+          }}
+        >
+          {subtitle}
+        </div>
       ) : null}
     </div>
-    {action}
+    {action ? <div style={{ marginBottom: 4 }}>{action}</div> : null}
   </div>
 )
 AppBar.displayName = 'AppBar'
@@ -632,19 +672,35 @@ export const Frame = ({
 )
 Frame.displayName = 'Frame'
 
-// Section header
+/**
+ * Section header — Playfair display h2, not the uppercase-tracked eyebrow
+ * it used to be. Impeccable absolute ban: tiny tracked eyebrow above every
+ * section is the saturated AI scaffold; one eyebrow per page is the budget,
+ * section heads should be display headings.
+ */
 export const SectionHead = ({ children, right }: { children: ReactNode; right?: ReactNode }) => (
   <div
     style={{
       display: 'flex',
       alignItems: 'baseline',
       justifyContent: 'space-between',
-      padding: '20px 16px 8px',
+      padding: '28px 16px 10px',
+      gap: 12,
     }}
   >
-    <div className="micro" style={{ color: 'var(--c-text-muted)' }}>
+    <h2
+      style={{
+        fontFamily: 'var(--ff-display)',
+        fontSize: 22,
+        fontWeight: 500,
+        lineHeight: 1.2,
+        letterSpacing: '-0.015em',
+        color: 'var(--c-text)',
+        margin: 0,
+      }}
+    >
       {children}
-    </div>
+    </h2>
     {right}
   </div>
 )

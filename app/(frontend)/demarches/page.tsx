@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { EngagementHero } from '../../../components/cluster-engagement/engagement-hero'
 
 import { HubPlausibleTracker } from '../../../components/demarches/hub-plausible-tracker'
 import { TrackedDemarcheCard } from '../../../components/demarches/tracked-demarche-card'
@@ -179,42 +180,14 @@ export default async function DemarchesHubPage({ searchParams }: DemarchesPagePr
       <HubPlausibleTracker paroisseSlug={safeParoisseSlug} />
       <JsonLd data={jsonLd} />
 
-      {/* AppBar */}
-      <div
-        role="banner"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 12,
-          padding: '8px 12px 12px',
-          minHeight: 52,
-        }}
-      >
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <h1
-            style={{
-              fontFamily: 'var(--ff-display)',
-              fontSize: 20,
-              fontWeight: 600,
-              lineHeight: 1.15,
-              color: 'var(--c-text)',
-              margin: 0,
-            }}
-          >
-            Démarches
-          </h1>
-          <div style={{ fontSize: 12, color: 'var(--c-text-muted)', marginTop: 1 }}>
-            Tout commence ici
-          </div>
-        </div>
-      </div>
+      <EngagementHero
+        eyebrow="Vivre les sacrements"
+        title="Démarches"
+        subtitle="Baptême, mariage, obsèques, première fois à l'église. Voici comment t'orienter."
+      />
 
-      {/* Intro + parish selector */}
-      <div style={{ padding: '4px 20px 0' }}>
-        <p style={{ fontSize: 13.5, color: 'var(--c-text-muted)', lineHeight: 1.55, margin: 0 }}>
-          Baptême, mariage, obsèques, première fois… Voici comment t&apos;orienter.
-        </p>
-
+      {/* Parish selector */}
+      <div style={{ padding: '14px 20px 0' }}>
         {/* Parish selector pill */}
         <Link
           href={safeParoisseSlug ? '/demarches' : '#'}
@@ -314,7 +287,7 @@ export default async function DemarchesHubPage({ searchParams }: DemarchesPagePr
         ) : null}
       </div>
 
-      {/* Sections */}
+      {/* Sections — each section header is a Playfair h2 (no eyebrow stack) */}
       {SECTIONS.map((section) => {
         const items = section.slugs
           .map((slug) => resolve(slug))
@@ -323,22 +296,24 @@ export default async function DemarchesHubPage({ searchParams }: DemarchesPagePr
 
         return (
           <section key={section.id} aria-labelledby={`section-${section.id}`}>
-            {/* SectionHead */}
             <div
               style={{
-                display: 'flex',
-                alignItems: 'baseline',
-                justifyContent: 'space-between',
-                padding: '20px 16px 8px',
+                padding: '28px 16px 10px',
               }}
             >
-              <div
-                className="micro"
+              <h2
                 id={`section-${section.id}`}
-                style={{ color: 'var(--c-text-muted)' }}
+                style={{
+                  fontFamily: 'var(--ff-display)',
+                  fontSize: 22,
+                  fontWeight: 500,
+                  letterSpacing: '-0.015em',
+                  color: section.id === 'situations' ? 'var(--c-urgent)' : 'var(--c-text)',
+                  margin: 0,
+                }}
               >
                 {section.label}
-              </div>
+              </h2>
             </div>
 
             <div

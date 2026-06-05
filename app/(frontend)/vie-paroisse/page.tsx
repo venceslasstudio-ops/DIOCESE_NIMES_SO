@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 import { z } from 'zod'
 
+import { EngagementHero } from '../../../components/cluster-engagement/engagement-hero'
 import { VieParoisseCard } from '../../../components/vie-paroisse/vie-paroisse-card'
 import { VieParoisseTypeFilters } from '../../../components/vie-paroisse/vie-paroisse-type-filters'
 import {
@@ -97,91 +98,27 @@ function computeDisplayName(item: VieParoisseItem): string {
   return nom
 }
 
-// ─── AppBar — server component (no back button in Next.js header, uses link) ──
-
-function VieParoisseAppBar() {
-  return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 12,
-        padding: '8px 12px 12px',
-        minHeight: 52,
-      }}
-      role="banner"
-    >
-      {/* Back button */}
-      <Link
-        href="/"
-        aria-label="Retour à l'accueil"
-        style={{
-          width: 36,
-          height: 36,
-          borderRadius: 18,
-          border: 'none',
-          background: 'transparent',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          color: 'var(--c-text)',
-          textDecoration: 'none',
-          flexShrink: 0,
-        }}
-      >
-        <svg
-          width={22}
-          height={22}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.6}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="m15 6-6 6 6 6" />
-        </svg>
-      </Link>
-
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <h1
-          style={{
-            fontFamily: 'var(--ff-display)',
-            fontSize: 18,
-            fontWeight: 600,
-            lineHeight: 1.2,
-            color: 'var(--c-text)',
-            margin: 0,
-          }}
-        >
-          Vie de la paroisse
-        </h1>
-      </div>
-    </div>
-  )
-}
+// VieParoisseAppBar remplacé par EngagementHero (importé depuis cluster-engagement)
+// pour aligner la signature visuelle des pages du cluster engagement.
 
 // ─── SectionHead ──────────────────────────────────────────────────────────────
 
 function SectionHead({ children }: { children: React.ReactNode }) {
   return (
-    <div
-      style={{
-        padding: '20px 16px 8px',
-      }}
-    >
-      <div
+    <div style={{ padding: '28px 16px 10px' }}>
+      <h2
         style={{
-          fontSize: 10,
-          fontWeight: 600,
-          letterSpacing: '0.1em',
-          textTransform: 'uppercase',
-          color: 'var(--c-text-muted)',
+          fontFamily: 'var(--ff-display)',
+          fontSize: 22,
+          fontWeight: 500,
+          lineHeight: 1.2,
+          letterSpacing: '-0.015em',
+          color: 'var(--c-text)',
+          margin: 0,
         }}
       >
         {children}
-      </div>
+      </h2>
     </div>
   )
 }
@@ -209,13 +146,50 @@ function EmptyState() {
   return (
     <div
       style={{
-        padding: '32px 16px',
+        padding: '48px 24px',
         textAlign: 'center',
-        color: 'var(--c-text-muted)',
-        fontSize: 14,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 14,
       }}
     >
-      Aucun événement pour ces critères.
+      <span
+        aria-hidden="true"
+        style={{
+          fontFamily: 'var(--ff-display)',
+          fontSize: 48,
+          lineHeight: 1,
+          color: 'var(--c-or)',
+          opacity: 0.35,
+        }}
+      >
+        ✠
+      </span>
+      <p
+        style={{
+          fontFamily: 'var(--ff-display)',
+          fontStyle: 'italic',
+          fontSize: 17,
+          lineHeight: 1.4,
+          color: 'var(--c-text)',
+          margin: 0,
+          maxWidth: '32ch',
+        }}
+      >
+        Rien à signaler ces jours-ci.
+      </p>
+      <p
+        style={{
+          fontSize: 13,
+          color: 'var(--c-text-muted)',
+          margin: 0,
+          maxWidth: '38ch',
+          lineHeight: 1.5,
+        }}
+      >
+        Les baptêmes, mariages et obsèques annoncés par les familles apparaîtront ici.
+      </p>
     </div>
   )
 }
@@ -254,7 +228,11 @@ export default async function VieParoissePage({ searchParams }: PageProps) {
 
       <div style={{ paddingBottom: 90 }}>
         {/* AppBar */}
-        <VieParoisseAppBar />
+        <EngagementHero
+          eyebrow="Avec les familles"
+          title="Vie de la paroisse"
+          subtitle="Baptêmes, mariages, départs — nous portons ensemble les grands moments des familles."
+        />
 
         {/* Type filter chips */}
         <Suspense fallback={<div style={{ height: 56 }} />}>

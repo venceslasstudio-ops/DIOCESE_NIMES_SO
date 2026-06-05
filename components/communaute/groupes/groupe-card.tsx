@@ -32,33 +32,40 @@ function resolveMedia(m: Groupe['image']): { url?: string | null } | null {
   return m
 }
 
-/** Image placeholder — canvas ImgPlaceholder style */
-function ImgPlaceholder({ label }: { label: string }) {
+/**
+ * Image-less header for cards without a photo. The previous version was a
+ * striped placeholder that signalled "missing asset" loudly; we replace it
+ * with a quiet tinted band that uses the parish color subtly, plus a small
+ * decorative initial of the category. No "image not found" semantics.
+ */
+function ImgPlaceholder({ tint, glyph }: { tint: string; glyph: string }) {
   return (
     <div
       style={{
-        height: 84,
+        height: 64,
         width: '100%',
-        background:
-          'repeating-linear-gradient(135deg, var(--c-neutral-100), var(--c-neutral-100) 8px, transparent 8px, transparent 16px), var(--c-neutral-100)',
+        background: `
+          radial-gradient(circle at 100% 0%, color-mix(in srgb, ${tint} 30%, transparent) 0%, transparent 65%),
+          color-mix(in srgb, ${tint} 8%, var(--c-bg-warm))
+        `,
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'center',
+        justifyContent: 'flex-end',
+        paddingRight: 12,
       }}
+      aria-hidden="true"
     >
       <span
         style={{
-          fontFamily: 'var(--ff-mono)',
-          fontSize: 10.5,
-          color: 'var(--c-text-muted)',
-          textTransform: 'uppercase' as const,
-          letterSpacing: '0.08em',
-          background: 'rgba(255,255,255,0.85)',
-          padding: '3px 8px',
-          borderRadius: 4,
+          fontFamily: 'var(--ff-display)',
+          fontSize: 28,
+          lineHeight: 1,
+          color: tint,
+          opacity: 0.35,
+          letterSpacing: '-0.04em',
         }}
       >
-        {label}
+        {glyph}
       </span>
     </div>
   )
@@ -95,7 +102,7 @@ export function GroupeCard({ groupe, showParoisse = true, priority = false }: Pr
             />
           </div>
         ) : (
-          <ImgPlaceholder label={catLabel.toLowerCase()} />
+          <ImgPlaceholder tint={paroisseCouleur} glyph={catLabel.charAt(0)} />
         )}
 
         {/* Card body — padding 12 */}

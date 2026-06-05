@@ -42,7 +42,13 @@ export function SigninBanner() {
   }
 
   return (
-    <div className="bg-card/60 border-border mx-auto mt-4 flex max-w-6xl items-center justify-between gap-4 rounded-xl border px-4 py-3 backdrop-blur-sm">
+    <div
+      className="mx-auto mt-4 flex max-w-6xl items-center justify-between gap-4 rounded-xl border px-4 py-3"
+      style={{
+        background: 'var(--c-primary-soft)',
+        borderColor: 'color-mix(in srgb, var(--c-primary) 18%, transparent)',
+      }}
+    >
       <p className="text-sm text-[var(--color-text-primary)]/80">
         Connecte-toi pour recevoir les annonces de ta paroisse, t&apos;inscrire aux événements, et
         recevoir la feuille paroissiale.

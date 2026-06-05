@@ -55,6 +55,7 @@ Thumbs.db
 
 # Claude Code internals
 .claude/worktrees/
+.claude/.backups/
 .tmp/
 
 # BMad framework (générique, réinstallable). Garder _bmad-output/ (projet) +

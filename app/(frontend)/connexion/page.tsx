@@ -28,8 +28,11 @@ export default async function ConnexionPage({
     return n
   })()
 
-  const cguUrl = '/mentions-legales' as const
-  const privacyUrl = '/confidentialite' as const
+  // Liens légaux : les routes /cgu et /politique-de-confidentialite sont les
+  // canoniques. /mentions-legales et /confidentialite (404) étaient des
+  // pointeurs cassés issus d'un refactor antérieur — fix bug B1.
+  const cguUrl = '/cgu' as const
+  const privacyUrl = '/politique-de-confidentialite' as const
 
   return (
     <div

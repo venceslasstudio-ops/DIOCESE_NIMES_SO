@@ -1,0 +1,130 @@
+[
+  {
+    "antipattern": "side-tab",
+    "name": "Side-tab accent border",
+    "description": "Thick colored border on one side of a card — the most recognizable tell of AI-generated UIs. Use a subtler accent or remove it entirely.",
+    "severity": "warning",
+    "file": "/Users/samy/Développement/DIOCESE_NIMES_SO_PLATEFORME/app/(canvas)/design-canvas/screens-1.tsx",
+    "line": 1173,
+    "snippet": "borderLeft: '3px solid",
+    "importedBy": ["page.tsx"]
+  },
+  {
+    "antipattern": "overused-font",
+    "name": "Overused font",
+    "description": "Inter, Roboto, Fraunces, Geist, Plus Jakarta Sans, and Space Grotesk are used on so many sites they no longer feel distinctive. Each new wave of AI-generated UIs converges on the same handful of faces. Choose a face that gives your interface personality.",
+    "severity": "warning",
+    "file": "/Users/samy/Développement/DIOCESE_NIMES_SO_PLATEFORME/app/(canvas)/design-canvas/tokens.css",
+    "line": 6,
+    "snippet": "Google Fonts: Geist"
+  },
+  {
+    "antipattern": "side-tab",
+    "name": "Side-tab accent border",
+    "description": "Thick colored border on one side of a card — the most recognizable tell of AI-generated UIs. Use a subtler accent or remove it entirely.",
+    "severity": "warning",
+    "file": "/Users/samy/Développement/DIOCESE_NIMES_SO_PLATEFORME/app/(contributeur)/c/dashboards/contributeur.tsx",
+    "line": 43,
+    "snippet": "borderLeft: '3px solid",
+    "importedBy": ["page.tsx"]
+  },
+  {
+    "antipattern": "side-tab",
+    "name": "Side-tab accent border",
+    "description": "Thick colored border on one side of a card — the most recognizable tell of AI-generated UIs. Use a subtler accent or remove it entirely.",
+    "severity": "warning",
+    "file": "/Users/samy/Développement/DIOCESE_NIMES_SO_PLATEFORME/app/(contributeur)/c/homelies/page.tsx",
+    "line": 88,
+    "snippet": "borderLeft: '3px solid"
+  },
+  {
+    "antipattern": "side-tab",
+    "name": "Side-tab accent border",
+    "description": "Thick colored border on one side of a card — the most recognizable tell of AI-generated UIs. Use a subtler accent or remove it entirely.",
+    "severity": "warning",
+    "file": "/Users/samy/Développement/DIOCESE_NIMES_SO_PLATEFORME/app/(contributeur)/c/moderation/signalements/[id]/page.tsx",
+    "line": 120,
+    "snippet": "borderLeft: '3px solid"
+  },
+  {
+    "antipattern": "side-tab",
+    "name": "Side-tab accent border",
+    "description": "Thick colored border on one side of a card — the most recognizable tell of AI-generated UIs. Use a subtler accent or remove it entirely.",
+    "severity": "warning",
+    "file": "/Users/samy/Développement/DIOCESE_NIMES_SO_PLATEFORME/app/(contributeur)/c/parametres/page.tsx",
+    "line": 58,
+    "snippet": "borderLeft: '3px solid"
+  },
+  {
+    "antipattern": "em-dash-overuse",
+    "name": "Em-dash overuse",
+    "description": "More than two em-dashes (— or --) in body copy is an AI cadence tell. Use commas, colons, periods, or parentheses instead.",
+    "severity": "warning",
+    "file": "/Users/samy/Développement/DIOCESE_NIMES_SO_PLATEFORME/app/(contributeur)/layout.tsx",
+    "line": 0,
+    "snippet": "6 em-dashes in body text"
+  },
+  {
+    "antipattern": "flat-type-hierarchy",
+    "name": "Flat type hierarchy",
+    "description": "Font sizes are too close together — no clear visual hierarchy. Use fewer sizes with more contrast (aim for at least a 1.25 ratio between steps).",
+    "severity": "warning",
+    "file": "/Users/samy/Développement/DIOCESE_NIMES_SO_PLATEFORME/app/(frontend)/cloud-tokens.css",
+    "line": 127,
+    "snippet": "Sizes: 10.5px, 12px, 14px (ratio 1.3:1)"
+  },
+  {
+    "antipattern": "em-dash-overuse",
+    "name": "Em-dash overuse",
+    "description": "More than two em-dashes (— or --) in body copy is an AI cadence tell. Use commas, colons, periods, or parentheses instead.",
+    "severity": "warning",
+    "file": "/Users/samy/Développement/DIOCESE_NIMES_SO_PLATEFORME/app/(frontend)/cloud-tokens.css",
+    "line": 0,
+    "snippet": "120 em-dashes in body text"
+  },
+  {
+    "antipattern": "em-dash-overuse",
+    "name": "Em-dash overuse",
+    "description": "More than two em-dashes (— or --) in body copy is an AI cadence tell. Use commas, colons, periods, or parentheses instead.",
+    "severity": "warning",
+    "file": "/Users/samy/Développement/DIOCESE_NIMES_SO_PLATEFORME/app/(frontend)/layout.tsx",
+    "line": 0,
+    "snippet": "12 em-dashes in body text"
+  },
+  {
+    "antipattern": "single-font",
+    "name": "Single font for everything",
+    "description": "Only one font family is used for the entire page. Pair a distinctive display font with a refined body font to create typographic hierarchy.",
+    "severity": "warning",
+    "file": "/Users/samy/Développement/DIOCESE_NIMES_SO_PLATEFORME/app/api/qr-codes/[code]/poster.pdf/route.ts",
+    "line": 65,
+    "snippet": "only font used is georgia"
+  },
+  {
+    "antipattern": "bounce-easing",
+    "name": "Bounce or elastic easing",
+    "description": "Bounce and elastic easing feel dated and tacky. Real objects decelerate smoothly — use exponential easing (ease-out-quart/quint/expo) instead.",
+    "severity": "warning",
+    "file": "/Users/samy/Développement/DIOCESE_NIMES_SO_PLATEFORME/app/i/[code]/activer/page.tsx",
+    "line": 116,
+    "snippet": "animate-bounce (Tailwind)"
+  },
+  {
+    "antipattern": "side-tab",
+    "name": "Side-tab accent border",
+    "description": "Thick colored border on one side of a card — the most recognizable tell of AI-generated UIs. Use a subtler accent or remove it entirely.",
+    "severity": "warning",
+    "file": "/Users/samy/Développement/DIOCESE_NIMES_SO_PLATEFORME/components/annonces/lexical-content.tsx",
+    "line": 119,
+    "snippet": "borderLeft: `3px solid"
+  },
+  {
+    "antipattern": "side-tab",
+    "name": "Side-tab accent border",
+    "description": "Thick colored border on one side of a card — the most recognizable tell of AI-generated UIs. Use a subtler accent or remove it entirely.",
+    "severity": "warning",
+    "file": "/Users/samy/Développement/DIOCESE_NIMES_SO_PLATEFORME/components/dons/donation-channel-card.tsx",
+    "line": 37,
+    "snippet": "border-l-4"
+  }
+]

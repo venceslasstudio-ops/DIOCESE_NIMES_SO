@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { ResultPageTemplate } from '@/components/newsletter/result-page-template'
 
 export const dynamic = 'force-dynamic'
 
@@ -8,24 +9,36 @@ export const metadata: Metadata = {
   robots: { index: false },
 }
 
+function MailIcon() {
+  return (
+    <svg
+      width="40"
+      height="40"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+      <path d="m3 7 9 7 9-7" />
+    </svg>
+  )
+}
+
 export default function ConfirmationReussiePage() {
   return (
-    <main className="mx-auto max-w-md px-4 py-16 text-center">
-      <p className="mb-4 text-5xl" aria-hidden="true">
-        🎉
-      </p>
-      <h1 className="font-display mb-3 text-2xl font-bold text-stone-900 dark:text-stone-50">
-        Ton inscription est confirmée !
-      </h1>
-      <p className="mb-8 text-stone-600 dark:text-stone-400">
-        Merci ! Tu recevras désormais la newsletter paroissiale chaque semaine.
-      </p>
-      <Link
-        href="/"
-        className="inline-block rounded-lg bg-violet-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-violet-700"
-      >
+    <ResultPageTemplate
+      tone="primary"
+      icon={<MailIcon />}
+      title="Inscription confirmée"
+      body="Tu recevras le digest hebdomadaire chaque mercredi soir."
+    >
+      <Link href="/" className="btn btn-primary" style={{ paddingInline: 28 }}>
         Retour à l&apos;accueil
       </Link>
-    </main>
+    </ResultPageTemplate>
   )
 }

@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direction 1 — Recueilli, communautaire, vivant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" />
+<style>
+  :root {
+    --bg: oklch(0.97 0.012 75);
+    --surface: oklch(0.94 0.012 75);
+    --ink: oklch(0.20 0.025 40);
+    --muted: oklch(0.46 0.025 40);
+    --primary: oklch(0.34 0.13 25);   /* oxblood */
+    --primary-ink: oklch(0.97 0.005 80);
+    --accent: oklch(0.62 0.12 75);    /* antique gold */
+    --border: oklch(0.86 0.015 60);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: oklch(0.20 0.015 30); }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    padding: 24px;
+  }
+  .phone {
+    width: 390px;
+    height: 844px;
+    background: var(--bg);
+    border-radius: 44px;
+    box-shadow: 0 30px 80px -20px rgba(0,0,0,.4);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .statusbar {
+    height: 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 0 28px 6px;
+    font: 600 14px 'Inter';
+    color: var(--ink);
+  }
+  .header {
+    padding: 14px 24px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .eyebrow {
+    font: 500 11px 'Inter';
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .wordmark {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+    color: var(--primary);
+  }
+  .parish-pills {
+    display: flex;
+    gap: 8px;
+    padding: 12px 24px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .parish-pills::-webkit-scrollbar { display: none; }
+  .pill {
+    flex: 0 0 auto;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font: 500 13px 'Inter';
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .pill.active {
+    background: var(--primary);
+    color: var(--primary-ink);
+    border-color: var(--primary);
+  }
+  .content { flex: 1; overflow-y: auto; padding: 20px 24px 100px; }
+
+  .hero {
+    background: var(--primary);
+    color: var(--primary-ink);
+    border-radius: 20px;
+    padding: 22px;
+    margin-top: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: '✠';
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    color: var(--accent);
+    opacity: 0.85;
+  }
+  .hero-eyebrow {
+    font: 500 11px 'Inter';
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 6px;
+  }
+  .hero h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 36px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  .hero h2 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .hero .meta {
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+    font: 500 14px 'Inter';
+    opacity: 0.85;
+    margin-top: 10px;
+  }
+  .hero .countdown {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--accent);
+  }
+  .section {
+    margin-top: 28px;
+  }
+  .section-h {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .section-h h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .section-h a {
+    font: 500 12px 'Inter';
+    color: var(--primary);
+    text-decoration: none;
+  }
+  .gospel {
+    padding: 18px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .gospel .saint {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font: 500 12px 'Inter';
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .gospel .saint::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+  .gospel blockquote {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 19px;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .gospel .ref {
+    font: 500 12px 'Inter';
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .vie-card {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .vie-icon {
+    width: 40px; height: 40px;
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--primary-ink);
+    display: grid;
+    place-items: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .vie-card h4 {
+    font: 600 15px 'Inter';
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+  .vie-card p { font: 400 13px 'Inter'; color: var(--muted); }
+  .vie-card time { font: 500 12px 'Inter'; color: var(--primary); margin-top: 4px; display: block; }
+
+  .nav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 86px;
+    padding: 8px 20px 24px;
+    background: oklch(0.97 0.012 75 / 0.92);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--muted);
+    font: 500 10px 'Inter';
+    width: 56px;
+  }
+  .nav-item.active { color: var(--primary); }
+  .nav-icon {
+    width: 26px; height: 26px;
+    display: grid;
+    place-items: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+  }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="statusbar"><span>9:41</span><span>●●●</span></div>
+    <div class="header">
+      <span class="eyebrow">Ensemble paroissial</span>
+      <span class="wordmark">Nîmes Sud-Ouest</span>
+    </div>
+    <div class="parish-pills">
+      <span class="pill active">Bethléem</span>
+      <span class="pill">N.-D. des Enfants</span>
+      <span class="pill">Caissargues</span>
+      <span class="pill">Saint-Pierre</span>
+      <span class="pill">Saint-Césaire</span>
+    </div>
+    <div class="content">
+      <div class="hero">
+        <div class="hero-eyebrow">Prochaine messe</div>
+        <h2>Mercredi <em>18h00</em></h2>
+        <div class="meta">
+          <span>Église de Bethléem</span>
+          <span class="countdown">dans 2 jours</span>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-h">
+          <h3>Évangile du jour</h3>
+          <a href="#">Lire en entier →</a>
+        </div>
+        <div class="gospel">
+          <div class="saint">Sainte Jeanne d'Arc · Vendredi 30 mai</div>
+          <blockquote>« Demeurez en moi, comme moi en vous. De même que le sarment ne peut porter de fruit par lui-même… »</blockquote>
+          <div class="ref">Jean 15, 4-9</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-h">
+          <h3>Vie de la paroisse</h3>
+          <a href="#">Tout voir →</a>
+        </div>
+        <div class="vie-card">
+          <div class="vie-icon">✝</div>
+          <div>
+            <h4>Funérailles de Marcel Dupré</h4>
+            <p>La communauté prie pour Marcel et sa famille.</p>
+            <time>Vendredi 14h00 · Bethléem</time>
+          </div>
+        </div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-item active"><div class="nav-icon">⌂</div>Accueil</div>
+      <div class="nav-item"><div class="nav-icon">☩</div>Prier</div>
+      <div class="nav-item"><div class="nav-icon">◐</div>Communauté</div>
+      <div class="nav-item"><div class="nav-icon">●</div>Notifs</div>
+      <div class="nav-item"><div class="nav-icon">○</div>Profil</div>
+    </nav>
+  </div>
+</body>
+</html>

@@ -9,6 +9,89 @@ interface PageProps {
   searchParams: Promise<{ token?: string; email?: string }>
 }
 
+function MailOffIcon({ size = 40 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 5h18v14H3z" opacity="0.5" />
+      <path d="m3 7 9 7 9-7" opacity="0.5" />
+      <path d="m4 4 16 16" strokeWidth="2" />
+    </svg>
+  )
+}
+
+function AlertIcon({ size = 40 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8v4M12 16v.5" />
+    </svg>
+  )
+}
+
+const wrapStyle: React.CSSProperties = {
+  minHeight: 'calc(100svh - 72px)',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  justifyContent: 'center',
+  padding: '32px 24px',
+  textAlign: 'center',
+  gap: 18,
+}
+
+const iconBoxStyle = (bg: string, fg: string): React.CSSProperties => ({
+  width: 88,
+  height: 88,
+  borderRadius: '50%',
+  background: bg,
+  color: fg,
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+})
+
+const titleStyle: React.CSSProperties = {
+  fontFamily: 'var(--ff-display)',
+  fontSize: 'clamp(26px, 7vw, 32px)',
+  fontWeight: 500,
+  fontStyle: 'italic',
+  lineHeight: 1.15,
+  letterSpacing: '-0.02em',
+  color: 'var(--c-text)',
+  margin: 0,
+  maxWidth: '20ch',
+  textWrap: 'balance',
+  fontVariationSettings: '"opsz" 144',
+}
+
+const bodyStyle: React.CSSProperties = {
+  color: 'var(--c-text-muted)',
+  fontSize: 14,
+  lineHeight: 1.55,
+  maxWidth: '38ch',
+  margin: 0,
+}
+
 export default function DesabonnementPage({ searchParams }: PageProps) {
   const params = use(searchParams)
   const { token, email } = params
@@ -41,14 +124,13 @@ export default function DesabonnementPage({ searchParams }: PageProps) {
 
   if (!token || !email) {
     return (
-      <main className="mx-auto max-w-md px-4 py-16 text-center">
-        <p className="mb-4 text-5xl" aria-hidden="true">
-          ❌
-        </p>
-        <h1 className="font-display mb-3 text-xl font-bold text-stone-900 dark:text-stone-50">
-          Lien invalide
-        </h1>
-        <Link href="/" className="text-sm text-violet-600 underline">
+      <main style={wrapStyle}>
+        <div style={iconBoxStyle('var(--c-rouge-soft)', 'var(--c-urgent)')} aria-hidden="true">
+          <AlertIcon />
+        </div>
+        <h1 style={titleStyle}>Lien invalide</h1>
+        <p style={bodyStyle}>Ce lien de désabonnement a expiré ou n&apos;est plus valide.</p>
+        <Link href="/" className="btn btn-primary" style={{ paddingInline: 28 }}>
           Retour à l&apos;accueil
         </Link>
       </main>
@@ -57,56 +139,76 @@ export default function DesabonnementPage({ searchParams }: PageProps) {
 
   if (done) {
     return (
-      <main className="mx-auto max-w-md px-4 py-16 text-center">
-        <p className="mb-4 text-5xl" aria-hidden="true">
-          👋
-        </p>
-        <h1 className="font-display mb-3 text-2xl font-bold text-stone-900 dark:text-stone-50">
-          Désabonnement confirmé
-        </h1>
-        <p className="mb-8 text-stone-600 dark:text-stone-400">
-          Tu ne recevras plus notre newsletter. Tu peux te réinscrire à tout moment.
-        </p>
-        <Link href="/newsletter" className="text-sm text-violet-600 underline">
+      <main style={wrapStyle}>
+        <div
+          style={iconBoxStyle('var(--c-neutral-100)', 'var(--c-text-secondary)')}
+          aria-hidden="true"
+        >
+          <MailOffIcon />
+        </div>
+        <h1 style={titleStyle}>Désabonnement confirmé</h1>
+        <p style={bodyStyle}>Tu ne recevras plus le digest. Tu peux te réinscrire à tout moment.</p>
+        <Link href="/newsletter" className="btn btn-primary" style={{ paddingInline: 28 }}>
           Se réinscrire
+        </Link>
+        <Link
+          href="/"
+          style={{
+            fontSize: 13,
+            color: 'var(--c-text-muted)',
+            textDecoration: 'underline',
+            textUnderlineOffset: 3,
+          }}
+        >
+          Retour à l&apos;accueil
         </Link>
       </main>
     )
   }
 
   return (
-    <main className="mx-auto max-w-md px-4 py-16 text-center">
-      <p className="mb-4 text-5xl" aria-hidden="true">
-        📭
-      </p>
-      <h1 className="font-display mb-3 text-2xl font-bold text-stone-900 dark:text-stone-50">
-        Confirmer le désabonnement
-      </h1>
-      <p className="mb-6 text-stone-600 dark:text-stone-400">
+    <main style={wrapStyle}>
+      <div style={iconBoxStyle('var(--c-rouge-soft)', 'var(--c-urgent)')} aria-hidden="true">
+        <MailOffIcon />
+      </div>
+      <h1 style={titleStyle}>Confirmer le désabonnement</h1>
+      <p style={bodyStyle}>
         Confirme pour ne plus recevoir la newsletter de la Paroisse Nîmes Sud-Ouest.
       </p>
 
       {error ? (
-        <p role="alert" className="mb-4 text-sm text-red-600 dark:text-red-400">
+        <p role="alert" style={{ ...bodyStyle, color: 'var(--c-urgent)' }}>
           {error}
         </p>
       ) : null}
 
       <button
+        type="button"
         onClick={() => {
           void confirm()
         }}
         disabled={loading}
-        className="rounded-lg bg-stone-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-stone-800 disabled:opacity-60"
+        className="btn btn-urgent"
+        style={{
+          paddingInline: 28,
+          minHeight: 48,
+          opacity: loading ? 0.6 : 1,
+        }}
       >
         {loading ? 'Traitement…' : 'Confirmer le désabonnement'}
       </button>
 
-      <div className="mt-6">
-        <Link href="/" className="text-sm text-stone-500 underline">
-          Annuler — garder l&apos;inscription
-        </Link>
-      </div>
+      <Link
+        href="/"
+        style={{
+          fontSize: 13,
+          color: 'var(--c-text-muted)',
+          textDecoration: 'underline',
+          textUnderlineOffset: 3,
+        }}
+      >
+        Annuler, garder l&apos;inscription
+      </Link>
     </main>
   )
 }

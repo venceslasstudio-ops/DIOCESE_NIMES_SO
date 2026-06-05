@@ -48,7 +48,9 @@ export default async function BenevolatPage({ searchParams }: Props) {
   )
 
   const urgentCards = missionCards.filter((m) => m.mission.urgence === 'urgente')
-  const allCards = missionCards
+  // Skip urgent items in the main list — they're already spotlighted above.
+  // Was: full list (which made each urgent mission appear twice on the page).
+  const otherCards = missionCards.filter((m) => m.mission.urgence !== 'urgente')
 
   return (
     <>
@@ -56,17 +58,35 @@ export default async function BenevolatPage({ searchParams }: Props) {
       <div
         style={{
           display: 'flex',
-          alignItems: 'center',
+          alignItems: 'flex-end',
           gap: 12,
-          padding: '8px 12px 12px',
-          minHeight: 48,
+          padding: '12px 16px 14px',
         }}
       >
         <div style={{ flex: 1, minWidth: 0 }}>
-          <h1 style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.2, margin: 0 }}>Bénévolat</h1>
-          <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>
+          <h1
+            style={{
+              fontFamily: 'var(--ff-display)',
+              fontSize: 'clamp(26px, 7vw, 32px)',
+              fontWeight: 500,
+              lineHeight: 1.0,
+              letterSpacing: '-0.025em',
+              color: 'var(--c-text)',
+              margin: 0,
+            }}
+          >
+            Bénévolat
+          </h1>
+          <div
+            style={{
+              fontSize: 13,
+              color: 'var(--c-text-muted)',
+              marginTop: 6,
+              lineHeight: 1.5,
+            }}
+          >
             {missions.length} mission{missions.length !== 1 ? 's' : ''} ouverte
-            {missions.length !== 1 ? 's' : ''}
+            {missions.length !== 1 ? 's' : ''} pour faire vivre nos paroisses.
           </div>
         </div>
         <I.filter size={20} color="var(--c-text-muted)" aria-label="Filtrer" />
@@ -94,17 +114,18 @@ export default async function BenevolatPage({ searchParams }: Props) {
                     padding: '20px 16px 8px',
                   }}
                 >
-                  <span
+                  <h2
                     style={{
-                      fontSize: 10.5,
-                      fontWeight: 600,
-                      letterSpacing: '0.12em',
-                      textTransform: 'uppercase',
-                      color: 'var(--c-text-muted)',
+                      fontFamily: 'var(--ff-display)',
+                      fontSize: 22,
+                      fontWeight: 500,
+                      letterSpacing: '-0.015em',
+                      color: 'var(--c-rouge)',
+                      margin: 0,
                     }}
                   >
-                    Urgent
-                  </span>
+                    À pourvoir vite
+                  </h2>
                 </div>
                 <div style={{ padding: '0 16px' }}>
                   {urgentCards.map(({ mission, nbEngages, isUserVolunteer }) => (
@@ -120,38 +141,43 @@ export default async function BenevolatPage({ searchParams }: Props) {
               </>
             ) : null}
 
-            {/* Section toutes les missions */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'baseline',
-                justifyContent: 'space-between',
-                padding: '20px 16px 8px',
-              }}
-            >
-              <span
-                style={{
-                  fontSize: 10.5,
-                  fontWeight: 600,
-                  letterSpacing: '0.12em',
-                  textTransform: 'uppercase',
-                  color: 'var(--c-text-muted)',
-                }}
-              >
-                Toutes les missions
-              </span>
-            </div>
-            <div style={{ padding: '0 16px 24px' }}>
-              {allCards.map(({ mission, nbEngages, isUserVolunteer }) => (
-                <MissionCardCanvas
-                  key={mission.id}
-                  mission={mission}
-                  nbEngages={nbEngages}
-                  isUserVolunteer={isUserVolunteer}
-                  userRole={user?.role ?? null}
-                />
-              ))}
-            </div>
+            {/* Other missions — excludes the urgent ones already spotlighted above */}
+            {otherCards.length > 0 ? (
+              <>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'baseline',
+                    justifyContent: 'space-between',
+                    padding: '28px 16px 10px',
+                  }}
+                >
+                  <h2
+                    style={{
+                      fontFamily: 'var(--ff-display)',
+                      fontSize: 22,
+                      fontWeight: 500,
+                      letterSpacing: '-0.015em',
+                      color: 'var(--c-text)',
+                      margin: 0,
+                    }}
+                  >
+                    {urgentCards.length > 0 ? 'Autres missions' : 'Missions ouvertes'}
+                  </h2>
+                </div>
+                <div style={{ padding: '0 16px 24px' }}>
+                  {otherCards.map(({ mission, nbEngages, isUserVolunteer }) => (
+                    <MissionCardCanvas
+                      key={mission.id}
+                      mission={mission}
+                      nbEngages={nbEngages}
+                      isUserVolunteer={isUserVolunteer}
+                      userRole={user?.role ?? null}
+                    />
+                  ))}
+                </div>
+              </>
+            ) : null}
           </>
         )}
       </div>

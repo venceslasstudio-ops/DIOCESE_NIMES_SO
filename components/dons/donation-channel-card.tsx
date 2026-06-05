@@ -33,8 +33,10 @@ export function DonationChannelCard({ canal }: DonationChannelCardProps) {
 
   return (
     <article
-      className={`group relative flex flex-col rounded-xl bg-[var(--color-surface)] p-6 text-[var(--color-text-on-surface)] shadow-[0_18px_38px_-22px_rgba(28,50,45,0.35)] transition-transform focus-within:ring-2 focus-within:ring-[var(--color-accent)] focus-within:ring-offset-2 focus-within:ring-offset-[var(--color-background)] hover:-translate-y-0.5 motion-safe:duration-200 ${
-        isUrgence ? 'border-l-4 border-l-[var(--color-destructive)]/70' : ''
+      className={`group relative flex flex-col rounded-xl p-6 text-[var(--color-text-on-surface)] shadow-[0_18px_38px_-22px_rgba(28,50,45,0.35)] transition-transform focus-within:ring-2 focus-within:ring-[var(--color-accent)] focus-within:ring-offset-2 focus-within:ring-offset-[var(--color-background)] hover:-translate-y-0.5 motion-safe:duration-200 ${
+        isUrgence
+          ? 'border border-[color-mix(in_srgb,var(--color-destructive)_35%,transparent)] bg-[color-mix(in_srgb,var(--color-destructive)_5%,var(--color-surface))]'
+          : 'bg-[var(--color-surface)]'
       }`}
     >
       {/* Lien invisible qui couvre toute la card (stretched link) */}
