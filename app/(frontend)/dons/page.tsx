@@ -427,6 +427,7 @@ export default async function DonsPage() {
       <JsonLd data={jsonLd} />
 
       <EngagementHero
+        illustration="oliviersVanGogh"
         eyebrow="Soutenir l'Église"
         title="Faire vivre nos paroisses"
         subtitle="Chaque don, petit ou grand, fait grandir les cinq paroisses du Sud-Ouest nîmois."

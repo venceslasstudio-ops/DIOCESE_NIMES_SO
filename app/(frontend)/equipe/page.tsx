@@ -250,6 +250,7 @@ export default async function EquipePage({ searchParams }: Props) {
       />
 
       <EngagementHero
+        illustration="maisonCarree"
         eyebrow="Ensemble pastoral"
         title="L'équipe"
         subtitle="Les prêtres, diacres, religieux et laïcs engagés au service des cinq paroisses."

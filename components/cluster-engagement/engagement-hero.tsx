@@ -1,4 +1,7 @@
+import Image from 'next/image'
 import type { ReactNode } from 'react'
+
+import { ILLUSTRATIONS, type IllustrationKey } from '@/lib/images/catalog'
 
 export type EngagementHeroVariant = 'teal' | 'rouge' | 'or'
 
@@ -8,6 +11,8 @@ interface EngagementHeroProps {
   title: ReactNode
   subtitle?: ReactNode
   trailing?: ReactNode
+  /** Illustration du catalogue fondue dans le fond (masque dégradé, ~30%) */
+  illustration?: IllustrationKey
 }
 
 const VARIANT: Record<EngagementHeroVariant, { bg: string; ink: string; gradient: string }> = {
@@ -53,8 +58,10 @@ export function EngagementHero({
   title,
   subtitle,
   trailing,
+  illustration,
 }: EngagementHeroProps) {
   const v = VARIANT[variant]
+  const img = illustration ? ILLUSTRATIONS[illustration] : null
   return (
     <header
       style={{
@@ -68,6 +75,21 @@ export function EngagementHero({
         overflow: 'hidden',
       }}
     >
+      {img ? (
+        <Image
+          src={img.src}
+          alt=""
+          fill
+          sizes="(max-width: 768px) 100vw, 720px"
+          style={{
+            objectFit: 'cover',
+            opacity: 0.3,
+            maskImage: 'linear-gradient(to left, black 25%, transparent 80%)',
+            WebkitMaskImage: 'linear-gradient(to left, black 25%, transparent 80%)',
+          }}
+          aria-hidden="true"
+        />
+      ) : null}
       <div
         aria-hidden="true"
         style={{

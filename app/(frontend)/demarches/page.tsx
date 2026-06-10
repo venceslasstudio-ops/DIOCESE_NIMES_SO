@@ -181,6 +181,7 @@ export default async function DemarchesHubPage({ searchParams }: DemarchesPagePr
       <JsonLd data={jsonLd} />
 
       <EngagementHero
+        illustration="vitrail"
         eyebrow="Vivre les sacrements"
         title="Démarches"
         subtitle="Baptême, mariage, obsèques, première fois à l'église. Voici comment t'orienter."
