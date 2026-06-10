@@ -92,6 +92,7 @@ const nextConfig: NextConfig = {
       '@radix-ui/react-label',
       '@radix-ui/react-slot',
       'date-fns',
+      'motion',
     ],
     // Cache RSC payloads client-side: navigating back to a recently-visited
     // tab becomes instant instead of refetching the server payload.

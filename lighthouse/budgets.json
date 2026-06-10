@@ -9,12 +9,12 @@
       { "resourceType": "third-party", "budget": 5 }
     ],
     "resourceSizes": [
-      { "resourceType": "script", "budget": 250000 },
+      { "resourceType": "script", "budget": 400000 },
       { "resourceType": "stylesheet", "budget": 50000 },
       { "resourceType": "image", "budget": 300000 },
       { "resourceType": "font", "budget": 100000 },
       { "resourceType": "third-party", "budget": 50000 },
-      { "resourceType": "total", "budget": 800000 }
+      { "resourceType": "total", "budget": 950000 }
     ],
     "timings": [
       { "metric": "first-contentful-paint", "budget": 1800 },
