@@ -1,11 +1,17 @@
-import { Suspense } from 'react'
 import { type Metadata } from 'next'
 import Link from 'next/link'
+import { Suspense } from 'react'
+
 import { Logo } from '@/components/design-system/primitives'
+import { DateNav } from '@/components/prier/date-nav'
+import { OfficeContent } from '@/components/prier/office-content'
+import { OfficeTabs } from '@/components/prier/office-tabs'
 import { PrierHero } from '@/components/prier/prier-hero'
 import { PrierLectures } from '@/components/prier/prier-lectures'
 import { PrierLecturesSkeleton } from '@/components/prier/prier-lectures-skeleton'
 import { PrierPageTracker } from '@/components/prier/prier-page-tracker'
+import { ReadingProgress } from '@/components/prier/reading-progress'
+import { isOfficeName, type OfficeName } from '@/lib/aelf/types'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,88 +20,85 @@ export const revalidate = 3600
 export const metadata: Metadata = {
   title: "Prier aujourd'hui — Nîmes Sud-Ouest",
   description:
-    'Textes du jour, saint du jour et couleur liturgique pour nourrir votre prière quotidienne.',
+    'Messe, laudes, vêpres et complies : les textes de la liturgie pour nourrir votre prière quotidienne.',
   alternates: {
     canonical: '/prier',
   },
 }
 
-// ─── Derive today's date in Europe/Paris ─────────────────────────────────────
-function getParisToday(): { date: Date; dateStr: string } {
-  const formatter = new Intl.DateTimeFormat('en-US', {
+// ─── Date helpers (Europe/Paris) ──────────────────────────────────────────────
+
+function getParisTodayStr(): string {
+  return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Paris',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  })
-  const parts = formatter.formatToParts(new Date())
-  const year = parts.find((p) => p.type === 'year')?.value ?? '2026'
-  const month = parts.find((p) => p.type === 'month')?.value ?? '01'
-  const day = parts.find((p) => p.type === 'day')?.value ?? '01'
-  const date = new Date(Number(year), Number(month) - 1, Number(day))
-  const dateStr = `${year}-${month}-${day}`
-  return { date, dateStr }
+  }).format(new Date())
 }
 
-export default function PrierPage() {
-  const { date, dateStr } = getParisToday()
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+
+/** Borne la navigation à ±366 jours autour d'aujourd'hui. */
+function clampDate(dateStr: string, todayStr: string): string {
+  const d = new Date(`${dateStr}T12:00:00`)
+  if (Number.isNaN(d.getTime())) return todayStr
+  const today = new Date(`${todayStr}T12:00:00`)
+  const delta = Math.abs(d.getTime() - today.getTime())
+  if (delta > 366 * 24 * 60 * 60 * 1000) return todayStr
+  return dateStr
+}
+
+export default async function PrierPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const params = await searchParams
+  const todayStr = getParisTodayStr()
+
+  const rawDate = typeof params.date === 'string' ? params.date : todayStr
+  const dateStr = DATE_RE.test(rawDate) ? clampDate(rawDate, todayStr) : todayStr
+  const isToday = dateStr === todayStr
+  const date = new Date(`${dateStr}T12:00:00`)
+
+  const rawOffice = typeof params.office === 'string' ? params.office : null
+  const office: OfficeName | null = rawOffice && isOfficeName(rawOffice) ? rawOffice : null
 
   return (
     <div style={{ paddingBottom: 90 }}>
+      <ReadingProgress />
       <h1 className="sr-only">Prier</h1>
-      {/* Header (Logo + section label) — mirrors mockup ScreenPrier */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 10,
-          padding: '4px 16px 4px',
-        }}
-      >
+
+      {/* Header (Logo + section label) */}
+      <div className="flex items-center gap-2.5 px-4 py-1">
         <Logo size={28} />
-        <div
-          style={{
-            fontFamily: 'var(--ff-display)',
-            fontSize: 16,
-            fontWeight: 500,
-            letterSpacing: '-0.02em',
-            color: 'var(--c-text)',
-          }}
-        >
+        <div className="font-display text-[16px] font-medium tracking-[-0.02em] text-[var(--c-text)]">
           Prier
         </div>
       </div>
-      {/* Hero — date + liturgical season */}
+
+      {/* Hero — date + saison liturgique */}
       <PrierHero date={date} />
 
-      {/* Lectures (saint + readings) — Suspense boundary */}
-      <Suspense fallback={<PrierLecturesSkeleton />}>
-        <PrierLectures date={date} dateStr={dateStr} />
+      {/* Navigation par date + offices */}
+      <DateNav dateStr={dateStr} office={office} isToday={isToday} />
+      <OfficeTabs dateStr={dateStr} office={office} isToday={isToday} />
+
+      {/* Textes — Suspense boundary (clé = date+office pour re-suspendre) */}
+      <Suspense key={`${dateStr}:${office ?? 'messe'}`} fallback={<PrierLecturesSkeleton />}>
+        {office ? (
+          <OfficeContent office={office} dateStr={dateStr} />
+        ) : (
+          <PrierLectures dateStr={dateStr} />
+        )}
       </Suspense>
 
       {/* CTA — Confier une intention */}
-      <div style={{ padding: '16px 16px 24px' }}>
+      <div className="px-4 pt-4 pb-6">
         <Link
           href="/prier/intentions"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
-            width: '100%',
-            padding: '12px 20px',
-            minHeight: 44,
-            borderRadius: 'var(--r-pill)',
-            border: '1px solid var(--c-border-strong)',
-            background: 'transparent',
-            fontFamily: 'var(--ff-ui)',
-            fontSize: 14,
-            fontWeight: 600,
-            color: 'var(--c-secondary)',
-            textDecoration: 'none',
-            cursor: 'pointer',
-            lineHeight: 1,
-          }}
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--c-border-strong)] bg-transparent text-[14px] font-semibold text-[var(--c-secondary)] no-underline"
         >
           <CandleIcon />
           Confier une intention

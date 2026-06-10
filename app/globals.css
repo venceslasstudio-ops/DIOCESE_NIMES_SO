@@ -988,6 +988,48 @@ button[data-nextjs-dev-tools-button] {
 }
 
 /* ─────────────────────────────────────────────────────────────
+   PROSE LITURGIQUE — lectures AELF (/prier)
+   Lecture longue : Geist 16.5px / 1.75, 65ch max (doctrine DESIGN.md),
+   numéros de versets en exposant sage, syllabes accentuées <u> discrètes.
+   ───────────────────────────────────────────────────────────── */
+.lecture-prose {
+  font-family: var(--font-sans), 'Geist', 'Inter', system-ui, sans-serif;
+  font-size: 16.5px;
+  line-height: 1.75;
+  color: var(--c-text);
+  max-width: 65ch;
+}
+.lecture-prose p {
+  font-size: inherit;
+  line-height: inherit;
+  margin: 0 0 1em;
+}
+.lecture-prose p:last-child {
+  margin-bottom: 0;
+}
+.lecture-prose .verse_number {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--c-sage);
+  vertical-align: super;
+  line-height: 0;
+  margin-right: 4px;
+  letter-spacing: 0.02em;
+}
+.lecture-prose u {
+  text-decoration-color: color-mix(in srgb, var(--c-sage) 55%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.lecture-antienne {
+  font-family: var(--ff-display);
+  font-style: italic;
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--c-text-secondary);
+}
+
+/* ─────────────────────────────────────────────────────────────
    DOCK NAV — dock flottant animé (remplace .navbar, 2026-06-10)
    Le blur est fonctionnel (contenu défile dessous), pas décoratif.
    ───────────────────────────────────────────────────────────── */

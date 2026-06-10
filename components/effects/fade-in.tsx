@@ -40,7 +40,7 @@ export function FadeIn({
       variants={VARIANTS[variant]}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.25 }}
+      viewport={{ once: true, amount: 0.2 }}
       transition={delay ? { delay } : undefined}
     >
       {children}
@@ -62,7 +62,9 @@ export function FadeGroup({ children, className }: { children: ReactNode; classN
       variants={staggerContainer}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.15 }}
+      /* amount:'some' — un conteneur plus haut que le viewport ne peut jamais
+         atteindre un ratio d'intersection fixe (offices ≈ 8000px) */
+      viewport={{ once: true, amount: 'some' }}
     >
       {children}
     </motion.div>

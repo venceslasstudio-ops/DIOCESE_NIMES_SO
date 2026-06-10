@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { format } from 'date-fns'
 import { fr } from 'date-fns/locale/fr'
 import dynamic from 'next/dynamic'
@@ -276,6 +277,14 @@ export default async function HomelieDetailPage({ params }: Props) {
           {audioUrl ? (
             <CustomAudioPlayer src={audioUrl} homelieSlug={homelie.slug ?? undefined} />
           ) : null}
+
+          {/* Lien vers les lectures du jour de l'homélie */}
+          <Link
+            href={`/prier?date=${format(new Date(homelie.date), 'yyyy-MM-dd')}`}
+            className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--c-secondary)] underline-offset-2 hover:underline"
+          >
+            Lire les textes de ce jour →
+          </Link>
 
           {/* Transcription */}
           {hasTranscript ? (
