@@ -11,15 +11,16 @@ import {
 
 export const dynamic = 'force-dynamic'
 
-if (process.env.NODE_ENV !== 'development') {
-  notFound()
-}
-
 /**
  * Playground dev-only des composants d'effets (components/effects/).
- * Sert de page de contrôle visuel pour la refonte — pas exposée en prod.
+ * Sert de page de contrôle visuel pour la refonte — 404 en production.
+ * (Garde DANS le composant : au niveau module, notFound() casse le
+ * "Collecting page data" de next build.)
  */
 export default function EffetsPlaygroundPage() {
+  if (process.env.NODE_ENV !== 'development') {
+    notFound()
+  }
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-12 px-5 py-12">
       <section>
