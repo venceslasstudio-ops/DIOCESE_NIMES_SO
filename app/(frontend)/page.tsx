@@ -19,6 +19,7 @@ import { buildOrganization } from '../../lib/seo/schema/build-organization'
 import { buildWebsite } from '../../lib/seo/schema/build-website'
 import { JsonLd } from '../../components/seo/json-ld'
 
+import { FadeIn } from '../../components/effects'
 import { HomeHero } from '../../components/home/home-hero'
 import { TodayLiturgicalStrip } from '../../components/home/today-strip'
 import { VieParoisseSectionGuarded } from '../../components/home/vie-paroisse-section-guarded'
@@ -220,14 +221,18 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           and mode="hero" is only used within HomeHero in old implementation).
           The sticky parish bar on home is provided by the ParishSelector rendered by layout.tsx at top level. */}
 
-      {/* ── HomeHero ── */}
+      {/* ── HomeHero — entrée douce (scale) au chargement ── */}
       {paroisse ? (
-        <HomeHero paroisse={paroisse} initialNextMass={initialNextMass} isIOS={isIOS} />
+        <FadeIn variant="scale">
+          <HomeHero paroisse={paroisse} initialNextMass={initialNextMass} isIOS={isIOS} />
+        </FadeIn>
       ) : null}
 
       {/* ── Today strip ── */}
       <Suspense fallback={<div style={{ height: 8 }} aria-hidden="true" />}>
-        <TodayLiturgicalStrip intention={intention} />
+        <FadeIn delay={0.08}>
+          <TodayLiturgicalStrip intention={intention} />
+        </FadeIn>
       </Suspense>
 
       {/* ── Vie de la paroisse ── */}

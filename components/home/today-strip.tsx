@@ -23,9 +23,20 @@ export async function TodayLiturgicalStrip({ intention }: TodayLiturgicalStripPr
 
   const saint = informations?.fete ?? informations?.jour_liturgique_nom ?? null
   const lectureRef = firstEvangile?.ref ?? null
-  const lectureBody =
+  // verset_evangile / contenu arrivent en HTML AELF : on les réduit en texte
+  // brut pour la citation (le rendu riche vit sur /prier)
+  const rawBody =
     firstEvangile?.verset_evangile ??
-    (firstEvangile?.contenu ? `${firstEvangile.contenu.slice(0, 120).trim()}…` : null)
+    (firstEvangile?.contenu ? `${firstEvangile.contenu.slice(0, 220)}…` : null)
+  const lectureBody = rawBody
+    ? rawBody
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .replace(/^\s*(Alléluia\.\s*)+/i, '')
+        .replace(/\s*Alléluia\.\s*…?\s*$/i, '')
+        .trim()
+        .slice(0, 140)
+    : null
 
   const intentionAuteur = intention?.anonyme || !intention?.prenom ? 'Anonyme' : intention.prenom
   const intentionText = intention?.texte ?? null

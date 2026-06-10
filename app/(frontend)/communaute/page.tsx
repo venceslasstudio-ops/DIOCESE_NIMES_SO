@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 
 import { getPayload } from '@/lib/payload'
@@ -6,6 +7,8 @@ import { buildPageMetadata } from '@/lib/seo/build-page-metadata'
 import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { createServerClient } from '@/lib/supabase/server'
 import { ChevRight, HandHeart, I } from '@/components/design-system/primitives'
+import { FadeGroup, FadeItem, SpotlightCard } from '@/components/effects'
+import { ILLUSTRATIONS } from '@/lib/images/catalog'
 
 export const dynamic = 'force-dynamic'
 
@@ -189,7 +192,7 @@ export default async function CommunautePage() {
   ]
 
   return (
-    <main id="main-content" style={{ paddingBottom: 90 }}>
+    <div style={{ paddingBottom: 90 }}>
       {/* ── En-tête — single eyebrow governs the page ── */}
       <div style={{ padding: '12px 16px 4px' }}>
         <div
@@ -232,7 +235,7 @@ export default async function CommunautePage() {
         </p>
       </div>
 
-      {/* ── Calendrier — hero destination (full-width) ── */}
+      {/* ── Calendrier — hero destination (full-width, photo Sénanque) ── */}
       <Link
         href="/communaute/calendrier"
         style={{
@@ -252,12 +255,29 @@ export default async function CommunautePage() {
           overflow: 'hidden',
         }}
       >
+        {/* Photo en fond, fondue vers le sage profond pour garder le contraste AAA du texte */}
+        <Image
+          src={ILLUSTRATIONS.senanque.src}
+          alt=""
+          fill
+          sizes="(max-width: 768px) 100vw, 720px"
+          style={{
+            objectFit: 'cover',
+            objectPosition: 'center 65%',
+            opacity: 0.32,
+            maskImage: 'linear-gradient(to left, black 30%, transparent 85%)',
+            WebkitMaskImage: 'linear-gradient(to left, black 30%, transparent 85%)',
+          }}
+          aria-hidden="true"
+          priority={false}
+        />
         <div
           style={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'flex-start',
             gap: 12,
+            position: 'relative',
           }}
         >
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -321,15 +341,8 @@ export default async function CommunautePage() {
         </div>
       </Link>
 
-      {/* ── Secondary destinations — compact list, varied from hero ── */}
-      <div
-        style={{
-          padding: '12px 16px 0',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 8,
-        }}
-      >
+      {/* ── Secondary destinations — stagger d'entrée + halo au survol ── */}
+      <FadeGroup className="flex flex-col gap-2 px-4 pt-3">
         {secondaryDestinations.map((dest) => {
           const RawIcon =
             dest.iconType === 'HandHeart'
@@ -338,65 +351,65 @@ export default async function CommunautePage() {
                 ? I.chatBubble
                 : I[dest.icon]
           return (
-            <Link
-              key={dest.href}
-              href={dest.href}
-              style={{
-                display: 'flex',
-                gap: 14,
-                alignItems: 'center',
-                padding: '14px 16px',
-                borderRadius: 'var(--r-4)',
-                background: 'var(--c-surface)',
-                border: '1px solid var(--c-border)',
-                textDecoration: 'none',
-                color: 'inherit',
-              }}
-            >
-              <div
-                style={{
-                  width: 42,
-                  height: 42,
-                  borderRadius: 'var(--r-3)',
-                  background: dest.bg,
-                  color: dest.fg,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                }}
-                aria-hidden="true"
-              >
-                <RawIcon size={20} color={dest.fg} />
-              </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div
+            <FadeItem key={dest.href}>
+              <SpotlightCard className="rounded-[14px] border border-[var(--c-border)] bg-[var(--c-surface)]">
+                <Link
+                  href={dest.href}
                   style={{
-                    fontFamily: 'var(--ff-display)',
-                    fontSize: 17,
-                    fontWeight: 500,
-                    lineHeight: 1.15,
-                    letterSpacing: '-0.01em',
-                    color: 'var(--c-text)',
+                    display: 'flex',
+                    gap: 14,
+                    alignItems: 'center',
+                    padding: '14px 16px',
+                    textDecoration: 'none',
+                    color: 'inherit',
                   }}
                 >
-                  {dest.titre}
-                </div>
-                <div
-                  style={{
-                    fontSize: 12.5,
-                    color: 'var(--c-text-muted)',
-                    marginTop: 2,
-                  }}
-                >
-                  {dest.meta}
-                </div>
-              </div>
-              <ChevRight size={18} color="var(--c-text-faint)" />
-            </Link>
+                  <div
+                    style={{
+                      width: 42,
+                      height: 42,
+                      borderRadius: 'var(--r-3)',
+                      background: dest.bg,
+                      color: dest.fg,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                    aria-hidden="true"
+                  >
+                    <RawIcon size={20} color={dest.fg} />
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div
+                      style={{
+                        fontFamily: 'var(--ff-display)',
+                        fontSize: 17,
+                        fontWeight: 500,
+                        lineHeight: 1.15,
+                        letterSpacing: '-0.01em',
+                        color: 'var(--c-text)',
+                      }}
+                    >
+                      {dest.titre}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: 12.5,
+                        color: 'var(--c-text-muted)',
+                        marginTop: 2,
+                      }}
+                    >
+                      {dest.meta}
+                    </div>
+                  </div>
+                  <ChevRight size={18} color="var(--c-text-faint)" />
+                </Link>
+              </SpotlightCard>
+            </FadeItem>
           )
         })}
-      </div>
+      </FadeGroup>
 
       {/* ── Messagerie ── */}
       <div style={{ padding: '14px 16px 0' }}>
@@ -554,6 +567,6 @@ export default async function CommunautePage() {
           </div>
         </>
       ) : null}
-    </main>
+    </div>
   )
 }
