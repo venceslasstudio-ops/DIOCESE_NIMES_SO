@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { getLegalGlobal } from '@/lib/payload/getLegalGlobal'
 import { LegalPageLayout } from '@/components/legal/legal-page-layout'
+import { PhotoCredits } from '@/components/legal/photo-credits'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,12 +20,15 @@ export default async function MentionsLegalesPage() {
   > | null
 
   return (
-    <LegalPageLayout
-      title="Mentions légales"
-      content={doc?.contenu ?? null}
-      version={doc?.version as string | undefined}
-      entreeEnVigueur={doc?.entreeEnVigueur as string | undefined}
-      historiquePath="/mentions-legales/historique"
-    />
+    <>
+      <LegalPageLayout
+        title="Mentions légales"
+        content={doc?.contenu ?? null}
+        version={doc?.version as string | undefined}
+        entreeEnVigueur={doc?.entreeEnVigueur as string | undefined}
+        historiquePath="/mentions-legales/historique"
+      />
+      <PhotoCredits />
+    </>
   )
 }
