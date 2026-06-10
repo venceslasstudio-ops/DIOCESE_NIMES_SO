@@ -96,7 +96,7 @@ export function DeleteModal({ open, onClose, onConfirm }: DeleteModalProps) {
               }}
               className="w-full rounded-lg border border-[var(--color-border)] bg-transparent px-3 py-2 text-sm"
             >
-              <option value="">— Choisir —</option>
+              <option value="">Choisir…</option>
               <option value="unused">{"Je n'utilise plus l'application"}</option>
               <option value="privacy">Préoccupations de confidentialité</option>
               <option value="duplicate">Compte en double</option>

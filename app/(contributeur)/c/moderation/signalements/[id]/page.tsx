@@ -117,7 +117,6 @@ export default function SignalementDetailPage() {
                 lineHeight: 1.5,
                 fontStyle: 'italic',
                 color: 'var(--c-text)',
-                borderLeft: '3px solid var(--c-warning)',
                 margin: 0,
               }}
             >

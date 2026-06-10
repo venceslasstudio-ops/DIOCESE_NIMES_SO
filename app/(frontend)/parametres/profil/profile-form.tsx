@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useCallback, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -237,7 +238,7 @@ export function ProfileForm({ initialProfile, paroisses }: ProfileFormProps) {
             value={currentParoisseId ?? ''}
             className="w-full rounded-lg border border-[var(--color-border)]/40 bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
-            <option value="">— Choisir une paroisse —</option>
+            <option value="">Choisir une paroisse…</option>
             {paroisses.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.nom}
@@ -297,12 +298,12 @@ export function ProfileForm({ initialProfile, paroisses }: ProfileFormProps) {
             {new Date(initialProfile.createdAt).toLocaleDateString('fr-FR')}
           </p>
         </div>
-        <a
+        <Link
           href="/parametres/securite"
           className="inline-block text-sm font-medium text-[var(--color-primary)] hover:underline"
         >
           Sécurité du compte →
-        </a>
+        </Link>
       </section>
 
       <div className="flex items-center gap-3 pt-4">

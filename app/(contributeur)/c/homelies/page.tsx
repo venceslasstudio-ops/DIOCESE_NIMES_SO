@@ -85,7 +85,7 @@ export default function HomeliesPage() {
           À venir
         </div>
         <div style={{ padding: '0 14px 14px' }}>
-          <article className="surface" style={{ padding: 14, borderLeft: '3px solid var(--c-or)' }}>
+          <article className="surface" style={{ padding: 14 }}>
             <div
               style={{
                 display: 'flex',

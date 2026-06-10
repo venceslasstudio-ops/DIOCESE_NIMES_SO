@@ -47,7 +47,7 @@ export function SiteFooter() {
             Diocèse de Nîmes
           </Link>
         </div>
-        <p>Paroisses Nîmes Sud-Ouest — Diocèse de Nîmes</p>
+        <p>Paroisses Nîmes Sud-Ouest · Diocèse de Nîmes</p>
         <p className="text-xs text-[var(--color-text-primary)]/80">
           Ce site utilise Plausible Analytics (sans cookie, données anonymisées hébergées en UE).{' '}
           <Link

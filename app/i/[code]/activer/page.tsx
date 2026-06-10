@@ -113,7 +113,7 @@ export default function QrActivatePage() {
     >
       {/* Confettis CSS simples */}
       <div className="relative mb-6 text-6xl" aria-hidden="true">
-        <span className="inline-block animate-bounce">🎉</span>
+        <span className="inline-block">✠</span>
       </div>
 
       <h1 className="font-display text-3xl font-semibold tracking-tight">

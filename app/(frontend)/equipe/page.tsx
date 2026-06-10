@@ -368,7 +368,7 @@ export default async function EquipePage({ searchParams }: Props) {
             {/* EAP */}
             {eap.length > 0 ? (
               <>
-                <SectionHead>{"EAP — Équipe d'Animation Pastorale"}</SectionHead>
+                <SectionHead>{"EAP · Équipe d'Animation Pastorale"}</SectionHead>
                 <div
                   style={{
                     padding: '0 16px 24px',

@@ -38,10 +38,7 @@ export function DashboardContributeur() {
 
         <CSecH title="Mes brouillons" action="3 →" />
         <div style={{ padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div
-            className="surface"
-            style={{ padding: 12, borderLeft: '3px solid var(--c-warning)' }}
-          >
+          <div className="surface" style={{ padding: 12 }}>
             <div
               style={{
                 display: 'flex',

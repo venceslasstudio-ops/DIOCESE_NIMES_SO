@@ -125,7 +125,8 @@ function ParishSelectorImpl({ mode = 'default' }: ParishSelectorProps) {
   }, [selectedParish, items])
 
   // Hide on auth / error / admin routes — these screens have their own
-  // self-contained chrome (per mockup: connexion, onboarding, offline, 404).
+  // self-contained chrome — and on peripheral routes where there is no
+  // parish context to choose (P1 3e vague impeccable).
   const HIDDEN_PREFIXES = [
     '/connexion',
     '/onboarding',
@@ -133,6 +134,15 @@ function ParishSelectorImpl({ mode = 'default' }: ParishSelectorProps) {
     '/maintenance',
     '/admin',
     '/_design-system',
+    '/newsletter',
+    '/recherche',
+    '/cgu',
+    '/mentions-legales',
+    '/politique-de-confidentialite',
+    '/parametres',
+    '/messagerie',
+    '/notifications',
+    '/dev',
   ] as const
   if (pathname && HIDDEN_PREFIXES.some((p) => pathname.startsWith(p))) return null
 

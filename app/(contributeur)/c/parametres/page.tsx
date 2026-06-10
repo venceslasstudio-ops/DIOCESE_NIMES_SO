@@ -53,10 +53,7 @@ export default function ParametresPage() {
       <div className="c-scroll" style={{ paddingBottom: 110 }}>
         {/* Maintenance */}
         <div style={{ padding: '0 14px 14px' }}>
-          <div
-            className="surface"
-            style={{ padding: 14, borderLeft: '3px solid var(--c-tertiary-2)' }}
-          >
+          <div className="surface" style={{ padding: 14 }}>
             <div
               style={{
                 display: 'flex',
