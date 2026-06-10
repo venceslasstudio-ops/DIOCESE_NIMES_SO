@@ -10,7 +10,7 @@ import { AppearanceProvider } from '../../components/appearance/appearance-provi
 import { GlobalErrorListener } from '../../components/global-error-listener'
 import { WebVitalsReporter } from '../../components/observability/web-vitals-reporter'
 import { NavbarErrorBoundary } from '../../components/navbar/navbar-error-boundary'
-import { AuraBottomNav } from '../../components/navbar/aura-bottom-nav'
+import { DockNav } from '../../components/navbar/dock-nav'
 import { SkipLinks } from '../../components/a11y/SkipLinks'
 import { RouteAnnouncer } from '../../components/a11y/RouteAnnouncer'
 import { ParishSelector } from '../../components/parish-selector/parish-selector'
@@ -241,7 +241,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           </ParishProvider>
         </AppearanceProvider>
         <NavbarErrorBoundary>
-          <AuraBottomNav />
+          <DockNav />
         </NavbarErrorBoundary>
         <ServiceWorkerRegister />
         <ReconnectToast />

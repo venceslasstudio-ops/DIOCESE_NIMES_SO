@@ -978,6 +978,108 @@ button[data-nextjs-dev-tools-button] {
 }
 
 /* ─────────────────────────────────────────────────────────────
+   DOCK NAV — dock flottant animé (remplace .navbar, 2026-06-10)
+   Le blur est fonctionnel (contenu défile dessous), pas décoratif.
+   ───────────────────────────────────────────────────────────── */
+.dock {
+  position: fixed;
+  /* Centré via margins (pas de transform : Motion anime transform à l'entrée) */
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: fit-content;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--c-border);
+  border-radius: 26px;
+  box-shadow:
+    0 18px 44px -16px rgba(28, 50, 45, 0.28),
+    0 2px 8px rgba(28, 50, 45, 0.06);
+  z-index: 50;
+  max-width: calc(100vw - 24px);
+}
+[data-theme='dark'] .dock {
+  background: rgba(24, 28, 25, 0.82);
+  border-color: rgba(225, 229, 223, 0.1);
+  box-shadow: 0 18px 44px -12px rgba(0, 0, 0, 0.6);
+}
+
+.dock-item-wrap {
+  display: inline-flex;
+  transform-origin: bottom center;
+}
+
+.dock .dock-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 11px 6px;
+  min-width: 58px;
+  border-radius: 18px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--c-text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.dock .dock-item.active {
+  color: var(--c-secondary);
+}
+[data-theme='dark'] .dock .dock-item.active {
+  color: var(--c-primary);
+}
+
+.dock .dock-pill {
+  position: absolute;
+  inset: 1px;
+  background: rgba(122, 158, 126, 0.16);
+  border-radius: 16px;
+  z-index: -1;
+}
+
+.dock .dock-icon {
+  position: relative;
+  display: inline-flex;
+}
+
+.dock .badge-count {
+  position: absolute;
+  top: -4px;
+  right: -8px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  background: var(--c-urgent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  border-radius: var(--r-pill);
+  text-align: center;
+}
+
+.dock .dock-label {
+  line-height: 1;
+}
+
+@media (max-width: 359px) {
+  .dock .dock-item {
+    min-width: 52px;
+    padding-inline: 8px;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
    STATUS BAR — iOS style header (used inside mockup-style frames)
    ───────────────────────────────────────────────────────────── */
 .status-bar {
