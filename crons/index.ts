@@ -62,11 +62,6 @@ const JOBS: ReadonlyArray<CronJob> = [
     description: 'Wednesday 21:00 — envoi newsletter final (story 5.10)',
   },
   {
-    cron: '* * * * *',
-    endpoint: '/api/cron/export-run',
-    description: 'Every minute — traitement des exports RGPD en file (story 6.7)',
-  },
-  {
     cron: '0 3 * * *',
     endpoint: '/api/cron/account-deletion-execute',
     description: 'Daily 03:00 — exécution suppression comptes confirmés J+30 (story 6.7)',

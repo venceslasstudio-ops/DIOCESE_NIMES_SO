@@ -31,7 +31,7 @@ export default function ConnexionPage() {
           </p>
         </div>
 
-        <form action="/c/role" method="get" style={{ padding: '0 22px 14px' }}>
+        <form action="/c" method="get" style={{ padding: '0 22px 14px' }}>
           <Field label="Adresse e-mail" hint="Celle de votre paroisse">
             <input
               className="input"
@@ -63,13 +63,6 @@ export default function ConnexionPage() {
             <div style={{ flex: 1, height: 1, background: 'var(--c-border)' }} />
           </div>
 
-          <Link
-            href="/c/invitation"
-            className="btn btn-secondary btn-block"
-            style={{ marginBottom: 8 }}
-          >
-            <I.qr size={15} /> Scanner mon QR d&apos;invitation
-          </Link>
           <Link
             href="/connexion"
             className="btn btn-ghost btn-block"

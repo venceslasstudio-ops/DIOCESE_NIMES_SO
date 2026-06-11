@@ -33,7 +33,6 @@ function buildRobotsTxt(baseUrl: string, allowAll: boolean): string {
     '/connexion',
     '/auth',
     '/api',
-    '/i/',
     '/dev',
     '/offline',
     '/_next/',

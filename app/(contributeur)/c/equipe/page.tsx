@@ -211,43 +211,6 @@ export default function EquipePage() {
             </Link>
           ))}
         </div>
-
-        {/* Inviter */}
-        <div style={{ padding: '20px 14px 24px' }}>
-          <Link
-            href="/c/equipe/invitation"
-            className="surface-cream"
-            style={{
-              padding: 14,
-              display: 'flex',
-              gap: 11,
-              alignItems: 'center',
-              textDecoration: 'none',
-              color: 'inherit',
-            }}
-          >
-            <div
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 999,
-                background: 'var(--c-primary)',
-                color: '#F4EFE7',
-                display: 'grid',
-                placeItems: 'center',
-              }}
-            >
-              <I.qr size={17} />
-            </div>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 12.5, fontWeight: 600 }}>Inviter un nouveau membre</div>
-              <div style={{ fontSize: 10.5, color: 'var(--c-text-muted)', marginTop: 2 }}>
-                QR code ou lien d&apos;invitation pré-rempli
-              </div>
-            </div>
-            <I.chevronRight size={14} color="var(--c-text-muted)" />
-          </Link>
-        </div>
       </div>
 
       <CNavbar active="equipe" role="pretre" badge={{}} />

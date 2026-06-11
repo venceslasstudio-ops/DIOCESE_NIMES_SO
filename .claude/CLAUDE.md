@@ -10,7 +10,8 @@ Webapp communautaire PWA pour les 5 paroisses catholiques de l'ensemble Nîmes S
 - **CMS** : Payload CMS v3 (embarqué dans Next.js, route `/admin`)
 - **Base de données** : Supabase **online** (PostgreSQL 17, projet `pwkguejpxaiilzdajlkk`, région `eu-west-3`) — utilisé par Payload via l'adapter postgres. Pas de Postgres local : tout passe par la DB Supabase distante.
 - **Auth** : Supabase Auth (email + Google, Apple plus tard) — clés au nouveau format `sb_publishable_*` / `sb_secret_*`
-- **Hébergement** : Cloudflare Pages (adapter `@cloudflare/next-on-pages`)
+- **Hébergement** : Vercel free tier (Hobby) — monolithe Next.js+Payload, projet Vercel branché sur le repo GitHub. Usage communautaire non lucratif (dons autorisés, développement bénévole) conforme à la Fair Use Hobby. Le worker Cloudflare `crons/` reste en place pour déclencher les `/api/cron/*` (Vercel Hobby limite les crons natifs). L'ancien déploiement Cloudflare Pages (`@cloudflare/next-on-pages`) est abandonné.
+- **⚠️ Déploiement Vercel : JAMAIS sans demande EXPLICITE de l'utilisateur.** Le projet Vercel build automatiquement à chaque push GitHub sur la branche de production — ne jamais déclencher de deploy (`vercel deploy`, `vercel --prod`, merge vers la branche de prod, push destiné à déployer) sans que l'utilisateur l'ait demandé explicitement, pour préserver les crédits de build du plan Hobby. Les push de branches de travail restent OK.
 - **Styling** : Tailwind CSS 4 + shadcn/ui
 - **Analytics** : Plausible (cookie-less)
 - **Email** : Resend (transactionnel, newsletter)

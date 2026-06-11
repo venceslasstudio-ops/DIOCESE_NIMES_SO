@@ -367,22 +367,6 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // Headers QR scan pages (no-cache + noindex)
-  if (pathname.startsWith('/i/')) {
-    response.headers.set('Cache-Control', 'no-store')
-    response.headers.set('X-Robots-Tag', 'noindex')
-    // Cookie anti-link-sharing : timestamp du scan lié au code QR (10 min)
-    const qrMatch = /^\/i\/([^/]+)$/.exec(pathname)
-    if (qrMatch) {
-      response.cookies.set('qr_last_scan', `${qrMatch[1] ?? ''}:${Date.now().toString()}`, {
-        maxAge: 600,
-        path: '/',
-        sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
-      })
-    }
-  }
-
   response.headers.set(REQUEST_ID_HEADER, requestId)
   // Propagation vers les Server Components via headers() (mécanisme Next.js x-middleware-request-*)
   response.headers.set(`x-middleware-request-${REQUEST_ID_HEADER}`, requestId)

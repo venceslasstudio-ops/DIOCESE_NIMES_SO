@@ -89,16 +89,6 @@ export const Settings: GlobalConfig = {
       defaultValue: 'https://www.aelf.org/office-messe',
     },
     {
-      name: 'qrInvitationsEnabled',
-      type: 'checkbox',
-      label: 'Activer les invitations QR',
-      defaultValue: false,
-      admin: {
-        description:
-          'Désactivé par défaut. Activez manuellement avant chaque événement physique (inauguration, portes ouvertes, etc.). Sécurité par défaut.',
-      },
-    },
-    {
       name: 'digestPilotEmails',
       type: 'json',
       label: 'Emails du groupe pilote (digest hebdomadaire)',

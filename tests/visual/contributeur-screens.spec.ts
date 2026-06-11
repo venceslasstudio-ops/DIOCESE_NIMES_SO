@@ -12,8 +12,6 @@ const ROUTES: { name: string; path: string }[] = [
   { name: 'dashboard-moderateur', path: '/c?role=moderateur' },
   { name: 'dashboard-analytics', path: '/c?role=super' },
   { name: 'connexion', path: '/c/connexion' },
-  { name: 'role', path: '/c/role' },
-  { name: 'invitation', path: '/c/invitation' },
   { name: 'annonces-list', path: '/c/annonces' },
   { name: 'annonces-create', path: '/c/annonces/nouvelle' },
   { name: 'evenements-cal', path: '/c/evenements' },

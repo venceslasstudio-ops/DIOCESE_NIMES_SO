@@ -28,9 +28,6 @@ import { DigestDeliveries } from './collections/DigestDeliveries'
 import { NewsletterSubscribers } from './collections/NewsletterSubscribers'
 import { CalendarTokens } from './collections/CalendarTokens'
 import { BlockedUsers } from './collections/BlockedUsers'
-import { ExportJobs } from './collections/ExportJobs'
-import { InvitationQrCodes } from './collections/InvitationQrCodes'
-import { QrCodeUsages } from './collections/QrCodeUsages'
 import { VerificationRequests } from './collections/VerificationRequests'
 import { FeuillesParoissiales } from './collections/FeuillesParoissiales'
 import { CampagnesDonationsCache } from './collections/CampagnesDonationsCache'
@@ -89,9 +86,6 @@ export default buildConfig({
     NewsletterSubscribers,
     CalendarTokens,
     BlockedUsers,
-    ExportJobs,
-    InvitationQrCodes,
-    QrCodeUsages,
     VerificationRequests,
     FeuillesParoissiales,
     CampagnesDonationsCache,
