@@ -14,11 +14,11 @@ const PAROISSE_SLUGS = new Set([
 
 // Couleurs des paroisses (fallback si pas de couleur en DB)
 const PAROISSE_COLORS: Record<string, string> = {
-  bethleem: '#7A9E7E',
-  'notre-dame-des-enfants': '#79A9A0',
-  caissargues: '#4A634D',
-  'saint-pierre': '#6B8F71',
-  'saint-cesaire': '#5B8A8B',
+  bethleem: '#7A4D08',
+  'notre-dame-des-enfants': '#33567F',
+  caissargues: '#7E3F63',
+  'saint-pierre': '#93312F',
+  'saint-cesaire': '#3A5F44',
 }
 
 function clamp(str: string, max: number): string {
@@ -47,7 +47,7 @@ export async function GET(req: Request): Promise<Response> {
 
   let titre = 'Annonce paroissiale'
   let paroisseNom = 'Paroisses Nîmes Sud-Ouest'
-  let paroisseColor = '#7A9E7E'
+  let paroisseColor = '#9C3800'
 
   try {
     const payload = await getPayload()
@@ -70,7 +70,7 @@ export async function GET(req: Request): Promise<Response> {
         paroisseNom = clamp(p.nom, 50)
         // Slug whitelist
         if (PAROISSE_SLUGS.has(p.slug)) {
-          paroisseColor = p.couleur ?? PAROISSE_COLORS[p.slug] ?? '#7A9E7E'
+          paroisseColor = PAROISSE_COLORS[p.slug] ?? '#9C3800'
         }
       }
     }
@@ -192,7 +192,7 @@ export async function GET(req: Request): Promise<Response> {
         <span
           style={{
             fontSize: '16px',
-            color: '#7A9E7E',
+            color: '#9C3800',
             fontFamily: 'sans-serif',
             letterSpacing: '0.06em',
           }}

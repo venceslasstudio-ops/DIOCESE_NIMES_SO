@@ -23,7 +23,7 @@ export default function GlobalError({ error, reset }: Props) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Erreur critique — Paroisse Nîmes Sud-Ouest</title>
         <style>{`
-          body { margin: 0; font-family: system-ui, sans-serif; background: #0F1610; color: #e8efe9; }
+          body { margin: 0; font-family: system-ui, sans-serif; background: #FFFFFF; color: #0F172A; }
           .wrap { display: flex; flex-direction: column; align-items: center; justify-content: center;
                   min-height: 100vh; gap: 2rem; padding: 2rem; text-align: center; }
           h1 { font-size: 1.5rem; font-weight: 600; margin: 0; }
@@ -34,8 +34,8 @@ export default function GlobalError({ error, reset }: Props) {
                       font-size: 0.875rem; font-weight: 500; cursor: pointer; text-decoration: none;
                       transition: opacity 0.15s; }
           button:hover, a:hover { opacity: 0.8; }
-          .primary { background: #7A9E7E; color: #fff; }
-          .secondary { background: rgba(122,158,126,0.12); color: #e8efe9; }
+          .primary { background: #9C3800; color: #fff; }
+          .secondary { background: #F1F5F9; color: #0F172A; }
           code { font-size: 0.7rem; opacity: 0.3; font-family: monospace; }
         `}</style>
       </head>
@@ -61,7 +61,7 @@ export default function GlobalError({ error, reset }: Props) {
                 width: 80,
                 height: 80,
                 borderRadius: '50%',
-                background: 'rgba(220,80,80,0.1)',
+                background: '#FBE9E7',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -110,7 +110,7 @@ export default function GlobalError({ error, reset }: Props) {
               type="button"
               onClick={reset}
               style={{
-                background: '#7A9E7E',
+                background: '#9C3800',
                 color: '#fff',
                 border: 'none',
                 borderRadius: '1rem',
@@ -126,8 +126,8 @@ export default function GlobalError({ error, reset }: Props) {
             <a
               href="/"
               style={{
-                background: 'rgba(122,158,126,0.12)',
-                color: '#e8efe9',
+                background: '#F1F5F9',
+                color: '#0F172A',
                 borderRadius: '1rem',
                 padding: '0.75rem 1.25rem',
                 fontSize: '0.875rem',

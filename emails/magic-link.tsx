@@ -65,7 +65,7 @@ const paragraph: React.CSSProperties = {
 }
 const buttonContainer: React.CSSProperties = { textAlign: 'center', margin: '28px 0' }
 const button: React.CSSProperties = {
-  backgroundColor: '#7A9E7E',
+  backgroundColor: '#9C3800',
   borderRadius: '8px',
   color: '#fff',
   fontSize: '16px',

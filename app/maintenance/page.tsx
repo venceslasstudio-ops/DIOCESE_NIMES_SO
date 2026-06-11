@@ -11,7 +11,7 @@ export default function MaintenancePage() {
       <div className="flex flex-col items-center gap-4">
         <div
           className="flex h-24 w-24 items-center justify-center rounded-full"
-          style={{ background: 'var(--color-surface-raised, rgba(122,158,126,0.12))' }}
+          style={{ background: 'var(--c-neutral-100)' }}
           aria-hidden="true"
         >
           <svg
@@ -42,7 +42,7 @@ export default function MaintenancePage() {
 
       <div
         className="w-full max-w-xs rounded-2xl p-4 text-sm opacity-60"
-        style={{ background: 'var(--color-surface-raised, rgba(122,158,126,0.08))' }}
+        style={{ background: 'var(--c-neutral-50)' }}
       >
         <p>Pour toute urgence pastorale :</p>
         <p className="mt-1 font-medium">06 08 93 81 07</p>

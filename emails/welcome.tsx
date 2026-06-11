@@ -49,7 +49,7 @@ const container: React.CSSProperties = {
   maxWidth: '560px',
 }
 const logoSection: React.CSSProperties = { textAlign: 'center', marginBottom: '8px' }
-const cross: React.CSSProperties = { fontSize: '32px', color: '#7A9E7E' }
+const cross: React.CSSProperties = { fontSize: '32px', color: '#9C3800' }
 const heading: React.CSSProperties = {
   color: '#3b3028',
   fontSize: '22px',

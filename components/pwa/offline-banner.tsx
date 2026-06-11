@@ -13,7 +13,7 @@ export function OfflineBanner() {
       aria-live="polite"
       className="fixed inset-x-0 top-0 z-50 flex items-center justify-center gap-2 px-4 pb-2 text-sm font-medium"
       style={{
-        background: 'var(--color-primary, #7A9E7E)',
+        background: 'var(--c-primary, #0F172A)',
         color: 'var(--color-background, #181C19)',
         paddingTop: 'calc(env(safe-area-inset-top) + 0.5rem)',
       }}

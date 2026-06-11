@@ -23,5 +23,5 @@ export const LITURGICAL_SEASON_COLORS: Record<LiturgicalSeason, string> = {
   careme: '#7b5ea7',
   paques: '#c9a84c',
   pentecote: '#c0392b',
-  'temps-ordinaire': '#7a9e7e',
+  'temps-ordinaire': '#9c3800',
 }

@@ -2,7 +2,7 @@ import { ILLUSTRATIONS } from '@/lib/images/catalog'
 
 /**
  * Crédits photographiques des illustrations libres de droits (lib/images/catalog.ts).
- * Rendu sous le contenu CMS de /mentions-legales — l'attribution est une
+ * Rendu sous le contenu CMS de /mentions-legales · l'attribution est une
  * obligation des licences CC BY / CC BY-SA utilisées.
  */
 export function PhotoCredits() {
@@ -18,7 +18,7 @@ export function PhotoCredits() {
       <ul className="mt-3 space-y-1.5">
         {entries.map((img) => (
           <li key={img.src} className="text-[13px] leading-relaxed text-[var(--c-text-muted)]">
-            {img.alt} —{' '}
+            {img.alt} ·{' '}
             <a
               href={img.sourceUrl}
               target="_blank"

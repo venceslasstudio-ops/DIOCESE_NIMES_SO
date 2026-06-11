@@ -8,7 +8,7 @@ import type { OfficeName, OfficeSection } from '@/lib/aelf/types'
 /**
  * Rendu d'un office de la Liturgie des Heures (laudes, vêpres, complies).
  * Les sections normalisées (offices.ts) sont rendues en cartes de lecture,
- * antiennes en exergue Fraunces italique avant leur psaume.
+ * antiennes en exergue display avant leur psaume.
  */
 export async function OfficeContent({ office, dateStr }: { office: OfficeName; dateStr: string }) {
   const data = await getOfficeDuJour(office, dateStr)

@@ -231,7 +231,7 @@ export default async function VeilleObsequesPage() {
       {/* Main scroll area */}
       <div style={{ paddingBottom: 90 }}>
         {/* Hero rouge plein — signature direction-2 pour cette page d'urgence,
-            avec CTA téléphone Fraunces (vs mono "terminal" hors-registre). */}
+            avec CTA téléphone display (vs mono "terminal" hors-registre). */}
         <EngagementHero
           variant="rouge"
           eyebrow="En cas de décès"

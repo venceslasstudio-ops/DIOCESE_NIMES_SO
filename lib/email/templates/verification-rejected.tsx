@@ -73,7 +73,7 @@ export default function VerificationRejectedEmail({ userName, motifRefus, baseUr
             </Text>
             <Text style={{ color: '#555', fontSize: '16px', lineHeight: '1.6' }}>
               Si tu as des questions, contacte un modérateur via{' '}
-              <a href={`${baseUrl}/parametres/verification`} style={{ color: '#7A9E7E' }}>
+              <a href={`${baseUrl}/parametres/verification`} style={{ color: '#9C3800' }}>
                 la page de vérification
               </a>
               .

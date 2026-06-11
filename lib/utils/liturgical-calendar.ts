@@ -114,7 +114,7 @@ export function getLiturgicalSeasons(liturgicalYear: number): LiturgicalPeriod[]
       season: 'ordinaire',
       start: addDays(baptismOfTheLord, 1),
       end: subDays(ashWednesday, 1),
-      colorClass: 'bg-[#7a9e7e]/20 text-[#2c3b31] dark:bg-[#7a9e7e]/30 dark:text-white', // Aura primary green
+      colorClass: 'bg-[#e6f1e8] text-[#3a5f44]', // vert temps ordinaire
     },
     {
       name: 'Temps du Carême',
@@ -135,7 +135,7 @@ export function getLiturgicalSeasons(liturgicalYear: number): LiturgicalPeriod[]
       season: 'ordinaire',
       start: addDays(pentecost, 1),
       end: subDays(nextAdventStart, 1),
-      colorClass: 'bg-[#7a9e7e]/20 text-[#2c3b31] dark:bg-[#7a9e7e]/30 dark:text-white',
+      colorClass: 'bg-[#e6f1e8] text-[#3a5f44]',
     },
   ]
 }
