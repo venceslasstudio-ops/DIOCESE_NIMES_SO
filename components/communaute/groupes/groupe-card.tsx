@@ -44,24 +44,31 @@ function ImgPlaceholder({ tint, soft, glyph }: { tint: string; soft: string; gly
   return (
     <div
       style={{
-        height: 64,
+        height: 72,
         width: '100%',
         background: `linear-gradient(135deg, ${soft} 0%, #fffbe8 100%)`,
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'flex-end',
-        paddingRight: 12,
+        justifyContent: 'center',
       }}
       aria-hidden="true"
     >
+      {/* Monogramme assumé — pastille pleine couleur catégorie (pattern icône projet) */}
       <span
         style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          width: 40,
+          height: 40,
+          borderRadius: 'var(--r-3)',
+          background: tint,
+          color: '#fff',
           fontFamily: 'var(--ff-display)',
-          fontSize: 28,
+          fontSize: 19,
+          fontWeight: 700,
           lineHeight: 1,
-          color: tint,
-          opacity: 0.45,
-          letterSpacing: '-0.04em',
+          boxShadow: 'var(--sh-1)',
         }}
       >
         {glyph}
@@ -123,18 +130,6 @@ export function GroupeCard({ groupe, showParoisse = true, priority = false }: Pr
             >
               {catLabel}
             </span>
-            {showParoisse && paroisse ? (
-              <span
-                style={{
-                  display: 'inline-block',
-                  width: 7,
-                  height: 7,
-                  borderRadius: '50%',
-                  background: paroisseCouleur,
-                  flexShrink: 0,
-                }}
-              />
-            ) : null}
           </div>
 
           {/* Nom — Playfair 15/500 */}

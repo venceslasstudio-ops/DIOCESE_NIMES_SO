@@ -86,11 +86,9 @@ export function VieParoisseTypeFilters({ currentType }: VieParoisseTypeFiltersPr
       aria-label="Filtrer par type"
       style={{
         display: 'flex',
+        flexWrap: 'wrap',
         gap: 6,
         padding: '10px 16px 4px',
-        overflowX: 'auto',
-        scrollbarWidth: 'none',
-        WebkitOverflowScrolling: 'touch',
       }}
     >
       {FILTERS.map(({ value, label }) => {
