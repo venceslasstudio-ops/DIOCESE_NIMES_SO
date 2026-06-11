@@ -49,7 +49,12 @@ test.describe('Calendrier', () => {
   })
 
   test('5. Filtre paroisse → URL mise à jour', async ({ page }) => {
-    await page.getByRole('tablist', { name: 'Sélecteur de paroisse' }).getByText('Bethléem').click()
+    // Ollio v2 : le sélecteur est un dropdown dans la top bar
+    await page.getByRole('button', { name: /Paroisse :/i }).click()
+    await page
+      .getByRole('listbox', { name: /Choisir une paroisse/i })
+      .getByRole('option', { name: /Bethléem/i })
+      .click()
     await expect(page).toHaveURL(/.*paroisse=bethleem.*/)
   })
 

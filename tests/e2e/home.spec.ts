@@ -109,7 +109,7 @@ test.describe('Home - clic carte annonce', () => {
 
   test('la navigation principale est visible', async ({ page }) => {
     await page.goto('/')
-    const nav = page.getByRole('navigation')
+    const nav = page.getByRole('navigation', { name: 'Navigation principale' })
     await expect(nav).toBeVisible()
   })
 })
