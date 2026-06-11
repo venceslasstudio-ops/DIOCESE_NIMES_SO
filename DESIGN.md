@@ -1,6 +1,6 @@
 ---
-version: '2.0'
-name: 'Ollio — Paroisse Nîmes Sud-Ouest'
+version: '3.0'
+name: 'Ollio — Paroisse Nîmes Sud-Ouest (direction A)'
 description: "Système de design Ollio adapté : fond crème #FFF8DF, encre marine #162032, action marine profonde #08294A, surfaces blanches glass, radius 12, display géant avec accent serif italique, gradient aurora signature. Source de vérité unique de la refonte 2026-06 v2 (remplace Design Inspiration Layout). Généré depuis neuform.ai 'Ollio - Automate your life', adapté en Annexe."
 colors:
   primary: '#FFF8DF'
@@ -167,10 +167,41 @@ Motion feels controlled and interface-led across text, layout, and section trans
 
 ---
 
-# ANNEXE B — Décisions d'adaptation v2 (2026-06-11, refonte Ollio)
+# ANNEXE B — Décisions d'adaptation (2026-06-11, révision v3 « direction A »)
 
 Écarts délibérés et normatifs entre le design source Ollio et la webapp paroissiale.
 L'esthétique source fait foi ; cette annexe fait foi pour les valeurs exactes.
+
+## B0 — Révision v3 « direction A » (PRIME sur le reste de l'annexe en cas de conflit)
+
+Validée par l'utilisateur sur mocks (docs/audits/direction-2026-06-11/, option A) :
+
+- **Surfaces** : fond `#FFFFFF` pur, neutres zinc (`#FAFAFA`/`#F4F4F5`/`#E4E4E7`/`#D4D4D8`),
+  bordure `#E4E4E7`, hairline `#F0F0F1`. Le crème `#FFF8DF` v2 est retiré partout
+  (jugé vieillot par l'utilisateur).
+- **Encre** : texte `#18181B`, secondary `#3F3F46`, muted `#52525B` (7.6:1 sur blanc ✓ AAA),
+  faint `#71717A` (large uniquement).
+- **Action** : encre profonde `#0B1220` (boutons, états actifs, focus, pilule active du dock).
+  Le marine `#08294A` v2 n'est plus l'action. L'action est découplée de l'accent
+  liturgique saisonnier (qui ne teinte plus jamais un bouton).
+- **Aurora** : devient une CARTE compacte arrondie 20px (hero accueil) — plein écran
+  uniquement sur /connexion. Fondu final vers blanc.
+- **Typo** : display 34/28/22, body 15.5/24 — densité niveau app, fini le poster.
+  L'accent serif italique (Instrument Serif) est conservé pour 1-2 mots des displays.
+- **Chrome** : top bar glass blanche translucide (blur 18, hairline bas) avec logo intégré
+  36px (plus de logo à cheval), nav desktop encre, chip paroisse pilule neutre ;
+  **dock flottant pilule** mobile (détaché 14px du bas, blur 20, ombre portée,
+  pilule active encre icône+label) à la place de la tab bar collée. La destination
+  notifications s'appelle « Alertes » (dock ET page).
+- **Composants** : HeroUI v3 comme base (`@heroui/react` — thème par variables croisées :
+  `--accent` = action encre, `--field-border-width: 1px`, `--field-radius: 12px`,
+  `.button` radius 12), copies ciblées React Bits/Aceternity/21st.dev pour les pièces
+  signature.
+- **Pastels** : réservés aux tuiles d'icônes (`#FFF7E0`/`#EEF4FF`/`#FFEEF0`), jamais en
+  fond de row ni de page.
+
+Le reste de l'annexe décrit la v2 ; ses règles non contredites (paroisses B2, icônes B7,
+dark mode B8, règles éditoriales B9) restent en vigueur.
 
 ## B1 — Contraste WCAG AAA (mesuré sur crème #FFF8DF)
 
