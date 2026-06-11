@@ -91,9 +91,21 @@ export async function loginAsRole(page: Page, role: UserRole): Promise<void> {
     )
   }
   if (!response.ok()) {
-    const status = String(response.status())
+    const status = response.status()
+    // 404 = ENABLE_DEV_AUTH gating (route désactivée en NODE_ENV=production /
+    // NEXT_PUBLIC_ENVIRONMENT=production). Contre un serveur prod (`next start`),
+    // l'auth de test est impossible par design : skip propre plutôt qu'échec
+    // en ~150ms qui pollue le signal des runs.
+    if (status === 404) {
+      base.skip(
+        true,
+        `[auth fixture] /api/dev/login-as-role indisponible (HTTP 404) — ` +
+          `serveur en NODE_ENV=production ou ENABLE_DEV_AUTH absent ; ` +
+          `tests authentifiés non exécutables sur cette cible`,
+      )
+    }
     throw new Error(
-      `[auth fixture] loginAsRole(${role}) failed with HTTP ${status} — endpoint unavailable or seed missing`,
+      `[auth fixture] loginAsRole(${role}) failed with HTTP ${String(status)} — endpoint unavailable or seed missing`,
     )
   }
 

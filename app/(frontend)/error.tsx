@@ -48,7 +48,7 @@ export default function FrontendError({ error, reset }: Props) {
             Une erreur est survenue. Notre équipe a été prévenue.
           </p>
           {error.digest ? (
-            <p className="mt-1 font-mono text-xs opacity-30">#{error.digest}</p>
+            <p className="mt-1 font-mono text-xs text-[var(--c-text-muted)]">#{error.digest}</p>
           ) : null}
         </div>
       </div>
