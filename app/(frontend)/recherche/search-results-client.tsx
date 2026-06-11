@@ -296,6 +296,27 @@ export function SearchResultsClient() {
           >
             Annonces, homélies, événements, groupes, membres de l&apos;équipe. Tapez un mot.
           </p>
+          {/* Suggestions actionnables — un empty state propose (persona 24 ans) */}
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+              gap: 8,
+              marginTop: 6,
+            }}
+          >
+            {['Horaires des messes', 'Baptême', 'Chorale', 'Scouts', 'Obsèques'].map((sug) => (
+              <Link
+                key={sug}
+                href={`/recherche?q=${encodeURIComponent(sug)}`}
+                className="pill"
+                style={{ textDecoration: 'none', fontSize: 13.5, padding: '8px 14px' }}
+              >
+                {sug}
+              </Link>
+            ))}
+          </div>
         </div>
       ) : (
         <div>

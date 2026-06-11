@@ -1326,6 +1326,17 @@ button[data-nextjs-dev-tools-button] {
   color: var(--c-text);
 }
 
+/* Rangée de chips scrollable — fondu d'affordance sur le bord droit */
+.scroll-fade-x {
+  mask-image: linear-gradient(to right, black 0%, black calc(100% - 28px), transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    to right,
+    black 0%,
+    black calc(100% - 28px),
+    transparent 100%
+  );
+}
+
 /* ─────────────────────────────────────────────────────────────
    FORM RESETS
    ───────────────────────────────────────────────────────────── */
