@@ -10,16 +10,10 @@ export function applyAppearanceToDOM(prefs: Partial<AppearancePrefs>): void {
   const html = document.documentElement
 
   if (prefs.theme !== undefined) {
-    html.dataset.theme = prefs.theme
-    if (prefs.theme === 'dark') {
-      html.classList.add('dark')
-    } else if (prefs.theme === 'light') {
-      html.classList.remove('dark')
-    } else {
-      // 'auto' — laisser le script inline gérer
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-      html.classList.toggle('dark', prefersDark)
-    }
+    // Dark mode EN PAUSE (DESIGN.md A7) : la préférence est persistée
+    // (cookie/DB) pour réactivation future, mais le DOM reste en light.
+    html.dataset.theme = 'light'
+    html.classList.remove('dark')
   }
 
   if (prefs.textSize !== undefined) {

@@ -7,8 +7,8 @@ import { useAppReducedMotion } from '../../lib/motion'
 
 /**
  * Carte avec halo qui suit le pointeur — port Aceternity/React Bits
- * "SpotlightCard" recolorisé Lumineux : halo sage très doux, jamais violet,
- * jamais en fond de page. Desktop pointeur fin uniquement (no-op tactile).
+ * "SpotlightCard" aux tokens 2026-06 : halo lilas pastel très doux (gradient
+ * du design), jamais en fond de page. Desktop pointeur fin uniquement.
  *
  * Le wrapper ne stylise rien d'autre : passer la carte existante en enfant
  * et le className habituel (bordure, fond, radius) sur le wrapper.
@@ -16,7 +16,7 @@ import { useAppReducedMotion } from '../../lib/motion'
 export function SpotlightCard({
   children,
   className,
-  spotlightColor = 'rgba(122, 158, 126, 0.14)',
+  spotlightColor = 'rgba(234, 226, 248, 0.6)',
 }: {
   children: ReactNode
   className?: string

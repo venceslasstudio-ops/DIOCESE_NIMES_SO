@@ -1,341 +1,290 @@
 ---
-name: Aura — Paroisse Nîmes Sud-Ouest
-description: Sage-warm community PWA design system for 5 catholic parishes in southwest Nîmes
+version: '1.0'
+name: 'Design Inspiration Layout — Paroisse Nîmes Sud-Ouest'
+description: "Système de design glass-first light : fond blanc, encre #0F172A, action orange, gradients pastels lilas/rose/bleu, Inter partout. Source de vérité unique de la refonte 2026-06. Adapté du design 'Design Inspiration Layout' (voir Annexe Adaptations en fin de fichier)."
 colors:
-  # Brand sage (the spine)
-  primary: oklch(0.42 0.085 210)
-  primary-dim: '#6a8e6e'
-  secondary: oklch(0.30 0.07 215)
-  tertiary: oklch(0.55 0.09 205)
-  # Neutrals (always tinted toward primary)
-  neutral: '#e1e5df'
-  neutral-50: '#f4f6f2'
-  neutral-100: '#ecefe9'
-  neutral-200: '#d7dcd4'
-  neutral-300: '#bac2b6'
-  # Surfaces
-  bg: oklch(0.985 0.005 80)
-  bg-warm: oklch(0.97 0.012 80)
-  surface: '#ffffff'
-  # Ink ramp
-  text-primary: '#1b221c'
-  text-secondary: '#2c3b31'
-  text-muted: '#5c6b5f'
-  text-faint: '#8d9a8f'
-  # Borders
-  border: '#cad6cb'
-  border-strong: '#a4b8a7'
-  divider: '#dfe5e0'
-  # 5 parish identifiers (one per church, ankering territorial identity)
-  paroisse-bethleem: '#c58a3d' # doré ambre
-  paroisse-nde: '#4a6e94' # bleu marial
-  paroisse-caissargues: '#8e4a6e' # prune
-  paroisse-stpierre: '#b14b4b' # rouge martyr
-  paroisse-stcesaire: '#5e8b6f' # vert olivier
-  # Liturgical accents (used by season, sparingly)
-  violet: '#6c5da8'
-  rouge: '#b14b4b'
-  rose: '#e8a6b3'
-  or: '#c99a4d'
-  bleu: '#4a6e94'
-  # Brand-relation accents
-  accent: '#c99a4d' # ochre — the warm spark
-  diocese-orange: '#e84e0f'
-  diocese-green: '#6cb23e'
-  # Semantic
-  destructive: '#b83b3b'
-  success: '#5e8b6f'
+  primary: '#0F172A'
+  secondary: '#FD6703'
+  tertiary: '#F5A345'
+  neutral: '#FFFFFF'
+  background: '#FFFFFF'
+  surface: '#0F172A'
+  text-primary: '#0F172A'
+  text-secondary: '#64748B'
+  border: '#E2E8F0'
+  accent: '#0F172A'
 typography:
-  display:
-    fontFamily: 'Fraunces, Georgia, serif'
-    fontSize: 'clamp(28px, 6vw, 48px)'
+  display-lg:
+    fontFamily: 'Inter'
+    fontSize: '48px'
     fontWeight: 500
-    lineHeight: 1.05
-    letterSpacing: '-0.02em'
-  headline:
-    fontFamily: 'Fraunces, Georgia, serif'
-    fontSize: 'clamp(22px, 4.5vw, 36px)'
-    fontWeight: 500
-    lineHeight: 1.15
-    letterSpacing: '-0.02em'
-  title:
-    fontFamily: 'Fraunces, Georgia, serif'
-    fontSize: 'clamp(18px, 3.5vw, 28px)'
-    fontWeight: 500
-    lineHeight: 1.2
-    letterSpacing: '-0.015em'
-  subtitle:
-    fontFamily: 'Fraunces, Georgia, serif'
-    fontSize: '18px'
-    fontWeight: 500
-    lineHeight: 1.3
-  body:
-    fontFamily: 'Geist, Inter, system-ui, sans-serif'
-    fontSize: '16px'
+    lineHeight: '48px'
+    letterSpacing: '-0.025em'
+  body-md:
+    fontFamily: 'Inter'
+    fontSize: '12px'
     fontWeight: 400
-    lineHeight: 1.6
-  body-sm:
-    fontFamily: 'Geist, Inter, system-ui, sans-serif'
-    fontSize: '14px'
-    fontWeight: 400
-    lineHeight: 1.55
-  label:
-    fontFamily: 'Geist, Inter, system-ui, sans-serif'
-    fontSize: '10.5px'
-    fontWeight: 600
-    lineHeight: 1.4
-    letterSpacing: '0.12em'
-  caption:
-    fontFamily: 'Geist, Inter, system-ui, sans-serif'
-    fontSize: '11.5px'
-    fontWeight: 400
-    lineHeight: 1.4
+    lineHeight: '16px'
+  label-md:
+    fontFamily: 'Inter'
+    fontSize: '12px'
+    fontWeight: 500
+    lineHeight: '16px'
 rounded:
-  none: '0px'
-  xs: '2px'
-  sm: '6px'
-  md: '10px'
-  lg: '14px'
-  xl: '20px'
-  '2xl': '28px'
-  pill: '9999px'
+  full: '9999px'
 spacing:
-  '0_5': '2px'
-  '1': '4px'
-  '2': '8px'
-  '3': '12px'
-  '4': '16px'
-  '5': '20px'
-  '6': '24px'
-  '8': '32px'
-  '10': '40px'
-  '12': '48px'
-  '16': '64px'
+  base: '4px'
+  sm: '4px'
+  md: '6px'
+  lg: '8px'
+  xl: '10px'
+  gap: '4px'
+  card-padding: '16px'
+  section-padding: '24px'
 components:
   button-primary:
     backgroundColor: '{colors.secondary}'
-    textColor: '{colors.neutral-50}'
-    rounded: '{rounded.md}'
-    padding: '12px 24px'
-    typography: '{typography.body-sm}'
-  button-primary-hover:
-    backgroundColor: '{colors.text-primary}'
-  button-secondary:
-    backgroundColor: '{colors.surface}'
-    textColor: '{colors.secondary}'
-    rounded: '{rounded.md}'
-    padding: '12px 24px'
-  button-ghost:
-    backgroundColor: 'transparent'
-    textColor: '{colors.text-secondary}'
-    rounded: '{rounded.md}'
-    padding: '10px 16px'
-  pill-active:
-    backgroundColor: '{colors.secondary}'
-    textColor: '{colors.neutral-50}'
-    rounded: '{rounded.pill}'
-    padding: '8px 16px'
-    typography: '{typography.body-sm}'
-  pill-inactive:
-    backgroundColor: 'transparent'
-    textColor: '{colors.text-muted}'
-    rounded: '{rounded.pill}'
-    padding: '8px 16px'
-  card-default:
-    backgroundColor: '{colors.surface}'
-    textColor: '{colors.text-primary}'
-    rounded: '{rounded.lg}'
-    padding: '16px'
-  card-hero:
-    backgroundColor: '{colors.secondary}'
-    textColor: '{colors.neutral-50}'
-    rounded: '{rounded.2xl}'
+    textColor: '{colors.neutral}'
+    typography: '{typography.label-md}'
+    rounded: '{rounded.full}'
+    padding: '6px'
+  card:
+    backgroundColor: '{colors.neutral}'
+    rounded: '16px'
     padding: '24px'
-  card-gospel:
-    backgroundColor: '{colors.neutral-100}'
-    textColor: '{colors.text-primary}'
-    rounded: '{rounded.xl}'
-    padding: '20px'
-  input-default:
-    backgroundColor: '{colors.surface}'
-    textColor: '{colors.text-primary}'
-    rounded: '{rounded.md}'
-    padding: '12px 14px'
-  badge-liturgical:
-    backgroundColor: '{colors.or}'
-    textColor: '{colors.text-primary}'
-    rounded: '{rounded.pill}'
-    padding: '3px 10px'
-    typography: '{typography.label}'
 ---
 
-## 1. Overview · The Aura System
+## Overview
 
-**Creative North Star:** _The lit chapel at 8am_ — light pouring through the south transept window onto stone, the warmth of a place that's been welcoming people for a long time without being precious about it. The system is sage-and-cream by spine, with a single ochre spark and five parish hues that carry territorial identity.
+- **Composition cues:**
+  - Layout: Grid
+  - Content Width: Bounded
+  - Framing: Glassy
+  - Grid: Strong
 
-**Aesthetic philosophy.** The interface is the front step of a church kept open all day: bright, calm, swept clean, with one warm light on. Hospitality is the design's first job — a 75-year-old paroissien and a 22-year-old visitor must both feel addressed without either being condescended to or shouted at.
+## Colors
 
-This system is the **Lumineux** direction crystallised: it borrows the openness and color confidence of Prie en chemin (deep colored hero blocks on warm-cream surfaces, generous breathing room, serif headlines with sans body), but anchors itself in the sage-dominant palette already adopted by the project so we keep continuity with what's shipped.
+The color system uses light mode with #0F172A as the main accent and #FFFFFF as the neutral foundation.
 
-**Anti-references** (codified — see PRODUCT.md for the full list):
+- **Primary (#0F172A):** Main accent and emphasis color.
+- **Secondary (#FD6703):** Supporting accent for secondary emphasis.
+- **Tertiary (#F5A345):** Reserved accent for supporting contrast moments.
+- **Neutral (#FFFFFF):** Neutral foundation for backgrounds, surfaces, and supporting chrome.
 
-- Sites paroissiaux WordPress 2010 (navy header + carousel of events). Refused.
-- Apps SaaS "Linear for parishes" (black+violet, mono fonts, decorative glassmorphism). Refused.
-- Sites diocesains institutionnels (rigid beige/bordeaux grids, dense info without hierarchy). Refused.
+- **Usage:** Background: #FFFFFF; Surface: #0F172A; Text Primary: #0F172A; Text Secondary: #64748B; Border: #E2E8F0; Accent: #0F172A
 
-**Mood adjectives:** lumineux, fraternel, accueillant, ancré, posé, joyeux-sans-clinquant.
+- **Gradients:** bg-gradient-to-br from-[#EAE2F8] to-[#F3E8FF], bg-gradient-to-tr from-[#E2D8F0] to-[#FADDF0], bg-gradient-to-br from-[#E0F2FE] to-[#FCE7F3] via-[#F3E8FF], bg-gradient-to-r from-blue-300 to-purple-300
 
-## 2. Colors · Deep Teal, Warm Cream and One Sage Thread
+## Typography
 
-The system commits to **Restrained** (per impeccable color-strategy taxonomy): tinted neutrals dominate, deep teal carries identity, a single warm ochre accent ≤10% of surface, sage runs as a thin accent thread (Saint icon, gospel label dot). The five parish hues are identifiers, not surfaces — they appear in pills, badges, parish-card borders, never as page backgrounds. Liturgical hues (violet, rouge, rose, or, bleu) are seasonal data, used only by date/liturgical-context.
+Typography relies on Inter across display, body, and utility text.
 
-**Primary — deep teal (`oklch(0.42 0.085 210)` ≈ `#1d5e72`):** the brand spine, validated 2026-05-30 from direction-2 mock. Used on pill-active, link hover, focus ring, brand wordmark accent. _Avoid using teal as a body background_ — that's the cliché. Teal is for interactive surfaces and identity, not pages.
+- **Display (`display-lg`):** Inter, 48px, weight 500, line-height 48px, letter-spacing -0.025em.
+- **Body (`body-md`):** Inter, 12px, weight 400, line-height 16px.
+- **Labels (`label-md`):** Inter, 12px, weight 500, line-height 16px.
 
-**Secondary — deep sage (`#4a634d`):** the load-bearing color for primary buttons, hero cards, navigation active states. Reaches ≥7:1 against bg-warm. The "committed" color we lean on when we need authority.
+## Layout
 
-**Tertiary — sea-sage (`#79a9a0`):** a cooler sage with a hint of teal, used for the parish-selector secondary state, secondary CTAs.
+Layout follows a grid composition with reusable spacing tokens. Preserve the grid, bounded structural frame before changing ornament or component styling. Use 4px as the base rhythm and let larger gaps step up from that cadence instead of introducing unrelated spacing values.
 
-**Neutrals (always tinted toward sage):**
+Treat the page as a grid / bounded composition, and keep that framing stable when adding or remixing sections.
 
-- `bg` (`#f8faf5`) — page background, slightly cooler.
-- `bg-warm` (`#fbfaf4`) — alternate page background, slightly warmer, used on /prier and content-heavy routes.
-- `neutral-100` (`#ecefe9`) — used for card-gospel, soft surface containers.
-- `surface` (`#ffffff`) — pure white for top-level cards (only when needed; avoid stacking white on white).
+- **Layout type:** Grid
+- **Content width:** Bounded
+- **Base unit:** 4px
+- **Scale:** 4px, 6px, 8px, 10px, 12px, 16px, 20px, 24px
+- **Section padding:** 24px, 32px
+- **Card padding:** 16px, 24px, 32px
+- **Gaps:** 4px, 8px, 12px, 16px
 
-**Ink ramp:** `text-primary` (`#1b221c`) for body, `text-secondary` (`#2c3b31`) for less-emphasized prose, `text-muted` (`#5c6b5f`) for metadata. Contrast verified ≥7:1 on bg-warm. **Never use `text-faint` (`#8d9a8f`) for body copy** — only for placeholder text, divider labels, or stamp-style overlays.
+## Elevation & Depth
 
-**Accent — ochre (`#c99a4d`):** the warm spark. Reserved for high-emphasis micro-moments: countdowns ("dans 2 jours"), liturgical badges, a single decorative cross "✠" on hero cards. Never use it as a background fill larger than a pill. ≤10% of any screen.
+Depth is communicated through glass, border contrast, and reusable shadow or blur treatments. Keep those recipes consistent across hero panels, cards, and controls so the page reads as one material system.
 
-**Five parish hues — territorial identity:**
+Surfaces should read as glass first, with borders, shadows, and blur only reinforcing that material choice.
 
-- Bethléem `#c58a3d` (doré ambre)
-- Notre-Dame des Enfants `#4a6e94` (bleu marial)
-- Caissargues `#8e4a6e` (prune)
-- Saint-Pierre `#b14b4b` (rouge martyr)
-- Saint-Césaire `#5e8b6f` (vert olivier)
+- **Surface style:** Glass
+- **Borders:** 1px #E2E8F0; 1px #F1F5F9; 1px #FFFFFF; 16px #0F172A
+- **Shadows:** rgba(0, 0, 0, 0.04) 0px 8px 40px 0px; rgba(0, 0, 0, 0.1) 0px 20px 25px -5px, rgba(0, 0, 0, 0.1) 0px 8px 10px -6px; rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px
+- **Blur:** 64px, 12px
 
-Each parish carries its hue in three places: the active pill in the selector, the border of its parish card on /paroisses, the colored dot in the parish badge anywhere the parish name appears. They never appear as page background. They never mix on the same screen except in the parish selector.
+### Techniques
 
-**Liturgical hues** (used by season, governed by liturgical calendar): violet (Avent/Carême), rouge (Pentecôte/martyrs), rose (Gaudete/Laetare), or (fêtes), bleu (Marial), used as 4px dot accents next to date strings, never as fills.
+- **Gradient border shell:** Use a thin gradient border shell around the main card. Drive the shell with linear-gradient(to right top, rgb(226, 216, 240), rgb(250, 221, 240)) so the edge reads like premium depth instead of a flat stroke. Keep the actual stroke understated so the gradient shell remains the hero edge treatment. Inset the real content surface inside the wrapper with a slightly smaller radius so the gradient only appears as a hairline frame.
 
-**Semantic:** destructive `#b83b3b`, success `#5e8b6f`.
+## Shapes
 
-## 3. Typography · Editorial Serif + Geometric Sans
+Shapes rely on a tight radius system anchored by 8px and scaled across cards, buttons, and supporting surfaces. Icon geometry should stay compatible with that soft-to-controlled silhouette.
 
-Two families, three roles:
+Use the radius family intentionally: larger surfaces can open up, but controls and badges should stay within the same rounded DNA instead of inventing sharper or pill-only exceptions.
 
-- **Display (Fraunces, 500):** every h1-h4. A Didone with high stroke contrast and warm humanist curves. Set tight (letter-spacing -0.02em) and large with `text-wrap: balance` to keep lines even. Body weight 500 — never 400 (too thin at display sizes), never 700 (too heavy, brutal).
-- **Body (Geist Sans, 400):** all prose, captions, body copy. Geist is a modern geometric sans with neutral character — it lets Fraunces carry the voice while staying invisible. Body size 16px minimum.
-- **Mono (Geist Mono, 400):** code, technical data (Liturgy reference codes "Jean 15, 4-9", calendar times in tabular contexts). Used sparingly.
+- **Corner radii:** 8px, 16px, 40px, 9999px
+- **Icon treatment:** Linear
+- **Icon sets:** Solar
 
-**Scale:**
+## Components
 
-- Display lg: clamp(28px, 6vw, 48px) — page heroes (h1)
-- Display md: clamp(22px, 4.5vw, 36px) — section headlines (h2)
-- Display sm: clamp(18px, 3.5vw, 28px) — sub-section titles (h3)
-- Subtitle: 18px — card titles (h4)
-- Body lg: 16px — primary body
-- Body md: 15px / 1.6 — secondary body
-- Body sm: 14px — supporting copy
-- Caption: 11.5px — image captions, metadata
-- Label: 10.5px / 600 / 0.12em / uppercase — eyebrows, section markers, button micro-labels
+Anchor interactions to the detected button styles. Reuse the existing card surface recipe for content blocks.
 
-**Rules:**
+### Buttons
 
-- Body line length capped at 65-75ch. On /prier and homily pages enforce `max-width: 65ch`.
-- Hierarchy ratio between display steps ≥ 1.25. Verified by the scale above.
-- `text-wrap: balance` on h1-h3, `text-wrap: pretty` on long body prose.
-- Eyebrows (uppercase tracked labels) **are limited to one per screen and only where a section truly needs a category marker**. Never one above every section (impeccable absolute ban).
-- All-caps reserved for ≤4-word labels and badges. Never on body.
+- **Primary:** background #FD6703, text #FFFFFF, radius 9999px (voir Annexe A1 : assombri en #9C3800 pour AAA).
 
-## 4. Elevation · Tonal Layering with One Soft Lift
+### Cards and Surfaces
 
-The system is mostly **flat with tonal layering**, not stacked shadows. The bg → neutral-100 → surface hierarchy carries depth via tone; shadows are reserved for elements that float off-page.
+- **Card surface:** background #FFFFFF, border 1px solid rgba(226, 232, 240, 0.6), radius 16px, padding 24px, shadow none.
+- **Card surface:** background #FFFFFF, border 1px solid rgba(226, 232, 240, 0.6), radius 16px, padding 32px, shadow none.
 
-Shadow vocabulary (sparingly):
+### Iconography
 
-- `sh-1` (`0 1px 2px rgba(28,50,45,.06)`) — borders-as-shadow, list-item separation.
-- `sh-2` (`0 1px 3px rgba(28,50,45,.06), 0 4px 12px rgba(28,50,45,.04)`) — default card lift.
-- `sh-3` (`0 4px 24px rgba(28,50,45,.08), 0 1px 2px rgba(28,50,45,.04)`) — popovers, dropdowns.
-- `sh-hero` (`0 40px 80px -20px rgba(28,50,45,.15)`) — hero cards on the home screen; gives the "this is the day's main moment" lift.
+- **Treatment:** Linear.
+- **Sets:** Solar (fallback Lucide, voir Annexe A9).
 
-All shadows are tinted with the sage hue (rgba(28,50,45,…)) — never neutral gray. Pure-gray shadows look like a Material clone.
+## Do's and Don'ts
 
-**No glassmorphism as decoration.** The navbar bottom area uses `backdrop-filter: blur(20px)` on a 0.92-opacity background — this is functional (it sits over scrolling content), not decorative.
-
-## 5. Components · Production Patterns
-
-### Navigation: bottom nav (`Aura Bottom Nav`)
-
-Fixed at viewport bottom, 86-92px tall (includes iOS safe area). 5 tabs: Accueil, Prier, Communauté, Notifications, Profil. Active tab uses sage primary color with a tinted background pill behind the icon (rounded.md = 10px). Backdrop blur 20px on bg-warm at 0.92 opacity. **Never re-render** — owned by root layout per CLAUDE.md.
-
-### Parish selector: horizontal pill scroller
-
-Scrollable row at top of /, sticky on scroll. Each parish = a pill with parish name. Active pill = filled with `secondary` deep sage, white text. Inactive = transparent, 1.5px border `border` (sage-tinted), `text-muted`. The selected parish's hue (`paroisse-X`) appears as a 4px-thick bottom underline on the active pill _(planned polish — direction 2 hybrid)._
-
-### Hero card (`/`, prochaine messe)
-
-Filled card on `secondary` deep sage with `neutral-50` text. Background-layered radial gradients (warm ochre top-right + sage-tertiary bottom-left, both at ≤30% opacity) — the Prie en chemin signature warmth without being a "gradient text" anti-pattern. Title in Fraunces 38-42px with the time accent in ochre italic ("Mercredi **18h00**"). Rounded `2xl` (28px).
-
-### Card · gospel / reading-of-the-day
-
-`neutral-100` background, `rounded.xl` (20px), `padding 20px`. Saint name in `label` style (uppercase tracked) with a small `success` sage dot before. Quote in Fraunces italic 18-19px (`text-wrap: pretty`, line-height 1.4). Reference (e.g. "Jean 15, 4-9") at the bottom in `body-sm` `text-muted`.
-
-### Card · vie de la paroisse
-
-`surface` (white) background, 1.5px `border`, `rounded.lg` (14px), `padding 16px`. Icon-square 44px (`rounded.md`, sage-success or rouge for funerals) on the left, content on the right (h4 title, body-sm muted description). Date badge: small pill with `success-soft` background, success text, 11px `body-sm` weight 500.
-
-### Button · primary
-
-`secondary` deep sage background, `neutral-50` text, `rounded.md`, padding 12px 24px. Hover: bg → `text-primary` near-black. Focus: outline 2px sage primary, offset 3px.
-
-### Button · ghost
-
-Transparent background, `text-secondary` color, `rounded.md`. Used as tertiary action (e.g. "Tous les horaires →" inside hero cards).
-
-### Pill · status / category
-
-`rounded.pill`, padding 4px 10px, label-style typography. Color depends on category (success-soft for confirmed, rouge-soft for cancelled, or-soft for liturgical-special).
-
-### Input
-
-`surface` white background, 1.5px `border`, `rounded.md`, padding 12px 14px. Body font 16px (iOS auto-zoom mitigation). Focus: 2px sage primary outline, `border` strengthens to `border-strong`. Label always external, 14px `text-secondary`, 4px gap from input.
-
-### Empty state
-
-Centered, large Fraunces italic h2 ("Aucune annonce pour l'instant"), supporting body-sm in `text-muted`, single ghost-button CTA. No illustration unless the empty state is permanent (`/messagerie` empty, `/notifications` empty). Decorative cross `✠` in `accent` ochre at 0.4 opacity allowed.
-
-### Error state
-
-Same shape as empty state. Headline tone is human, not technical ("Cette page n'a pas pu charger" — not "500 Internal Server Error"). Primary button reloads, secondary link returns home. Stack trace hidden by default.
-
-## 6. Do's and Don'ts
+Use these constraints to keep future generations aligned with the current system instead of drifting into adjacent styles.
 
 ### Do
 
-- Use the existing AURA tokens (`--c-primary`, `--ff-display`, etc.) for any new component. They're already wired to Tailwind via `@theme`.
-- Tint shadows with the sage hue, never with neutral gray.
-- Cap body line length at 65-75ch — particularly on /prier, /prier/homelies/[slug], any long content page.
-- Use the parish-X color only as identifier (pill, dot, border accent). Never as a page or large surface fill.
-- Reserve ochre `accent` for ≤10% of any screen — countdowns, liturgical badges, the one decorative cross.
-- Use Fraunces 500 for all h1-h4. Never Fraunces 400 (too thin) or 700 (too brutal).
-- Use radial-gradient overlays on hero cards to bring Prie en chemin warmth (warm-ochre 25% + sage-tertiary 35%).
-- Provide a `prefers-reduced-motion` alternative for every animation.
-- Use semantic HTML landmarks (`<main>`, `<nav>`, `<article>`, `<aside>`).
+- Do use the primary palette as the main accent for emphasis and action states.
+- Do keep spacing aligned to the detected 4px rhythm.
+- Do reuse the Glass surface treatment consistently across cards and controls.
+- Do keep corner radii within the detected 8px, 16px, 40px, 9999px family.
 
 ### Don't
 
-- **Don't add a decorative purple/violet gradient** anywhere. Liturgical violet is data, not decoration.
-- **Don't add side-stripe borders** (left/right colored borders > 1px) on cards or list items. Absolute ban.
-- **Don't use gradient text** (`background-clip: text` on gradient). Single solid color always.
-- **Don't add an eyebrow above every section.** One per screen at most. Numbered eyebrows (01 / 02 / 03) are banned outside of literally sequenced flows.
-- **Don't stack pure-white cards on white surfaces.** Use `neutral-100` for nested context, or remove the inner card.
-- **Don't use `text-faint` for body copy** — its 4.5:1 fails AAA. Reserved for placeholder text only.
-- **Don't use Fraunces for body copy.** It's a display face; readability collapses below 18px.
-- **Don't introduce a new font family.** We have display + sans + mono and that's the cap.
-- **Don't use em-dashes (—)** in copy. Commas, colons, semicolons, periods, parentheses. Also not `--`.
-- **Don't write "streamline", "empower", "leverage", "seamless".** Specific verbs only.
-- **Don't ship a screen without an empty state and an error state.** Both are part of the spec.
-- **Don't re-render the bottom nav.** It lives in the root layout and stays mounted.
-- **Don't use modal as first thought.** Inline / progressive disclosure first.
-- **Don't paint the entire app sage.** Sage is identity, cream surfaces carry the content.
+- Don't introduce extra accent colors outside the core palette roles unless the page needs a new semantic state.
+- Don't mix unrelated shadow or blur recipes that break the current depth system.
+- Don't exceed the detected expressive motion intensity without a deliberate reason.
+
+## Motion
+
+Motion feels expressive but remains focused on interface, text, and layout transitions. Timing clusters around 300ms and 150ms. Easing favors ease and cubic-bezier(0.4, 0, 0.2, 1). Hover behavior focuses on color and shadow changes.
+
+**Motion Level:** expressive
+
+**Durations:** 300ms, 150ms, 500ms, 12000ms, 24000ms, 6000ms
+
+**Easings:** ease, cubic-bezier(0.4, 0, 0.2, 1), ease-in-out
+
+**Hover Patterns:** color, shadow
+
+---
+
+# ANNEXE — Décisions d'adaptation (Paroisse Nîmes Sud-Ouest, 2026-06-11)
+
+Le design ci-dessus est la référence visuelle. Les écarts suivants sont **délibérés et normatifs** :
+ils résolvent les conflits entre le design source et les contraintes du projet (WCAG AAA,
+PWA mobile-first, identité des 5 paroisses). En cas de doute, le design source fait foi pour
+l'esthétique, cette annexe fait foi pour les valeurs exactes.
+
+## A1 — Contraste WCAG AAA (écarts mesurés au ratio près)
+
+Le projet exige 7:1 (texte normal) / 4.5:1 (texte large). Plusieurs tokens du design échouent :
+
+| Token design               | Ratio sur blanc | Décision                                                                                                                                                                                                                                                |
+| -------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `#FD6703` (secondary)      | 2.95:1          | **Jamais en texte, jamais en fond de texte blanc.** Réservé : aplats décoratifs avec liseré, icônes sur encre (6.05:1 sur `#0F172A`), gradients, chiffres display ≥ 24px sur fonds pastels. Token `--c-brand`.                                          |
+| Action / CTA               | —               | Nouveau rôle `--c-secondary: #9C3800` (orange brûlé, **7.05:1** avec texte blanc) : fond des boutons primaires, liens d'action, états actifs. Le bouton du design (#FD6703 + blanc = 2.95:1) est non conforme, assombri conformément à la règle projet. |
+| `#F5A345` (tertiary)       | 2.06:1          | Fonds doux uniquement (badges, icon containers) avec texte encre (8.68:1). Jamais de texte tertiary sur blanc.                                                                                                                                          |
+| `#64748B` (text-secondary) | 4.76:1          | Démote en `--c-text-faint` (texte large / placeholders / décoratif). Le texte secondaire courant devient `#475569` (**7.58:1**), le texte d'appui fort `#334155` (10.35:1).                                                                             |
+
+## A2 — Couleurs des 5 paroisses (ré-étalonnées, AAA sur blanc)
+
+Teintes conservées (identité territoriale), saturation/luminosité recalées pour fond blanc,
+ratio ≥ 7:1 (utilisables en texte et badge) :
+
+| Paroisse                             | Ancien    | Nouveau   | Ratio | Soft (fond pastel assorti) |
+| ------------------------------------ | --------- | --------- | ----- | -------------------------- |
+| Bethléem (doré ambre)                | `#c58a3d` | `#7A4D08` | 7.26  | `#FAF0DC`                  |
+| Notre-Dame des Enfants (bleu marial) | `#4a6e94` | `#33567F` | 7.56  | `#E3EDF8`                  |
+| Caissargues (prune)                  | `#8e4a6e` | `#7E3F63` | 7.56  | `#F7E8F1`                  |
+| Saint-Pierre (rouge martyr)          | `#b14b4b` | `#93312F` | 7.72  | `#FBE9E7`                  |
+| Saint-Césaire (vert olivier)         | `#5e8b6f` | `#3A5F44` | 7.24  | `#E6F1E8`                  |
+
+Usage inchangé : pilule active du sélecteur, bordure de la parish card, dot du badge paroisse.
+Jamais en fond de page ni en grande surface.
+
+## A3 — Typographie
+
+- **Inter partout** (next/font/google, variable). Remplace Fraunces (display), EB Garamond et Geist.
+  La variable CSS `--font-display` est conservée mais pointe sur Inter : les classes `font-display`
+  existantes rendent Inter automatiquement. `--font-mono` passe sur la pile système.
+- **Body 16px minimum** (contrainte a11y projet) : le `body-md` 12px du design est réservé aux
+  **labels, captions et métadonnées**, jamais au texte courant.
+- Échelle : display 48/36/28 (Inter 500, -0.025em, `text-wrap: balance`), headline 24/20/18
+  (Inter 600, -0.02em), body 16 (400 / 1.6), body-sm 14 (métadonnées denses), label 12 (500),
+  caption 12 (400). `--text-base` reste pilotable par la préférence utilisateur (16 à 22px).
+- Lecture longue (lectures AELF, homélies) : Inter 17px / 1.75, 65ch max.
+
+## A4 — Tokens conservés par nom, changés par valeur
+
+Pour minimiser le blast radius (même technique que la migration Lumineux 2026-05-30), les noms
+`--c-*`, `--p-*`, `--r-*`, `--s-*`, `--sh-*` sont conservés, seules les valeurs changent :
+
+- `--c-primary` → `#0F172A` (encre : emphasis, focus ring, pilules actives encre)
+- `--c-secondary` → `#9C3800` (action : boutons, nav active — ex-teal foncé)
+- `--c-tertiary` → `#F5A345` (fonds doux décoratifs)
+- `--c-brand` (nouveau) → `#FD6703` (orange vif décoratif / sur encre)
+- `--c-sage` (slot conservé sans renommage massif) → `#9C3800`, `--c-sage-soft` → `#FFF1E6`
+  (numéros de versets, icônes saint-du-jour restent cohérents)
+- `--c-bg` → `#FFFFFF` ; `--c-bg-warm` → `#F8FAFC` (sections alternées)
+- Neutrals → ramp slate : `#F8FAFC`, `#F1F5F9`, `#E2E8F0`, `#CBD5E1`
+- Ombres → recettes noires douces du design (0.04 / 0.06 / 0.10), plus de teinte teal
+- `--c-violet-soft` et consorts → pastels alignés sur les gradients lilas/rose/bleu du design
+
+## A5 — Radii
+
+Famille design {8, 16, 40, 9999}. Tokens interpolés dans la même ADN : `--r-1: 4px`
+(micro-badges), `--r-2: 8px`, `--r-3: 12px`, `--r-4: 16px` (cards), `--r-5: 24px`,
+`--r-6: 40px` (héros), `--r-pill: 9999px`. 12 et 24 sont des demi-pas assumés pour les
+contrôles denses et panneaux moyens (éviter les sauts brutaux 8→16→40).
+
+## A6 — Gradient border shell
+
+`.border-shell` re-skinné : `linear-gradient(to right top, rgb(226,216,240), rgb(250,221,240))`,
+hairline 1px, rayon externe = rayon interne + 1px. **Une card héros par écran maximum** : ça doit
+rester le traitement premium.
+
+## A7 — Dark mode : EN PAUSE
+
+Aucun token dark dans globals.css. `data-theme` est forcé à `light` dans le layout (le cookie et
+la machinerie sont conservés pour réactivation future). `prefers-color-scheme: dark` n'est plus
+honoré. Le toggle de /parametres/apparence est neutralisé (« bientôt disponible »).
+
+## A8 — Accents liturgiques et sémantiques
+
+Conservés (exigence produit : couleur du temps liturgique) mais recalés AAA et harmonisés slate :
+violet `#5B4B9E`, rouge `#93312F`, or `#7A4D08`, bleu `#33567F`, vert ordinaire `#3A5F44`,
+rose `#A04E63`. Urgent : `#B91C1C` en fond de badge bold blanc, `#991B1B` en texte sur blanc.
+Succès `#1F6B3F`. Variants soft pastels assortis aux gradients du design. Toujours en dots,
+badges et liserés — jamais en fills de page.
+
+## A9 — Icônes
+
+Set cible **Solar Linear**, livré en SVG locaux (`components/icons/solar/`) recopiés au besoin,
+pas de dépendance iconify complète (budget bundle). Lucide reste le fallback sur les écrans non
+migrés et quand l'équivalent Solar n'existe pas. Stroke 1.5, taille 20/24.
+
+## A10 — Motion
+
+Tokens conservés (150/300ms, `cubic-bezier(0.4,0,0.2,1)`) + `--motion-slow: 500ms` et boucles
+ambiantes 6s/12s/24s réservées aux gradients décoratifs (`.animate-aurora`). Moteur unique :
+Motion 12 (`lib/motion/`). `prefers-reduced-motion` et `data-reduced-motion` coupent tout,
+boucles ambiantes comprises. Hover = couleur + ombre uniquement (pas de scale > 1.03).
+
+## A11 — Règles éditoriales et qualité (héritées des audits impeccable, toujours en vigueur)
+
+- **Pas d'em-dash (—) ni de `--` dans la microcopy.** Virgules, deux-points, parenthèses.
+- **Un eyebrow maximum par écran.** Eyebrows numérotés (01/02/03) interdits hors flux séquencés.
+- **Pas de gradient text** (`background-clip: text`). Couleur pleine toujours.
+- **Pas de side-stripe borders** (> 1px colorés à gauche/droite des cards). Ban absolu.
+- **Pas de cards blanches empilées sur blanc** sans liseré : utiliser `--c-neutral-100` ou le
+  gradient border shell pour la séparation.
+- **Chaque écran livre son empty state et son error state.** Empty : titre Inter 500, appui
+  `text-secondary`, un seul CTA. Erreur : ton humain (« Cette page n'a pas pu charger »), jamais
+  de code technique.
+- **Jamais de spinner brut** : skeleton screens.
+- **Pas de "streamline/empower/leverage/seamless"** ni d'anglicismes marketing dans la copy FR.
+- **Pas de modal en premier réflexe** : inline et progressive disclosure d'abord.
+- Compteurs à zéro masqués (pas de « 0 notification » en badge).

@@ -76,3 +76,6 @@ public/sw.js
 # Claude Code internals (locks ScheduleWakeup, etc.)
 .claude/scheduled_tasks.lock
 tmp/
+
+# Workspace local impeccable (audits UI)
+.impeccable/
