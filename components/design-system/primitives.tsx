@@ -811,7 +811,7 @@ export const ImgPlaceholder = ({
       height,
       width: '100%',
       borderRadius: radius,
-      background: `linear-gradient(135deg, ${color} 0%, #f3e8ff 100%)`,
+      background: `linear-gradient(135deg, ${color} 0%, #fffbe8 100%)`,
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',

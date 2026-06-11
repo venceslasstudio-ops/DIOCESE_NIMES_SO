@@ -1,101 +1,98 @@
 ---
-version: '1.0'
-name: 'Design Inspiration Layout — Paroisse Nîmes Sud-Ouest'
-description: "Système de design glass-first light : fond blanc, encre #0F172A, action orange, gradients pastels lilas/rose/bleu, Inter partout. Source de vérité unique de la refonte 2026-06. Adapté du design 'Design Inspiration Layout' (voir Annexe Adaptations en fin de fichier)."
+version: '2.0'
+name: 'Ollio — Paroisse Nîmes Sud-Ouest'
+description: "Système de design Ollio adapté : fond crème #FFF8DF, encre marine #162032, action marine profonde #08294A, surfaces blanches glass, radius 12, display géant avec accent serif italique, gradient aurora signature. Source de vérité unique de la refonte 2026-06 v2 (remplace Design Inspiration Layout). Généré depuis neuform.ai 'Ollio - Automate your life', adapté en Annexe."
 colors:
-  primary: '#0F172A'
-  secondary: '#FD6703'
-  tertiary: '#F5A345'
+  primary: '#FFF8DF'
+  secondary: '#08294A'
+  tertiary: '#162032'
   neutral: '#FFFFFF'
-  background: '#FFFFFF'
-  surface: '#0F172A'
-  text-primary: '#0F172A'
-  text-secondary: '#64748B'
-  border: '#E2E8F0'
-  accent: '#0F172A'
+  background: '#FFF8DF'
+  surface: '#FFFFFF'
+  text-primary: '#162032'
+  text-secondary: '#1E293B'
+  border: '#FFFFFF'
+  accent: '#FFF8DF'
 typography:
   display-lg:
-    fontFamily: 'Inter'
-    fontSize: '48px'
+    fontFamily: 'System Font'
+    fontSize: '101.6px'
     fontWeight: 500
-    lineHeight: '48px'
-    letterSpacing: '-0.025em'
+    lineHeight: '93.472px'
+    letterSpacing: '-0.065em'
   body-md:
-    fontFamily: 'Inter'
-    fontSize: '12px'
+    fontFamily: 'System Font'
+    fontSize: '18px'
     fontWeight: 400
-    lineHeight: '16px'
+    lineHeight: '28px'
   label-md:
-    fontFamily: 'Inter'
-    fontSize: '12px'
+    fontFamily: 'System Font'
+    fontSize: '14px'
     fontWeight: 500
-    lineHeight: '16px'
+    lineHeight: '20px'
 rounded:
-  full: '9999px'
+  md: '12px'
 spacing:
-  base: '4px'
-  sm: '4px'
-  md: '6px'
-  lg: '8px'
-  xl: '10px'
-  gap: '4px'
-  card-padding: '16px'
+  base: '12px'
+  sm: '12px'
+  md: '16px'
+  lg: '24px'
+  xl: '36px'
+  gap: '2px'
   section-padding: '24px'
 components:
   button-primary:
-    backgroundColor: '{colors.secondary}'
-    textColor: '{colors.neutral}'
-    typography: '{typography.label-md}'
-    rounded: '{rounded.full}'
-    padding: '6px'
-  card:
     backgroundColor: '{colors.neutral}'
-    rounded: '16px'
-    padding: '24px'
+    textColor: '{colors.tertiary}'
+    typography: '{typography.label-md}'
+    rounded: '{rounded.md}'
+    padding: '12px'
+  button-link:
+    textColor: '{colors.tertiary}'
+    typography: '{typography.label-md}'
+    rounded: '0px'
+    padding: '0px'
 ---
 
 ## Overview
 
 - **Composition cues:**
-  - Layout: Grid
-  - Content Width: Bounded
+  - Layout: Flex
+  - Content Width: Full Bleed
   - Framing: Glassy
-  - Grid: Strong
+  - Grid: Minimal
 
 ## Colors
 
-The color system uses light mode with #0F172A as the main accent and #FFFFFF as the neutral foundation.
+The color system uses light mode with #FFF8DF as the main accent and #FFFFFF as the neutral foundation.
 
-- **Primary (#0F172A):** Main accent and emphasis color.
-- **Secondary (#FD6703):** Supporting accent for secondary emphasis.
-- **Tertiary (#F5A345):** Reserved accent for supporting contrast moments.
+- **Primary (#FFF8DF):** Main accent and emphasis color.
+- **Secondary (#08294A):** Supporting accent for secondary emphasis.
+- **Tertiary (#162032):** Reserved accent for supporting contrast moments.
 - **Neutral (#FFFFFF):** Neutral foundation for backgrounds, surfaces, and supporting chrome.
 
-- **Usage:** Background: #FFFFFF; Surface: #0F172A; Text Primary: #0F172A; Text Secondary: #64748B; Border: #E2E8F0; Accent: #0F172A
-
-- **Gradients:** bg-gradient-to-br from-[#EAE2F8] to-[#F3E8FF], bg-gradient-to-tr from-[#E2D8F0] to-[#FADDF0], bg-gradient-to-br from-[#E0F2FE] to-[#FCE7F3] via-[#F3E8FF], bg-gradient-to-r from-blue-300 to-purple-300
+- **Usage:** Background: #FFF8DF; Surface: #FFFFFF; Text Primary: #162032; Text Secondary: #1E293B; Border: #FFFFFF; Accent: #FFF8DF
 
 ## Typography
 
-Typography relies on Inter across display, body, and utility text.
+Typography relies on System Font across display, body, and utility text.
 
-- **Display (`display-lg`):** Inter, 48px, weight 500, line-height 48px, letter-spacing -0.025em.
-- **Body (`body-md`):** Inter, 12px, weight 400, line-height 16px.
-- **Labels (`label-md`):** Inter, 12px, weight 500, line-height 16px.
+- **Display (`display-lg`):** System Font, 101.6px, weight 500, line-height 93.472px, letter-spacing -0.065em.
+- **Body (`body-md`):** System Font, 18px, weight 400, line-height 28px.
+- **Labels (`label-md`):** System Font, 14px, weight 500, line-height 20px.
 
 ## Layout
 
-Layout follows a grid composition with reusable spacing tokens. Preserve the grid, bounded structural frame before changing ornament or component styling. Use 4px as the base rhythm and let larger gaps step up from that cadence instead of introducing unrelated spacing values.
+Layout follows a flex composition with reusable spacing tokens. Preserve the flex, full bleed structural frame before changing ornament or component styling. Use 12px as the base rhythm and let larger gaps step up from that cadence instead of introducing unrelated spacing values.
 
-Treat the page as a grid / bounded composition, and keep that framing stable when adding or remixing sections.
+Treat the page as a flex / full bleed composition, and keep that framing stable when adding or remixing sections.
 
-- **Layout type:** Grid
-- **Content width:** Bounded
-- **Base unit:** 4px
-- **Scale:** 4px, 6px, 8px, 10px, 12px, 16px, 20px, 24px
-- **Section padding:** 24px, 32px
-- **Card padding:** 16px, 24px, 32px
-- **Gaps:** 4px, 8px, 12px, 16px
+- **Layout type:** Flex
+- **Content width:** Full Bleed
+- **Base unit:** 12px
+- **Scale:** 12px, 16px, 24px, 36px, 40px, 48px, 64px, 80px
+- **Section padding:** 24px, 88px
+- **Gaps:** 2px, 6px, 8px, 16px
 
 ## Elevation & Depth
 
@@ -104,187 +101,156 @@ Depth is communicated through glass, border contrast, and reusable shadow or blu
 Surfaces should read as glass first, with borders, shadows, and blur only reinforcing that material choice.
 
 - **Surface style:** Glass
-- **Borders:** 1px #E2E8F0; 1px #F1F5F9; 1px #FFFFFF; 16px #0F172A
-- **Shadows:** rgba(0, 0, 0, 0.04) 0px 8px 40px 0px; rgba(0, 0, 0, 0.1) 0px 20px 25px -5px, rgba(0, 0, 0, 0.1) 0px 8px 10px -6px; rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px
-- **Blur:** 64px, 12px
+- **Borders:** 3px #FFFFFF; 1px #FFFFFF
+- **Shadows:** rgba(0, 0, 0, 0.05) 0px 1px 2px 0px; rgba(15, 23, 42, 0.1) 0px 10px 15px -3px, rgba(15, 23, 42, 0.1) 0px 4px 6px -4px
+- **Blur:** 18px, 12px
 
 ### Techniques
 
-- **Gradient border shell:** Use a thin gradient border shell around the main card. Drive the shell with linear-gradient(to right top, rgb(226, 216, 240), rgb(250, 221, 240)) so the edge reads like premium depth instead of a flat stroke. Keep the actual stroke understated so the gradient shell remains the hero edge treatment. Inset the real content surface inside the wrapper with a slightly smaller radius so the gradient only appears as a hairline frame.
+- **Aurora (gradient border shell):** la signature visuelle. Pile de radial-gradients multicolores
+  (bleu → bleu profond → ciel → jaune → orange → rouge → rose, fondu blanc en bas) :
+  `radial-gradient(circle at -4% 4%, rgba(0,148,255,0.98) 0%, rgba(0,154,255,0.82) 15%, transparent 34%), radial-gradient(circle at 11% 12%, rgba(0,45,150,0.95) 0%, rgba(0,83,200,0.65) 10%, transparent 25%), radial-gradient(circle at 32% 12%, rgba(159,230,255,0.98) 0%, rgba(196,241,255,0.82) 20%, transparent 39%), radial-gradient(circle at 55% 10%, rgb(255,239,40) 0%, rgba(255,226,35,0.95) 27%, transparent 48%), radial-gradient(circle at 78% 12%, rgba(255,175,0,0.98) 0%, rgba(255,118,24,0.82) 24%, transparent 45%), radial-gradient(circle at 104% 8%, rgba(255,24,90,0.95) 0%, rgba(255,72,122,0.78) 26%, transparent 49%), radial-gradient(circle at 90% 47%, rgba(255,137,178,0.7) 0%, rgba(255,200,210,0.75) 29%, transparent 54%), radial-gradient(circle at 47% 46%, rgba(255,243,118,0.88) 0%, rgba(255,251,203,0.78) 23%, transparent 49%), radial-gradient(circle at 32% 75%, rgb(255,251,225) 0%, rgba(255,248,223,0.82) 34%, transparent 58%), linear-gradient(rgba(255,252,231,0) 0%, rgba(255,250,237,0.72) 63%, rgb(255,255,255) 100%)`.
+  Réservé aux heroes et grands moments. Le texte posé dessus est toujours encre #162032
+  sur les zones claires (jamais sur les pôles saturés sans voile).
 
 ## Shapes
 
-Shapes rely on a tight radius system anchored by 8px and scaled across cards, buttons, and supporting surfaces. Icon geometry should stay compatible with that soft-to-controlled silhouette.
+Shapes rely on a tight radius system anchored by 12px and scaled across cards, buttons, and supporting surfaces. Icon geometry should stay compatible with that soft-to-controlled silhouette.
 
 Use the radius family intentionally: larger surfaces can open up, but controls and badges should stay within the same rounded DNA instead of inventing sharper or pill-only exceptions.
 
-- **Corner radii:** 8px, 16px, 40px, 9999px
-- **Icon treatment:** Linear
-- **Icon sets:** Solar
+- **Corner radii:** 12px, 9999px
+- **Icon treatment:** Bold
+- **Icon sets:** Lucide (voir Annexe B7)
 
 ## Components
 
-Anchor interactions to the detected button styles. Reuse the existing card surface recipe for content blocks.
+Anchor interactions to the detected button styles.
 
 ### Buttons
 
-- **Primary:** background #FD6703, text #FFFFFF, radius 9999px (voir Annexe A1 : assombri en #9C3800 pour AAA).
-
-### Cards and Surfaces
-
-- **Card surface:** background #FFFFFF, border 1px solid rgba(226, 232, 240, 0.6), radius 16px, padding 24px, shadow none.
-- **Card surface:** background #FFFFFF, border 1px solid rgba(226, 232, 240, 0.6), radius 16px, padding 32px, shadow none.
+- **Primary (sur fond clair) :** background #08294A, texte #FFFFFF, radius 12px (Annexe B1).
+- **Primary (sur fond sombre/aurora) :** background #FFFFFF, texte #162032, radius 12px.
+- **Links:** texte #162032, souligné au hover, radius 0, padding 0.
 
 ### Iconography
 
-- **Treatment:** Linear.
-- **Sets:** Solar (fallback Lucide, voir Annexe A9).
+- **Treatment:** Bold (stroke 2).
+- **Sets:** Lucide.
 
 ## Do's and Don'ts
-
-Use these constraints to keep future generations aligned with the current system instead of drifting into adjacent styles.
 
 ### Do
 
 - Do use the primary palette as the main accent for emphasis and action states.
-- Do keep spacing aligned to the detected 4px rhythm.
+- Do keep spacing aligned to the detected 12px rhythm.
 - Do reuse the Glass surface treatment consistently across cards and controls.
-- Do keep corner radii within the detected 8px, 16px, 40px, 9999px family.
+- Do keep corner radii within the detected 12px, 9999px family.
 
 ### Don't
 
 - Don't introduce extra accent colors outside the core palette roles unless the page needs a new semantic state.
 - Don't mix unrelated shadow or blur recipes that break the current depth system.
-- Don't exceed the detected expressive motion intensity without a deliberate reason.
+- Don't exceed the detected moderate motion intensity without a deliberate reason.
 
 ## Motion
 
-Motion feels expressive but remains focused on interface, text, and layout transitions. Timing clusters around 300ms and 150ms. Easing favors ease and cubic-bezier(0.4, 0, 0.2, 1). Hover behavior focuses on color and shadow changes.
+Motion feels controlled and interface-led across text, layout, and section transitions. Timing clusters around 150ms and 500ms. Easing favors ease and cubic-bezier(0.4, 0, 0.2, 1). Hover behavior focuses on text and color changes.
 
-**Motion Level:** expressive
+**Motion Level:** moderate
 
-**Durations:** 300ms, 150ms, 500ms, 12000ms, 24000ms, 6000ms
+**Durations:** 150ms, 500ms
 
-**Easings:** ease, cubic-bezier(0.4, 0, 0.2, 1), ease-in-out
+**Easings:** ease, cubic-bezier(0.4, 0, 0.2, 1)
 
-**Hover Patterns:** color, shadow
+**Hover Patterns:** text, color, grayscale
 
 ---
 
-# ANNEXE — Décisions d'adaptation (Paroisse Nîmes Sud-Ouest, 2026-06-11)
+# ANNEXE B — Décisions d'adaptation v2 (2026-06-11, refonte Ollio)
 
-Le design ci-dessus est la référence visuelle. Les écarts suivants sont **délibérés et normatifs** :
-ils résolvent les conflits entre le design source et les contraintes du projet (WCAG AAA,
-PWA mobile-first, identité des 5 paroisses). En cas de doute, le design source fait foi pour
-l'esthétique, cette annexe fait foi pour les valeurs exactes.
+Écarts délibérés et normatifs entre le design source Ollio et la webapp paroissiale.
+L'esthétique source fait foi ; cette annexe fait foi pour les valeurs exactes.
 
-## A1 — Contraste WCAG AAA (écarts mesurés au ratio près)
+## B1 — Contraste WCAG AAA (mesuré sur crème #FFF8DF)
 
-Le projet exige 7:1 (texte normal) / 4.5:1 (texte large). Plusieurs tokens du design échouent :
+| Rôle                                  | Valeur    | Ratio | Note                                                                                                                             |
+| ------------------------------------- | --------- | ----- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Texte principal `#162032`             | sur crème | 15.34 | ✓                                                                                                                                |
+| Texte secondaire `#1E293B`            | sur crème | 13.75 | ✓                                                                                                                                |
+| Texte muted `#475569`                 | sur crème | 7.12  | ✓ AAA limite, captions ok                                                                                                        |
+| Texte faint `#64748B`                 | sur crème | 4.47  | texte large/placeholder uniquement                                                                                               |
+| Action marine `#08294A` + texte blanc |           | 14.72 | ✓ — le bouton primaire sur fond clair est marine/blanc (le bouton blanc/encre du design est réservé aux fonds sombres et aurora) |
+| Urgent texte `#991B1B`                | sur crème | 7.81  | fill badge `#B91C1C` + blanc gras autorisé                                                                                       |
+| Succès `#1A5C36`                      | sur crème | 7.51  | ✓                                                                                                                                |
 
-| Token design               | Ratio sur blanc | Décision                                                                                                                                                                                                                                                |
-| -------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `#FD6703` (secondary)      | 2.95:1          | **Jamais en texte, jamais en fond de texte blanc.** Réservé : aplats décoratifs avec liseré, icônes sur encre (6.05:1 sur `#0F172A`), gradients, chiffres display ≥ 24px sur fonds pastels. Token `--c-brand`.                                          |
-| Action / CTA               | —               | Nouveau rôle `--c-secondary: #9C3800` (orange brûlé, **7.05:1** avec texte blanc) : fond des boutons primaires, liens d'action, états actifs. Le bouton du design (#FD6703 + blanc = 2.95:1) est non conforme, assombri conformément à la règle projet. |
-| `#F5A345` (tertiary)       | 2.06:1          | Fonds doux uniquement (badges, icon containers) avec texte encre (8.68:1). Jamais de texte tertiary sur blanc.                                                                                                                                          |
-| `#64748B` (text-secondary) | 4.76:1          | Démote en `--c-text-faint` (texte large / placeholders / décoratif). Le texte secondaire courant devient `#475569` (**7.58:1**), le texte d'appui fort `#334155` (10.35:1).                                                                             |
+## B2 — Couleurs des 5 paroisses (recalées pour crème)
 
-## A2 — Couleurs des 5 paroisses (ré-étalonnées, AAA sur blanc)
+Bethléem `#6F4607` (7.73), NDE `#33567F` (7.11), Caissargues `#7E3F63` (7.11),
+Saint-Pierre `#93312F` (7.26), Saint-Césaire `#355740` (7.63). Softs pastels conservés
+(posés sur cards blanches uniquement). Usage : dot/badge/bordure, jamais en fond de page.
 
-Teintes conservées (identité territoriale), saturation/luminosité recalées pour fond blanc,
-ratio ≥ 7:1 (utilisables en texte et badge) :
+## B3 — Typographie
 
-| Paroisse                             | Ancien    | Nouveau   | Ratio | Soft (fond pastel assorti) |
-| ------------------------------------ | --------- | --------- | ----- | -------------------------- |
-| Bethléem (doré ambre)                | `#c58a3d` | `#7A4D08` | 7.26  | `#FAF0DC`                  |
-| Notre-Dame des Enfants (bleu marial) | `#4a6e94` | `#33567F` | 7.56  | `#E3EDF8`                  |
-| Caissargues (prune)                  | `#8e4a6e` | `#7E3F63` | 7.56  | `#F7E8F1`                  |
-| Saint-Pierre (rouge martyr)          | `#b14b4b` | `#93312F` | 7.72  | `#FBE9E7`                  |
-| Saint-Césaire (vert olivier)         | `#5e8b6f` | `#3A5F44` | 7.24  | `#E6F1E8`                  |
+- **Pile système** (`-apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI',
+Roboto, sans-serif`) : 0 Ko de fonte téléchargée, rendu natif iOS/Android (objectif
+  « niveau app native »). Remplace Inter.
+- **Accent serif italique** : `Instrument Serif` italic (next/font, ~15 Ko) via `--font-accent` /
+  `.accent-serif`, pour 1 à 3 mots clés dans les displays (signature de l'image de référence
+  « with AI-powered »). Jamais en body.
+- Display : 101.6px du design borné à **clamp(40px, 8vw, 88px)** sur le hero d'accueil,
+  56/40/28 ailleurs. Letter-spacing **-0.04em maximum** (le -0.065em source colle les lettres,
+  plancher impeccable). Body 17-18px / 28px. Labels 14px/500. `--text-base` utilisateur conservé.
+- Lecture longue (AELF, homélies) : 18px / 1.75, 65ch.
 
-Usage inchangé : pilule active du sélecteur, bordure de la parish card, dot du badge paroisse.
-Jamais en fond de page ni en grande surface.
+## B4 — Tokens conservés par nom, valeurs v2
 
-## A3 — Typographie
+- `--c-bg` → `#FFF8DF` (crème) ; `--c-bg-warm` → `#FFFCEF` ; `--c-surface` → blanc
+- `--c-primary` → `#08294A` (marine, emphasis + action) ; `--c-primary-dim` → `#162032`
+- `--c-secondary` → `#08294A` (l'action est marine — l'orange brûlé v1 disparaît)
+- `--c-text` → `#162032`, secondary `#1E293B`, muted `#475569`, faint `#64748B`
+- `--c-border` → `rgba(22, 32, 50, 0.08)` hairline sur blanc ; bordures **blanches 1px/3px**
+  sur fonds teintés (recette du design)
+- `--c-sage`/`--c-accent` (slots hérités) → marine `#08294A` ; softs → crème `#FFF4D6`
+- Ombres : `--sh-1: 0 1px 2px rgba(0,0,0,0.05)` ; `--sh-3`/`--sh-hero` :
+  `0 10px 15px -3px rgba(15,23,42,0.10), 0 4px 6px -4px rgba(15,23,42,0.10)`
+- Radii : famille {12, 9999} — `--r-1: 6` (micro), `--r-2`–`--r-4: 12`, `--r-5: 16`,
+  `--r-6: 24` (héros, interpolation assumée), `--r-pill: 9999`
+- Blur glass : 12px (cards) / 18px (chrome)
 
-- **Inter partout** (next/font/google, variable). Remplace Fraunces (display), EB Garamond et Geist.
-  La variable CSS `--font-display` est conservée mais pointe sur Inter : les classes `font-display`
-  existantes rendent Inter automatiquement. `--font-mono` passe sur la pile système.
-- **Body 16px minimum** (contrainte a11y projet) : le `body-md` 12px du design est réservé aux
-  **labels, captions et métadonnées**, jamais au texte courant.
-- Échelle : display 48/36/28 (Inter 500, -0.025em, `text-wrap: balance`), headline 24/20/18
-  (Inter 600, -0.02em), body 16 (400 / 1.6), body-sm 14 (métadonnées denses), label 12 (500),
-  caption 12 (400). `--text-base` reste pilotable par la préférence utilisateur (16 à 22px).
-- Lecture longue (lectures AELF, homélies) : Inter 17px / 1.75, 65ch max.
+## B5 — Structure (refonte, pas re-skin)
 
-## A4 — Tokens conservés par nom, changés par valeur
+- **Top bar marine** (`#08294A`, full-bleed, sticky) sur toutes les routes : logo du diocèse
+  **à cheval** sur le bord bas de la barre (moitié dans la barre, moitié sur la page, comme
+  nimes-catholique.fr), **dropdown paroisse** (remplace la rangée de pilules), recherche,
+  et sur desktop la navigation principale (Accueil, Prier, Communauté, Dons) + CTA blanc.
+- **Tab bar mobile** : barre d'onglets iOS glass (blur 18, fond blanc 0.85, hairline),
+  5 onglets, pilule active animée Motion (layoutId), badge non-lus. Remplace le dock à
+  magnification (lag perçu). Montée une fois dans le layout racine, jamais re-render.
+- **Heroes** : aurora full-bleed (Accueil, Connexion) ou bandes crème pleine largeur ;
+  cards blanches radius 12 dessus. Plus de border-shell lilas ni de heroes encre v1.
+- Contenu borné à 1120px (le full-bleed concerne les fonds, pas la mesure du texte).
 
-Pour minimiser le blast radius (même technique que la migration Lumineux 2026-05-30), les noms
-`--c-*`, `--p-*`, `--r-*`, `--s-*`, `--sh-*` sont conservés, seules les valeurs changent :
+## B6 — Aurora : règles d'usage
 
-- `--c-primary` → `#0F172A` (encre : emphasis, focus ring, pilules actives encre)
-- `--c-secondary` → `#9C3800` (action : boutons, nav active — ex-teal foncé)
-- `--c-tertiary` → `#F5A345` (fonds doux décoratifs)
-- `--c-brand` (nouveau) → `#FD6703` (orange vif décoratif / sur encre)
-- `--c-sage` (slot conservé sans renommage massif) → `#9C3800`, `--c-sage-soft` → `#FFF1E6`
-  (numéros de versets, icônes saint-du-jour restent cohérents)
-- `--c-bg` → `#FFFFFF` ; `--c-bg-warm` → `#F8FAFC` (sections alternées)
-- Neutrals → ramp slate : `#F8FAFC`, `#F1F5F9`, `#E2E8F0`, `#CBD5E1`
-- Ombres → recettes noires douces du design (0.04 / 0.06 / 0.10), plus de teinte teal
-- `--c-violet-soft` et consorts → pastels alignés sur les gradients lilas/rose/bleu du design
+1 aurora max par écran (Accueil hero, Connexion, célébrations). Texte encre uniquement
+sur les zones claires (bas du gradient, fondu blanc) ; les pôles saturés ne portent jamais
+de texte < 24px. Boucle ambiante lente autorisée (drift 24s, débrayée par reduced-motion).
+Implémentation CSS pure (pas de WebGL).
 
-## A5 — Radii
+## B7 — Icônes
 
-Famille design {8, 16, 40, 9999}. Tokens interpolés dans la même ADN : `--r-1: 4px`
-(micro-badges), `--r-2: 8px`, `--r-3: 12px`, `--r-4: 16px` (cards), `--r-5: 24px`,
-`--r-6: 40px` (héros), `--r-pill: 9999px`. 12 et 24 sont des demi-pas assumés pour les
-contrôles denses et panneaux moyens (éviter les sauts brutaux 8→16→40).
+**Lucide** partout, stroke 2 (« Bold » du design), tailles 20/24. Le set Solar de la v1 est
+abandonné (cohérence avec l'existant, pas de dépendance de plus). Les SVG inline existants
+passent à stroke 2.
 
-## A6 — Gradient border shell
+## B8 — Dark mode : toujours EN PAUSE
 
-`.border-shell` re-skinné : `linear-gradient(to right top, rgb(226,216,240), rgb(250,221,240))`,
-hairline 1px, rayon externe = rayon interne + 1px. **Une card héros par écran maximum** : ça doit
-rester le traitement premium.
+Identique v1 (A7) : light forcé, machinerie conservée.
 
-## A7 — Dark mode : EN PAUSE
+## B9 — Hérités v1 toujours en vigueur
 
-Aucun token dark dans globals.css. `data-theme` est forcé à `light` dans le layout (le cookie et
-la machinerie sont conservés pour réactivation future). `prefers-color-scheme: dark` n'est plus
-honoré. Le toggle de /parametres/apparence est neutralisé (« bientôt disponible »).
-
-## A8 — Accents liturgiques et sémantiques
-
-Conservés (exigence produit : couleur du temps liturgique) mais recalés AAA et harmonisés slate :
-violet `#5B4B9E`, rouge `#93312F`, or `#7A4D08`, bleu `#33567F`, vert ordinaire `#3A5F44`,
-rose `#A04E63`. Urgent : `#B91C1C` en fond de badge bold blanc, `#991B1B` en texte sur blanc.
-Succès `#1F6B3F`. Variants soft pastels assortis aux gradients du design. Toujours en dots,
-badges et liserés — jamais en fills de page.
-
-## A9 — Icônes
-
-Set cible **Solar Linear**, livré en SVG locaux (`components/icons/solar/`) recopiés au besoin,
-pas de dépendance iconify complète (budget bundle). Lucide reste le fallback sur les écrans non
-migrés et quand l'équivalent Solar n'existe pas. Stroke 1.5, taille 20/24.
-
-## A10 — Motion
-
-Tokens conservés (150/300ms, `cubic-bezier(0.4,0,0.2,1)`) + `--motion-slow: 500ms` et boucles
-ambiantes 6s/12s/24s réservées aux gradients décoratifs (`.animate-aurora`). Moteur unique :
-Motion 12 (`lib/motion/`). `prefers-reduced-motion` et `data-reduced-motion` coupent tout,
-boucles ambiantes comprises. Hover = couleur + ombre uniquement (pas de scale > 1.03).
-
-## A11 — Règles éditoriales et qualité (héritées des audits impeccable, toujours en vigueur)
-
-- **Pas d'em-dash (—) ni de `--` dans la microcopy.** Virgules, deux-points, parenthèses.
-- **Un eyebrow maximum par écran.** Eyebrows numérotés (01/02/03) interdits hors flux séquencés.
-- **Pas de gradient text** (`background-clip: text`). Couleur pleine toujours.
-- **Pas de side-stripe borders** (> 1px colorés à gauche/droite des cards). Ban absolu.
-- **Pas de cards blanches empilées sur blanc** sans liseré : utiliser `--c-neutral-100` ou le
-  gradient border shell pour la séparation.
-- **Chaque écran livre son empty state et son error state.** Empty : titre Inter 500, appui
-  `text-secondary`, un seul CTA. Erreur : ton humain (« Cette page n'a pas pu charger »), jamais
-  de code technique.
-- **Jamais de spinner brut** : skeleton screens.
-- **Pas de "streamline/empower/leverage/seamless"** ni d'anglicismes marketing dans la copy FR.
-- **Pas de modal en premier réflexe** : inline et progressive disclosure d'abord.
-- Compteurs à zéro masqués (pas de « 0 notification » en badge).
+Règles éditoriales (em-dash interdit, 1 eyebrow max/écran, pas de gradient text, pas de
+side-stripe, empty+error states obligatoires, skeletons jamais de spinner, compteurs zéro
+masqués, microcopy FR spécifique), motion débrayée par `prefers-reduced-motion` +
+`data-reduced-motion`, et exigences a11y AAA du projet.

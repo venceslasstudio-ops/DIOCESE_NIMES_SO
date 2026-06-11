@@ -166,7 +166,10 @@ export default async function CommunautePage() {
     {
       href: '/communaute/groupes',
       titre: 'Groupes',
-      meta: `${groupesCount} groupe${groupesCount !== 1 ? 's' : ''} paroissiaux`,
+      meta:
+        groupesCount > 0
+          ? `${groupesCount} groupe${groupesCount !== 1 ? 's' : ''} paroissiaux`
+          : 'Chorale, caté, scouts, mouvements',
       bg: 'var(--c-bleu-soft)',
       fg: 'var(--c-bleu)',
       icon: 'people' as const,
@@ -175,7 +178,10 @@ export default async function CommunautePage() {
     {
       href: '/communaute/benevolat',
       titre: 'Bénévolat',
-      meta: `${missionsCount} mission${missionsCount !== 1 ? 's' : ''} ouverte${missionsCount !== 1 ? 's' : ''}`,
+      meta:
+        missionsCount > 0
+          ? `${missionsCount} mission${missionsCount !== 1 ? 's' : ''} ouverte${missionsCount !== 1 ? 's' : ''}`
+          : 'Donner un coup de main',
       bg: 'var(--c-rose-soft)',
       fg: 'var(--c-rouge)',
       icon: 'handHeart' as const,

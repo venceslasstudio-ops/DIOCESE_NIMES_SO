@@ -76,7 +76,7 @@ body {
 }
 .logo {
   font-size: 14pt;
-  color: #9C3800;
+  color: #08294A;
   margin-bottom: 8mm;
   font-weight: bold;
 }

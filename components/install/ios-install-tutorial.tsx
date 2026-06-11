@@ -56,7 +56,7 @@ function ConfirmIcon() {
     <svg viewBox="0 0 60 60" fill="none" aria-hidden="true" className="mx-auto h-16 w-16">
       <rect width="60" height="60" rx="12" fill="#F0FDF4" />
       {/* App icon on home screen */}
-      <rect x="18" y="14" width="24" height="24" rx="6" fill="#9C3800" />
+      <rect x="18" y="14" width="24" height="24" rx="6" fill="#08294A" />
       <path
         d="M24 26l4 4 8-8"
         stroke="white"

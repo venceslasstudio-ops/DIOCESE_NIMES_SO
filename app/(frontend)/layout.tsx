@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter } from 'next/font/google'
+import { Instrument_Serif } from 'next/font/google'
 import { cookies, headers } from 'next/headers'
 import Script from 'next/script'
 import type { ReactNode } from 'react'
@@ -8,10 +8,10 @@ import { AppearanceProvider } from '../../components/appearance/appearance-provi
 import { GlobalErrorListener } from '../../components/global-error-listener'
 import { WebVitalsReporter } from '../../components/observability/web-vitals-reporter'
 import { NavbarErrorBoundary } from '../../components/navbar/navbar-error-boundary'
-import { DockNav } from '../../components/navbar/dock-nav'
+import { TopBar } from '../../components/chrome/top-bar'
+import { TabBar } from '../../components/chrome/tab-bar'
 import { SkipLinks } from '../../components/a11y/SkipLinks'
 import { RouteAnnouncer } from '../../components/a11y/RouteAnnouncer'
-import { ParishSelector } from '../../components/parish-selector/parish-selector'
 import { OfflineBanner } from '../../components/pwa/offline-banner'
 import { ReconnectToast } from '../../components/pwa/reconnect-toast'
 import { ServiceWorkerRegister } from '../../components/pwa/sw-register'
@@ -35,12 +35,14 @@ import '../globals.css'
 // et peut hang indéfiniment si une connexion Postgres reste idle. Voir CLAUDE.md.
 export const dynamic = 'force-dynamic'
 
-// Inter — face unique du design system 2026-06 (DESIGN.md A3) : display,
-// body et labels. La variable --font-inter alimente --font-sans ET
-// --font-display dans globals.css (Fraunces/Geist retirés).
-const inter = Inter({
-  variable: '--font-inter',
+// Ollio v2 (DESIGN.md B3) : pile système pour tout le texte (0 Ko, rendu
+// natif iOS/Android) + Instrument Serif italique en accent display
+// (1 à 3 mots clés dans les grands titres — signature de la référence).
+const instrumentSerif = Instrument_Serif({
+  variable: '--font-accent',
   subsets: ['latin'],
+  weight: '400',
+  style: 'italic',
   display: 'swap',
 })
 
@@ -75,7 +77,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#FFFFFF',
+  themeColor: '#08294A',
   viewportFit: 'cover',
   width: 'device-width',
   initialScale: 1,
@@ -157,7 +159,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
     <html
       lang="fr"
       suppressHydrationWarning
-      className={inter.variable}
+      className={instrumentSerif.variable}
       data-theme={htmlDataset.theme}
       data-text-size={htmlDataset['text-size']}
       data-density={htmlDataset.density}
@@ -219,11 +221,13 @@ export default async function FrontendLayout({ children }: { children: ReactNode
             defaultParish={defaultParishSlug}
             cookieParish={cookieParish}
           >
-            <ParishSelector />
+            <NavbarErrorBoundary>
+              <TopBar />
+            </NavbarErrorBoundary>
             <main
               id="main-content"
               tabIndex={-1}
-              className="relative min-h-screen pb-[calc(96px+env(safe-area-inset-bottom))] focus:outline-none md:pb-[calc(108px+env(safe-area-inset-bottom))]"
+              className="relative min-h-screen pb-[calc(76px+env(safe-area-inset-bottom))] focus:outline-none md:pb-12"
               style={{ viewTransitionName: 'page-content' }}
             >
               {children}
@@ -231,7 +235,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           </ParishProvider>
         </AppearanceProvider>
         <NavbarErrorBoundary>
-          <DockNav />
+          <TabBar />
         </NavbarErrorBoundary>
         <ServiceWorkerRegister />
         <ReconnectToast />

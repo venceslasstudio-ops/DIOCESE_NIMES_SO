@@ -12,7 +12,7 @@ const buttonVariants = cva(
     'transition-all duration-150 ease-out',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--c-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--c-bg)]',
     'disabled:pointer-events-none disabled:opacity-50',
-    'rounded-full',
+    'rounded-[12px]',
     'gap-2',
   ].join(' '),
   {
@@ -20,12 +20,12 @@ const buttonVariants = cva(
       variant: {
         default: [
           'bg-[var(--c-secondary)] text-white',
-          'hover:bg-[#7c2d00] hover:shadow-[var(--sh-3)]',
+          'hover:bg-[#162032] hover:shadow-[var(--sh-3)]',
           'active:scale-[0.98]',
         ].join(' '),
         primary: [
           'bg-[var(--c-secondary)] text-white',
-          'hover:bg-[#7c2d00] hover:shadow-[var(--sh-3)]',
+          'hover:bg-[#162032] hover:shadow-[var(--sh-3)]',
           'active:scale-[0.98]',
         ].join(' '),
         accent: [

@@ -16,7 +16,7 @@ import { useAppReducedMotion } from '../../lib/motion'
 export function SpotlightCard({
   children,
   className,
-  spotlightColor = 'rgba(234, 226, 248, 0.6)',
+  spotlightColor = 'rgba(232, 244, 255, 0.65)',
 }: {
   children: ReactNode
   className?: string

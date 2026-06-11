@@ -59,7 +59,7 @@ export default function FrontendError({ error, reset }: Props) {
           onClick={reset}
           className="flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-medium transition-opacity hover:opacity-80 active:opacity-60"
           style={{
-            background: 'var(--c-secondary, #9C3800)',
+            background: 'var(--c-secondary, #08294A)',
             color: 'var(--color-on-primary, #fff)',
           }}
         >

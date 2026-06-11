@@ -46,7 +46,7 @@ export default function PayloadError({ error, reset }: Props) {
           type="button"
           onClick={reset}
           style={{
-            background: '#9C3800',
+            background: '#08294A',
             color: '#fff',
             border: 'none',
             borderRadius: '0.5rem',

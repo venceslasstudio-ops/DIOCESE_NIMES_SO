@@ -314,7 +314,7 @@ export default async function ParoisseSlugPage({ params }: Props) {
           style={{
             height: 200,
             position: 'relative',
-            background: `linear-gradient(135deg, ${couleurSoft} 0%, #f3e8ff 100%)`,
+            background: `linear-gradient(135deg, ${couleurSoft} 0%, #fffbe8 100%)`,
             display: 'flex',
             alignItems: 'flex-end',
             padding: 20,

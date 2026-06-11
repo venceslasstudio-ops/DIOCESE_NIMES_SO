@@ -2,7 +2,6 @@ import { type Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
 
-import { Logo } from '@/components/design-system/primitives'
 import { DateNav } from '@/components/prier/date-nav'
 import { OfficeContent } from '@/components/prier/office-content'
 import { OfficeTabs } from '@/components/prier/office-tabs'
@@ -69,14 +68,6 @@ export default async function PrierPage({
     <div style={{ paddingBottom: 90, maxWidth: 760, marginInline: 'auto' }}>
       <ReadingProgress />
       <h1 className="sr-only">Prier</h1>
-
-      {/* Header (Logo + section label) */}
-      <div className="flex items-center gap-2.5 px-4 py-1">
-        <Logo size={28} />
-        <div className="font-display text-[16px] font-medium tracking-[-0.02em] text-[var(--c-text)]">
-          Prier
-        </div>
-      </div>
 
       {/* Hero — date + saison liturgique */}
       <PrierHero date={date} />

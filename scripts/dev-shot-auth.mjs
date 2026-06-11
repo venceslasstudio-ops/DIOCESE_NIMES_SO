@@ -2,7 +2,7 @@
 // Usage: node scripts/dev-shot-auth.mjs <route> <name> [mobile|desktop|both] [role]
 import { chromium } from '@playwright/test'
 const [, , route = '/', name = 'shot', mode = 'mobile', role = 'utilisateur-verifie'] = process.argv
-const BASE = 'http://localhost:3010'
+const BASE = 'http://localhost:3000'
 const browser = await chromium.launch()
 const targets = []
 if (mode === 'both' || mode === 'mobile') targets.push({ w: 390, h: 844, suffix: 'mobile' })

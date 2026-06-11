@@ -1,106 +1,167 @@
 @import 'tailwindcss';
 
 /* ─────────────────────────────────────────────────────────────
-   DESIGN INSPIRATION LAYOUT — Diocèse Nîmes Sud-Ouest
-   Source: DESIGN.md (refonte 2026-06-11). Glass-first light :
-   fond blanc, encre #0F172A, action orange brûlé #9C3800 (AAA),
-   orange vif #FD6703 décoratif, gradients pastels lilas/rose/bleu,
-   Inter partout. Les noms de tokens AURA/Lumineux sont conservés
-   (blast radius minimal) — seules les valeurs changent.
-   Dark mode : EN PAUSE (DESIGN.md A7) — aucun token dark.
+   OLLIO DESIGN SYSTEM v2 — Diocèse Nîmes Sud-Ouest
+   Source: DESIGN.md v2 (refonte 2026-06-11). Crème #FFF8DF, encre
+   marine #162032, action #08294A, surfaces blanches glass, radius 12,
+   pile système + accent serif italique, gradient aurora signature.
+   Les noms de tokens sont conservés (blast radius minimal) — seules
+   les valeurs changent. Dark mode : EN PAUSE (DESIGN.md B8).
    ───────────────────────────────────────────────────────────── */
 
 @layer utilities {
   .font-display {
-    font-family: var(--font-display), 'Inter', system-ui, sans-serif;
-    letter-spacing: -0.025em;
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
   }
   .font-sans {
-    font-family: var(--font-sans), 'Inter', system-ui, sans-serif;
+    font-family: var(--font-sans);
   }
   .font-mono {
-    font-family: var(--font-mono), ui-monospace, Menlo, monospace;
+    font-family: var(--font-mono);
+  }
+  /* Accent serif italique — 1 à 3 mots clés dans un display (B3) */
+  .accent-serif {
+    font-family: var(--font-accent), Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
   }
 }
 
 :root {
-  /* ─── Palette (DESIGN.md + annexe A1/A4) ──────────────────── */
-  /* Primary — encre. Emphasis, focus ring, pilules actives encre. */
-  --c-primary: #0f172a;
-  --c-primary-dim: #1e293b;
-  /* Secondary — action. Orange brûlé AAA (7.05:1 texte blanc).
-     Boutons primaires, liens d'action, nav active. */
-  --c-secondary: #9c3800;
-  /* Tertiary — fonds doux décoratifs (texte encre uniquement, 8.68:1) */
-  --c-tertiary: #f5a345;
-  /* Brand — orange vif du design. Décoratif / sur encre uniquement (A1). */
-  --c-brand: #fd6703;
-  /* Primary-soft : fond pastel pour cards mises en avant */
-  --c-primary-soft: #eef2f9;
-  --c-neutral: #e2e8f0;
-  --c-neutral-50: #f8fafc;
-  --c-neutral-100: #f1f5f9;
-  --c-neutral-200: #e2e8f0;
-  --c-neutral-300: #cbd5e1;
-  /* Ink ramp — slate (A1 : secondary 7.58:1, muted 7.58:1, faint = large only) */
-  --c-text: #0f172a;
-  --c-text-secondary: #334155;
+  /* ─── Palette Ollio (DESIGN.md + annexe B1/B4) ────────────── */
+  /* Primary — marine. Emphasis, action, focus ring, top bar. */
+  --c-primary: #08294a;
+  --c-primary-dim: #162032;
+  /* Secondary — action (identique au primary : l'action est marine) */
+  --c-secondary: #08294a;
+  /* Tertiary — encre profonde des displays */
+  --c-tertiary: #162032;
+  /* Brand — conservé pour les rares moments orange du diocèse */
+  --c-brand: #ff7618;
+  /* Primary-soft : teinte ciel pour fonds doux */
+  --c-primary-soft: #e8f1fa;
+  --c-neutral: #f1ecd9;
+  --c-neutral-50: #fffcef;
+  --c-neutral-100: #fbf5e1;
+  --c-neutral-200: #f1ecd9;
+  --c-neutral-300: #ddd6bd;
+  /* Ink ramp — marine (B1 : muted 7.12:1 sur crème) */
+  --c-text: #162032;
+  --c-text-secondary: #1e293b;
   --c-text-muted: #475569;
   --c-text-faint: #64748b;
-  /* Surfaces — blanc pur, alternance slate-50 */
-  --c-bg: #ffffff;
-  --c-bg-warm: #f8fafc;
+  /* Surfaces — crème + blanc */
+  --c-bg: #fff8df;
+  --c-bg-warm: #fffcef;
   --c-surface: #ffffff;
   --c-surface-elev: #ffffff;
-  --c-border: #e2e8f0;
-  --c-border-strong: #cbd5e1;
-  --c-divider: #eef2f7;
-  /* Slot sage conservé (A4) — re-pointé sur l'orange brûlé.
-     Numéros de versets, icônes saint-du-jour, dots gospel. */
-  --c-sage: #9c3800;
-  --c-sage-soft: #fff1e6;
+  --c-border: rgba(22, 32, 50, 0.08);
+  --c-border-strong: rgba(22, 32, 50, 0.16);
+  --c-divider: rgba(22, 32, 50, 0.06);
+  /* Slot sage conservé (héritage) — re-pointé marine + soft crème */
+  --c-sage: #08294a;
+  --c-sage-soft: #fff4d6;
 
-  /* ─── Diocese brand accents (recalés AAA) ─────────────────── */
+  /* ─── Diocese brand accents ───────────────────────────────── */
   --c-diocese-orange: #9c3800;
-  --c-diocese-orange-soft: #fff1e6;
-  --c-diocese-green: #3a6b22;
-  --c-diocese-green-soft: #e9f3e0;
+  --c-diocese-orange-soft: #ffefe2;
+  --c-diocese-green: #1a5c36;
+  --c-diocese-green-soft: #e7f3ea;
 
-  /* ─── Liturgical / semantic accents (A8) ──────────────────── */
+  /* ─── Liturgical / semantic accents (AAA sur crème) ───────── */
   --c-violet: #5b4b9e;
-  --c-violet-soft: #eae2f8;
+  --c-violet-soft: #efeafe;
   --c-rouge: #93312f;
-  --c-rouge-soft: #fbe9e7;
+  --c-rouge-soft: #fdeeec;
   --c-rose: #a04e63;
-  --c-rose-soft: #faddf0;
-  --c-or: #7a4d08;
-  --c-or-soft: #faf0dc;
+  --c-rose-soft: #ffe9f0;
+  --c-or: #6f4607;
+  --c-or-soft: #fff4c9;
   --c-bleu: #33567f;
-  --c-bleu-soft: #e3edf8;
+  --c-bleu-soft: #e8f4ff;
   --c-urgent: #b91c1c;
   --c-urgent-text: #991b1b;
-  --c-success: #1f6b3f;
-  --c-accent: #9c3800;
+  --c-success: #1a5c36;
+  --c-accent: #08294a;
 
-  /* ─── Paroisses (5) — ré-étalonnées AAA (A2) ──────────────── */
-  --p-bethleem: #7a4d08; /* doré ambre */
-  --p-bethleem-soft: #faf0dc;
+  /* ─── Paroisses (5) — recalées crème AAA (B2) ─────────────── */
+  --p-bethleem: #6f4607; /* doré ambre */
+  --p-bethleem-soft: #fff4c9;
   --p-nde: #33567f; /* bleu marial */
-  --p-nde-soft: #e3edf8;
+  --p-nde-soft: #e8f4ff;
   --p-caissargues: #7e3f63; /* prune */
-  --p-caissargues-soft: #f7e8f1;
+  --p-caissargues-soft: #ffe9f0;
   --p-stpierre: #93312f; /* rouge martyr */
-  --p-stpierre-soft: #fbe9e7;
-  --p-stcesaire: #3a5f44; /* vert olivier */
-  --p-stcesaire-soft: #e6f1e8;
+  --p-stpierre-soft: #fdeeec;
+  --p-stcesaire: #355740; /* vert olivier */
+  --p-stcesaire-soft: #e7f3ea;
 
-  /* ─── Gradients pastels (DESIGN.md §Colors) ───────────────── */
-  --g-lilas: linear-gradient(to bottom right, #eae2f8, #f3e8ff);
-  --g-rose: linear-gradient(to top right, #e2d8f0, #faddf0);
-  --g-ciel: linear-gradient(to bottom right, #e0f2fe, #f3e8ff, #fce7f3);
-  --g-shell: linear-gradient(to right top, rgb(226, 216, 240), rgb(250, 221, 240));
+  /* ─── Aurora + pastels dérivés (DESIGN.md §Techniques) ────── */
+  --g-aurora:
+    radial-gradient(
+      circle at -4% 4%,
+      rgba(0, 148, 255, 0.98) 0%,
+      rgba(0, 154, 255, 0.82) 15%,
+      transparent 34%
+    ),
+    radial-gradient(
+      circle at 11% 12%,
+      rgba(0, 45, 150, 0.95) 0%,
+      rgba(0, 83, 200, 0.65) 10%,
+      transparent 25%
+    ),
+    radial-gradient(
+      circle at 32% 12%,
+      rgba(159, 230, 255, 0.98) 0%,
+      rgba(196, 241, 255, 0.82) 20%,
+      transparent 39%
+    ),
+    radial-gradient(
+      circle at 55% 10%,
+      rgb(255, 239, 40) 0%,
+      rgba(255, 226, 35, 0.95) 27%,
+      transparent 48%
+    ),
+    radial-gradient(
+      circle at 78% 12%,
+      rgba(255, 175, 0, 0.98) 0%,
+      rgba(255, 118, 24, 0.82) 24%,
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 104% 8%,
+      rgba(255, 24, 90, 0.95) 0%,
+      rgba(255, 72, 122, 0.78) 26%,
+      transparent 49%
+    ),
+    radial-gradient(
+      circle at 90% 47%,
+      rgba(255, 137, 178, 0.7) 0%,
+      rgba(255, 200, 210, 0.75) 29%,
+      transparent 54%
+    ),
+    radial-gradient(
+      circle at 47% 46%,
+      rgba(255, 243, 118, 0.88) 0%,
+      rgba(255, 251, 203, 0.78) 23%,
+      transparent 49%
+    ),
+    radial-gradient(
+      circle at 32% 75%,
+      rgb(255, 251, 225) 0%,
+      rgba(255, 248, 223, 0.82) 34%,
+      transparent 58%
+    ),
+    linear-gradient(rgba(255, 252, 231, 0) 0%, rgba(255, 249, 228, 0.72) 63%, #fff8df 100%);
+  /* Pastels dérivés de l'aurora (remplacent lilas/rose/ciel v1) */
+  --g-lilas: linear-gradient(to bottom right, #fff4c9, #fffbe8);
+  --g-rose: linear-gradient(to top right, #ffe8d6, #fff3ea);
+  --g-ciel: linear-gradient(to bottom right, #e8f4ff, #f4faff);
+  --g-shell: linear-gradient(to right top, #e8f4ff, #ffe8d6);
 
-  /* ─── Spacing scale (4px base) ────────────────────────────── */
+  /* ─── Spacing scale (base 12 — pas de 4 conservés) ────────── */
   --s-1: 4px;
   --s-2: 8px;
   --s-3: 12px;
@@ -112,31 +173,35 @@
   --s-12: 48px;
   --s-16: 64px;
 
-  /* ─── Radii — famille {8, 16, 40, 9999} (A5) ──────────────── */
-  --r-1: 4px; /* micro-badges */
-  --r-2: 8px;
+  /* ─── Radii — famille {12, 9999} (B4) ─────────────────────── */
+  --r-1: 6px; /* micro-badges */
+  --r-2: 12px;
   --r-3: 12px;
-  --r-4: 16px; /* cards */
-  --r-5: 24px;
-  --r-6: 40px; /* hero panels */
+  --r-4: 12px; /* cards */
+  --r-5: 16px;
+  --r-6: 24px; /* hero panels */
   --r-pill: 9999px;
 
-  /* ─── Type — Inter partout (A3) ───────────────────────────── */
-  --font-sans: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  /* ─── Type — pile système + accent serif (B3) ─────────────── */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto,
+    'Helvetica Neue', sans-serif;
+  --font-display:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, 'Segoe UI', Roboto,
+    'Helvetica Neue', sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
-  --font-display: var(--font-inter), 'Inter', -apple-system, system-ui, sans-serif;
 
-  --ff-display: var(--font-display), 'Inter', system-ui, sans-serif;
-  --ff-ui: var(--font-sans), 'Inter', system-ui, sans-serif;
-  --ff-mono: var(--font-mono), ui-monospace, Menlo, monospace;
+  --ff-display: var(--font-display);
+  --ff-ui: var(--font-sans);
+  --ff-mono: var(--font-mono);
 
-  /* ─── Shadows — recettes noires douces du design ──────────── */
-  --sh-1: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --sh-2: 0 8px 40px rgba(0, 0, 0, 0.04);
-  --sh-3: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-  --sh-hero: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  /* ─── Shadows — recettes du design ────────────────────────── */
+  --sh-1: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --sh-2: 0 4px 10px -2px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.06);
+  --sh-3: 0 10px 15px -3px rgba(15, 23, 42, 0.1), 0 4px 6px -4px rgba(15, 23, 42, 0.1);
+  --sh-hero: 0 10px 15px -3px rgba(15, 23, 42, 0.1), 0 4px 6px -4px rgba(15, 23, 42, 0.1);
 
-  /* ─── Motion (A10) ────────────────────────────────────────── */
+  /* ─── Motion (design : 150/500, moderate) ─────────────────── */
   --motion-fast: 150ms;
   --motion-base: 300ms;
   --motion-slow: 500ms;
@@ -150,7 +215,7 @@
   --color-background: var(--c-bg);
   --color-surface: var(--c-surface);
   --color-surface-cream: var(--c-neutral-100);
-  --color-surface-peach: #fce9d8;
+  --color-surface-peach: #ffe8d6;
   --color-surface-sage: var(--c-sage-soft);
   --color-surface-white: #ffffff;
   --color-text-primary: var(--c-text);
@@ -179,7 +244,7 @@
   --destructive: var(--c-urgent);
   --destructive-foreground: #ffffff;
   --border: var(--c-border);
-  --input: var(--c-divider);
+  --input: var(--c-border);
   --ring: var(--c-primary);
   --radius: var(--r-3);
 
@@ -194,78 +259,81 @@
   --radius-lg: var(--r-6);
   --radius-pill: var(--r-pill);
 
-  /* ─── Typography scales (A3) ──────────────────────────────── */
-  --text-display-lg: 48px;
-  --text-display-lg-lh: 50px;
-  --text-display-md: 36px;
-  --text-display-md-lh: 42px;
+  /* ─── Typography scales (B3) ──────────────────────────────── */
+  --text-display-lg: 56px;
+  --text-display-lg-lh: 58px;
+  --text-display-md: 40px;
+  --text-display-md-lh: 44px;
   --text-display-sm: 28px;
-  --text-display-sm-lh: 34px;
+  --text-display-sm-lh: 33px;
   --text-headline-lg: 24px;
   --text-headline-md: 20px;
   --text-headline-sm: 18px;
-  --text-body-lg: 17px;
-  --text-body-md: 16px;
-  --text-body-md-lh: 26px;
+  --text-body-lg: 18px;
+  --text-body-md: 17px;
+  --text-body-md-lh: 28px;
   --text-body-sm: 14px;
-  --text-caption: 12px;
-  --text-label: 12px;
-  --text-label-lh: 16px;
-  --letter-spacing-tight: -0.025em;
-  --letter-spacing-label: 0.08em;
+  --text-caption: 13px;
+  --text-label: 14px;
+  --text-label-lh: 20px;
+  --letter-spacing-tight: -0.04em;
+  --letter-spacing-label: 0.06em;
+
+  /* ─── Chrome (top bar + tab bar) ──────────────────────────── */
+  --topbar-h: 56px;
 }
 
 /* ─────────────────────────────────────────────────────────────
-   TAILWIND THEME (v4 @theme block) — expose les tokens en utilities
+   TAILWIND THEME (v4 @theme block)
    ───────────────────────────────────────────────────────────── */
 @theme {
-  --color-primary: #0f172a;
-  --color-primary-dim: #1e293b;
-  --color-secondary: #9c3800;
-  --color-tertiary: #f5a345;
-  --color-brand: #fd6703;
-  --color-primary-soft: #eef2f9;
-  --color-neutral: #e2e8f0;
-  --color-neutral-50: #f8fafc;
-  --color-neutral-100: #f1f5f9;
-  --color-neutral-200: #e2e8f0;
-  --color-neutral-300: #cbd5e1;
-  --color-background: #ffffff;
-  --color-background-warm: #f8fafc;
+  --color-primary: #08294a;
+  --color-primary-dim: #162032;
+  --color-secondary: #08294a;
+  --color-tertiary: #162032;
+  --color-brand: #ff7618;
+  --color-primary-soft: #e8f1fa;
+  --color-neutral: #f1ecd9;
+  --color-neutral-50: #fffcef;
+  --color-neutral-100: #fbf5e1;
+  --color-neutral-200: #f1ecd9;
+  --color-neutral-300: #ddd6bd;
+  --color-background: #fff8df;
+  --color-background-warm: #fffcef;
   --color-surface: #ffffff;
-  --color-text-primary: #0f172a;
-  --color-text-secondary: #334155;
+  --color-text-primary: #162032;
+  --color-text-secondary: #1e293b;
   --color-text-muted: #475569;
   --color-text-faint: #64748b;
-  --color-border: #e2e8f0;
-  --color-accent: #9c3800;
-  --color-sage: #9c3800;
-  --color-sage-soft: #fff1e6;
+  --color-border: rgba(22, 32, 50, 0.08);
+  --color-accent: #08294a;
+  --color-sage: #08294a;
+  --color-sage-soft: #fff4d6;
   --color-destructive: #b91c1c;
-  --color-success: #1f6b3f;
+  --color-success: #1a5c36;
 
-  --color-paroisse-bethleem: #7a4d08;
+  --color-paroisse-bethleem: #6f4607;
   --color-paroisse-nde: #33567f;
   --color-paroisse-caissargues: #7e3f63;
   --color-paroisse-stpierre: #93312f;
-  --color-paroisse-stcesaire: #3a5f44;
+  --color-paroisse-stcesaire: #355740;
 
   --color-diocese-orange: #9c3800;
-  --color-diocese-green: #3a6b22;
+  --color-diocese-green: #1a5c36;
 
   --color-violet: #5b4b9e;
   --color-rouge: #93312f;
   --color-rose: #a04e63;
-  --color-or: #7a4d08;
+  --color-or: #6f4607;
   --color-bleu: #33567f;
   --color-urgent: #b91c1c;
 
   --radius-base: 0px;
-  --radius-sm: 8px;
+  --radius-sm: 12px;
   --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
-  --radius-2xl: 40px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
   --radius-pill: 9999px;
 
   --spacing-px: 1px;
@@ -281,18 +349,19 @@
   --spacing-12: 48px;
   --spacing-16: 64px;
 
-  --font-display: var(--font-inter), 'Inter', system-ui, sans-serif;
-  --font-sans: var(--font-inter), 'Inter', system-ui, sans-serif;
+  --font-display:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
 }
 
 /* ─────────────────────────────────────────────────────────────
    GLOBAL DOM BASE
-   Dans @layer base : surchargés par les utilities Tailwind.
    ───────────────────────────────────────────────────────────── */
 @layer base {
   html {
-    font-family: var(--font-sans), 'Inter', system-ui, sans-serif;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     background-color: var(--c-bg);
@@ -312,7 +381,7 @@
   p,
   li,
   dd {
-    font-size: var(--text-base, 16px);
+    font-size: var(--text-base, 17px);
     line-height: 1.6;
   }
 
@@ -320,24 +389,24 @@
   h2,
   h3,
   h4 {
-    font-family: var(--font-display), 'Inter', system-ui, sans-serif;
-    font-weight: 500;
+    font-family: var(--font-display);
+    font-weight: 600;
     color: inherit;
     letter-spacing: var(--letter-spacing-tight);
     text-wrap: balance;
   }
 
   h1 {
-    font-size: clamp(30px, 6vw, var(--text-display-lg));
-    line-height: 1.05;
+    font-size: clamp(32px, 6vw, var(--text-display-lg));
+    line-height: 1.04;
   }
   h2 {
-    font-size: clamp(24px, 4.5vw, var(--text-display-md));
-    line-height: 1.15;
+    font-size: clamp(26px, 4.5vw, var(--text-display-md));
+    line-height: 1.1;
   }
   h3 {
-    font-size: clamp(19px, 3.5vw, var(--text-display-sm));
-    line-height: 1.2;
+    font-size: clamp(20px, 3.5vw, var(--text-display-sm));
+    line-height: 1.18;
   }
   h4 {
     font-size: 18px;
@@ -349,8 +418,8 @@
 
 .text-label,
 .micro {
-  font-family: var(--font-sans), 'Inter', system-ui, sans-serif;
-  font-size: 11px;
+  font-family: var(--font-sans);
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
@@ -361,17 +430,16 @@
 :focus-visible {
   outline: 2px solid var(--c-primary);
   outline-offset: 3px;
-  border-radius: var(--r-2);
+  border-radius: var(--r-1);
 }
 
 #main-content:focus {
   outline: none;
 }
 
-/* Content width: Bounded (DESIGN.md §Layout) — garde-fou global desktop.
-   Les pages denses (home, prier, communaute) se bornent plus serré (760px). */
+/* Content width: le full-bleed concerne les fonds, pas la mesure (B5) */
 #main-content {
-  max-width: 1080px;
+  max-width: 1120px;
   margin-inline: auto;
   width: 100%;
 }
@@ -388,6 +456,40 @@
 }
 
 /* ─────────────────────────────────────────────────────────────
+   AURORA — la signature (1 max par écran, DESIGN.md B6)
+   ───────────────────────────────────────────────────────────── */
+.aurora {
+  position: relative;
+  background-color: #fff8df;
+}
+.aurora::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--g-aurora);
+  background-size: 130% 130%;
+  background-position: 50% 0%;
+  pointer-events: none;
+}
+.aurora > * {
+  position: relative;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-reduced-motion='auto'] .aurora::before,
+  [data-reduced-motion='never'] .aurora::before {
+    animation: aurora-drift 24s ease-in-out infinite alternate;
+  }
+}
+@keyframes aurora-drift {
+  from {
+    background-position: 40% 0%;
+  }
+  to {
+    background-position: 60% 8%;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
    ATOMIC CLASSES (.pill, .badge, .dot, .card)
    ───────────────────────────────────────────────────────────── */
 .pill {
@@ -396,10 +498,10 @@
   gap: 6px;
   padding: 4px 10px;
   border-radius: var(--r-pill);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1;
-  background: var(--c-neutral-100);
+  background: var(--c-surface);
   color: var(--c-text-secondary);
   border: 1px solid var(--c-border);
   white-space: nowrap;
@@ -408,7 +510,6 @@
   transition: all 150ms var(--motion-ease);
 }
 .pill:hover {
-  background: var(--c-surface);
   border-color: var(--c-border-strong);
   box-shadow: var(--sh-1);
 }
@@ -457,9 +558,9 @@
   gap: 4px;
   padding: 2px 8px;
   border-radius: var(--r-pill);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   background: var(--c-neutral-100);
   color: var(--c-text-secondary);
@@ -474,24 +575,25 @@
 }
 
 .display {
-  font-family: var(--font-display), 'Inter', system-ui, sans-serif;
-  letter-spacing: -0.025em;
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
 }
 
 .mono {
-  font-family: var(--font-mono), ui-monospace, Menlo, monospace;
+  font-family: var(--font-mono);
 }
 
 .card {
   background: var(--c-surface);
-  border: 1px solid rgba(226, 232, 240, 0.6);
+  border: 1px solid var(--c-border);
   border-radius: var(--r-4);
   padding: var(--s-4);
   color: var(--c-text);
+  box-shadow: var(--sh-1);
 }
 
 /* ─────────────────────────────────────────────────────────────
-   BUTTONS
+   BUTTONS — radius 12 (le bouton du design n'est PAS une pilule)
    ───────────────────────────────────────────────────────────── */
 .btn {
   display: inline-flex;
@@ -500,16 +602,14 @@
   gap: 8px;
   padding: 12px 20px;
   min-height: 44px;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-3);
   border: none;
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
-  transition:
-    all 150ms var(--motion-ease),
-    box-shadow 150ms var(--motion-ease);
+  transition: all 150ms var(--motion-ease);
   text-decoration: none;
 }
 .btn:disabled {
@@ -517,29 +617,36 @@
   cursor: not-allowed;
 }
 .btn-primary {
-  background: var(--c-secondary);
+  background: var(--c-primary);
   color: #ffffff;
 }
 .btn-primary:hover:not(:disabled) {
-  background: #7c2d00;
+  background: var(--c-primary-dim);
+  box-shadow: var(--sh-3);
+}
+/* Bouton blanc du design — pour fonds sombres et aurora */
+.btn-on-dark {
+  background: #ffffff;
+  color: var(--c-tertiary);
+}
+.btn-on-dark:hover:not(:disabled) {
   box-shadow: var(--sh-3);
 }
 .btn-secondary {
   background: var(--c-surface);
   color: var(--c-text);
-  border: 1px solid var(--c-border);
+  border: 1px solid var(--c-border-strong);
 }
 .btn-secondary:hover:not(:disabled) {
   background: var(--c-neutral-50);
-  border-color: var(--c-border-strong);
   box-shadow: var(--sh-1);
 }
 .btn-ghost {
   background: transparent;
-  color: var(--c-secondary);
+  color: var(--c-primary);
 }
 .btn-ghost:hover:not(:disabled) {
-  background: var(--c-sage-soft);
+  background: rgba(8, 41, 74, 0.06);
 }
 .btn-urgent {
   background: var(--c-urgent);
@@ -571,8 +678,7 @@
   box-shadow: var(--shadow-inset);
 }
 
-/* Gradient border shell (DESIGN.md §Techniques + A6).
-   Hairline lilas/rose autour des cards héros — 1 par écran max. */
+/* Liseré doux dérivé aurora — héritage .border-shell (1 par écran max) */
 .border-shell {
   position: relative;
   padding: 1px;
@@ -583,15 +689,15 @@
   border-radius: var(--r-5);
 }
 
-/* Surface glass — la matière par défaut des cards flottantes */
+/* Surface glass — matière des cards flottantes et du chrome */
 .glass {
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.78);
   backdrop-filter: blur(12px) saturate(150%);
   -webkit-backdrop-filter: blur(12px) saturate(150%);
-  border: 1px solid rgba(226, 232, 240, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.9);
 }
 
-/* Fonds décoratifs pastels (gradients du design) */
+/* Fonds décoratifs pastels (dérivés aurora) */
 .bg-pastel-lilas {
   background: var(--g-lilas);
 }
@@ -607,8 +713,8 @@
 .card-surface-sage,
 .card-surface-white,
 [data-surface='light'] {
-  --c-text: #0f172a;
-  --c-text-secondary: #334155;
+  --c-text: #162032;
+  --c-text-secondary: #1e293b;
   --c-text-muted: #475569;
   --c-text-faint: #64748b;
   color: var(--c-text);
@@ -617,7 +723,7 @@
   background-color: var(--c-surface);
 }
 .card-surface-peach {
-  background-color: #fce9d8;
+  background-color: #ffe8d6;
 }
 .card-surface-sage {
   background-color: var(--c-sage-soft);
@@ -666,7 +772,6 @@
     transform: translate3d(0, 0, 0);
   }
 }
-/* Boucle ambiante lente — gradients décoratifs uniquement (A10) */
 @keyframes aurora {
   0%,
   100% {
@@ -691,7 +796,7 @@
 }
 
 /* ─────────────────────────────────────────────────────────────
-   LITURGICAL SEASON ACCENT OVERRIDES (A8)
+   LITURGICAL SEASON ACCENT OVERRIDES
    ───────────────────────────────────────────────────────────── */
 [data-liturgical-season='avent'],
 [data-liturgical-season='careme'] {
@@ -700,26 +805,26 @@
 }
 [data-liturgical-season='noel'],
 [data-liturgical-season='paques'] {
-  --c-accent: #7a4d08;
-  --color-accent: #7a4d08;
+  --c-accent: #6f4607;
+  --color-accent: #6f4607;
 }
 [data-liturgical-season='pentecote'] {
   --c-accent: #93312f;
   --color-accent: #93312f;
 }
 [data-liturgical-season='temps-ordinaire'] {
-  --c-accent: #3a5f44;
-  --color-accent: #3a5f44;
+  --c-accent: #355740;
+  --color-accent: #355740;
 }
 
 /* ─────────────────────────────────────────────────────────────
    TEXT-SIZE + DENSITY TOKENS
    ───────────────────────────────────────────────────────────── */
 :root {
-  --text-base: 16px;
+  --text-base: 17px;
 }
 [data-text-size='16'] {
-  --text-base: 16px;
+  --text-base: 17px;
 }
 [data-text-size='18'] {
   --text-base: 18px;
@@ -817,9 +922,9 @@
     --c-bg: #ffffff;
     --c-surface: #ffffff;
     --c-border: #000000;
-    --c-primary: #000000;
-    --c-secondary: #7c2d00;
-    --c-accent: #7c2d00;
+    --c-primary: #001a33;
+    --c-secondary: #001a33;
+    --c-accent: #001a33;
   }
 }
 
@@ -833,14 +938,14 @@
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--c-border) transparent;
+  scrollbar-color: var(--c-border-strong) transparent;
 }
 *::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 *::-webkit-scrollbar-thumb {
-  background-color: var(--c-border);
+  background-color: var(--c-border-strong);
   border-radius: var(--r-pill);
 }
 *::-webkit-scrollbar-track {
@@ -870,8 +975,191 @@
 }
 
 /* ─────────────────────────────────────────────────────────────
-   PARISH BAR (sticky pill rail)
+   TOP BAR — barre marine du diocèse (B5). Logo à cheval, dropdown
+   paroisse, nav desktop. Sticky, full-bleed, sous le z du modal.
    ───────────────────────────────────────────────────────────── */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--c-primary);
+  color: #ffffff;
+  height: var(--topbar-h);
+}
+.topbar-inner {
+  max-width: 1120px;
+  margin-inline: auto;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px;
+}
+/* Logo à cheval : déborde sous la barre (moitié dedans, moitié dehors) */
+.topbar-logo {
+  position: relative;
+  top: 14px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: var(--sh-3);
+  border: 3px solid #ffffff;
+  overflow: hidden;
+}
+.topbar-link {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: var(--r-3);
+  transition:
+    color 150ms var(--motion-ease),
+    background-color 150ms var(--motion-ease);
+}
+.topbar-link:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+.topbar-link.active {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* Dropdown paroisse dans la top bar */
+.parish-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: var(--r-3);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 150ms var(--motion-ease);
+}
+.parish-trigger:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.parish-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 280px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-5);
+  box-shadow: var(--sh-3);
+  padding: 6px;
+  color: var(--c-text);
+  z-index: 50;
+}
+.parish-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--r-3);
+  border: none;
+  background: transparent;
+  color: var(--c-text);
+  font-size: 14.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.parish-menu-item:hover {
+  background: var(--c-neutral-100);
+}
+.parish-menu-item[aria-selected='true'] {
+  background: var(--c-primary);
+  color: #ffffff;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   TAB BAR — barre d'onglets iOS glass (mobile). Remplace le dock.
+   ───────────────────────────────────────────────────────────── */
+.tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-top: 1px solid var(--c-border);
+}
+.tabbar .tab-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 60px;
+  padding: 6px 10px;
+  border-radius: var(--r-3);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--c-text-muted);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.tabbar .tab-item.active {
+  color: var(--c-primary);
+}
+.tabbar .tab-pill {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 41, 74, 0.08);
+  border-radius: var(--r-3);
+  z-index: -1;
+}
+.tabbar .tab-icon {
+  position: relative;
+  display: inline-flex;
+}
+.tabbar .badge-count {
+  position: absolute;
+  top: -4px;
+  right: -8px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  background: var(--c-urgent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  border-radius: var(--r-pill);
+  text-align: center;
+}
+/* La tab bar est mobile-first : cachée en desktop (nav dans la top bar) */
+@media (min-width: 768px) {
+  .tabbar {
+    display: none;
+  }
+}
+
+/* ─── Legacy dock/navbar (transition) — re-skinnés Ollio ────── */
 .parish-bar {
   display: flex;
   gap: 6px;
@@ -879,20 +1167,17 @@
   overflow-x: auto;
   scrollbar-width: none;
   border-bottom: 1px solid var(--c-divider);
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 248, 223, 0.9);
   backdrop-filter: blur(12px) saturate(150%);
   -webkit-backdrop-filter: blur(12px) saturate(150%);
   position: sticky;
-  top: 0;
+  top: var(--topbar-h);
   z-index: 5;
 }
 .parish-bar::-webkit-scrollbar {
   display: none;
 }
 
-/* ─────────────────────────────────────────────────────────────
-   LEGACY BOTTOM NAVBAR (CSS fallback)
-   ───────────────────────────────────────────────────────────── */
 .navbar {
   position: fixed;
   bottom: 0;
@@ -902,13 +1187,12 @@
   align-items: center;
   justify-content: space-around;
   padding: 10px 8px calc(28px + env(safe-area-inset-bottom));
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(12px) saturate(150%);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  border-top: 1px solid rgba(226, 232, 240, 0.6);
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-top: 1px solid var(--c-border);
   z-index: 50;
 }
-
 .navbar .tab {
   display: flex;
   flex-direction: column;
@@ -928,26 +1212,16 @@
   transition: color 150ms var(--motion-ease);
   white-space: nowrap;
 }
-
-/* Hide Next.js dev indicator (dev only, no-op en production) */
-[data-nextjs-toast],
-[data-next-mark],
-nextjs-portal,
-button[data-nextjs-dev-tools-button] {
-  display: none !important;
-}
 .navbar .tab.active {
-  color: var(--c-secondary);
+  color: var(--c-primary);
 }
-
 .navbar .tab .pill-bg {
   position: absolute;
   inset: -2px -10px;
-  background: var(--c-sage-soft);
-  border-radius: var(--r-pill);
+  background: rgba(8, 41, 74, 0.08);
+  border-radius: var(--r-3);
   z-index: -1;
 }
-
 .navbar .tab .badge-count {
   position: absolute;
   top: -2px;
@@ -964,14 +1238,30 @@ button[data-nextjs-dev-tools-button] {
   text-align: center;
 }
 
+/* Hide Next.js dev indicator (dev only) */
+[data-nextjs-toast],
+[data-next-mark],
+nextjs-portal,
+button[data-nextjs-dev-tools-button] {
+  display: none !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   ROUTE URGENTE — masque la nav basse sur les écrans urgence
+   ───────────────────────────────────────────────────────────── */
+.route-urgent .tabbar {
+  display: none !important;
+}
+.route-urgent #main-content {
+  padding-bottom: env(safe-area-inset-bottom, 0) !important;
+}
+
 /* ─────────────────────────────────────────────────────────────
    PROSE LITURGIQUE — lectures AELF (/prier)
-   Lecture longue : Inter 17px / 1.75, 65ch max (DESIGN.md A3),
-   numéros de versets en exposant orange brûlé.
    ───────────────────────────────────────────────────────────── */
 .lecture-prose {
-  font-family: var(--font-sans), 'Inter', system-ui, sans-serif;
-  font-size: 17px;
+  font-family: var(--font-sans);
+  font-size: 18px;
   line-height: 1.75;
   color: var(--c-text);
   max-width: 65ch;
@@ -987,124 +1277,23 @@ button[data-nextjs-dev-tools-button] {
 .lecture-prose .verse_number {
   font-size: 11px;
   font-weight: 600;
-  color: var(--c-sage);
+  color: var(--c-text-muted);
   vertical-align: super;
   line-height: 0;
   margin-right: 4px;
   letter-spacing: 0.02em;
 }
 .lecture-prose u {
-  text-decoration-color: color-mix(in srgb, var(--c-sage) 45%, transparent);
+  text-decoration-color: rgba(8, 41, 74, 0.35);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 .lecture-antienne {
-  font-family: var(--ff-display);
+  font-family: var(--font-accent), Georgia, serif;
   font-style: italic;
-  font-size: 18px;
+  font-size: 19px;
   line-height: 1.45;
   color: var(--c-text-secondary);
-}
-
-/* ─────────────────────────────────────────────────────────────
-   DOCK NAV — dock flottant glass (layout racine, jamais re-render)
-   ───────────────────────────────────────────────────────────── */
-.dock {
-  position: fixed;
-  left: 0;
-  right: 0;
-  margin-inline: auto;
-  width: fit-content;
-  bottom: calc(12px + env(safe-area-inset-bottom));
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  padding: 8px 10px;
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(12px) saturate(160%);
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
-  border: 1px solid rgba(226, 232, 240, 0.6);
-  border-radius: 26px;
-  box-shadow: var(--sh-hero);
-  z-index: 50;
-  max-width: calc(100vw - 24px);
-}
-
-.dock-item-wrap {
-  display: inline-flex;
-  transform-origin: bottom center;
-}
-
-.dock .dock-item {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 7px 11px 6px;
-  min-width: 58px;
-  border-radius: 18px;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--c-text-muted);
-  text-decoration: none;
-  white-space: nowrap;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-}
-.dock .dock-item.active {
-  color: var(--c-secondary);
-}
-
-.dock .dock-pill {
-  position: absolute;
-  inset: 1px;
-  background: var(--c-sage-soft);
-  border-radius: 16px;
-  z-index: -1;
-}
-
-.dock .dock-icon {
-  position: relative;
-  display: inline-flex;
-}
-
-.dock .badge-count {
-  position: absolute;
-  top: -4px;
-  right: -8px;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  background: var(--c-urgent);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 16px;
-  border-radius: var(--r-pill);
-  text-align: center;
-}
-
-.dock .dock-label {
-  line-height: 1;
-}
-
-@media (max-width: 359px) {
-  .dock .dock-item {
-    min-width: 52px;
-    padding-inline: 8px;
-  }
-}
-
-/* ─────────────────────────────────────────────────────────────
-   ROUTE URGENTE — masque le dock sur les écrans "urgence focus"
-   (classe posée sur <body> par NavbarSuppressor, ex-cloud-tokens.css)
-   ───────────────────────────────────────────────────────────── */
-.route-urgent #main-nav {
-  display: none !important;
-}
-.route-urgent #main-content {
-  padding-bottom: env(safe-area-inset-bottom, 0) !important;
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -1122,7 +1311,7 @@ button[data-nextjs-dev-tools-button] {
 }
 
 /* ─────────────────────────────────────────────────────────────
-   FORM RESETS — hide native UA chrome on type="search"
+   FORM RESETS
    ───────────────────────────────────────────────────────────── */
 input[type='search']::-webkit-search-cancel-button,
 input[type='search']::-webkit-search-decoration,
@@ -1133,7 +1322,7 @@ input[type='search']::-webkit-search-results-decoration {
 }
 
 /* ─────────────────────────────────────────────────────────────
-   TRANSITIONS — color/border/shadow drift (hover = couleur + ombre)
+   TRANSITIONS — hover = texte + couleur (design : moderate)
    ───────────────────────────────────────────────────────────── */
 button,
 a,

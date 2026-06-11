@@ -8,7 +8,7 @@ function serializeParoisse(p: number | Paroisse | null | undefined): ProfileMe['
     id: p.id,
     slug: p.slug,
     nom: p.nom,
-    couleur: paroisseColor(p.slug) ?? '#9C3800',
+    couleur: paroisseColor(p.slug) ?? '#08294A',
   }
 }
 

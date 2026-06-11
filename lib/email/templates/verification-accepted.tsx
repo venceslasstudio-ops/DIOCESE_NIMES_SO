@@ -64,7 +64,7 @@ export default function VerificationAcceptedEmail({ userName, baseUrl }: Props) 
             </ul>
             <Text style={{ color: '#555', fontSize: '16px', lineHeight: '1.6' }}>
               Découvre toutes les fonctionnalités sur{' '}
-              <a href={`${baseUrl}/parametres/verification`} style={{ color: '#9C3800' }}>
+              <a href={`${baseUrl}/parametres/verification`} style={{ color: '#08294A' }}>
                 ta page de vérification
               </a>
               .

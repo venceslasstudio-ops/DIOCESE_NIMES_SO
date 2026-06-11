@@ -14,7 +14,7 @@ for (const t of targets) {
   })
   const page = await ctx.newPage()
   await page
-    .goto('http://localhost:3010' + route, { waitUntil: 'load', timeout: 90000 })
+    .goto('http://localhost:3000' + route, { waitUntil: 'load', timeout: 90000 })
     .catch((e) => console.error('goto:', e.message))
   await page.waitForTimeout(2500)
   await page.screenshot({ path: `/tmp/shots/${name}-${t.suffix}.png`, fullPage })

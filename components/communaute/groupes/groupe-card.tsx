@@ -46,7 +46,7 @@ function ImgPlaceholder({ tint, soft, glyph }: { tint: string; soft: string; gly
       style={{
         height: 64,
         width: '100%',
-        background: `linear-gradient(135deg, ${soft} 0%, #f3e8ff 100%)`,
+        background: `linear-gradient(135deg, ${soft} 0%, #fffbe8 100%)`,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'flex-end',

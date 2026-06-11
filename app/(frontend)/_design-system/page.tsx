@@ -29,7 +29,7 @@ export default function DesignSystemPage() {
     },
     {
       name: 'Secondary',
-      hex: '#9c3800',
+      hex: '#08294a',
       var: '--color-secondary',
       usage: 'Action : boutons, liens',
     },
@@ -93,7 +93,7 @@ export default function DesignSystemPage() {
 
   // Contrast ratios verified for WCAG AAA (7:1 minimum)
   const contrastRatios = [
-    { pair: 'Secondary #9c3800 sur Background #ffffff', ratio: '7.05:1', level: 'AAA' },
+    { pair: 'Secondary #08294a sur Background #ffffff', ratio: '7.05:1', level: 'AAA' },
     { pair: 'Text Primary #0f172a sur Background #ffffff', ratio: '17.85:1', level: 'AAA' },
     { pair: 'Text Secondary #334155 sur Surface #ffffff', ratio: '10.35:1', level: 'AAA' },
   ]

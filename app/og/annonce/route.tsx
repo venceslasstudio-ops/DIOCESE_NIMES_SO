@@ -47,7 +47,7 @@ export async function GET(req: Request): Promise<Response> {
 
   let titre = 'Annonce paroissiale'
   let paroisseNom = 'Paroisses Nîmes Sud-Ouest'
-  let paroisseColor = '#9C3800'
+  let paroisseColor = '#08294A'
 
   try {
     const payload = await getPayload()
@@ -70,7 +70,7 @@ export async function GET(req: Request): Promise<Response> {
         paroisseNom = clamp(p.nom, 50)
         // Slug whitelist
         if (PAROISSE_SLUGS.has(p.slug)) {
-          paroisseColor = PAROISSE_COLORS[p.slug] ?? '#9C3800'
+          paroisseColor = PAROISSE_COLORS[p.slug] ?? '#08294A'
         }
       }
     }
@@ -192,7 +192,7 @@ export async function GET(req: Request): Promise<Response> {
         <span
           style={{
             fontSize: '16px',
-            color: '#9C3800',
+            color: '#08294A',
             fontFamily: 'sans-serif',
             letterSpacing: '0.06em',
           }}

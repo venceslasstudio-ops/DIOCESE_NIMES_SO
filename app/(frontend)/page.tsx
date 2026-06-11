@@ -27,7 +27,6 @@ import { SiteFooter } from '../../components/footer/site-footer'
 import { NotifBanner } from '../../components/home/notif-banner'
 import { SigninBanner } from '../../components/home/signin-banner'
 import { WelcomeToast } from '../../components/home/welcome-toast'
-import { Wordmark, IconSearch } from '../../components/design-system/primitives'
 
 import { VALID_PAROISSES } from '../../lib/feed/params'
 
@@ -190,35 +189,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
       {/* ── Contenu borné (DESIGN.md : Content width Bounded) ── */}
       <div style={{ maxWidth: 760, marginInline: 'auto', width: '100%' }}>
-        {/* ── Canvas header: Wordmark + search ── */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '4px 16px 4px',
-          }}
-        >
-          <Wordmark />
-          <Link
-            href="/recherche"
-            aria-label="Rechercher"
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: 18,
-              background: 'var(--c-neutral-100)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--c-text-secondary)',
-              textDecoration: 'none',
-            }}
-          >
-            <IconSearch size={18} color="var(--c-text-secondary)" />
-          </Link>
-        </div>
-
         {/* Note: ParishBar is rendered globally by layout via ParishSelector (mode="default" returns null on "/"
           and mode="hero" is only used within HomeHero in old implementation).
           The sticky parish bar on home is provided by the ParishSelector rendered by layout.tsx at top level. */}
