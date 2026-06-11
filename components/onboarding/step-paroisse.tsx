@@ -2,6 +2,7 @@
 
 import { IconPeople, IconCross, IconCheck, ArrRight } from '@/components/design-system/primitives'
 import type { ParishRadioItem } from './parish-radio-list'
+import { paroisseColor } from '../../lib/paroisses/colors'
 
 interface StepParoisseProps {
   items: ParishRadioItem[]
@@ -65,7 +66,7 @@ export function OnboardingStepParoisse({ items, selectedId, onSelect, onNext }: 
       >
         {cards.map((p) => {
           const sel = selectedId === p.id
-          const color = p.couleur ?? 'var(--c-secondary)'
+          const color = paroisseColor(p.slug) ?? 'var(--c-secondary)'
           const isAll = p.id === ALL_ID
 
           return (

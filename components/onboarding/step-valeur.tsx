@@ -42,7 +42,7 @@ export function OnboardingStepValeur({ onNext }: StepValeurProps) {
             height: 200,
             borderRadius: '50%',
             background:
-              'radial-gradient(circle at 30% 30%, rgba(122,158,126,0.22), transparent 60%), var(--c-neutral-100)',
+              'radial-gradient(circle at 30% 30%, rgba(234,226,248,0.8), transparent 60%), var(--c-neutral-100)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',

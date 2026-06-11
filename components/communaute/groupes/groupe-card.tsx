@@ -2,6 +2,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { Groupe, Paroisse } from '../../../payload-types'
 
+import { paroisseColor, paroisseSoftColor } from '../../../lib/paroisses/colors'
+
 const CATEGORIE_LABELS: Record<string, string> = {
   chorale: 'Chorale',
   catechese: 'Catéchèse',
@@ -38,16 +40,13 @@ function resolveMedia(m: Groupe['image']): { url?: string | null } | null {
  * with a quiet tinted band that uses the parish color subtly, plus a small
  * decorative initial of the category. No "image not found" semantics.
  */
-function ImgPlaceholder({ tint, glyph }: { tint: string; glyph: string }) {
+function ImgPlaceholder({ tint, soft, glyph }: { tint: string; soft: string; glyph: string }) {
   return (
     <div
       style={{
         height: 64,
         width: '100%',
-        background: `
-          radial-gradient(circle at 100% 0%, color-mix(in srgb, ${tint} 30%, transparent) 0%, transparent 65%),
-          color-mix(in srgb, ${tint} 8%, var(--c-bg-warm))
-        `,
+        background: `linear-gradient(135deg, ${soft} 0%, #f3e8ff 100%)`,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'flex-end',
@@ -61,7 +60,7 @@ function ImgPlaceholder({ tint, glyph }: { tint: string; glyph: string }) {
           fontSize: 28,
           lineHeight: 1,
           color: tint,
-          opacity: 0.35,
+          opacity: 0.45,
           letterSpacing: '-0.04em',
         }}
       >
@@ -77,7 +76,8 @@ export function GroupeCard({ groupe, showParoisse = true, priority = false }: Pr
   const hasImage = !!image?.url
   const catLabel = CATEGORIE_LABELS[groupe.categorieGroupe] ?? groupe.categorieGroupe
   const paroisseNom = paroisse?.nomCourt ?? paroisse?.nom ?? ''
-  const paroisseCouleur = paroisse?.couleur ?? 'var(--c-secondary)'
+  const paroisseCouleur = paroisseColor(paroisse?.slug) ?? 'var(--c-secondary)'
+  const paroisseSoft = paroisseSoftColor(paroisse?.slug) ?? '#eae2f8'
 
   return (
     <article
@@ -102,7 +102,7 @@ export function GroupeCard({ groupe, showParoisse = true, priority = false }: Pr
             />
           </div>
         ) : (
-          <ImgPlaceholder tint={paroisseCouleur} glyph={catLabel.charAt(0)} />
+          <ImgPlaceholder tint={paroisseCouleur} soft={paroisseSoft} glyph={catLabel.charAt(0)} />
         )}
 
         {/* Card body — padding 12 */}

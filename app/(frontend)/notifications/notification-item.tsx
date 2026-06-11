@@ -98,7 +98,7 @@ export function NotificationItem({ notification, onRead, groupCount, onExpandGro
         display: 'flex',
         gap: 12,
         padding: '12px 16px',
-        background: isUnread ? 'rgba(122,158,126,0.06)' : 'transparent',
+        background: isUnread ? 'var(--c-neutral-50)' : 'transparent',
         borderBottom: '1px solid var(--c-divider)',
         position: 'relative',
         textDecoration: 'none',

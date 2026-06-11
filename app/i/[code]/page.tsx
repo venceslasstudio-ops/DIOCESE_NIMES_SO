@@ -13,6 +13,7 @@ import { anonymizeIp } from '@/lib/qr/anti-fraud'
 import { checkKVRateLimit } from '@/lib/rate-limit/kv'
 import { logger } from '@/lib/logger'
 import sanitizeHtml from 'sanitize-html'
+import { paroisseColor } from '../../../lib/paroisses/colors'
 
 export const dynamic = 'force-dynamic'
 
@@ -132,7 +133,7 @@ export default async function QrScanPage({ params }: QrPageProps) {
       : null
 
   const paroisseNom = paroisse?.nom ?? 'votre paroisse'
-  const paroisseCouleur = paroisse?.couleur ?? '#7A9E7E'
+  const paroisseCouleur = paroisseColor(paroisse?.slug) ?? 'var(--c-secondary)'
   const user = await getCurrentUser()
 
   return (

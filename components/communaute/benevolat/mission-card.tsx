@@ -3,6 +3,7 @@ import { AlertCircle, Calendar, Users } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import type { Mission, Paroisse } from '@/payload-types'
 import { MissionCta } from './mission-cta'
+import { paroisseColor } from '../../../lib/paroisses/colors'
 
 const CATEGORIE_LABELS: Record<string, string> = {
   'eucharistie-malades': 'Eucharistie malades',
@@ -79,7 +80,7 @@ export function MissionCard({
             className="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium"
             style={{
               backgroundColor: paroisse.couleur ? `${paroisse.couleur}20` : '#E5E7EB',
-              color: paroisse.couleur ?? '#374151',
+              color: paroisseColor(paroisse.slug) ?? 'var(--c-text-secondary)',
             }}
           >
             {paroisse.nomCourt ?? paroisse.nom}

@@ -16,41 +16,42 @@ interface EngagementHeroProps {
 }
 
 const VARIANT: Record<EngagementHeroVariant, { bg: string; ink: string; gradient: string }> = {
-  // Teal — the brand spine. For dons, demarches, equipe, vie-paroisse.
+  // Encre — la "Surface: #0F172A" du design. Pour dons, démarches, équipe,
+  // vie-paroisse : signature constante des pages action.
   teal: {
-    bg: 'var(--c-secondary)',
-    ink: 'var(--c-neutral-50)',
+    bg: 'var(--c-primary)',
+    ink: '#ffffff',
     gradient: `
-      radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--c-or) 45%, transparent) 0%, transparent 55%),
-      radial-gradient(circle at 0% 110%, color-mix(in srgb, var(--c-sage) 35%, transparent) 0%, transparent 50%)
+      radial-gradient(circle at 100% 0%, rgba(253, 103, 3, 0.28) 0%, transparent 55%),
+      radial-gradient(circle at 0% 110%, rgba(234, 226, 248, 0.22) 0%, transparent 50%)
     `,
   },
-  // Rouge — for veille-obseques (urgent/grief). Tinted with primary-darken so
-  // the urgency reads but the warmth (or accent) holds the page together.
+  // Rouge — veille-obsèques (urgence/deuil) : encre teintée de rouge, l'urgence
+  // se lit dans le glow sans sacrifier le contraste AAA du texte blanc.
   rouge: {
-    bg: 'var(--c-urgent)',
-    ink: 'var(--c-neutral-50)',
+    bg: 'var(--c-primary)',
+    ink: '#ffffff',
     gradient: `
-      radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--c-or) 30%, transparent) 0%, transparent 55%),
-      radial-gradient(circle at 0% 110%, rgba(0,0,0,0.18) 0%, transparent 50%)
+      radial-gradient(circle at 100% 0%, rgba(185, 28, 28, 0.45) 0%, transparent 60%),
+      radial-gradient(circle at 0% 110%, rgba(253, 103, 3, 0.14) 0%, transparent 50%)
     `,
   },
-  // Or — rare. Reserved for moments of liturgical celebration (fêtes).
+  // Or — rare. Fêtes liturgiques : pastel ambre, texte encre.
   or: {
-    bg: 'var(--c-or)',
+    bg: 'var(--c-or-soft)',
     ink: 'var(--c-text)',
     gradient: `
-      radial-gradient(circle at 100% 0%, color-mix(in srgb, white 35%, transparent) 0%, transparent 50%)
+      radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.5) 0%, transparent 50%)
     `,
   },
 }
 
 /**
- * EngagementHero — surface deep-color en ouverture des pages du cluster
- * engagement (dons, démarches, équipe, vie de paroisse, veille obsèques).
- * Mock direction-2 réf. lignes 100-145 : eyebrow + Fraunces XL + body.
- * Le mock garantit cette signature visuelle constante — l'utilisateur sait
- * qu'il est dans une page "action" dès l'ouverture.
+ * EngagementHero — surface encre (#0F172A, la Surface du design 2026-06) en
+ * ouverture des pages du cluster engagement (dons, démarches, équipe, vie de
+ * paroisse, veille obsèques). Eyebrow + display Inter + body, glows orange
+ * brand et lilas. Signature constante : l'utilisateur sait qu'il est dans une
+ * page "action" dès l'ouverture.
  */
 export function EngagementHero({
   variant = 'teal',
@@ -117,8 +118,7 @@ export function EngagementHero({
         <h1
           style={{
             fontFamily: 'var(--ff-display)',
-            fontVariationSettings: '"opsz" 144',
-            fontWeight: 500,
+            fontWeight: 600,
             fontSize: 'clamp(28px, 8vw, 38px)',
             lineHeight: 1.0,
             letterSpacing: '-0.025em',

@@ -762,7 +762,7 @@ export const Avatar = ({
     'var(--p-caissargues)',
     'var(--p-stpierre)',
     'var(--p-stcesaire)',
-    'var(--c-tertiary)',
+    'var(--c-bleu)',
   ]
   const hash = (name ?? '').split('').reduce((a, c) => a + c.charCodeAt(0), 0)
   const bg = color ?? palette[hash % palette.length]
@@ -811,7 +811,7 @@ export const ImgPlaceholder = ({
       height,
       width: '100%',
       borderRadius: radius,
-      background: `repeating-linear-gradient(135deg, ${color}, ${color} 8px, transparent 8px, transparent 16px), ${color}`,
+      background: `linear-gradient(135deg, ${color} 0%, #f3e8ff 100%)`,
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',

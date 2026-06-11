@@ -54,7 +54,7 @@ export function ConversationItem({
         display: 'flex',
         gap: 12,
         padding: '12px 16px',
-        background: hasUnread ? 'rgba(122,158,126,0.06)' : 'transparent',
+        background: hasUnread ? 'var(--c-neutral-50)' : 'transparent',
         borderBottom: '1px solid var(--c-divider)',
         alignItems: 'flex-start',
         textDecoration: 'none',

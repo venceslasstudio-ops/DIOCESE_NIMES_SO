@@ -334,7 +334,7 @@ export function ReactionsSection({ annonceId, paroisseSlug }: Props) {
                 gap: 6,
                 padding: '8px 12px',
                 borderRadius: 9999,
-                background: isActive ? 'rgba(122,158,126,0.16)' : 'var(--c-surface)',
+                background: isActive ? 'var(--c-sage-soft)' : 'var(--c-surface)',
                 border: isActive ? '1.5px solid var(--c-secondary)' : '1px solid var(--c-border)',
                 fontSize: 14,
                 fontWeight: 500,

@@ -9,6 +9,7 @@ import { createServerClient } from '@/lib/supabase/server'
 import { ChevRight, HandHeart, I } from '@/components/design-system/primitives'
 import { FadeGroup, FadeItem, SpotlightCard } from '@/components/effects'
 import { ILLUSTRATIONS } from '@/lib/images/catalog'
+import { paroisseColor as canonicalParoisseColor } from '../../../lib/paroisses/colors'
 
 export const dynamic = 'force-dynamic'
 
@@ -101,8 +102,8 @@ async function getUpcomingEvents(): Promise<UpcomingEvent[]> {
             null)
           : null
       const paroisseColor =
-        firstParoisse && typeof firstParoisse === 'object' && 'couleur' in firstParoisse
-          ? ((firstParoisse as { couleur?: string }).couleur ?? null)
+        firstParoisse && typeof firstParoisse === 'object' && 'slug' in firstParoisse
+          ? (canonicalParoisseColor((firstParoisse as { slug?: string }).slug) ?? null)
           : null
 
       return {
@@ -192,7 +193,7 @@ export default async function CommunautePage() {
   ]
 
   return (
-    <div style={{ paddingBottom: 90 }}>
+    <div style={{ paddingBottom: 90, maxWidth: 760, marginInline: 'auto' }}>
       {/* ── En-tête — single eyebrow governs the page ── */}
       <div style={{ padding: '12px 16px 4px' }}>
         <div
@@ -244,11 +245,11 @@ export default async function CommunautePage() {
           padding: '22px 22px 20px',
           borderRadius: 'var(--r-6)',
           background: `
-            radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--c-success) 30%, transparent) 0%, transparent 55%),
-            radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--c-or) 14%, transparent) 0%, transparent 50%),
-            var(--c-secondary)
+            radial-gradient(circle at 100% 0%, rgba(253, 103, 3, 0.25) 0%, transparent 55%),
+            radial-gradient(circle at 0% 100%, rgba(234, 226, 248, 0.18) 0%, transparent 50%),
+            var(--c-primary)
           `,
-          color: 'var(--c-neutral-50)',
+          color: '#ffffff',
           textDecoration: 'none',
           boxShadow: 'var(--sh-2)',
           position: 'relative',
