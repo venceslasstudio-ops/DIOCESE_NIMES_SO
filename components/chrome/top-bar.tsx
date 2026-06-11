@@ -75,7 +75,7 @@ export function TopBar() {
         </Link>
 
         {/* Nav desktop */}
-        <div className="ml-2 hidden items-center gap-1 md:flex" role="list">
+        <div className="ml-2 hidden items-center gap-1 md:flex">
           {NAV_LINKS.map((l) => (
             <Link
               key={l.href}
