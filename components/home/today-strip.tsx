@@ -112,7 +112,7 @@ export async function TodayLiturgicalStrip({ intention }: TodayLiturgicalStripPr
               >
                 «{' '}
                 {intentionText.length > 110
-                  ? `${intentionText.slice(0, 110).trim()}…`
+                  ? `${intentionText.slice(0, intentionText.lastIndexOf(' ', 110)).trim()}…`
                   : intentionText}{' '}
                 »
               </p>

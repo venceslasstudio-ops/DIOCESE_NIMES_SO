@@ -21,8 +21,8 @@ export interface Tab {
 export const TABS: readonly Tab[] = [
   { href: '/', label: 'Accueil', Icon: HomeIcon },
   { href: '/prier', label: 'Prier', Icon: PrayIcon },
-  { href: '/communaute', label: 'Communauté', shortLabel: 'Commu.', Icon: CommunityIcon },
-  { href: '/notifications', label: 'Notifications', shortLabel: 'Notifs', Icon: NotifIcon },
+  { href: '/communaute', label: 'Communauté', Icon: CommunityIcon },
+  { href: '/notifications', label: 'Notifications', shortLabel: 'Alertes', Icon: NotifIcon },
   { href: '/parametres', label: 'Paramètres', shortLabel: 'Profil', Icon: SettingsIcon },
 ]
 

@@ -448,26 +448,24 @@ export default async function DonsPage() {
         ))}
       </div>
 
-      {/* Section — Missions en cours */}
-      <SectionHead>Missions en cours</SectionHead>
-      <div style={{ padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {missions.length > 0 ? (
-          missions.map((m) => (
-            <MissionProgressCard
-              key={m.id}
-              titre={m.titre}
-              paroisseNom={m.paroisseNom}
-              paroisseCouleur={m.paroisseCouleur}
-              collecteEuros={m.collecteEuros}
-              objectifEuros={m.objectifEuros}
-            />
-          ))
-        ) : (
-          <p style={{ fontSize: 13, color: 'var(--c-text-muted)', margin: 0 }}>
-            Aucune collecte en cours. Revenez bientôt.
-          </p>
-        )}
-      </div>
+      {/* Section — Missions en cours (masquée quand vide) */}
+      {missions.length > 0 ? (
+        <>
+          <SectionHead>Missions en cours</SectionHead>
+          <div style={{ padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {missions.map((m) => (
+              <MissionProgressCard
+                key={m.id}
+                titre={m.titre}
+                paroisseNom={m.paroisseNom}
+                paroisseCouleur={m.paroisseCouleur}
+                collecteEuros={m.collecteEuros}
+                objectifEuros={m.objectifEuros}
+              />
+            ))}
+          </div>
+        </>
+      ) : null}
 
       {/* Section — Campagnes diocésaines (cache fallback) */}
       {campagnesCache.length > 0 ? (

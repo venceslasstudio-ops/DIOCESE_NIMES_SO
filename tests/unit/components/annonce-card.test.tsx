@@ -34,6 +34,8 @@ vi.mock('next/link', () => ({
 
 vi.mock('date-fns', () => ({
   formatDistanceToNow: () => 'il y a 2 jours',
+  differenceInDays: () => 2,
+  format: () => '18 mai',
 }))
 vi.mock('date-fns/locale', () => ({ fr: {} }))
 

@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
 import { X } from 'lucide-react'
 
 interface Props {
@@ -32,16 +31,9 @@ export default function ParishEnrichmentBanner({ slug }: Props) {
     >
       <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
         <p className="text-sm text-amber-900">
-          Cette paroisse est en cours d&apos;enrichissement. Découvrez{' '}
-          <strong>Notre-Dame des Enfants</strong>, paroisse pilote, en attendant.
+          Cette page sera bientôt complétée. Les horaires des messes ci-dessous sont à jour.
         </p>
         <div className="flex shrink-0 items-center gap-2">
-          <Link
-            href="/paroisses/notre-dame-des-enfants"
-            className="rounded-md bg-amber-100 px-3 py-1.5 text-sm font-medium text-amber-900 transition-colors hover:bg-amber-200"
-          >
-            Découvrir
-          </Link>
           <button
             onClick={dismiss}
             aria-label="Masquer le bandeau"

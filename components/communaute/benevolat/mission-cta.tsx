@@ -51,7 +51,7 @@ export function MissionCta({
   if (!isConnected) {
     return (
       <Button variant="outline" size="sm" asChild>
-        <Link href="/connexion">Se connecter pour s&apos;engager</Link>
+        <Link href="/connexion">S&apos;engager</Link>
       </Button>
     )
   }

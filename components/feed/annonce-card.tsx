@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { formatDistanceToNow } from 'date-fns'
+import { differenceInDays, format, formatDistanceToNow } from 'date-fns'
 import { fr } from 'date-fns/locale'
 import type { Annonce, Media, Paroisse } from '../../payload-types'
 
@@ -35,8 +35,12 @@ export function AnnonceCard({ annonce, priority = false, showParoisse = true }: 
   const paroisse = resolveParoisse(annonce.paroisse)
   const categorieLabel = CATEGORIE_LABELS[annonce.categorie]
 
+  // Au-delà de 7 jours le relatif ("il y a 24 jours") fait feed mort :
+  // on passe en date absolue courte ("18 mai").
   const dateRelative = annonce.publishedAt
-    ? formatDistanceToNow(new Date(annonce.publishedAt), { addSuffix: true, locale: fr })
+    ? differenceInDays(new Date(), new Date(annonce.publishedAt)) > 7
+      ? format(new Date(annonce.publishedAt), 'd MMM', { locale: fr })
+      : formatDistanceToNow(new Date(annonce.publishedAt), { addSuffix: true, locale: fr })
     : null
 
   const imageUrl = photo?.url ?? null

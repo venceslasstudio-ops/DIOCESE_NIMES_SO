@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { SearchHit } from '@/lib/search/provider'
@@ -80,13 +81,53 @@ function buildSearchUrl(filters: SearchFiltersState, offset: number): string {
   return `/api/search?${params.toString()}`
 }
 
+const SENSITIVE_RE = /obs[eè]ques|d[eé]c[eè]s|enterrement|fun[eé]railles|deuil|mort/i
+
+/** Carte épinglée veille obsèques — affichée dès que la requête touche au deuil,
+ * quel que soit l'état de l'index (persona Karim, P0). */
+function PinnedObsequesCard() {
+  return (
+    <Link
+      href="/veille-obseques"
+      style={{
+        display: 'block',
+        marginBottom: 14,
+        padding: '16px 18px',
+        borderRadius: 'var(--r-4)',
+        background: 'var(--c-primary)',
+        color: '#fff',
+        textDecoration: 'none',
+        boxShadow: 'var(--sh-3)',
+      }}
+    >
+      <div
+        style={{
+          fontSize: 12,
+          fontWeight: 600,
+          letterSpacing: '0.05em',
+          opacity: 0.85,
+          textTransform: 'uppercase',
+        }}
+      >
+        En cas de décès
+      </div>
+      <div style={{ fontSize: 18, fontWeight: 700, marginTop: 4, letterSpacing: '-0.02em' }}>
+        Un prêtre vous répond 24 h/24 · 06 08 93 81 07
+      </div>
+      <div style={{ fontSize: 13.5, marginTop: 6, opacity: 0.9 }}>
+        Veille obsèques : démarches immédiates, célébration, accompagnement →
+      </div>
+    </Link>
+  )
+}
+
 export function SearchResultsClient() {
   const { filters, setFilters: _setFilters } = useSearchFilters()
   const [hits, setHits] = useState<SearchHit[]>([])
   const [totalHits, setTotalHits] = useState(0)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [degraded, setDegraded] = useState(false)
+  const [, setDegraded] = useState(false)
   const [offset, setOffset] = useState(0)
   const abortRef = useRef<AbortController | null>(null)
 
@@ -149,21 +190,8 @@ export function SearchResultsClient() {
 
   return (
     <section aria-label="Résultats de recherche">
-      {degraded ? (
-        <div
-          style={{
-            marginBottom: 12,
-            padding: '8px 12px',
-            borderRadius: 'var(--r-2)',
-            border: '1px solid rgba(197,138,61,0.3)',
-            background: 'var(--c-or-soft)',
-            fontSize: 12.5,
-            color: 'var(--c-text-secondary)',
-          }}
-        >
-          Recherche en mode dégradé — les résultats peuvent être moins précis.
-        </div>
-      ) : null}
+      {q && SENSITIVE_RE.test(q) ? <PinnedObsequesCard /> : null}
+      {/* Le mode dégradé reste silencieux côté visiteur (jargon anxiogène) */}
 
       {/* Result count */}
       {!loading && totalHits > 0 && q ? (

@@ -16,14 +16,14 @@ export interface CalendrierAgendaViewProps {
 
 function formatDateHeader(date: Date): string {
   if (isToday(date)) {
-    const label = format(date, 'EEE. d MMM', { locale: fr })
+    const label = format(date, 'EEEE d MMMM', { locale: fr })
     return `Aujourd'hui · ${label}`
   }
   if (isTomorrow(date)) {
-    const label = format(date, 'EEE. d MMM', { locale: fr })
+    const label = format(date, 'EEEE d MMMM', { locale: fr })
     return `Demain · ${label}`
   }
-  const dayStr = format(date, 'EEE. d MMM', { locale: fr })
+  const dayStr = format(date, 'EEEE d MMMM', { locale: fr })
   return dayStr.charAt(0).toUpperCase() + dayStr.slice(1)
 }
 

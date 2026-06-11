@@ -25,6 +25,7 @@ const NAV_LINKS = [
   { href: '/prier', label: 'Prier' },
   { href: '/communaute', label: 'Communauté' },
   { href: '/paroisses', label: 'Paroisses' },
+  { href: '/demarches', label: 'Démarches' },
   { href: '/dons', label: 'Dons' },
 ] as const
 
@@ -43,11 +44,19 @@ export function TopBar() {
 
   if (pathname && HIDDEN_PREFIXES.some((p) => pathname.startsWith(p))) return null
 
+  // Pattern iOS « large → inline » : le logo à cheval n'existe que sur
+  // l'accueil (le hero aurora absorbe le débord). Ailleurs il rentre dans
+  // la barre pour ne jamais chevaucher les titres de page (P0 persona).
+  const isHome = pathname === '/'
+
   return (
     <nav id="main-nav" ref={navRef} aria-label="Navigation principale" className="topbar">
       <div className="topbar-inner">
-        {/* Logo à cheval */}
-        <Link href="/" aria-label="Accueil — Paroisses Nîmes Sud-Ouest" className="topbar-logo">
+        <Link
+          href="/"
+          aria-label="Accueil — Paroisses Nîmes Sud-Ouest"
+          className={`topbar-logo ${isHome ? '' : 'inline'}`}
+        >
           <Image
             src="/branding/logo-cercle.png"
             width={48}

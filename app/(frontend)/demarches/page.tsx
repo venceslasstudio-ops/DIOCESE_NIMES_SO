@@ -184,8 +184,40 @@ export default async function DemarchesHubPage({ searchParams }: DemarchesPagePr
         illustration="vitrail"
         eyebrow="Vivre les sacrements"
         title="Démarches"
-        subtitle="Baptême, mariage, obsèques, première fois à l'église. Voici comment t'orienter."
+        subtitle="Baptême, mariage, obsèques, première fois à l'église. Voici comment vous orienter."
       />
+
+      {/* En cas de décès — épinglé avant les sacrements (parcours deuil) */}
+      <div style={{ padding: '14px 16px 0' }}>
+        <Link
+          href="/veille-obseques"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            padding: '14px 16px',
+            borderRadius: 'var(--r-4)',
+            background: 'var(--c-surface)',
+            border: '1px solid var(--c-border)',
+            boxShadow: 'var(--sh-1)',
+            textDecoration: 'none',
+            color: 'inherit',
+          }}
+        >
+          <div>
+            <div style={{ fontSize: 15.5, fontWeight: 700, color: 'var(--c-text)' }}>
+              En cas de décès
+            </div>
+            <div style={{ fontSize: 13.5, color: 'var(--c-text-secondary)', marginTop: 2 }}>
+              Un prêtre vous répond 24 h/24 · 06 08 93 81 07
+            </div>
+          </div>
+          <span aria-hidden="true" style={{ color: 'var(--c-urgent-text)', fontWeight: 700 }}>
+            →
+          </span>
+        </Link>
+      </div>
 
       {/* Parish selector */}
       <div style={{ padding: '14px 20px 0' }}>

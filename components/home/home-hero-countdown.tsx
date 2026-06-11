@@ -31,8 +31,7 @@ function formatCountdownText(diffMs: number): string {
   const minutes = Math.floor((totalSeconds % 3600) / 60)
 
   if (days > 0) {
-    const h = hours > 0 ? ` ${String(hours)} h` : ''
-    return `dans ${String(days)} j${h}`
+    return `dans ${String(days)} jour${days > 1 ? 's' : ''}`
   }
   if (hours > 0) {
     const m = minutes > 0 ? ` ${String(minutes)} min` : ''

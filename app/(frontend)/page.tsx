@@ -207,6 +207,38 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           </FadeIn>
         </Suspense>
 
+        {/* ── Moments de vie — entrée visible sans scroll profond (parcours deuil) ── */}
+        <div style={{ padding: '18px 16px 0' }}>
+          <Link
+            href="/demarches"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+              padding: '14px 16px',
+              borderRadius: 'var(--r-4)',
+              background: 'var(--c-surface)',
+              border: '1px solid var(--c-border)',
+              boxShadow: 'var(--sh-1)',
+              textDecoration: 'none',
+              color: 'inherit',
+            }}
+          >
+            <div>
+              <div style={{ fontSize: 15.5, fontWeight: 700, color: 'var(--c-text)' }}>
+                Un baptême, un mariage, un décès&nbsp;?
+              </div>
+              <div style={{ fontSize: 13.5, color: 'var(--c-text-secondary)', marginTop: 2 }}>
+                Toutes les démarches, et un prêtre joignable 24 h/24.
+              </div>
+            </div>
+            <span aria-hidden="true" style={{ color: 'var(--c-primary)', fontWeight: 700 }}>
+              →
+            </span>
+          </Link>
+        </div>
+
         {/* ── Vie de la paroisse ── */}
         <div>
           {/* Section heading */}

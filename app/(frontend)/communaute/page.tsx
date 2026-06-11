@@ -196,6 +196,15 @@ export default async function CommunautePage() {
       icon: 'chatBubble' as const,
       iconType: 'ChatBubble' as const,
     },
+    {
+      href: '/demarches',
+      titre: 'Démarches',
+      meta: 'Baptême, mariage, obsèques',
+      bg: 'var(--c-violet-soft)',
+      fg: 'var(--c-violet)',
+      icon: 'people' as const,
+      iconType: 'I' as const,
+    },
   ]
 
   return (

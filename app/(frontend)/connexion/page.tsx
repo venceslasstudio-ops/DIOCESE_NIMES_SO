@@ -36,23 +36,29 @@ export default async function ConnexionPage({
 
   return (
     <div
+      className="aurora"
       style={{
-        minHeight: 'calc(100svh - 72px)',
+        minHeight: '100svh',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '24px 24px 40px',
-        background: 'var(--c-bg)',
+        padding: '40px 24px 48px',
+        width: '100vw',
+        marginLeft: 'calc(50% - 50vw)',
       }}
     >
       <div
+        className="glass"
         style={{
           width: '100%',
-          maxWidth: 400,
+          maxWidth: 420,
           display: 'flex',
           flexDirection: 'column',
           gap: 28,
+          borderRadius: 'var(--r-6)',
+          padding: '32px 24px 28px',
+          boxShadow: 'var(--sh-3)',
         }}
       >
         {/* Logo + title block */}
@@ -69,16 +75,18 @@ export default async function ConnexionPage({
             <h1
               style={{
                 fontFamily: 'var(--ff-display)',
-                fontSize: 26,
+                fontSize: 30,
                 fontWeight: 600,
+                letterSpacing: '-0.03em',
                 color: 'var(--c-text)',
-                lineHeight: 1.25,
+                lineHeight: 1.15,
                 margin: 0,
               }}
             >
-              Bienvenue à
-              <br />
-              Nîmes Sud-Ouest
+              Bienvenue à<br />
+              <span className="accent-serif" style={{ fontSize: 34 }}>
+                Nîmes Sud-Ouest
+              </span>
             </h1>
             <p
               style={{

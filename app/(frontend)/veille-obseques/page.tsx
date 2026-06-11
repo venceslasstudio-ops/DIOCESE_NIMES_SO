@@ -155,12 +155,12 @@ const DEMARCHES = [
   },
   {
     titre: 'Pompes funèbres',
-    description: 'Tu choisis librement. Nous accompagnons la cérémonie religieuse.',
+    description: 'Vous choisissez librement. Nous accompagnons la cérémonie religieuse.',
     Icon: BriefcaseIcon,
   },
   {
     titre: 'Préparer la célébration',
-    description: "Choix des textes, musiques, témoignages. On t'aide.",
+    description: 'Choix des textes, musiques, témoignages. On vous aide.',
     Icon: CandleIcon,
   },
 ] as const
@@ -242,7 +242,7 @@ export default async function VeilleObsequesPage() {
               24 h / 24, 7 j / 7
             </>
           }
-          subtitle="Un prêtre est joignable à tout moment pour t'accompagner. N'hésite pas à appeler, même la nuit."
+          subtitle="Un prêtre est joignable à tout moment pour vous accompagner. N'hésitez pas à appeler, même la nuit."
           trailing={
             <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
               <a
