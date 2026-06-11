@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 
+import { Button, FieldError, Input, Label, TextField } from '@heroui/react'
+
 import { IconMail, IconSparkles } from '@/components/design-system/primitives'
 import { createBrowserClient } from '@/lib/supabase/client'
 
@@ -158,7 +160,7 @@ export function LoginForm({ next, initialError, privacyUrl, cguUrl }: LoginFormP
           Email envoyé à <span style={{ color: 'var(--c-primary)' }}>{email}</span>
         </p>
         <p style={{ fontSize: 14, color: 'var(--c-text-muted)', lineHeight: 1.55 }}>
-          Vérifiez votre boîte de réception et cliquez sur le lien.
+          Pas besoin de mot de passe : ouvrez l&apos;email et cliquez sur le bouton de connexion.
         </p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 8 }}>
           <button
@@ -206,103 +208,62 @@ export function LoginForm({ next, initialError, privacyUrl, cguUrl }: LoginFormP
         {liveMessage}
       </p>
 
-      {/* Email field */}
-      <label
-        htmlFor="email-connexion"
-        style={{
-          fontSize: 12,
-          fontWeight: 500,
-          color: 'var(--c-text-secondary)',
-          letterSpacing: '0.04em',
-        }}
+      {/* Email field — HeroUI TextField */}
+      <TextField
+        name="email"
+        type="email"
+        value={email}
+        onChange={setEmail}
+        isRequired
+        isInvalid={state === 'error'}
+        isDisabled={state === 'loading'}
+        fullWidth
       >
-        Adresse email
-      </label>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 10,
-          border: '1px solid var(--c-border-strong)',
-          borderRadius: 'var(--r-3)',
-          padding: '14px 14px',
-          background: 'var(--c-surface)',
-        }}
-      >
-        <IconMail size={18} color="var(--c-text-muted)" />
-        <input
-          ref={emailRef}
-          id="email-connexion"
-          type="email"
-          name="email"
-          value={email}
-          onChange={(e) => {
-            setEmail(e.target.value)
-          }}
-          placeholder="vous@exemple.fr"
-          autoComplete="email"
-          inputMode="email"
-          required
-          aria-required="true"
-          aria-describedby={state === 'error' ? 'login-error' : undefined}
-          aria-invalid={state === 'error'}
-          disabled={state === 'loading'}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') void handleMagicLink(e)
-          }}
-          style={{
-            flex: 1,
-            border: 'none',
-            outline: 'none',
-            fontSize: 15,
-            color: 'var(--c-text)',
-            background: 'transparent',
-            fontFamily: 'var(--ff-ui)',
-          }}
-        />
-      </div>
+        <Label>Adresse email</Label>
+        <div style={{ position: 'relative' }}>
+          <span
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              left: 12,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              display: 'inline-flex',
+              pointerEvents: 'none',
+            }}
+          >
+            <IconMail size={17} color="var(--c-text-muted)" />
+          </span>
+          <Input
+            ref={emailRef}
+            id="email-connexion"
+            placeholder="vous@exemple.fr"
+            autoComplete="email"
+            inputMode="email"
+            style={{ paddingLeft: 38 }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') void handleMagicLink(e)
+            }}
+          />
+        </div>
+        {state === 'error' && errorMsg ? <FieldError>{errorMsg}</FieldError> : null}
+      </TextField>
 
-      {state === 'error' && errorMsg ? (
-        <p
-          id="login-error"
-          role="alert"
-          style={{ fontSize: 12, color: '#b83b3b', margin: '2px 0 0' }}
-        >
-          {errorMsg}
-        </p>
-      ) : null}
-
-      {/* Magic link CTA */}
-      <button
-        type="button"
-        onClick={(e) => {
-          void handleMagicLink(e)
+      {/* Magic link CTA — HeroUI Button */}
+      <Button
+        variant="primary"
+        size="lg"
+        fullWidth
+        isDisabled={state === 'loading'}
+        onPress={() => {
+          void handleMagicLink({ preventDefault: () => undefined } as React.SyntheticEvent)
         }}
-        disabled={state === 'loading'}
-        style={{
-          marginTop: 4,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 8,
-          width: '100%',
-          padding: '14px 20px',
-          borderRadius: 'var(--r-3)',
-          border: 'none',
-          background: 'var(--c-secondary)',
-          color: '#fff',
-          fontSize: 15,
-          fontWeight: 600,
-          fontFamily: 'var(--ff-ui)',
-          cursor: state === 'loading' ? 'wait' : 'pointer',
-          opacity: state === 'loading' ? 0.7 : 1,
-          transition: 'opacity 0.15s',
-        }}
-        aria-label="Recevoir un lien magique par email"
+        aria-label="Recevoir un lien de connexion par email"
+        style={{ marginTop: 4 }}
       >
         <IconSparkles size={18} color="#fff" />
-        {state === 'loading' ? 'Envoi…' : 'Recevoir un lien magique'}
-      </button>
+        {state === 'loading' ? 'Envoi…' : 'Recevoir un lien de connexion'}
+      </Button>
 
       {/* Divider */}
       <div
@@ -324,36 +285,20 @@ export function LoginForm({ next, initialError, privacyUrl, cguUrl }: LoginFormP
         <div style={{ flex: 1, height: 1, background: 'var(--c-divider)' }} />
       </div>
 
-      {/* Google button */}
-      <button
-        type="button"
-        onClick={() => {
+      {/* Google button — HeroUI Button outline */}
+      <Button
+        variant="outline"
+        size="lg"
+        fullWidth
+        isDisabled={state === 'loading'}
+        onPress={() => {
           void handleGoogle()
-        }}
-        disabled={state === 'loading'}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 10,
-          width: '100%',
-          padding: '14px 20px',
-          borderRadius: 'var(--r-3)',
-          border: '1px solid var(--c-border-strong)',
-          background: 'var(--c-surface)',
-          color: 'var(--c-text)',
-          fontSize: 15,
-          fontWeight: 500,
-          fontFamily: 'var(--ff-ui)',
-          cursor: state === 'loading' ? 'wait' : 'pointer',
-          opacity: state === 'loading' ? 0.7 : 1,
-          transition: 'opacity 0.15s',
         }}
         aria-label="Se connecter avec Google"
       >
         <GoogleIcon />
         Continuer avec Google
-      </button>
+      </Button>
 
       {/* Apple footnote */}
       <p

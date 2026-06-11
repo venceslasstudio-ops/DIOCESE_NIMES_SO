@@ -1,4 +1,8 @@
-@import 'tailwindcss';
+/* HeroUI v3 (inclut tailwindcss + tw-animate-css + thème par défaut).
+   Nos variables :root non-layérées (--background, --accent, --border,
+   --radius…) priment sur son @layer base → le thème HeroUI hérite
+   automatiquement des tokens v3 (blanc/encre/zinc/radius 12). */
+@import '@heroui/styles';
 
 /* ─────────────────────────────────────────────────────────────
    OLLIO DESIGN SYSTEM v2 — Diocèse Nîmes Sud-Ouest
@@ -239,14 +243,33 @@
   --secondary-foreground: var(--c-secondary);
   --muted: var(--c-neutral-100);
   --muted-foreground: var(--c-text-muted);
-  --accent: var(--c-accent);
-  --accent-foreground: var(--c-text);
+  --accent: var(--c-secondary);
+  --accent-foreground: #ffffff;
   --destructive: var(--c-urgent);
   --destructive-foreground: #ffffff;
   --border: var(--c-border);
   --input: var(--c-border);
   --ring: var(--c-primary);
   --radius: var(--r-3);
+
+  /* ─── HeroUI v3 — mapping vers nos tokens (l'action ne suit pas
+     l'accent liturgique ; champs bordés ; hover doux) ─────────── */
+  --accent-hover: var(--c-primary-dim);
+  --accent-soft: var(--c-neutral-100);
+  --accent-soft-hover: var(--c-neutral-200);
+  --accent-soft-foreground: var(--c-text);
+  --field-background: #ffffff;
+  --field-foreground: var(--c-text);
+  --field-border: var(--c-border-strong);
+  --field-border-hover: var(--c-text-faint);
+  --field-border-focus: var(--c-primary);
+  --field-focus: var(--c-primary);
+  --field-border-width: 1px;
+  --field-radius: 12px;
+  --radius: 12px;
+  --danger: var(--c-urgent);
+  --danger-hover: #991b1b;
+  --danger-foreground: #ffffff;
 
   /* ─── Shadows (alias) ─────────────────────────────────────── */
   --shadow-elevated: var(--sh-hero);
@@ -1322,6 +1345,11 @@ button[data-nextjs-dev-tools-button] {
   font-size: 15px;
   font-weight: 600;
   color: var(--c-text);
+}
+
+/* ── HeroUI v3 : boutons radius 12 (famille {12, 9999} du design) ── */
+.button {
+  border-radius: var(--r-3);
 }
 
 /* Rangée de chips scrollable — fondu d'affordance sur le bord droit */

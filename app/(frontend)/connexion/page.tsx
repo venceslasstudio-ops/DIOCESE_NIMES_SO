@@ -96,7 +96,7 @@ export default async function ConnexionPage({
                 lineHeight: 1.55,
               }}
             >
-              Connecte-toi pour participer à la vie de ta paroisse.
+              Connectez-vous pour participer à la vie de votre paroisse.
             </p>
           </div>
         </div>
