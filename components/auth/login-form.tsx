@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { Button, FieldError, Input, Label, TextField } from '@heroui/react'
 
-import { IconMail, IconSparkles } from '@/components/design-system/primitives'
+import { IconMail } from '@/components/design-system/primitives'
 import { createBrowserClient } from '@/lib/supabase/client'
 
 type State = 'idle' | 'loading' | 'sent' | 'error'
@@ -261,7 +261,7 @@ export function LoginForm({ next, initialError, privacyUrl, cguUrl }: LoginFormP
         aria-label="Recevoir un lien de connexion par email"
         style={{ marginTop: 4 }}
       >
-        <IconSparkles size={18} color="#fff" />
+        <IconMail size={18} color="#fff" />
         {state === 'loading' ? 'Envoi…' : 'Recevoir un lien de connexion'}
       </Button>
 
@@ -299,18 +299,6 @@ export function LoginForm({ next, initialError, privacyUrl, cguUrl }: LoginFormP
         <GoogleIcon />
         Continuer avec Google
       </Button>
-
-      {/* Apple footnote */}
-      <p
-        style={{
-          fontSize: 12,
-          color: 'var(--c-text-faint)',
-          textAlign: 'center',
-          marginTop: 4,
-        }}
-      >
-        Apple plus tard.
-      </p>
 
       {/* Footer links */}
       <div

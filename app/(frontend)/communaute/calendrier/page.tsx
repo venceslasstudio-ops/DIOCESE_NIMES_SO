@@ -142,36 +142,6 @@ export default async function CalendrierPage({
         >
           Calendrier
         </h1>
-        {/* Search icon */}
-        <button
-          aria-label="Rechercher"
-          style={{
-            width: 36,
-            height: 36,
-            borderRadius: 18,
-            border: 'none',
-            background: 'transparent',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            color: 'var(--c-text)',
-          }}
-        >
-          <svg
-            width={20}
-            height={20}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.6}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
-        </button>
       </div>
 
       {/* Tab switcher pill */}

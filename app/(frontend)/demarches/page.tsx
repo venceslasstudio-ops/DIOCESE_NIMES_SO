@@ -277,6 +277,7 @@ export default async function DemarchesHubPage({ searchParams }: DemarchesPagePr
         {/* Parish sub-selector when no paroisse selected */}
         {selectedParoisse === null ? (
           <div
+            className="scroll-fade-x"
             style={{
               marginTop: 8,
               display: 'flex',

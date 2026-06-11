@@ -270,52 +270,19 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           </Link>
         </div>
 
-        {/* ── Vie de la paroisse ── */}
-        <div>
-          {/* Section heading */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'baseline',
-              justifyContent: 'space-between',
-              padding: '20px 16px 8px',
-            }}
+        {/* ── Vie de la paroisse — heading rendu DANS le composant gardé
+          (sinon heading orphelin au-dessus de rien quand la section est vide) ── */}
+        <div style={{ padding: '0 16px 6px' }}>
+          <Suspense
+            fallback={
+              <div
+                aria-hidden="true"
+                className="bg-muted/40 h-24 w-full animate-pulse rounded-lg"
+              />
+            }
           >
-            <h2
-              style={{
-                fontFamily: 'var(--ff-display)',
-                fontSize: 20,
-                fontWeight: 600,
-                letterSpacing: '-0.02em',
-                color: 'var(--c-text)',
-                margin: 0,
-              }}
-            >
-              Vie de la paroisse
-            </h2>
-            <Link
-              href="/vie-paroisse"
-              style={{
-                fontSize: 12,
-                color: 'var(--c-secondary)',
-                textDecoration: 'none',
-              }}
-            >
-              Voir tout
-            </Link>
-          </div>
-          <div style={{ padding: '0 16px 6px' }}>
-            <Suspense
-              fallback={
-                <div
-                  aria-hidden="true"
-                  className="bg-muted/40 h-24 w-full animate-pulse rounded-lg"
-                />
-              }
-            >
-              <VieParoisseSectionGuarded user={user} paroisseSlug={paroisseSlug} />
-            </Suspense>
-          </div>
+            <VieParoisseSectionGuarded user={user} paroisseSlug={paroisseSlug} />
+          </Suspense>
         </div>
 
         {/* Annonces récentes — section retirée du home : redondante avec

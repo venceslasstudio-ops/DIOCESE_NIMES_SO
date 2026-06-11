@@ -202,7 +202,7 @@ export default async function CommunautePage() {
       meta: 'Baptême, mariage, obsèques',
       bg: 'var(--c-violet-soft)',
       fg: 'var(--c-violet)',
-      icon: 'people' as const,
+      icon: 'book' as const,
       iconType: 'I' as const,
     },
   ]

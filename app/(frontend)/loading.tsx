@@ -15,12 +15,12 @@ export default function Loading() {
       aria-busy="true"
       aria-live="polite"
     >
-      <div className="h-7 w-1/3 rounded-md bg-[var(--color-surface)]/10 motion-safe:animate-pulse" />
-      <div className="h-4 w-2/3 rounded-md bg-[var(--color-surface)]/10 motion-safe:animate-pulse" />
-      <div className="mt-4 grid gap-3">
-        <div className="h-32 rounded-md bg-[var(--color-surface)]/5 motion-safe:animate-pulse" />
-        <div className="h-32 rounded-md bg-[var(--color-surface)]/5 motion-safe:animate-pulse" />
-        <div className="h-32 rounded-md bg-[var(--color-surface)]/5 motion-safe:animate-pulse" />
+      <div className="h-4 w-1/4 rounded-md bg-[var(--c-neutral-100)] motion-safe:animate-pulse" />
+      <div className="h-7 w-1/2 rounded-md bg-[var(--c-neutral-200)] motion-safe:animate-pulse" />
+      <div className="mt-2 grid gap-3">
+        <div className="h-44 rounded-[20px] bg-[var(--c-neutral-100)] motion-safe:animate-pulse" />
+        <div className="h-28 rounded-[16px] bg-[var(--c-neutral-100)] motion-safe:animate-pulse" />
+        <div className="h-28 rounded-[16px] bg-[var(--c-neutral-100)] motion-safe:animate-pulse" />
       </div>
       <span className="sr-only">Chargement…</span>
     </div>

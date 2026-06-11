@@ -12,7 +12,7 @@ import { NotificationsEmptyState } from './empty-state'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Notifications · Paroisse Nîmes Sud-Ouest',
+  title: 'Alertes · Paroisse Nîmes Sud-Ouest',
   description: 'Centre de notifications : annonces, événements, messages et activité paroissiale.',
   robots: { index: false, follow: false },
 }
@@ -73,20 +73,22 @@ export default async function NotificationsPage({ searchParams }: PageProps) {
         <div style={{ flex: 1, minWidth: 0 }}>
           <h1
             style={{
-              fontSize: 16,
-              fontWeight: 600,
-              lineHeight: 1.2,
+              fontFamily: 'var(--ff-display)',
+              fontSize: 24,
+              fontWeight: 700,
+              letterSpacing: '-0.03em',
+              lineHeight: 1.15,
               color: 'var(--c-text)',
               margin: 0,
             }}
           >
-            Notifications
+            Alertes
           </h1>
-          {unreadCount > 0 ? (
-            <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>
-              {unreadCount} nouvelle{unreadCount > 1 ? 's' : ''}
-            </div>
-          ) : null}
+          <div style={{ fontSize: 13, color: 'var(--c-text-muted)', marginTop: 2 }}>
+            {unreadCount > 0
+              ? `${String(unreadCount)} nouvelle${unreadCount > 1 ? 's' : ''}`
+              : 'Notifications de vos paroisses'}
+          </div>
         </div>
         {unreadCount > 0 ? (
           <form action={markAllReadAction}>

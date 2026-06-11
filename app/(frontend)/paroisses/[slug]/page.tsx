@@ -1,9 +1,11 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 
 import { getParoisseBySlug } from '../../../../lib/payload/getParoisses'
+import { ILLUSTRATIONS, type IllustrationKey } from '@/lib/images/catalog'
 import { getNextMass } from '../../../../lib/horaires/get-next-mass'
 import {
   getFeuilleMetadata,
@@ -15,7 +17,6 @@ import { getEnv } from '../../../../lib/env'
 import { logger } from '../../../../lib/logger'
 import { HorairesSchema } from '../../../../lib/validation/horaires'
 
-import ParishEnrichmentBanner from '../../../../components/parish-enrichment-banner/parish-enrichment-banner'
 import { paroisseColor, paroisseSoftColor } from '../../../../lib/paroisses/colors'
 
 export const dynamic = 'force-dynamic'
@@ -237,7 +238,19 @@ export default async function ParoisseSlugPage({ params }: Props) {
 
   // Couleur canonique AAA (DESIGN.md A2) — la valeur DB est un legacy sage
   const couleur = paroisseColor(slug) ?? 'var(--p-bethleem)'
-  const couleurSoft = paroisseSoftColor(slug) ?? '#eae2f8'
+  const couleurSoft = paroisseSoftColor(slug) ?? '#eef4ff'
+  const FALLBACK_ILLUSTRATION: Record<string, IllustrationKey> = {
+    bethleem: 'nefRomane',
+    'notre-dame-des-enfants': 'vitrail',
+    caissargues: 'lavandeValensole',
+    'saint-pierre': 'maisonCarree',
+    'saint-cesaire': 'oliviersVanGogh',
+  }
+  const heroFallback = ILLUSTRATIONS[FALLBACK_ILLUSTRATION[slug] ?? 'nefRomane']
+  const heroPhoto =
+    paroisse.photoCouvUrl && paroisse.photoCouvUrl.length > 0
+      ? paroisse.photoCouvUrl
+      : heroFallback.src
 
   // Next mass display
   const now = new Date()
@@ -255,7 +268,6 @@ export default async function ParoisseSlugPage({ params }: Props) {
 
   return (
     <main id="main-content">
-      {paroisse.statutEnrichissement !== 'complet' ? <ParishEnrichmentBanner slug={slug} /> : null}
       <script
         nonce={nonce}
         type="application/ld+json"
@@ -309,18 +321,35 @@ export default async function ParoisseSlugPage({ params }: Props) {
       </div>
 
       <div style={{ paddingBottom: 90 }}>
-        {/* Hero */}
+        {/* Hero — photo de l'église + scrim bas pour le texte */}
         <div
           style={{
-            height: 200,
+            height: 220,
             position: 'relative',
-            background: `linear-gradient(135deg, ${couleurSoft} 0%, #fffbe8 100%)`,
+            overflow: 'hidden',
+            background: `linear-gradient(135deg, ${couleurSoft} 0%, #ffffff 100%)`,
             display: 'flex',
             alignItems: 'flex-end',
             padding: 20,
           }}
         >
-          <div style={{ color: 'var(--c-text)' }}>
+          <Image
+            src={heroPhoto}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            style={{ objectFit: 'cover' }}
+          />
+          <div
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: 'linear-gradient(180deg, rgba(11,18,32,0) 35%, rgba(11,18,32,0.55) 100%)',
+            }}
+          />
+          <div style={{ color: '#ffffff', position: 'relative' }}>
             <span
               className="pill"
               style={{
@@ -337,10 +366,10 @@ export default async function ParoisseSlugPage({ params }: Props) {
               style={{
                 fontFamily: 'var(--ff-display)',
                 fontSize: 28,
-                fontWeight: 600,
+                fontWeight: 650,
                 lineHeight: 1.1,
                 letterSpacing: '-0.02em',
-                color: 'var(--c-text)',
+                color: '#ffffff',
                 margin: '10px 0 0',
               }}
             >
@@ -443,7 +472,9 @@ export default async function ParoisseSlugPage({ params }: Props) {
                     }}
                   >
                     <span>{jour}</span>
-                    <span style={{ fontFamily: 'var(--ff-mono)', fontWeight: 500 }}>{heure}</span>
+                    <span style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+                      {heure.replace(/\s*h\s*/g, 'h')}
+                    </span>
                   </div>
                 ))}
               </div>
