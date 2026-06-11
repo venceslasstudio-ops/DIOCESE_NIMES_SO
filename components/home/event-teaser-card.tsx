@@ -19,7 +19,7 @@ function resolveColor(categorie: Evenement['categorie']): string {
     case 'concert':
       return '#c0392b'
     default:
-      return '#7a9e7e'
+      return 'var(--c-text-faint)'
   }
 }
 

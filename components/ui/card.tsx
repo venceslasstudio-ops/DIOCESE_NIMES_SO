@@ -5,11 +5,11 @@ import { cn } from '@/lib/utils/cn'
 type CardSurface = 'cream' | 'peach' | 'sage' | 'white' | 'dark'
 
 const surfaceClasses: Record<CardSurface, string> = {
-  cream: 'bg-[var(--color-surface-cream,#f8f3ee)] text-[var(--color-text-on-surface)]',
-  peach: 'bg-[var(--color-surface-peach)] text-[var(--color-text-on-surface)]',
-  sage: 'bg-[var(--color-surface-sage)] text-[var(--color-text-on-surface)]',
-  white: 'bg-[var(--color-surface-white,#ffffff)] text-[var(--color-text-on-surface)]',
-  dark: 'bg-[var(--color-primary)] text-[#f8f3ee]',
+  cream: 'bg-[var(--c-neutral-100)] text-[var(--c-text)]',
+  peach: 'bg-[var(--c-sage-soft)] text-[var(--c-text)]',
+  sage: 'bg-[var(--c-sage-soft)] text-[var(--c-text)]',
+  white: 'bg-white text-[var(--c-text)]',
+  dark: 'bg-[var(--c-primary)] text-white',
 }
 
 interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -23,11 +23,10 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
     <div
       ref={ref}
       className={cn(
-        'relative overflow-hidden rounded-[12px] p-[var(--density-card-padding,40px)]',
+        'relative overflow-hidden rounded-[16px] p-[var(--density-card-padding,24px)]',
         surfaceClasses[surface],
-        elevated &&
-          'shadow-[0_12px_28px_-18px_rgba(28,50,45,0.18),0_2px_6px_-2px_rgba(28,50,45,0.08)]',
-        bordered && 'border border-[var(--color-border)]',
+        elevated && 'shadow-[var(--sh-2)]',
+        bordered && 'border border-[rgba(226,232,240,0.6)]',
         className,
       )}
       {...props}
@@ -48,7 +47,7 @@ const CardEyebrow = React.forwardRef<HTMLSpanElement, React.HTMLAttributes<HTMLS
     <span
       ref={ref}
       className={cn(
-        'font-sans text-[11px] leading-[16.5px] font-semibold tracking-[1.65px] text-[var(--color-text-on-surface-muted,#485e59)] uppercase',
+        'font-sans text-[11px] leading-4 font-semibold tracking-[0.08em] text-[var(--c-text-muted)] uppercase',
         className,
       )}
       {...props}
@@ -62,7 +61,7 @@ const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTML
     <h2
       ref={ref}
       className={cn(
-        'font-display text-[clamp(28px,4vw,48px)] leading-[1.05] font-normal tracking-[-0.02em]',
+        'font-display text-[clamp(22px,3.5vw,32px)] leading-[1.1] font-semibold tracking-[-0.025em]',
         className,
       )}
       {...props}
@@ -79,10 +78,7 @@ const CardDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <p
     ref={ref}
-    className={cn(
-      'text-[15px] leading-[24.375px] font-light text-[var(--color-text-on-surface-muted,#485e59)]',
-      className,
-    )}
+    className={cn('text-[15px] leading-6 font-normal text-[var(--c-text-secondary)]', className)}
     {...props}
   />
 ))

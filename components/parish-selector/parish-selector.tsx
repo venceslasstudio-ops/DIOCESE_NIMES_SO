@@ -158,8 +158,8 @@ function ParishSelectorImpl({ mode = 'default' }: ParishSelectorProps) {
         top: 0,
         zIndex: 30,
         width: '100%',
-        background: 'var(--c-bg, #f8faf5)',
-        borderBottom: '0.5px solid var(--c-divider, rgba(28,50,45,0.08))',
+        background: 'var(--c-bg, #ffffff)',
+        borderBottom: '1px solid var(--c-divider, #eef2f7)',
       }
 
   const listStyle: CSSProperties = {

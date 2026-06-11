@@ -388,11 +388,10 @@ export const Logo = ({
 Logo.displayName = 'Logo'
 
 /**
- * Wordmark — direction-2 mock validates a single editorial line "Nîmes
- * Sud-Ouest" in Fraunces optical-size 144, weight 500, preceded by a sage
- * eyebrow "Ensemble paroissial". Replaces the previous stacked logomark
- * (Logo + two-line 13/11px sans). Logo SVG kept available as `<Logo>` for
- * places that genuinely need a mark (favicon, OG, install prompt).
+ * Wordmark — ligne éditoriale "Nîmes Sud-Ouest" en Inter display 600,
+ * précédée de l'eyebrow "Ensemble paroissial" (le seul eyebrow autorisé sur
+ * l'écran d'accueil, DESIGN.md A11). Le Logo SVG reste disponible via
+ * `<Logo>` pour les usages mark (favicon, OG, install prompt).
  */
 export const Wordmark = ({ color = 'var(--c-primary)' }: { color?: string }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -400,10 +399,10 @@ export const Wordmark = ({ color = 'var(--c-primary)' }: { color?: string }) => 
       style={{
         fontFamily: 'var(--ff-ui)',
         fontSize: 11,
-        fontWeight: 500,
-        letterSpacing: '0.14em',
+        fontWeight: 600,
+        letterSpacing: '0.08em',
         textTransform: 'uppercase',
-        color: 'var(--c-sage)',
+        color: 'var(--c-secondary)',
       }}
     >
       Ensemble paroissial
@@ -411,11 +410,10 @@ export const Wordmark = ({ color = 'var(--c-primary)' }: { color?: string }) => 
     <span
       style={{
         fontFamily: 'var(--ff-display)',
-        fontVariationSettings: '"opsz" 144',
-        fontWeight: 500,
+        fontWeight: 600,
         fontSize: 24,
         lineHeight: 1.0,
-        letterSpacing: '-0.015em',
+        letterSpacing: '-0.025em',
         color,
       }}
     >

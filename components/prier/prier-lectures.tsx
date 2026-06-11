@@ -110,7 +110,7 @@ export function LecturesIndisponibles({ dateStr }: { dateStr: string }) {
       <div className="rounded-[20px] border border-[var(--c-border)] bg-[var(--c-surface)] px-6 py-10 text-center">
         <p
           aria-hidden="true"
-          className="font-display m-0 text-[34px] leading-none text-[var(--c-accent,#c99a4d)] opacity-40"
+          className="font-display m-0 text-[34px] leading-none text-[var(--c-tertiary,#f5a345)] opacity-60"
         >
           ✠
         </p>

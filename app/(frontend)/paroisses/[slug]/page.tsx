@@ -16,6 +16,7 @@ import { logger } from '../../../../lib/logger'
 import { HorairesSchema } from '../../../../lib/validation/horaires'
 
 import ParishEnrichmentBanner from '../../../../components/parish-enrichment-banner/parish-enrichment-banner'
+import { paroisseColor, paroisseSoftColor } from '../../../../lib/paroisses/colors'
 
 export const dynamic = 'force-dynamic'
 
@@ -234,7 +235,9 @@ export default async function ParoisseSlugPage({ params }: Props) {
     }
   }
 
-  const couleur = paroisse.couleur ?? 'var(--p-bethleem)'
+  // Couleur canonique AAA (DESIGN.md A2) — la valeur DB est un legacy sage
+  const couleur = paroisseColor(slug) ?? 'var(--p-bethleem)'
+  const couleurSoft = paroisseSoftColor(slug) ?? '#eae2f8'
 
   // Next mass display
   const now = new Date()
@@ -311,20 +314,19 @@ export default async function ParoisseSlugPage({ params }: Props) {
           style={{
             height: 200,
             position: 'relative',
-            background: `linear-gradient(180deg, color-mix(in srgb, ${couleur} 30%, transparent) 0%, transparent 60%),
-            repeating-linear-gradient(45deg, ${couleur}, ${couleur} 12px, color-mix(in srgb, ${couleur} 80%, #fff) 12px, color-mix(in srgb, ${couleur} 80%, #fff) 24px)`,
+            background: `linear-gradient(135deg, ${couleurSoft} 0%, #f3e8ff 100%)`,
             display: 'flex',
             alignItems: 'flex-end',
             padding: 20,
           }}
         >
-          <div style={{ color: '#fff' }}>
+          <div style={{ color: 'var(--c-text)' }}>
             <span
               className="pill"
               style={{
-                background: 'rgba(255,255,255,0.85)',
+                background: 'rgba(255,255,255,0.8)',
                 color: couleur,
-                borderColor: 'transparent',
+                borderColor: 'rgba(226,232,240,0.6)',
                 fontWeight: 600,
               }}
             >
@@ -338,7 +340,7 @@ export default async function ParoisseSlugPage({ params }: Props) {
                 fontWeight: 600,
                 lineHeight: 1.1,
                 letterSpacing: '-0.02em',
-                color: '#fff',
+                color: 'var(--c-text)',
                 margin: '10px 0 0',
               }}
             >
@@ -384,8 +386,8 @@ export default async function ParoisseSlugPage({ params }: Props) {
               className="card"
               style={{
                 padding: 14,
-                background: 'linear-gradient(160deg, #FDF1E6 0%, var(--c-surface) 80%)',
-                borderColor: 'rgba(197,138,61,0.25)',
+                background: 'linear-gradient(160deg, var(--c-sage-soft) 0%, var(--c-surface) 80%)',
+                borderColor: 'var(--c-border)',
               }}
             >
               <div className="micro">Prochaine messe</div>

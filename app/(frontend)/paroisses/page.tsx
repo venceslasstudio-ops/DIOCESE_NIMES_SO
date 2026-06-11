@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ChevRight } from '@/components/design-system/primitives'
 import { FadeGroup, FadeIn, FadeItem, SpotlightCard } from '@/components/effects'
 import { ILLUSTRATIONS, type IllustrationKey } from '@/lib/images/catalog'
+import { PAROISSE_HEX } from '@/lib/paroisses/colors'
 import { getAllParoisses } from '@/lib/payload/getParoisses'
 import { buildPageMetadata } from '@/lib/seo/build-page-metadata'
 
@@ -34,7 +35,7 @@ export default async function ParoissesIndexPage() {
   const paroisses = await getAllParoisses().catch(() => [])
 
   return (
-    <div style={{ paddingBottom: 90 }}>
+    <div style={{ paddingBottom: 90, maxWidth: 960, marginInline: 'auto' }}>
       {/* ── En-tête ── */}
       <FadeIn className="px-4 pt-3 pb-1">
         <p className="micro m-0 mb-1.5">Ensemble paroissial</p>
@@ -58,7 +59,7 @@ export default async function ParoissesIndexPage() {
           </p>
         </div>
       ) : (
-        <FadeGroup className="flex flex-col gap-3 px-4 pt-4">
+        <FadeGroup className="grid grid-cols-1 gap-3 px-4 pt-4 md:grid-cols-2">
           {paroisses.map((paroisse) => {
             const fallbackKey = FALLBACK_ILLUSTRATION[paroisse.slug] ?? 'nefRomane'
             const fallback = ILLUSTRATIONS[fallbackKey]
@@ -67,7 +68,7 @@ export default async function ParoissesIndexPage() {
               paroisse.photoCouvUrl && paroisse.photoCouvUrl.length > 0
                 ? paroisse.photoCouvUrl
                 : fallback.src
-            const couleur = paroisse.couleur ?? 'var(--c-secondary)'
+            const couleur = PAROISSE_HEX[paroisse.slug] ?? 'var(--c-secondary)'
             return (
               <FadeItem key={paroisse.id}>
                 <SpotlightCard className="rounded-[20px] border border-[var(--c-border)] bg-[var(--c-surface)]">

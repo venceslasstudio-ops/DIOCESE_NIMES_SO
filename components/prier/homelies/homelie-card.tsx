@@ -25,9 +25,8 @@ export function HomelieCard({ homelie, showParoisse }: Props) {
         <div className="flex items-baseline justify-between gap-2">
           <p
             style={{
-              fontFamily: 'var(--ff-display)',
-              fontStyle: 'italic',
               fontSize: 13,
+              fontWeight: 500,
               color: 'var(--c-text-muted)',
               margin: 0,
             }}

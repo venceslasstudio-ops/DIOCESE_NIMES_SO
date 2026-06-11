@@ -119,12 +119,8 @@ export function HomeHeroCountdown({
       <span
         style={{
           fontSize: isHero ? 14 : 12.5,
-          fontStyle: isHero ? 'italic' : 'normal',
-          fontFamily: isHero ? 'var(--ff-display)' : 'inherit',
           fontWeight: 500,
-          color: isHero
-            ? 'color-mix(in srgb, var(--c-neutral-50) 70%, transparent)'
-            : 'var(--c-text-secondary)',
+          color: 'var(--c-text-secondary)',
         }}
         aria-live="polite"
       >
@@ -140,10 +136,8 @@ export function HomeHeroCountdown({
       <span
         style={{
           fontSize: isHero ? 14 : 12.5,
-          fontFamily: isHero ? 'var(--ff-display)' : 'inherit',
-          fontStyle: isHero ? 'italic' : 'normal',
-          fontWeight: 500,
-          color: isHero ? 'var(--c-or)' : 'var(--c-secondary)',
+          fontWeight: isHero ? 600 : 500,
+          color: 'var(--c-secondary)',
         }}
         aria-live="polite"
         data-testid="hero-countdown-text"
@@ -166,9 +160,7 @@ export function HomeHeroCountdown({
           style={{
             fontSize: isHero ? 12 : 11,
             fontWeight: 600,
-            color: isHero
-              ? 'color-mix(in srgb, var(--c-neutral-50) 90%, transparent)'
-              : 'var(--c-secondary)',
+            color: 'var(--c-secondary)',
             textDecoration: 'underline',
             textUnderlineOffset: 2,
             marginLeft: isHero ? 4 : 0,

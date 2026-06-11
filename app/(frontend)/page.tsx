@@ -188,118 +188,121 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </Suspense>
       ) : null}
 
-      {/* ── Canvas header: Wordmark + search ── */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '4px 16px 4px',
-        }}
-      >
-        <Wordmark />
-        <Link
-          href="/recherche"
-          aria-label="Rechercher"
-          style={{
-            width: 36,
-            height: 36,
-            borderRadius: 18,
-            background: 'var(--c-neutral-100)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'var(--c-text-secondary)',
-            textDecoration: 'none',
-          }}
-        >
-          <IconSearch size={18} color="var(--c-text-secondary)" />
-        </Link>
-      </div>
-
-      {/* Note: ParishBar is rendered globally by layout via ParishSelector (mode="default" returns null on "/"
-          and mode="hero" is only used within HomeHero in old implementation).
-          The sticky parish bar on home is provided by the ParishSelector rendered by layout.tsx at top level. */}
-
-      {/* ── HomeHero — entrée douce (scale) au chargement ── */}
-      {paroisse ? (
-        <FadeIn variant="scale">
-          <HomeHero paroisse={paroisse} initialNextMass={initialNextMass} isIOS={isIOS} />
-        </FadeIn>
-      ) : null}
-
-      {/* ── Today strip ── */}
-      <Suspense fallback={<div style={{ height: 8 }} aria-hidden="true" />}>
-        <FadeIn delay={0.08}>
-          <TodayLiturgicalStrip intention={intention} />
-        </FadeIn>
-      </Suspense>
-
-      {/* ── Vie de la paroisse ── */}
-      <div>
-        {/* Section heading */}
+      {/* ── Contenu borné (DESIGN.md : Content width Bounded) ── */}
+      <div style={{ maxWidth: 760, marginInline: 'auto', width: '100%' }}>
+        {/* ── Canvas header: Wordmark + search ── */}
         <div
           style={{
             display: 'flex',
-            alignItems: 'baseline',
+            alignItems: 'center',
             justifyContent: 'space-between',
-            padding: '20px 16px 8px',
+            padding: '4px 16px 4px',
           }}
         >
-          <span
-            style={{
-              fontFamily: 'var(--ff-ui)',
-              fontSize: 11,
-              fontWeight: 600,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
-              color: 'var(--c-text-muted)',
-            }}
-          >
-            Vie de la paroisse
-          </span>
+          <Wordmark />
           <Link
-            href="/vie-paroisse"
+            href="/recherche"
+            aria-label="Rechercher"
             style={{
-              fontSize: 12,
-              color: 'var(--c-secondary)',
+              width: 36,
+              height: 36,
+              borderRadius: 18,
+              background: 'var(--c-neutral-100)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'var(--c-text-secondary)',
               textDecoration: 'none',
             }}
           >
-            Voir tout
+            <IconSearch size={18} color="var(--c-text-secondary)" />
           </Link>
         </div>
-        <div style={{ padding: '0 16px 6px' }}>
-          <Suspense
-            fallback={
-              <div
-                aria-hidden="true"
-                className="bg-muted/40 h-24 w-full animate-pulse rounded-lg"
-              />
-            }
-          >
-            <VieParoisseSectionGuarded user={user} paroisseSlug={paroisseSlug} />
-          </Suspense>
-        </div>
-      </div>
 
-      {/* Annonces récentes — section retirée du home : redondante avec
+        {/* Note: ParishBar is rendered globally by layout via ParishSelector (mode="default" returns null on "/"
+          and mode="hero" is only used within HomeHero in old implementation).
+          The sticky parish bar on home is provided by the ParishSelector rendered by layout.tsx at top level. */}
+
+        {/* ── HomeHero — entrée douce (scale) au chargement ── */}
+        {paroisse ? (
+          <FadeIn variant="scale">
+            <HomeHero paroisse={paroisse} initialNextMass={initialNextMass} isIOS={isIOS} />
+          </FadeIn>
+        ) : null}
+
+        {/* ── Today strip ── */}
+        <Suspense fallback={<div style={{ height: 8 }} aria-hidden="true" />}>
+          <FadeIn delay={0.08}>
+            <TodayLiturgicalStrip intention={intention} />
+          </FadeIn>
+        </Suspense>
+
+        {/* ── Vie de la paroisse ── */}
+        <div>
+          {/* Section heading */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+              padding: '20px 16px 8px',
+            }}
+          >
+            <h2
+              style={{
+                fontFamily: 'var(--ff-display)',
+                fontSize: 20,
+                fontWeight: 600,
+                letterSpacing: '-0.02em',
+                color: 'var(--c-text)',
+                margin: 0,
+              }}
+            >
+              Vie de la paroisse
+            </h2>
+            <Link
+              href="/vie-paroisse"
+              style={{
+                fontSize: 12,
+                color: 'var(--c-secondary)',
+                textDecoration: 'none',
+              }}
+            >
+              Voir tout
+            </Link>
+          </div>
+          <div style={{ padding: '0 16px 6px' }}>
+            <Suspense
+              fallback={
+                <div
+                  aria-hidden="true"
+                  className="bg-muted/40 h-24 w-full animate-pulse rounded-lg"
+                />
+              }
+            >
+              <VieParoisseSectionGuarded user={user} paroisseSlug={paroisseSlug} />
+            </Suspense>
+          </div>
+        </div>
+
+        {/* Annonces récentes — section retirée du home : redondante avec
           /annonces (feed global) qui existe en standalone. Le home reste
           un résumé éditorial du jour ; la liste paginée vit ailleurs.
           Suppression validée par FINDINGS-v2 §P0.5 + agent 1. */}
 
-      {!user ? (
-        <Suspense
-          fallback={
-            <div
-              aria-hidden="true"
-              className="bg-muted/40 mx-4 mt-2 h-14 animate-pulse rounded-md"
-            />
-          }
-        >
-          <SigninBanner />
-        </Suspense>
-      ) : null}
+        {!user ? (
+          <Suspense
+            fallback={
+              <div
+                aria-hidden="true"
+                className="bg-muted/40 mx-4 mt-2 h-14 animate-pulse rounded-md"
+              />
+            }
+          >
+            <SigninBanner />
+          </Suspense>
+        ) : null}
+      </div>
 
       <SiteFooter />
 

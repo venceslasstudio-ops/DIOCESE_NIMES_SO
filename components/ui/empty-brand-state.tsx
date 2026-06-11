@@ -2,8 +2,8 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 /**
- * Empty state de marque — spec DESIGN.md : croix décorative ochre en filigrane,
- * titre Fraunces italique, support body-sm muted, un seul CTA ghost optionnel.
+ * Empty state de marque — spec DESIGN.md A11 : croix décorative tertiary en
+ * filigrane, titre Inter 500, support body-sm muted, un seul CTA optionnel.
  * Remplace les empty states orphelins à emoji (3e vague impeccable).
  */
 export function EmptyBrandState({
@@ -24,11 +24,11 @@ export function EmptyBrandState({
     <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
       <div
         aria-hidden="true"
-        className="font-display text-[34px] leading-none text-[var(--c-or,#c99a4d)] opacity-40"
+        className="font-display text-[34px] leading-none text-[var(--c-tertiary,#f5a345)] opacity-60"
       >
         {icon ?? '✠'}
       </div>
-      <h2 className="font-display mt-4 mb-0 text-[22px] leading-snug font-medium [text-wrap:balance] text-[var(--c-text)] italic">
+      <h2 className="font-display mt-4 mb-0 text-[22px] leading-snug font-medium [text-wrap:balance] text-[var(--c-text)]">
         {title}
       </h2>
       {description ? (

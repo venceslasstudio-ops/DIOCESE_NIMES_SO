@@ -13,6 +13,7 @@ import { JsonLd } from '../../../../../components/seo/json-ld'
 
 import { getEnv } from '../../../../../lib/env'
 import { HomelieSubscribeButton } from '../../../../../components/prier/homelies/homelie-subscribe-button'
+import { paroisseColor as canonicalParoisseColor } from '../../../../../lib/paroisses/colors'
 
 const CustomAudioPlayer = dynamic(
   () =>
@@ -109,7 +110,7 @@ export default async function HomelieDetailPage({ params }: Props) {
   const dateFormatee = format(new Date(homelie.date), 'EEEE d MMMM yyyy', { locale: fr })
   const paroisse = typeof homelie.paroisse === 'object' ? homelie.paroisse : null
   const paroisseName = paroisse?.nomCourt ?? paroisse?.nom ?? ''
-  const paroisseColor = paroisse?.couleur ?? 'var(--c-secondary)'
+  const paroisseColor = canonicalParoisseColor(paroisse?.slug) ?? 'var(--c-secondary)'
 
   const audioMedia = homelie.audio as
     | {
@@ -231,7 +232,6 @@ export default async function HomelieDetailPage({ params }: Props) {
               letterSpacing: '-0.02em',
               color: 'var(--c-text)',
               margin: '8px 0 0',
-              fontStyle: 'italic',
             }}
           >
             {homelie.titre}
@@ -310,7 +310,6 @@ export default async function HomelieDetailPage({ params }: Props) {
                 marginTop: 22,
                 fontSize: 13,
                 color: 'var(--c-text-muted)',
-                fontStyle: 'italic',
                 textAlign: 'center',
                 padding: '24px 0',
               }}

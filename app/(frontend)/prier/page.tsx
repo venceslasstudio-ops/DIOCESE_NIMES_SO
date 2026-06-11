@@ -66,7 +66,7 @@ export default async function PrierPage({
   const office: OfficeName | null = rawOffice && isOfficeName(rawOffice) ? rawOffice : null
 
   return (
-    <div style={{ paddingBottom: 90 }}>
+    <div style={{ paddingBottom: 90, maxWidth: 760, marginInline: 'auto' }}>
       <ReadingProgress />
       <h1 className="sr-only">Prier</h1>
 

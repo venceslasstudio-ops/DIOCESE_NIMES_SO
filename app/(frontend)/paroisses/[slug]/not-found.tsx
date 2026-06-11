@@ -14,7 +14,7 @@ export default function ParoisseNotFound() {
       <div className="flex flex-col items-center gap-4">
         <div
           className="flex h-24 w-24 items-center justify-center rounded-full"
-          style={{ background: 'var(--color-surface-raised, rgba(122,158,126,0.12))' }}
+          style={{ background: 'var(--c-sage-soft)' }}
           aria-hidden="true"
         >
           <svg
@@ -50,7 +50,7 @@ export default function ParoisseNotFound() {
             key={slug}
             href={`/paroisses/${slug}`}
             className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition-opacity hover:opacity-80"
-            style={{ background: 'var(--color-surface-raised, rgba(122,158,126,0.08))' }}
+            style={{ background: 'var(--c-neutral-100)' }}
           >
             {label}
           </Link>
