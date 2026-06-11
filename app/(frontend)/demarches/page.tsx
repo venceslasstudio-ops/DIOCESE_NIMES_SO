@@ -80,7 +80,7 @@ const HUB_FAQ = [
   {
     question: "Que faire si je n'ai pas tous les papiers requis ?",
     reponse:
-      "Contacte-nous avant tout. Nous t'aiderons à reconstituer ce qui peut l'être, et nous t'expliquerons ce qui est vraiment indispensable.",
+      "Contactez-nous avant tout. Nous vous aiderons à reconstituer ce qui peut l'être, et nous vous expliquerons ce qui est vraiment indispensable.",
   },
 ]
 
