@@ -1,0 +1,286 @@
+// Définitions de champs du composer, par type de contenu.
+// Champs dans l'ordre d'importance — alignés sur les champs requis des collections.
+// TODO(upload média) : photo (annonces), image (événements, groupes), photo +
+// consentementPhoto (vie-paroisse), audio (homélies) et documents (groupes)
+// arriveront avec l'upload Supabase Storage — hors périmètre de cette v1.
+
+import {
+  CATEGORIES_ANNONCE,
+  CATEGORIES_EVENEMENT,
+  CATEGORIES_GROUPE,
+  CATEGORIES_MISSION,
+  TYPES_VIE_PAROISSE,
+  URGENCES_MISSION,
+  type Option,
+  type TypeContenu,
+} from './config'
+
+export type FieldValue = string | string[] | boolean
+export type FormValues = Record<string, FieldValue>
+
+interface FieldBase {
+  name: string
+  label: string
+  required?: boolean
+  hint?: string
+  /** Affichage conditionnel (ex. second·e marié·e si mariage). */
+  showIf?: (values: FormValues) => boolean
+}
+
+export type FieldDef =
+  | (FieldBase & {
+      kind: 'text'
+      placeholder?: string
+      maxLength?: number
+      inputMode?: 'url' | 'email' | 'tel' | 'numeric'
+    })
+  | (FieldBase & { kind: 'textarea'; placeholder?: string; rows?: number; maxLength?: number })
+  | (FieldBase & { kind: 'chips'; options: Option[] })
+  | (FieldBase & { kind: 'datetime' | 'date'; max?: string })
+  | (FieldBase & { kind: 'number'; min?: number; placeholder?: string })
+  | (FieldBase & { kind: 'paroisse'; multi?: boolean })
+  | (FieldBase & { kind: 'toggle'; description?: string })
+
+const CONTENU_PLACEHOLDER = 'Écrivez votre texte. Laissez une ligne vide entre deux paragraphes.'
+
+export const FIELDS: Record<TypeContenu, FieldDef[]> = {
+  annonce: [
+    {
+      kind: 'text',
+      name: 'titre',
+      label: 'Titre',
+      required: true,
+      maxLength: 120,
+      placeholder: 'Ex. Veillée de prière vendredi soir',
+    },
+    {
+      kind: 'textarea',
+      name: 'contenu',
+      label: 'Contenu',
+      required: true,
+      rows: 7,
+      placeholder: CONTENU_PLACEHOLDER,
+    },
+    { kind: 'paroisse', name: 'paroisse', label: 'Paroisse', required: true },
+    {
+      kind: 'chips',
+      name: 'categorie',
+      label: 'Catégorie',
+      required: true,
+      options: CATEGORIES_ANNONCE,
+    },
+    {
+      kind: 'datetime',
+      name: 'dateExpiration',
+      label: "Date d'expiration",
+      hint: 'Optionnel',
+    },
+    {
+      kind: 'text',
+      name: 'lienExterne',
+      label: 'Lien externe',
+      hint: 'Optionnel',
+      inputMode: 'url',
+      placeholder: 'https://…',
+    },
+  ],
+
+  evenement: [
+    {
+      kind: 'text',
+      name: 'titre',
+      label: 'Titre',
+      required: true,
+      maxLength: 120,
+      placeholder: 'Ex. Concert de la chorale Sainte-Cécile',
+    },
+    { kind: 'datetime', name: 'dateDebut', label: 'Début', required: true },
+    { kind: 'datetime', name: 'dateFin', label: 'Fin', hint: 'Optionnel' },
+    {
+      kind: 'paroisse',
+      name: 'paroisses',
+      label: 'Paroisses concernées',
+      required: true,
+      multi: true,
+    },
+    {
+      kind: 'chips',
+      name: 'categorie',
+      label: 'Catégorie',
+      required: true,
+      options: CATEGORIES_EVENEMENT,
+    },
+    {
+      kind: 'text',
+      name: 'lieu',
+      label: 'Lieu',
+      hint: 'Optionnel',
+      maxLength: 200,
+      placeholder: 'Ex. Église Saint-Pierre, salle paroissiale…',
+    },
+    {
+      kind: 'textarea',
+      name: 'description',
+      label: 'Description',
+      hint: 'Optionnel',
+      rows: 5,
+      placeholder: CONTENU_PLACEHOLDER,
+    },
+  ],
+
+  // L'homélie exige un fichier audio (champ requis de la collection) :
+  // le composer affiche un état dédié tant que l'upload n'est pas disponible.
+  homelie: [],
+
+  'vie-paroisse': [
+    {
+      kind: 'chips',
+      name: 'type',
+      label: "Type d'événement",
+      required: true,
+      options: TYPES_VIE_PAROISSE,
+    },
+    {
+      kind: 'text',
+      name: 'nomPrincipal',
+      label: 'Nom',
+      required: true,
+      maxLength: 100,
+      hint: 'Défunt·e, marié·e ou baptisé·e',
+      placeholder: 'Ex. Marie Dupont',
+    },
+    {
+      kind: 'text',
+      name: 'nomSecondaire',
+      label: 'Second·e marié·e',
+      maxLength: 100,
+      placeholder: 'Ex. Jean Martin',
+      showIf: (v) => v.type === 'mariage',
+    },
+    {
+      kind: 'date',
+      name: 'dateEvenement',
+      label: "Date de l'événement",
+      required: true,
+      max: new Date().toISOString().slice(0, 10),
+    },
+    { kind: 'paroisse', name: 'paroisse', label: 'Paroisse', required: true },
+    {
+      kind: 'textarea',
+      name: 'description',
+      label: 'Quelques mots',
+      hint: 'Optionnel, 300 caractères recommandés',
+      rows: 4,
+      placeholder: 'Un mot pour la famille, un souvenir, une intention…',
+    },
+    {
+      kind: 'toggle',
+      name: 'consentementPublication',
+      label: 'Accord de la famille pour la publication',
+      description: 'Sans accord, seuls le prénom et l’initiale du nom seront affichés.',
+    },
+  ],
+
+  mission: [
+    {
+      kind: 'text',
+      name: 'titre',
+      label: 'Titre',
+      required: true,
+      maxLength: 100,
+      placeholder: 'Ex. Fleurir l’église pour la Pentecôte',
+    },
+    {
+      kind: 'textarea',
+      name: 'description',
+      label: 'Description',
+      hint: 'Optionnel',
+      rows: 5,
+      placeholder: 'Décrivez la mission, le temps demandé, le matériel fourni…',
+    },
+    { kind: 'paroisse', name: 'paroisse', label: 'Paroisse', required: true },
+    {
+      kind: 'chips',
+      name: 'categoriemission',
+      label: 'Catégorie',
+      required: true,
+      options: CATEGORIES_MISSION,
+    },
+    { kind: 'chips', name: 'urgence', label: 'Urgence', options: URGENCES_MISSION },
+    { kind: 'datetime', name: 'dateDebut', label: 'Début', hint: 'Si mission ponctuelle' },
+    { kind: 'datetime', name: 'dateFin', label: 'Fin', hint: 'Optionnel' },
+    {
+      kind: 'number',
+      name: 'nbVolontairesMin',
+      label: 'Volontaires nécessaires',
+      hint: 'Optionnel',
+      min: 1,
+      placeholder: 'Ex. 3',
+    },
+    {
+      kind: 'number',
+      name: 'nbVolontairesMax',
+      label: 'Volontaires maximum',
+      hint: 'Optionnel',
+      min: 1,
+      placeholder: 'Ex. 8',
+    },
+  ],
+
+  groupe: [
+    {
+      kind: 'text',
+      name: 'nom',
+      label: 'Nom du groupe',
+      required: true,
+      maxLength: 100,
+      placeholder: 'Ex. Chorale Sainte-Cécile',
+    },
+    {
+      kind: 'chips',
+      name: 'categorieGroupe',
+      label: 'Catégorie',
+      required: true,
+      options: CATEGORIES_GROUPE,
+    },
+    { kind: 'paroisse', name: 'paroisse', label: 'Paroisse', required: true },
+    {
+      kind: 'textarea',
+      name: 'description',
+      label: 'Description',
+      hint: 'Optionnel',
+      rows: 5,
+      placeholder: 'Présentez le groupe, ses rendez-vous, à qui il s’adresse…',
+    },
+    {
+      kind: 'text',
+      name: 'responsableNom',
+      label: 'Responsable',
+      required: true,
+      placeholder: 'Ex. Claire Roman',
+    },
+    {
+      kind: 'text',
+      name: 'responsableEmail',
+      label: 'Email du responsable',
+      hint: 'Optionnel',
+      inputMode: 'email',
+      placeholder: 'contact@exemple.fr',
+    },
+    {
+      kind: 'text',
+      name: 'responsableTelephone',
+      label: 'Téléphone du responsable',
+      hint: 'Optionnel',
+      inputMode: 'tel',
+      placeholder: '+33 6 12 34 56 78',
+    },
+  ],
+}
+
+/** Valeurs initiales par type (chips pré-sélectionnés raisonnables). */
+export const DEFAULTS: Partial<Record<TypeContenu, FormValues>> = {
+  annonce: { categorie: 'annonce' },
+  mission: { urgence: 'normale' },
+  'vie-paroisse': { consentementPublication: true },
+}

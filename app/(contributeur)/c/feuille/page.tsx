@@ -330,7 +330,7 @@ export default function FeuillePage() {
         </div>
       </div>
 
-      <CNavbar active="plus" role="pretre" badge={{}} />
+      <CNavbar active="profil" role="pretre" badge={{}} />
     </CFrame>
   )
 }

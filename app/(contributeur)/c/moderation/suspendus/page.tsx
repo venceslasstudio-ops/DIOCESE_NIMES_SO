@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/aria-role */
 import {
   Avatar,
   CFrame,
@@ -8,6 +7,7 @@ import {
   StatusBar,
   type ParishSlug,
 } from '@/components/contributeur/primitives'
+import { requireModerationAccess } from '@/lib/contributeur/moderation-auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -54,13 +54,20 @@ const SUSPENDED: Suspended[] = [
   },
 ]
 
-export default function SuspendedAccountsPage() {
+export default async function SuspendedAccountsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ role?: string }>
+}) {
+  const params = await searchParams
+  const { uiRole } = await requireModerationAccess(params.role)
+  const backHref = params.role ? `/c/moderation?role=${params.role}` : '/c/moderation'
   return (
     <CFrame>
       <StatusBar />
       <CTopBar
-        role="moderateur"
-        back="/c/moderation"
+        role={uiRole}
+        back={backHref}
         title="Comptes suspendus"
         subtitle="4 actifs · 12 historique"
       />
@@ -167,7 +174,7 @@ export default function SuspendedAccountsPage() {
         </div>
       </div>
 
-      <CNavbar active="moderation" role="moderateur" badge={{}} />
+      <CNavbar active="moderation" role={uiRole} badge={{}} />
     </CFrame>
   )
 }

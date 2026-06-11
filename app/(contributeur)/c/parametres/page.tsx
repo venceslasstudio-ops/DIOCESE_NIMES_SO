@@ -45,7 +45,7 @@ export default function ParametresPage() {
       <StatusBar />
       <CTopBar
         role="super"
-        back="/c"
+        back="/c/profil"
         title="Paramètres globaux"
         subtitle="Super-admin uniquement"
       />
@@ -249,7 +249,7 @@ export default function ParametresPage() {
         </div>
       </div>
 
-      <CNavbar active="plus" role="super" badge={{}} />
+      <CNavbar active="profil" role="super" badge={{}} />
     </CFrame>
   )
 }

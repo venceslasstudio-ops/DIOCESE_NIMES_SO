@@ -1,290 +1,218 @@
-/* eslint-disable jsx-a11y/aria-role */
-import {
-  Avatar,
-  CFrame,
-  Field,
-  StatusBar,
-  StickyBar,
-  CTopBar,
-} from '@/components/contributeur/primitives'
+import { notFound } from 'next/navigation'
+import { getPayload } from 'payload'
+import config from '@payload-config'
+
+import { Avatar, CFrame, CTopBar, StatusChip } from '@/components/contributeur/primitives'
 import { I } from '@/components/contributeur/icons'
+import { requireModerationAccess } from '@/lib/contributeur/moderation-auth'
+import { MOTIF_LABELS, TICKET_STATUT_LABELS } from '@/lib/contributeur/moderation-data'
+import { createAdminClient } from '@/lib/supabase/server'
+import { formatRelativeTime } from '@/lib/utils/format-relative-time'
+import type { ModerationTicket } from '@/payload-types'
+
+import { DecisionForm } from './decision-form'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata = { title: 'Signalement' }
 
-const DECISIONS = [
-  {
-    i: <I.check size={16} />,
-    t: 'Garder le commentaire',
-    s: "Pas d'action — auteurs notifiés",
-    c: 'var(--c-text-muted)',
-  },
-  {
-    i: <I.eye size={16} />,
-    t: 'Masquer pour les paroissiens',
-    s: "Reste visible pour l'auteur",
-    c: 'var(--c-tertiary-2)',
-  },
-  {
-    i: <I.warning size={16} />,
-    t: "Avertir l'auteur",
-    s: 'Email + note dans son dossier',
-    c: 'var(--c-or)',
-    on: true,
-  },
-  {
-    i: <I.ban size={16} />,
-    t: 'Suspendre 7 jours',
-    s: 'Le compte ne pourra plus commenter',
-    c: 'var(--c-warning)',
-  },
-  {
-    i: <I.trash size={16} />,
-    t: 'Supprimer le commentaire',
-    s: 'Définitivement — conservé en audit',
-    c: 'var(--c-warning)',
-  },
-]
+interface TargetInfo {
+  excerpt: string | null
+  context: string | null
+  missing: boolean
+}
 
-const REPORTS = [
-  { n: 'Marie L.', r: "Diffamation envers l'Église", t: 'il y a 42 min' },
-  { n: 'Sébastien R.', r: 'Propos hostiles, contenu inapproprié', t: 'il y a 1 h 12' },
-]
+async function loadTarget(ticket: ModerationTicket): Promise<TargetInfo> {
+  if (ticket.type === 'commentaire') {
+    const supabase = createAdminClient()
+    const { data } = await supabase
+      .from('annonce_commentaires')
+      .select('id, contenu, user_id, deleted_at')
+      .eq('id', ticket.targetId)
+      .maybeSingle()
+    const row = data as {
+      contenu: string
+      user_id: string | null
+      deleted_at: string | null
+    } | null
+    if (!row) return { excerpt: null, context: null, missing: true }
+    let authorName: string | null = null
+    if (row.user_id) {
+      const { data: profile } = await supabase
+        .from('public_profiles')
+        .select('nom')
+        .eq('user_id', row.user_id)
+        .maybeSingle()
+      const profileRow: { nom: string | null } | null = profile
+      authorName = profileRow?.nom ?? null
+    }
+    return {
+      excerpt: row.contenu,
+      context:
+        [authorName ? `Par ${authorName}` : null, row.deleted_at ? 'Déjà supprimé' : null]
+          .filter(Boolean)
+          .join(' · ') || null,
+      missing: false,
+    }
+  }
 
-export default function SignalementDetailPage() {
+  const payload = await getPayload({ config })
+  const annonceId = Number(ticket.targetId)
+  if (Number.isNaN(annonceId)) return { excerpt: null, context: null, missing: true }
+  const annonce = await payload
+    .findByID({ collection: 'annonces', id: annonceId, depth: 0, overrideAccess: true })
+    .catch(() => null)
+  if (!annonce) return { excerpt: null, context: null, missing: true }
+  const doc = annonce as { titre?: string | null }
+  return { excerpt: doc.titre ?? null, context: `Annonce #${annonceId}`, missing: false }
+}
+
+export default async function SignalementDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ role?: string }>
+}) {
+  const [{ id }, query] = await Promise.all([params, searchParams])
+  const { uiRole } = await requireModerationAccess(query.role)
+
+  const ticketId = Number(id)
+  if (Number.isNaN(ticketId)) notFound()
+
+  const payload = await getPayload({ config })
+  const ticket = await payload
+    .findByID({ collection: 'moderation-tickets', id: ticketId, depth: 1, overrideAccess: true })
+    .catch(() => null)
+  if (!ticket) notFound()
+
+  const target = await loadTarget(ticket)
+  const reporter = typeof ticket.signalePar === 'object' ? ticket.signalePar : null
+  const isOpen = ticket.statut === 'en_attente' || ticket.statut === 'en_traitement'
+  const backHref = query.role ? `/c/moderation?role=${query.role}` : '/c/moderation'
+
   return (
     <CFrame>
-      <StatusBar />
       <CTopBar
-        role="moderateur"
-        back="/c/moderation"
-        title="Signalement"
-        subtitle="2 sur 9 · Priorité haute"
-        action={
-          <button
-            type="button"
-            aria-label="Plus d'actions"
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: 12,
-              background: 'var(--c-surface)',
-              border: '1px solid var(--c-border)',
-              display: 'grid',
-              placeItems: 'center',
-              color: 'var(--c-primary)',
-            }}
-          >
-            <I.kebab size={16} />
-          </button>
-        }
+        role={uiRole}
+        back={backHref}
+        title={ticket.type === 'commentaire' ? 'Commentaire signalé' : 'Annonce signalée'}
+        subtitle={`Motif : ${MOTIF_LABELS[ticket.motif]} · ${TICKET_STATUT_LABELS[ticket.statut]}`}
       />
 
       <div className="c-scroll" style={{ paddingBottom: 130 }}>
-        <div style={{ padding: '0 16px 14px' }}>
-          <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-                padding: '3px 9px',
-                borderRadius: 9999,
-                background: 'var(--c-warning-bg)',
-                color: 'var(--c-warning)',
-                fontSize: 10,
-                fontWeight: 600,
-                letterSpacing: 0.04,
-              }}
-            >
-              <I.flag size={11} /> URGENT · 2 signalements
+        <div style={{ padding: '4px 16px 14px' }}>
+          <div style={{ display: 'flex', gap: 6, marginBottom: 12, flexWrap: 'wrap' }}>
+            <span className="chip warn" style={{ cursor: 'default' }}>
+              <I.flag size={11} /> {MOTIF_LABELS[ticket.motif]}
             </span>
-            <span className="chip outline">diffamation</span>
+            <StatusChip
+              status={
+                ticket.statut === 'resolu'
+                  ? 'published'
+                  : ticket.statut === 'rejete'
+                    ? 'rejected'
+                    : 'pending'
+              }
+            />
           </div>
 
-          {/* Reported content */}
+          {/* Contenu signalé */}
           <div className="surface" style={{ padding: 14, marginBottom: 12 }}>
             <div className="micro" style={{ color: 'var(--c-text-muted)', marginBottom: 8 }}>
-              Commentaire signalé
+              {ticket.type === 'commentaire' ? 'Commentaire signalé' : 'Annonce signalée'}
             </div>
-            <blockquote
-              style={{
-                padding: 12,
-                background: 'var(--c-warning-bg)',
-                borderRadius: 10,
-                fontSize: 13,
-                lineHeight: 1.5,
-                fontStyle: 'italic',
-                color: 'var(--c-text)',
-                margin: 0,
-              }}
-            >
-              « C&apos;est une honte de demander de l&apos;argent à des gens qui n&apos;en ont pas.
-              L&apos;Église ferait mieux de [...] et arrêter de mentir à ses fidèles. »
-            </blockquote>
-            <div style={{ marginTop: 10, fontSize: 11, color: 'var(--c-text-muted)' }}>
-              Sur :{' '}
-              <strong style={{ color: 'var(--c-text)' }}>
-                Campagne de Carême — Aide aux migrants
-              </strong>{' '}
-              · NDE
-            </div>
-          </div>
-
-          {/* Author */}
-          <div
-            style={{
-              display: 'flex',
-              gap: 11,
-              alignItems: 'center',
-              padding: '12px 14px',
-              background: 'var(--c-surface)',
-              border: '1px solid var(--c-border)',
-              borderRadius: 12,
-              marginBottom: 12,
-            }}
-          >
-            <Avatar name="François Penot" size={40} />
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 600 }}>François Penot</div>
-              <div style={{ fontSize: 10.5, color: 'var(--c-text-muted)' }}>
-                Paroissien depuis 2024 · 2 anciens signalements · St-Pierre
-              </div>
-            </div>
-            <span
-              className="chip outline"
-              style={{
-                background: 'var(--c-warning-bg)',
-                color: 'var(--c-warning)',
-                borderColor: 'transparent',
-                fontSize: 9.5,
-              }}
-            >
-              Récidiviste
-            </span>
-          </div>
-
-          {/* Reports */}
-          <div style={{ marginBottom: 10 }}>
-            <div className="micro" style={{ color: 'var(--c-text-muted)', marginBottom: 8 }}>
-              Signalements reçus
-            </div>
-            <div className="surface" style={{ padding: '0 14px' }}>
-              {REPORTS.map((s, i) => (
-                <div
-                  key={i}
-                  style={{
-                    display: 'flex',
-                    gap: 10,
-                    padding: '11px 0',
-                    borderBottom: i === 0 ? '1px solid var(--c-border)' : 'none',
-                    alignItems: 'center',
-                  }}
-                >
-                  <Avatar name={s.n} size={28} />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 12, fontWeight: 500 }}>{s.n}</div>
-                    <div style={{ fontSize: 10.5, color: 'var(--c-text-muted)' }}>{s.r}</div>
-                  </div>
-                  <span style={{ fontSize: 10, color: 'var(--c-text-mute2)' }}>{s.t}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* AI suggestion */}
-          <div
-            className="surface-cream"
-            style={{ padding: 12, display: 'flex', gap: 10, marginBottom: 16 }}
-          >
-            <I.sparkles size={14} color="var(--c-or)" />
-            <div>
-              <div style={{ fontSize: 11, fontWeight: 600, marginBottom: 3 }}>
-                Suggestion IA · pré-modération
-              </div>
-              <div style={{ fontSize: 11, color: 'var(--c-text-muted)', lineHeight: 1.45 }}>
-                Probabilité diffamation : <strong>78%</strong>. Vocabulaire hostile détecté.{' '}
-                <strong>Suppression + avertissement</strong> recommandés.
-              </div>
-            </div>
-          </div>
-
-          {/* Decision */}
-          <div className="micro" style={{ color: 'var(--c-text-muted)', marginBottom: 10 }}>
-            Votre décision
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {DECISIONS.map((a, i) => (
-              <label
-                key={i}
+            {target.missing ? (
+              <p style={{ fontSize: 12.5, color: 'var(--c-text-muted)', margin: 0 }}>
+                Le contenu n&apos;est plus disponible. Il a peut-être déjà été supprimé.
+              </p>
+            ) : (
+              <blockquote
                 style={{
-                  display: 'flex',
-                  gap: 12,
-                  alignItems: 'center',
-                  padding: '12px 14px',
-                  background: a.on ? `${a.c}10` : 'var(--c-surface)',
-                  border: a.on ? `1px solid ${a.c}` : '1px solid var(--c-border)',
-                  borderRadius: 12,
-                  cursor: 'pointer',
+                  padding: 12,
+                  background: 'var(--c-warning-bg)',
+                  borderRadius: 10,
+                  fontSize: 13,
+                  lineHeight: 1.5,
+                  fontStyle: 'italic',
+                  color: 'var(--c-text)',
+                  margin: 0,
                 }}
               >
-                <div
-                  style={{
-                    width: 18,
-                    height: 18,
-                    borderRadius: 999,
-                    border: `2px solid ${a.on ? a.c : 'var(--c-border-2)'}`,
-                    display: 'grid',
-                    placeItems: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  {a.on ? (
-                    <div style={{ width: 8, height: 8, borderRadius: 999, background: a.c }} />
-                  ) : null}
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div
-                    style={{ fontSize: 13, fontWeight: 500, color: a.on ? a.c : 'var(--c-text)' }}
-                  >
-                    {a.t}
-                  </div>
-                  <div style={{ fontSize: 10.5, color: 'var(--c-text-muted)', marginTop: 2 }}>
-                    {a.s}
-                  </div>
-                </div>
-                <span style={{ color: a.c }}>{a.i}</span>
-                <input type="radio" name="decision" defaultChecked={a.on} hidden />
-              </label>
-            ))}
+                « {target.excerpt} »
+              </blockquote>
+            )}
+            {target.context ? (
+              <div style={{ marginTop: 10, fontSize: 11, color: 'var(--c-text-muted)' }}>
+                {target.context}
+              </div>
+            ) : null}
           </div>
 
-          <div style={{ marginTop: 14 }}>
-            <Field label="Note interne" hint="Visible par les autres modérateurs">
-              <textarea
-                className="textarea"
-                placeholder="Ex : Premier avertissement après 2 modérations souples. Si récidive sous 30 j → suspension."
-                style={{ minHeight: 72 }}
-              />
-            </Field>
+          {/* Signaleur */}
+          <div className="surface" style={{ padding: 14, marginBottom: 12 }}>
+            <div className="micro" style={{ color: 'var(--c-text-muted)', marginBottom: 10 }}>
+              Signalement reçu
+            </div>
+            <div style={{ display: 'flex', gap: 11, alignItems: 'center' }}>
+              <Avatar name={reporter?.nom ?? 'Utilisateur'} size={36} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 12.5, fontWeight: 600 }}>
+                  {reporter?.nom ?? 'Utilisateur'}
+                </div>
+                <div style={{ fontSize: 10.5, color: 'var(--c-text-muted)' }}>
+                  {formatRelativeTime(ticket.createdAt)}
+                </div>
+              </div>
+            </div>
+            {ticket.details ? (
+              <p
+                style={{
+                  fontSize: 12,
+                  lineHeight: 1.5,
+                  color: 'var(--c-text)',
+                  margin: '10px 0 0',
+                }}
+              >
+                {ticket.details}
+              </p>
+            ) : null}
           </div>
+
+          {/* Note modérateur existante */}
+          {ticket.noteModerateur ? (
+            <div className="surface-sage" style={{ padding: 12, marginBottom: 12 }}>
+              <div className="micro" style={{ color: 'var(--c-text-muted)', marginBottom: 6 }}>
+                Note modérateur
+              </div>
+              <p style={{ fontSize: 12, lineHeight: 1.5, margin: 0 }}>{ticket.noteModerateur}</p>
+            </div>
+          ) : null}
+
+          {isOpen ? (
+            <DecisionForm
+              ticketId={ticket.id}
+              statut={ticket.statut === 'en_attente' ? 'en_attente' : 'en_traitement'}
+              backHref={backHref}
+            />
+          ) : (
+            <div
+              className="surface"
+              style={{
+                padding: 14,
+                display: 'flex',
+                gap: 10,
+                alignItems: 'center',
+                color: 'var(--c-text-muted)',
+                fontSize: 12.5,
+              }}
+            >
+              <I.check size={16} color="var(--c-success)" />
+              Ce signalement a déjà été {ticket.statut === 'resolu' ? 'résolu' : 'rejeté'}.
+            </div>
+          )}
         </div>
       </div>
-
-      <StickyBar
-        left={
-          <button type="button" className="btn btn-ghost" style={{ padding: '0 14px' }}>
-            <I.arrowLeft size={14} /> Suivant
-          </button>
-        }
-        right={
-          <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>
-            Confirmer la décision →
-          </button>
-        }
-        center=" "
-      />
     </CFrame>
   )
 }

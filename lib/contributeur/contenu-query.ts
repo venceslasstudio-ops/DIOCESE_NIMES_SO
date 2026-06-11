@@ -1,0 +1,342 @@
+/**
+ * Bibliothèque unifiée de contenu (/c/contenu) — requêtes Payload.
+ *
+ * Le scoping s'appuie sur l'access control des collections : on passe
+ * `user` + `overrideAccess: false` à `payload.find`, qui applique les
+ * contraintes `where` retournées par les fonctions d'access (contributeur
+ * limité à ses paroissesContrib / ses propres documents).
+ *
+ * Mode démo (dev uniquement, sans session) : `overrideAccess: true`.
+ */
+import 'server-only'
+
+import { getPayload, type Payload, type Where } from 'payload'
+import config from '@payload-config'
+
+import type {
+  Annonce,
+  Evenement,
+  Groupe,
+  Mission,
+  Paroisse,
+  Utilisateur,
+  VieParoisse,
+} from '@/payload-types'
+import type { Status } from '@/components/contributeur/primitives'
+
+import {
+  CONTENU_TYPES,
+  TYPE_CONFIG,
+  type ContenuItem,
+  type ContenuParoisseRef,
+  type ContenuType,
+  type StatutFilter,
+} from './contenu-config'
+
+export const CONTENU_PAGE_SIZE = 20
+export const CONTENU_MAX_PAGE = 10
+
+export interface FetchContenuOptions {
+  /** `null` = mode démo (dev uniquement) : pas de scoping. */
+  user: Utilisateur | null
+  type: ContenuType | 'tous'
+  statut: StatutFilter
+  q: string
+  page: number
+}
+
+export interface ContenuResult {
+  items: ContenuItem[]
+  total: number
+  hasMore: boolean
+}
+
+// ─────────────────────────────────────────────────────────────
+// Helpers
+// ─────────────────────────────────────────────────────────────
+function paroisseRef(p: number | Paroisse | null | undefined): ContenuParoisseRef | null {
+  if (!p || typeof p !== 'object') return null
+  return { slug: p.slug, nom: p.nomCourt ?? p.nom }
+}
+
+function refs(...values: (number | Paroisse | null | undefined)[]): ContenuParoisseRef[] {
+  return values.map((v) => paroisseRef(v)).filter((r): r is ContenuParoisseRef => r !== null)
+}
+
+function adminHref(type: ContenuType, id: number): string {
+  if (type === 'vie-paroisse') return `/c/vie-paroisse/${String(id)}`
+  return `/admin/collections/${TYPE_CONFIG[type].collection}/${String(id)}`
+}
+
+const STAFF_MODERATION_ROLES = ['super-admin', 'pretre', 'moderateur']
+
+function canSeeModeration(user: Utilisateur | null): boolean {
+  // Mode démo (dev) : pas d'access control, le champ est lisible.
+  if (!user) return true
+  return STAFF_MODERATION_ROLES.includes(user.role)
+}
+
+/**
+ * Contrainte de statut par type. `null` = la collection ne participe pas
+ * à ce filtre (ex. les homélies n'ont pas de brouillon), `undefined` = pas
+ * de contrainte.
+ */
+function statutWhere(
+  type: ContenuType,
+  statut: StatutFilter,
+  moderationVisible: boolean,
+): Where | null | undefined {
+  if (statut === 'tous') return undefined
+  // La programmation de publication arrive avec le nouveau composer :
+  // aucune collection ne porte encore ce statut.
+  if (statut === 'scheduled') return null
+
+  switch (type) {
+    case 'annonce':
+      if (statut === 'draft') return { statut: { equals: 'draft' } }
+      if (statut === 'review') return { statut: { equals: 'review' } }
+      if (statut === 'published') return { statut: { equals: 'published' } }
+      // Refusé = retour en brouillon avec commentaire de modération.
+      // Le champ n'est pas requêtable par un contributeur (field access).
+      if (!moderationVisible) return null
+      return {
+        and: [{ statut: { equals: 'draft' } }, { commentaireModeration: { exists: true } }],
+      }
+    case 'evenement':
+      if (statut === 'draft') return { statut: { equals: 'draft' } }
+      if (statut === 'published') return { statut: { equals: 'published' } }
+      return null
+    case 'homelie':
+      // Une homélie est publiée dès sa création (pas de workflow).
+      return statut === 'published' ? undefined : null
+    case 'vie-paroisse':
+    case 'groupe':
+      if (statut === 'draft') return { statut: { equals: 'draft' } }
+      if (statut === 'published') return { statut: { equals: 'published' } }
+      return null
+    case 'mission':
+      // Ouverte/pourvue = visibles côté paroissien.
+      if (statut === 'published') return { statut: { in: ['ouverte', 'pourvue'] } }
+      return null
+  }
+}
+
+const SEARCH_FIELD: Record<ContenuType, string> = {
+  annonce: 'titre',
+  evenement: 'titre',
+  homelie: 'titre',
+  'vie-paroisse': 'nomPrincipal',
+  mission: 'titre',
+  groupe: 'nom',
+}
+
+// ─────────────────────────────────────────────────────────────
+// Normalisation des statuts métier → StatusChip
+// ─────────────────────────────────────────────────────────────
+function annonceStatus(d: Annonce): Status {
+  if (d.statut === 'review') return 'pending'
+  if (d.statut === 'draft') return d.commentaireModeration ? 'rejected' : 'draft'
+  if (d.statut === 'archived') return 'archived'
+  return 'published'
+}
+
+function evenementStatus(d: Evenement): Status {
+  if (d.statut === 'draft') return 'draft'
+  if (d.statut === 'annule') return 'archived'
+  return 'published'
+}
+
+function missionStatus(d: Mission): Status {
+  if (d.statut === 'ouverte' || d.statut === 'pourvue') return 'published'
+  return 'archived'
+}
+
+const VP_LABEL: Record<VieParoisse['type'], string> = {
+  deces: 'Décès',
+  mariage: 'Mariage',
+  bapteme: 'Baptême',
+}
+
+const VP_ICON: Record<VieParoisse['type'], ContenuItem['icon']> = {
+  deces: 'cross',
+  mariage: 'rings',
+  bapteme: 'water',
+}
+
+// ─────────────────────────────────────────────────────────────
+// Fetch par collection
+// ─────────────────────────────────────────────────────────────
+interface PartialResult {
+  items: ContenuItem[]
+  total: number
+}
+
+const EMPTY: PartialResult = { items: [], total: 0 }
+
+async function fetchOne(
+  payload: Payload,
+  type: ContenuType,
+  opts: FetchContenuOptions,
+  limit: number,
+): Promise<PartialResult> {
+  const sWhere = statutWhere(type, opts.statut, canSeeModeration(opts.user))
+  if (sWhere === null) return EMPTY
+
+  const clauses: Where[] = []
+  if (sWhere) clauses.push(sWhere)
+  if (opts.q) clauses.push({ [SEARCH_FIELD[type]]: { like: opts.q } })
+  const where: Where | undefined = clauses.length > 0 ? { and: clauses } : undefined
+
+  const common = {
+    where,
+    sort: '-updatedAt',
+    limit,
+    depth: 1,
+    user: opts.user ?? undefined,
+    overrideAccess: opts.user === null,
+  }
+
+  switch (type) {
+    case 'annonce': {
+      const r = await payload.find({ collection: 'annonces', ...common })
+      return {
+        total: r.totalDocs,
+        items: r.docs.map((d) => {
+          const status = annonceStatus(d)
+          return {
+            id: d.id,
+            type,
+            titre: d.titre,
+            status,
+            updatedAt: d.updatedAt,
+            paroisses: refs(d.paroisse),
+            byline: typeof d.auteur === 'object' && d.auteur !== null ? d.auteur.nom : undefined,
+            note: status === 'rejected' ? (d.commentaireModeration ?? undefined) : undefined,
+            icon: TYPE_CONFIG.annonce.icon,
+            href: adminHref(type, d.id),
+          }
+        }),
+      }
+    }
+    case 'evenement': {
+      const r = await payload.find({ collection: 'evenements', ...common })
+      return {
+        total: r.totalDocs,
+        items: r.docs.map((d) => ({
+          id: d.id,
+          type,
+          titre: d.titre,
+          status: evenementStatus(d),
+          updatedAt: d.updatedAt,
+          paroisses: refs(...d.paroisses),
+          byline: d.lieu ?? undefined,
+          icon: TYPE_CONFIG.evenement.icon,
+          href: adminHref(type, d.id),
+        })),
+      }
+    }
+    case 'homelie': {
+      const r = await payload.find({ collection: 'homelies', ...common })
+      return {
+        total: r.totalDocs,
+        items: r.docs.map((d) => ({
+          id: d.id,
+          type,
+          titre: d.titre,
+          status: 'published',
+          updatedAt: d.updatedAt,
+          paroisses: refs(d.paroisse),
+          byline: d.pretre,
+          icon: TYPE_CONFIG.homelie.icon,
+          href: adminHref(type, d.id),
+        })),
+      }
+    }
+    case 'vie-paroisse': {
+      const r = await payload.find({ collection: 'vie-paroisse', ...common })
+      return {
+        total: r.totalDocs,
+        items: r.docs.map((d) => {
+          const couple =
+            d.type === 'mariage' && d.nomSecondaire
+              ? `${d.nomPrincipal} & ${d.nomSecondaire}`
+              : d.nomPrincipal
+          return {
+            id: d.id,
+            type,
+            titre: `${VP_LABEL[d.type]} · ${couple}`,
+            status: d.statut === 'published' ? 'published' : 'draft',
+            updatedAt: d.updatedAt,
+            paroisses: refs(d.paroisse),
+            icon: VP_ICON[d.type],
+            href: adminHref(type, d.id),
+          }
+        }),
+      }
+    }
+    case 'mission': {
+      const r = await payload.find({ collection: 'missions', ...common })
+      return {
+        total: r.totalDocs,
+        items: r.docs.map((d) => ({
+          id: d.id,
+          type,
+          titre: d.titre,
+          status: missionStatus(d),
+          updatedAt: d.updatedAt,
+          paroisses: refs(d.paroisse),
+          byline: d.urgence === 'urgente' ? 'Urgente' : undefined,
+          icon: TYPE_CONFIG.mission.icon,
+          href: adminHref(type, d.id),
+        })),
+      }
+    }
+    case 'groupe': {
+      const r = await payload.find({ collection: 'groupes', ...common })
+      return {
+        total: r.totalDocs,
+        items: r.docs.map((d: Groupe) => ({
+          id: d.id,
+          type,
+          titre: d.nom,
+          status: d.statut === 'published' ? 'published' : 'draft',
+          updatedAt: d.updatedAt,
+          paroisses: refs(d.paroisse),
+          byline: d.responsable.nom,
+          icon: TYPE_CONFIG.groupe.icon,
+          href: adminHref(type, d.id),
+        })),
+      }
+    }
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+// Fetch principal
+// ─────────────────────────────────────────────────────────────
+export async function fetchContenu(opts: FetchContenuOptions): Promise<ContenuResult> {
+  const page = Math.min(Math.max(opts.page, 1), CONTENU_MAX_PAGE)
+  const limit = CONTENU_PAGE_SIZE * page
+  const types: ContenuType[] = opts.type === 'tous' ? CONTENU_TYPES : [opts.type]
+
+  const payload = await getPayload({ config })
+  const results = await Promise.all(
+    types.map(async (t) => {
+      try {
+        return await fetchOne(payload, t, opts, limit)
+      } catch (err) {
+        // Une collection en erreur (access, drift) ne casse pas la bibliothèque.
+        payload.logger.warn({ err, type: t }, '[contenu] fetch partiel en échec')
+        return EMPTY
+      }
+    }),
+  )
+
+  const merged = results
+    .flatMap((r) => r.items)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  const total = results.reduce((sum, r) => sum + r.total, 0)
+  const items = merged.slice(0, limit)
+
+  return { items, total, hasMore: total > items.length }
+}
