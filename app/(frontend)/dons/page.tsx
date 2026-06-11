@@ -116,9 +116,12 @@ function DonCard({ don, url }: { don: DonType; url: string }) {
           >
             <Ic size={20} />
           </div>
-          {don.deduc === true ? (
-            <span className="badge" style={{ background: '#E3F0DC', color: '#245024' }}>
-              66% déductible
+          {don.deduc === false ? (
+            <span
+              className="badge"
+              style={{ background: 'var(--c-neutral-100)', color: 'var(--c-text-muted)' }}
+            >
+              Non déductible
             </span>
           ) : null}
         </div>
@@ -435,6 +438,16 @@ export default async function DonsPage() {
 
       {/* Section — Comment soutenir */}
       <SectionHead>Comment soutenir</SectionHead>
+      <p
+        style={{
+          padding: '0 16px 10px',
+          margin: 0,
+          fontSize: 13,
+          color: 'var(--c-text-muted)',
+        }}
+      >
+        Vos dons sont déductibles des impôts à 66 %, sauf mention contraire.
+      </p>
       <div
         style={{
           padding: '0 16px',

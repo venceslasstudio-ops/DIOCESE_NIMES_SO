@@ -21,11 +21,11 @@ export function NotSureBlock({ contact, paroisseSlug }: NotSureBlockProps) {
       className="rounded-2xl border border-[var(--color-border)]/30 bg-[var(--color-primary)]/5 p-6 md:p-8"
     >
       <h2 id="not-sure-heading" className="font-display text-xl font-semibold md:text-2xl">
-        Tu ne trouves pas&nbsp;?
+        Vous ne trouvez pas&nbsp;?
       </h2>
       <p className="mt-2 max-w-2xl text-sm text-[var(--color-text-primary)]/85 md:text-base">
-        Tu ne sais pas quelle démarche correspond à ta situation&nbsp;? Tu peux nous écrire ou
-        appeler — quelqu&apos;un te répondra.
+        Vous ne savez pas quelle démarche correspond à votre situation&nbsp;? Vous pouvez nous
+        écrire ou appeler — quelqu&apos;un vous répondra.
       </p>
 
       <div className="mt-4 flex flex-wrap gap-3">

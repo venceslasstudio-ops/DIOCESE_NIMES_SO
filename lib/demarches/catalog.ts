@@ -10,8 +10,8 @@
  * traçabilité git plus simple qu'une collection Payload.
  *
  * Politique éditoriale (cf. docs/architecture/demarches.md) :
- * - Tutoiement assumé, ton accueillant.
- * - Pas de "tu dois" ni "il faut" — préférer "tu peux", "il est possible".
+ * - Vouvoiement chaleureux, ton accueillant.
+ * - Pas de "vous devez" ni "il faut" — préférer "vous pouvez", "il est possible".
  * - Pas de jargon — expliquer le vocabulaire (confession = réconciliation).
  * - Offrande libre pour tous les sacrements : jamais de tarif fixe.
  *
@@ -33,7 +33,7 @@ export const DEMARCHES: Demarche[] = [
     audience: ['enfant', 'adulte', 'famille'],
     urgence: 'standard',
     resume:
-      "Le baptême est l'entrée dans la vie chrétienne. Tu peux le demander pour ton enfant, pour un adolescent ou pour toi-même. Une préparation simple t'accompagne pas à pas, à ton rythme.",
+      "Le baptême est l'entrée dans la vie chrétienne. Vous pouvez le demander pour votre enfant, pour un adolescent ou pour vous-même. Une préparation simple vous accompagne pas à pas, à votre rythme.",
     prerequis: [
       "Pour un enfant : au moins l'un des parents doit en faire la demande",
       'Pour un adulte : aucun pré-requis, juste le désir de découvrir la foi',
@@ -43,12 +43,12 @@ export const DEMARCHES: Demarche[] = [
       {
         etape: 'Premier contact',
         description:
-          'Tu nous écris ou tu appelles. Une personne te répond et fixe un premier rendez-vous, sans engagement.',
+          'Vous nous écrivez ou vous appelez. Une personne vous répond et fixe un premier rendez-vous, sans engagement.',
       },
       {
         etape: "Rencontre avec un prêtre ou un membre de l'équipe",
         description:
-          "Un temps d'écoute simple pour comprendre ta démarche et répondre à tes questions.",
+          "Un temps d'écoute simple pour comprendre votre démarche et répondre à vos questions.",
       },
       {
         etape: 'Préparation',
@@ -58,7 +58,7 @@ export const DEMARCHES: Demarche[] = [
       {
         etape: 'Célébration',
         description:
-          "Le baptême est célébré au cours d'une messe ou lors d'une célébration dédiée, selon ta préférence.",
+          "Le baptême est célébré au cours d'une messe ou lors d'une célébration dédiée, selon votre préférence.",
       },
     ],
     quiContacter: 'pretre',
@@ -85,7 +85,7 @@ export const DEMARCHES: Demarche[] = [
       {
         question: 'Faut-il être marié religieusement pour faire baptiser son enfant ?',
         reponse:
-          "Non. Le baptême d'un enfant ne dépend pas de la situation matrimoniale des parents. N'hésite pas à en parler simplement avec le prêtre.",
+          "Non. Le baptême d'un enfant ne dépend pas de la situation matrimoniale des parents. N'hésitez pas à en parler simplement avec le prêtre.",
       },
     ],
   },
@@ -93,13 +93,13 @@ export const DEMARCHES: Demarche[] = [
   {
     slug: 'premiere-communion',
     titre: 'Première communion',
-    sousTitre: "Inscrire ton enfant à la préparation pour recevoir l'eucharistie",
+    sousTitre: "Inscrire votre enfant à la préparation pour recevoir l'eucharistie",
     icone: 'bread',
     categorie: 'sacrement',
     audience: ['enfant'],
     urgence: 'standard',
     resume:
-      'La première communion est le moment où ton enfant reçoit pour la première fois le pain consacré, signe de la présence du Christ. Elle se prépare en lien avec la catéchèse de la paroisse.',
+      'La première communion est le moment où votre enfant reçoit pour la première fois le pain consacré, signe de la présence du Christ. Elle se prépare en lien avec la catéchèse de la paroisse.',
     prerequis: [
       'Être baptisé (le baptême peut se préparer en même temps si besoin)',
       'Suivre la catéchèse de la paroisse (généralement à partir du CE2)',
@@ -108,7 +108,7 @@ export const DEMARCHES: Demarche[] = [
       {
         etape: 'Inscription à la catéchèse',
         description:
-          "Contacte la paroisse en début d'année scolaire (septembre) pour inscrire ton enfant.",
+          "Contactez la paroisse en début d'année scolaire (septembre) pour inscrire votre enfant.",
       },
       {
         etape: 'Catéchèse',
@@ -152,7 +152,7 @@ export const DEMARCHES: Demarche[] = [
     audience: ['adolescent'],
     urgence: 'standard',
     resume:
-      "La profession de foi (parfois appelée « communion solennelle ») est un cap important. Vers 11-12 ans, ton ado redit publiquement sa foi, entouré de ceux qui l'ont accompagné depuis le baptême.",
+      "La profession de foi (parfois appelée « communion solennelle ») est un cap important. Vers 11-12 ans, votre ado redit publiquement sa foi, entouré de ceux qui l'ont accompagné depuis le baptême.",
     prerequis: [
       'Être baptisé et avoir fait sa première communion',
       "Participer à l'aumônerie ou la catéchèse",
@@ -165,7 +165,7 @@ export const DEMARCHES: Demarche[] = [
       },
       {
         etape: 'Année de préparation',
-        description: "Rencontres, temps forts, retraite : ton ado avance avec d'autres jeunes.",
+        description: "Rencontres, temps forts, retraite : votre ado avance avec d'autres jeunes.",
       },
       {
         etape: 'Célébration',
@@ -190,7 +190,7 @@ export const DEMARCHES: Demarche[] = [
   {
     slug: 'confirmation',
     titre: 'Confirmation',
-    sousTitre: 'Recevoir le sacrement qui complète le baptême et fortifie ta foi',
+    sousTitre: 'Recevoir le sacrement qui complète le baptême et fortifie votre foi',
     icone: 'dove',
     categorie: 'sacrement',
     audience: ['adolescent', 'adulte'],
@@ -202,7 +202,7 @@ export const DEMARCHES: Demarche[] = [
       {
         etape: 'Premier contact',
         description:
-          "Tu te manifestes auprès de la paroisse ou de l'aumônerie. Une rencontre simple pour faire connaissance.",
+          "Vous vous manifestez auprès de la paroisse ou de l'aumônerie. Une rencontre simple pour faire connaissance.",
       },
       {
         etape: 'Préparation',
@@ -224,7 +224,7 @@ export const DEMARCHES: Demarche[] = [
       {
         question: "Je n'ai pas été confirmé adolescent, est-ce trop tard ?",
         reponse:
-          "Jamais. De plus en plus d'adultes demandent la confirmation. Un parcours spécifique adulte t'accompagne, à ton rythme.",
+          "Jamais. De plus en plus d'adultes demandent la confirmation. Un parcours spécifique adulte vous accompagne, à votre rythme.",
       },
     ],
   },
@@ -238,22 +238,23 @@ export const DEMARCHES: Demarche[] = [
     audience: ['tous'],
     urgence: 'standard',
     resume:
-      "La confession (aussi appelée réconciliation) est un temps de parole avec un prêtre, sous le secret absolu. Tu peux y déposer ce qui pèse, et recevoir le pardon de Dieu. Pas besoin d'être un habitué : tu viens comme tu es.",
+      "La confession (aussi appelée réconciliation) est un temps de parole avec un prêtre, sous le secret absolu. Vous pouvez y déposer ce qui pèse, et recevoir le pardon de Dieu. Pas besoin d'être un habitué : vous venez comme vous êtes.",
     prerequis: [],
     parcours: [
       {
         etape: 'Horaires affichés',
         description:
-          'Plusieurs créneaux hebdomadaires sont prévus dans chacune des paroisses. Tu peux venir sans rendez-vous.',
+          'Plusieurs créneaux hebdomadaires sont prévus dans chacune des paroisses. Vous pouvez venir sans rendez-vous.',
       },
       {
         etape: 'Sur rendez-vous',
-        description: 'Tu peux aussi prendre rendez-vous directement avec un prêtre, à tout moment.',
+        description:
+          'Vous pouvez aussi prendre rendez-vous directement avec un prêtre, à tout moment.',
       },
       {
         etape: 'Le sacrement',
         description:
-          'Un temps de quelques minutes, parfois plus long si tu en éprouves le besoin. Le prêtre est tenu au secret absolu.',
+          'Un temps de quelques minutes, parfois plus long si vous en éprouvez le besoin. Le prêtre est tenu au secret absolu.',
       },
     ],
     quiContacter: 'pretre',
@@ -265,7 +266,7 @@ export const DEMARCHES: Demarche[] = [
       {
         question: "Je n'ai pas confessé depuis longtemps, est-ce un problème ?",
         reponse:
-          "Aucunement. Beaucoup de gens reviennent après des années. Le prêtre t'accompagne simplement, sans jugement.",
+          'Aucunement. Beaucoup de gens reviennent après des années. Le prêtre vous accompagne simplement, sans jugement.',
       },
       {
         question: 'Le prêtre peut-il répéter ce que je lui ai confié ?',
@@ -278,7 +279,7 @@ export const DEMARCHES: Demarche[] = [
   {
     slug: 'mariage',
     titre: 'Mariage',
-    sousTitre: "Préparer ton mariage à l'église, en couple, avec un accompagnement personnel",
+    sousTitre: "Préparer votre mariage à l'église, en couple, avec un accompagnement personnel",
     icone: 'rings',
     categorie: 'sacrement',
     audience: ['adulte'],
@@ -293,7 +294,7 @@ export const DEMARCHES: Demarche[] = [
       {
         etape: 'Premier contact',
         description:
-          'Contacte la paroisse au minimum 9 à 12 mois avant la date envisagée. Un premier rendez-vous est fixé.',
+          'Contactez la paroisse au minimum 9 à 12 mois avant la date envisagée. Un premier rendez-vous est fixé.',
       },
       {
         etape: 'Préparation au mariage',
@@ -324,7 +325,7 @@ export const DEMARCHES: Demarche[] = [
       {
         question: "L'un de nous deux n'est pas catholique, est-ce possible ?",
         reponse:
-          "Oui. Un mariage entre un catholique et une personne d'une autre confession (ou non-baptisée) est possible, avec une autorisation spécifique. Le prêtre t'accompagne dans la démarche.",
+          "Oui. Un mariage entre un catholique et une personne d'une autre confession (ou non-baptisée) est possible, avec une autorisation spécifique. Le prêtre vous accompagne dans la démarche.",
       },
     ],
   },
@@ -338,13 +339,13 @@ export const DEMARCHES: Demarche[] = [
     audience: ['endeuilles', 'famille'],
     urgence: 'urgent',
     resume:
-      "Tu viens de perdre un proche. Nous sommes là pour t'accompagner dans l'organisation d'une cérémonie chrétienne, à l'église ou au cimetière. Un numéro dédié est joignable 7j/7 pour répondre rapidement.",
+      "Vous venez de perdre un proche. Nous sommes là pour vous accompagner dans l'organisation d'une cérémonie chrétienne, à l'église ou au cimetière. Un numéro dédié est joignable 7j/7 pour répondre rapidement.",
     prerequis: [],
     parcours: [
       {
         etape: 'Premier contact (urgent)',
         description:
-          "Appelle le numéro de la veille obsèques. Quelqu'un te répond rapidement, t'écoute et organise une rencontre.",
+          "Appelez le numéro de la veille obsèques. Quelqu'un vous répond rapidement, vous écoute et organise une rencontre.",
       },
       {
         etape: 'Rencontre de préparation',
@@ -359,7 +360,7 @@ export const DEMARCHES: Demarche[] = [
       {
         etape: 'Après les obsèques',
         description:
-          'Tu peux rester en lien avec la paroisse : messe de souvenir, accompagnement de deuil, écoute.',
+          'Vous pouvez rester en lien avec la paroisse : messe de souvenir, accompagnement de deuil, écoute.',
       },
     ],
     quiContacter: 'urgence-obseques',
@@ -386,38 +387,38 @@ export const DEMARCHES: Demarche[] = [
     slug: 'premiere-fois',
     titre: "Première fois à l'église",
     sousTitre:
-      "Tu n'y connais rien, tu te poses des questions, tu reviens après des années — bienvenue",
+      "Vous n'y connaissez rien, vous vous posez des questions, vous revenez après des années — bienvenue",
     icone: 'door',
     categorie: 'accueil',
     audience: ['curieux'],
     urgence: 'standard',
     resume:
-      "Tu n'as jamais mis les pieds dans une église, ou tu reviens après un long éloignement, ou simplement tu te poses des questions sur la foi. C'est très bien. Tu peux venir comme tu es, à l'heure que tu veux. Personne ne te demandera rien.",
+      "Vous n'avez jamais mis les pieds dans une église, ou vous revenez après un long éloignement, ou simplement vous vous posez des questions sur la foi. C'est très bien. Vous pouvez venir comme vous êtes, à l'heure que vous voulez. Personne ne vous demandera rien.",
     prerequis: [],
     parcours: [
       {
         etape: 'Venir visiter',
         description:
-          "Les églises sont ouvertes en journée. Tu peux y entrer librement, t'asseoir, observer. Aucune obligation.",
+          'Les églises sont ouvertes en journée. Vous pouvez y entrer librement, vous asseoir, observer. Aucune obligation.',
       },
       {
         etape: 'Assister à une messe',
         description:
-          'Tu peux assister à une messe dominicale ou en semaine, sans obligation de participer. Ce qui se passe te sera expliqué si tu le demandes.',
+          'Vous pouvez assister à une messe dominicale ou en semaine, sans obligation de participer. Ce qui se passe vous sera expliqué si vous le demandez.',
       },
       {
         etape: "Discuter avec quelqu'un",
         description:
-          "Tu peux écrire ou demander à rencontrer un prêtre, un paroissien, ou un membre de l'équipe d'accueil. Tu poses les questions que tu veux.",
+          "Vous pouvez écrire ou demander à rencontrer un prêtre, un paroissien, ou un membre de l'équipe d'accueil. Vous posez les questions que vous voulez.",
       },
       {
-        etape: 'Aller plus loin si tu le souhaites',
+        etape: 'Aller plus loin si vous le souhaitez',
         description:
           'Catéchuménat pour adultes, parcours Alpha, retraite : plusieurs chemins existent. Aucune obligation, juste des propositions.',
       },
     ],
     quiContacter: 'permanence',
-    delaiTypique: 'Quand tu veux — la porte est toujours ouverte',
+    delaiTypique: 'Quand vous voulez — la porte est toujours ouverte',
     coutIndicatif: null,
     documentsRequis: [],
     liensComplementaires: [
@@ -430,12 +431,12 @@ export const DEMARCHES: Demarche[] = [
       {
         question: 'Je ne suis pas baptisé, est-ce que je peux entrer dans une église ?',
         reponse:
-          'Bien sûr. Les églises sont ouvertes à tous, sans condition. Personne ne te demandera ta confession ni tes croyances.',
+          'Bien sûr. Les églises sont ouvertes à tous, sans condition. Personne ne vous demandera votre confession ni vos croyances.',
       },
       {
         question: "Je suis croyant·e d'une autre religion, est-ce que je peux venir ?",
         reponse:
-          "Oui, tu es bienvenu·e. Beaucoup de personnes d'autres confessions visitent les églises, par curiosité ou par respect.",
+          "Oui, vous êtes bienvenu·e. Beaucoup de personnes d'autres confessions visitent les églises, par curiosité ou par respect.",
       },
     ],
   },

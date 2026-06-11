@@ -65,17 +65,17 @@ const HUB_FAQ = [
   {
     question: 'Faut-il être baptisé pour entrer dans une église ?',
     reponse:
-      'Non. Les églises sont ouvertes à tous, sans condition. Tu peux y entrer librement, par curiosité, pour te poser, ou simplement pour découvrir.',
+      'Non. Les églises sont ouvertes à tous, sans condition. Vous pouvez y entrer librement, par curiosité, pour vous poser, ou simplement pour découvrir.',
   },
   {
     question: 'Combien coûte un sacrement ?',
     reponse:
-      "Rien de fixé. L'Église ne tarife pas les sacrements. Une offrande libre, à la mesure de tes moyens, est proposée pour participer aux frais.",
+      "Rien de fixé. L'Église ne tarife pas les sacrements. Une offrande libre, à la mesure de vos moyens, est proposée pour participer aux frais.",
   },
   {
     question: "Suis-je obligé·e d'habiter dans la paroisse pour faire baptiser mon enfant ici ?",
     reponse:
-      'Non. Une préférence est donnée à la paroisse de résidence, mais une autre paroisse peut accueillir ta demande, avec un simple accord entre paroisses.',
+      'Non. Une préférence est donnée à la paroisse de résidence, mais une autre paroisse peut accueillir votre demande, avec un simple accord entre paroisses.',
   },
   {
     question: "Que faire si je n'ai pas tous les papiers requis ?",
@@ -402,10 +402,10 @@ export default async function DemarchesHubPage({ searchParams }: DemarchesPagePr
             <path d="M12 8v.5M12 11v6" />
           </svg>
           <div style={{ fontSize: 14, fontWeight: 600, marginTop: 6, color: 'var(--c-text)' }}>
-            Tu ne trouves pas ta démarche&nbsp;?
+            Vous ne trouvez pas votre démarche&nbsp;?
           </div>
           <div style={{ fontSize: 12.5, color: 'var(--c-text-muted)', marginTop: 4 }}>
-            Contacte directement la paroisse, on te répond.
+            Contactez directement la paroisse, on vous répond.
           </div>
           <a
             href={mailtoHref}
