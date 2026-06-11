@@ -32,37 +32,37 @@
 :root {
   /* ─── Palette Ollio (DESIGN.md + annexe B1/B4) ────────────── */
   /* Primary — marine. Emphasis, action, focus ring, top bar. */
-  --c-primary: #08294a;
-  --c-primary-dim: #162032;
+  --c-primary: #0b1220;
+  --c-primary-dim: #1d2738;
   /* Secondary — action (identique au primary : l'action est marine) */
-  --c-secondary: #08294a;
+  --c-secondary: #0b1220;
   /* Tertiary — encre profonde des displays */
-  --c-tertiary: #162032;
+  --c-tertiary: #0b1220;
   /* Brand — conservé pour les rares moments orange du diocèse */
   --c-brand: #ff7618;
   /* Primary-soft : teinte ciel pour fonds doux */
   --c-primary-soft: #e8f1fa;
-  --c-neutral: #f1ecd9;
-  --c-neutral-50: #fffcef;
-  --c-neutral-100: #fbf5e1;
-  --c-neutral-200: #f1ecd9;
-  --c-neutral-300: #ddd6bd;
+  --c-neutral: #f4f4f5;
+  --c-neutral-50: #fafafa;
+  --c-neutral-100: #f4f4f5;
+  --c-neutral-200: #e4e4e7;
+  --c-neutral-300: #d4d4d8;
   /* Ink ramp — marine (B1 : muted 7.12:1 sur crème) */
-  --c-text: #162032;
-  --c-text-secondary: #1e293b;
-  --c-text-muted: #475569;
-  --c-text-faint: #64748b;
+  --c-text: #18181b;
+  --c-text-secondary: #3f3f46;
+  --c-text-muted: #52525b;
+  --c-text-faint: #71717a;
   /* Surfaces — crème + blanc */
-  --c-bg: #fff8df;
-  --c-bg-warm: #fffcef;
+  --c-bg: #ffffff;
+  --c-bg-warm: #fafafa;
   --c-surface: #ffffff;
   --c-surface-elev: #ffffff;
-  --c-border: rgba(22, 32, 50, 0.08);
-  --c-border-strong: rgba(22, 32, 50, 0.16);
-  --c-divider: rgba(22, 32, 50, 0.06);
+  --c-border: #e4e4e7;
+  --c-border-strong: #d4d4d8;
+  --c-divider: #f0f0f1;
   /* Slot sage conservé (héritage) — re-pointé marine + soft crème */
-  --c-sage: #08294a;
-  --c-sage-soft: #fff4d6;
+  --c-sage: #0b1220;
+  --c-sage-soft: #f4f4f5;
 
   /* ─── Diocese brand accents ───────────────────────────────── */
   --c-diocese-orange: #9c3800;
@@ -76,15 +76,15 @@
   --c-rouge: #93312f;
   --c-rouge-soft: #fdeeec;
   --c-rose: #a04e63;
-  --c-rose-soft: #ffe9f0;
+  --c-rose-soft: #ffeef0;
   --c-or: #6f4607;
-  --c-or-soft: #fff4c9;
+  --c-or-soft: #fff7e0;
   --c-bleu: #33567f;
-  --c-bleu-soft: #e8f4ff;
+  --c-bleu-soft: #eef4ff;
   --c-urgent: #b91c1c;
   --c-urgent-text: #991b1b;
   --c-success: #1a5c36;
-  --c-accent: #08294a;
+  --c-accent: #0b1220;
 
   /* ─── Paroisses (5) — recalées crème AAA (B2) ─────────────── */
   --p-bethleem: #6f4607; /* doré ambre */
@@ -154,12 +154,12 @@
       rgba(255, 248, 223, 0.82) 34%,
       transparent 58%
     ),
-    linear-gradient(rgba(255, 252, 231, 0) 0%, rgba(255, 249, 228, 0.72) 63%, #fff8df 100%);
+    linear-gradient(rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.72) 63%, #ffffff 100%);
   /* Pastels dérivés de l'aurora (remplacent lilas/rose/ciel v1) */
-  --g-lilas: linear-gradient(to bottom right, #fff4c9, #fffbe8);
-  --g-rose: linear-gradient(to top right, #ffe8d6, #fff3ea);
-  --g-ciel: linear-gradient(to bottom right, #e8f4ff, #f4faff);
-  --g-shell: linear-gradient(to right top, #e8f4ff, #ffe8d6);
+  --g-lilas: linear-gradient(to bottom right, #fff7e0, #fffdf2);
+  --g-rose: linear-gradient(to top right, #ffeef0, #fff7f8);
+  --g-ciel: linear-gradient(to bottom right, #eef4ff, #f7faff);
+  --g-shell: linear-gradient(to right top, #eef4ff, #ffeef0);
 
   /* ─── Spacing scale (base 12 — pas de 4 conservés) ────────── */
   --s-1: 4px;
@@ -260,18 +260,18 @@
   --radius-pill: var(--r-pill);
 
   /* ─── Typography scales (B3) ──────────────────────────────── */
-  --text-display-lg: 56px;
-  --text-display-lg-lh: 58px;
-  --text-display-md: 40px;
-  --text-display-md-lh: 44px;
-  --text-display-sm: 28px;
-  --text-display-sm-lh: 33px;
+  --text-display-lg: 34px;
+  --text-display-lg-lh: 38px;
+  --text-display-md: 28px;
+  --text-display-md-lh: 32px;
+  --text-display-sm: 22px;
+  --text-display-sm-lh: 26px;
   --text-headline-lg: 24px;
   --text-headline-md: 20px;
   --text-headline-sm: 18px;
   --text-body-lg: 18px;
-  --text-body-md: 17px;
-  --text-body-md-lh: 28px;
+  --text-body-md: 15.5px;
+  --text-body-md-lh: 24px;
   --text-body-sm: 14px;
   --text-caption: 13px;
   --text-label: 14px;
@@ -287,28 +287,28 @@
    TAILWIND THEME (v4 @theme block)
    ───────────────────────────────────────────────────────────── */
 @theme {
-  --color-primary: #08294a;
-  --color-primary-dim: #162032;
-  --color-secondary: #08294a;
-  --color-tertiary: #162032;
+  --color-primary: #0b1220;
+  --color-primary-dim: #1d2738;
+  --color-secondary: #0b1220;
+  --color-tertiary: #0b1220;
   --color-brand: #ff7618;
   --color-primary-soft: #e8f1fa;
-  --color-neutral: #f1ecd9;
-  --color-neutral-50: #fffcef;
-  --color-neutral-100: #fbf5e1;
-  --color-neutral-200: #f1ecd9;
-  --color-neutral-300: #ddd6bd;
-  --color-background: #fff8df;
-  --color-background-warm: #fffcef;
+  --color-neutral: #f4f4f5;
+  --color-neutral-50: #fafafa;
+  --color-neutral-100: #f4f4f5;
+  --color-neutral-200: #e4e4e7;
+  --color-neutral-300: #d4d4d8;
+  --color-background: #ffffff;
+  --color-background-warm: #fafafa;
   --color-surface: #ffffff;
-  --color-text-primary: #162032;
-  --color-text-secondary: #1e293b;
-  --color-text-muted: #475569;
-  --color-text-faint: #64748b;
-  --color-border: rgba(22, 32, 50, 0.08);
-  --color-accent: #08294a;
-  --color-sage: #08294a;
-  --color-sage-soft: #fff4d6;
+  --color-text-primary: #18181b;
+  --color-text-secondary: #3f3f46;
+  --color-text-muted: #52525b;
+  --color-text-faint: #71717a;
+  --color-border: #e4e4e7;
+  --color-accent: #0b1220;
+  --color-sage: #0b1220;
+  --color-sage-soft: #f4f4f5;
   --color-destructive: #b91c1c;
   --color-success: #1a5c36;
 
@@ -397,16 +397,16 @@
   }
 
   h1 {
-    font-size: clamp(32px, 6vw, var(--text-display-lg));
-    line-height: 1.04;
-  }
-  h2 {
-    font-size: clamp(26px, 4.5vw, var(--text-display-md));
+    font-size: clamp(26px, 5vw, var(--text-display-lg));
     line-height: 1.1;
   }
+  h2 {
+    font-size: clamp(21px, 4vw, var(--text-display-md));
+    line-height: 1.15;
+  }
   h3 {
-    font-size: clamp(20px, 3.5vw, var(--text-display-sm));
-    line-height: 1.18;
+    font-size: clamp(18px, 3vw, var(--text-display-sm));
+    line-height: 1.2;
   }
   h4 {
     font-size: 18px;
@@ -460,7 +460,7 @@
    ───────────────────────────────────────────────────────────── */
 .aurora {
   position: relative;
-  background-color: #fff8df;
+  background-color: #ffffff;
 }
 .aurora::before {
   content: '';
@@ -713,10 +713,10 @@
 .card-surface-sage,
 .card-surface-white,
 [data-surface='light'] {
-  --c-text: #162032;
-  --c-text-secondary: #1e293b;
-  --c-text-muted: #475569;
-  --c-text-faint: #64748b;
+  --c-text: #18181b;
+  --c-text-secondary: #3f3f46;
+  --c-text-muted: #52525b;
+  --c-text-faint: #71717a;
   color: var(--c-text);
 }
 .card-surface {
@@ -821,10 +821,10 @@
    TEXT-SIZE + DENSITY TOKENS
    ───────────────────────────────────────────────────────────── */
 :root {
-  --text-base: 17px;
+  --text-base: 15.5px;
 }
 [data-text-size='16'] {
-  --text-base: 17px;
+  --text-base: 15.5px;
 }
 [data-text-size='18'] {
   --text-base: 18px;
@@ -982,8 +982,11 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  background: var(--c-primary);
-  color: #ffffff;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid var(--c-divider);
+  color: var(--c-text);
   height: var(--topbar-h);
 }
 .topbar-inner {
@@ -992,43 +995,33 @@
   height: 100%;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   padding: 0 16px;
 }
-/* Logo à cheval : déborde sous la barre (accueil uniquement — le hero
-   l'absorbe). En mode .inline il rentre dans la barre (autres routes). */
+/* Logo : discret, intégré à la barre (plus de débord) */
 .topbar-logo {
   position: relative;
-  top: 14px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 56px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: #ffffff;
-  box-shadow: var(--sh-3);
-  border: 3px solid #ffffff;
+  border: 1px solid var(--c-border);
   overflow: hidden;
-  transition:
-    width 150ms var(--motion-ease),
-    height 150ms var(--motion-ease),
-    top 150ms var(--motion-ease);
+}
+.topbar-logo img {
+  width: 30px;
+  height: 30px;
 }
 .topbar-logo.inline {
-  top: 0;
-  width: 38px;
-  height: 38px;
-  border-width: 2px;
-  box-shadow: none;
-}
-.topbar-logo.inline img {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
 }
 .topbar-link {
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--c-text-muted);
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
@@ -1039,12 +1032,12 @@
     background-color 150ms var(--motion-ease);
 }
 .topbar-link:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.1);
+  color: var(--c-text);
+  background: var(--c-neutral-100);
 }
 .topbar-link.active {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.14);
+  color: var(--c-text);
+  background: var(--c-neutral-100);
 }
 
 /* Dropdown paroisse dans la top bar */
@@ -1053,18 +1046,18 @@
   align-items: center;
   gap: 8px;
   padding: 7px 12px;
-  border-radius: var(--r-3);
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #ffffff;
-  font-size: 13.5px;
+  border-radius: var(--r-pill);
+  background: var(--c-neutral-100);
+  border: 1px solid var(--c-border);
+  color: var(--c-text);
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 150ms var(--motion-ease);
 }
 .parish-trigger:hover {
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--c-neutral-200);
 }
 .parish-menu {
   position: absolute;
@@ -1109,18 +1102,21 @@
    ───────────────────────────────────────────────────────────── */
 .tabbar {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 40;
   display: flex;
   align-items: stretch;
-  justify-content: space-around;
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border-top: 1px solid var(--c-border);
+  gap: 2px;
+  padding: 6px;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: var(--r-pill);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+  max-width: calc(100vw - 24px);
 }
 .tabbar .tab-item {
   position: relative;
@@ -1130,23 +1126,25 @@
   justify-content: center;
   gap: 2px;
   min-width: 60px;
-  padding: 6px 10px;
-  border-radius: var(--r-3);
-  font-size: 11px;
+  padding: 8px 10px 7px;
+  border-radius: var(--r-pill);
+  font-size: 10px;
   font-weight: 600;
+  line-height: 1;
   color: var(--c-text-muted);
   text-decoration: none;
+  white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
 .tabbar .tab-item.active {
-  color: var(--c-primary);
+  color: #ffffff;
 }
 .tabbar .tab-pill {
   position: absolute;
   inset: 0;
-  background: rgba(8, 41, 74, 0.08);
-  border-radius: var(--r-3);
+  background: var(--c-primary);
+  border-radius: var(--r-pill);
   z-index: -1;
 }
 .tabbar .tab-icon {
@@ -1183,7 +1181,7 @@
   overflow-x: auto;
   scrollbar-width: none;
   border-bottom: 1px solid var(--c-divider);
-  background: rgba(255, 248, 223, 0.9);
+  background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(12px) saturate(150%);
   -webkit-backdrop-filter: blur(12px) saturate(150%);
   position: sticky;

@@ -26,26 +26,18 @@ function paroisseShortName(nom: string, slug: string): string {
   }
 }
 
-/** Couleur liturgique → dot + libellé FR (dot décoratif, libellé encre). */
-function liturgicalDisplay(c: CouleurLiturgique | null | undefined): {
-  color: string
-  label: string
-} {
+function liturgicalLabel(c: CouleurLiturgique | null | undefined): string {
   switch (c) {
-    case 'vert':
-      return { color: 'var(--c-success)', label: 'Temps ordinaire' }
     case 'blanc':
-      return { color: '#d8c47a', label: 'Blanc' }
+      return 'Fête'
     case 'rouge':
-      return { color: 'var(--c-rouge)', label: 'Rouge' }
+      return 'Rouge'
     case 'violet':
-      return { color: 'var(--c-violet)', label: 'Violet' }
+      return 'Violet'
     case 'rose':
-      return { color: 'var(--c-rose)', label: 'Rose' }
-    case 'noir':
-      return { color: 'var(--c-text)', label: 'Noir' }
+      return 'Rose'
     default:
-      return { color: 'var(--c-success)', label: 'Temps ordinaire' }
+      return 'Temps ordinaire'
   }
 }
 
@@ -68,109 +60,85 @@ function formatMassParts(iso: string): { day: string; time: string } {
 }
 
 /**
- * Hero "Prochaine messe" — l'aurora signature du design Ollio (DESIGN.md B6) :
- * bande full-bleed multicolore fondue vers le blanc, display géant encre avec
- * l'heure en accent serif italique, chip liturgique glass, CTA marine.
- * Le texte est posé sur la moitié basse (zone claire du gradient).
+ * Carte hero « Prochaine messe » v3 (direction A) — l'aurora signature en
+ * carte compacte arrondie sur fond blanc (plus de poster full-bleed).
+ * Display 40px, heure en accent serif italique, CTA encre.
  */
 export function HomeHero({ paroisse, initialNextMass, isIOS }: HomeHeroProps) {
   const paroisseDisplay = paroisseShortName(paroisse.nom, paroisse.slug)
-  const liturg = liturgicalDisplay(initialNextMass?.couleurLiturgique)
   const massParts = initialNextMass ? formatMassParts(initialNextMass.dateTime) : null
 
   return (
-    <section
-      className="aurora"
-      aria-label="Prochaine messe"
-      style={{
-        /* Full-bleed : échappe au bound 1120px de #main-content */
-        width: '100vw',
-        marginLeft: 'calc(50% - 50vw)',
-      }}
-    >
+    <section aria-label="Prochaine messe" style={{ padding: '4px 16px 0' }}>
       <div
         style={{
-          maxWidth: 1120,
-          marginInline: 'auto',
-          padding: 'clamp(72px, 12vw, 132px) 20px clamp(40px, 6vw, 72px)',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          textAlign: 'center',
-          gap: 18,
+          borderRadius: 20,
+          overflow: 'hidden',
+          position: 'relative',
+          padding: '22px 18px 18px',
+          background: `
+            radial-gradient(circle at -10% 0%, rgba(0, 148, 255, 0.85) 0%, transparent 38%),
+            radial-gradient(circle at 45% -10%, rgb(255, 239, 40) 0%, transparent 50%),
+            radial-gradient(circle at 105% 0%, rgba(255, 24, 90, 0.75) 0%, transparent 48%),
+            radial-gradient(circle at 80% 60%, rgba(255, 175, 0, 0.5) 0%, transparent 55%),
+            linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.92) 78%, #ffffff 100%)
+          `,
+          boxShadow: 'var(--sh-1)',
         }}
       >
-        {/* Chip liturgique glass */}
-        <span
-          className="glass"
+        <p
           style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            padding: '7px 14px',
-            borderRadius: 'var(--r-pill)',
-            fontSize: 13,
-            fontWeight: 600,
-            color: 'var(--c-text)',
-            letterSpacing: '0.01em',
+            fontSize: 11,
+            fontWeight: 700,
+            letterSpacing: '0.06em',
+            textTransform: 'uppercase',
+            color: 'var(--c-text-secondary)',
+            opacity: 0.85,
+            margin: 0,
           }}
         >
-          <span
-            style={{
-              width: 7,
-              height: 7,
-              borderRadius: '50%',
-              background: liturg.color,
-              flexShrink: 0,
-            }}
-            aria-hidden="true"
-          />
-          Prochaine messe · {liturg.label}
-        </span>
+          Prochaine messe · {liturgicalLabel(initialNextMass?.couleurLiturgique)}
+        </p>
 
-        {/* Display géant — l'heure en accent serif italique */}
         {massParts ? (
-          <h1
+          <h2
             style={{
               fontFamily: 'var(--ff-display)',
-              fontWeight: 600,
-              fontSize: 'clamp(44px, 9vw, 88px)',
-              lineHeight: 0.98,
+              fontWeight: 700,
+              fontSize: 'clamp(34px, 9vw, 44px)',
+              lineHeight: 1,
               letterSpacing: '-0.04em',
               color: 'var(--c-tertiary)',
-              margin: 0,
-              textWrap: 'balance',
+              margin: '6px 0 0',
             }}
             aria-live="polite"
           >
             {massParts.day} <span className="accent-serif">{massParts.time}</span>
-          </h1>
+          </h2>
         ) : (
-          <h1
+          <h2
             style={{
               fontFamily: 'var(--ff-display)',
-              fontWeight: 600,
-              fontSize: 'clamp(34px, 7vw, 56px)',
-              lineHeight: 1.02,
-              letterSpacing: '-0.035em',
+              fontWeight: 650,
+              fontSize: 24,
+              lineHeight: 1.1,
+              letterSpacing: '-0.03em',
               color: 'var(--c-text-secondary)',
-              margin: 0,
+              margin: '6px 0 0',
             }}
           >
-            Horaires en cours de <span className="accent-serif">mise à jour</span>
-          </h1>
+            Horaires en cours de mise à jour
+          </h2>
         )}
 
-        {/* Lieu + countdown */}
         <p
           style={{
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
-            justifyContent: 'center',
-            gap: '6px 14px',
-            margin: 0,
-            fontSize: 15.5,
+            gap: '4px 10px',
+            margin: '8px 0 0',
+            fontSize: 13.5,
             fontWeight: 500,
             color: 'var(--c-text-secondary)',
           }}
@@ -181,8 +149,8 @@ export function HomeHero({ paroisse, initialNextMass, isIOS }: HomeHeroProps) {
           <span
             aria-hidden="true"
             style={{
-              width: 4,
-              height: 4,
+              width: 3,
+              height: 3,
               borderRadius: '50%',
               background: 'var(--c-text-faint)',
               flexShrink: 0,
@@ -193,21 +161,19 @@ export function HomeHero({ paroisse, initialNextMass, isIOS }: HomeHeroProps) {
           </span>
         </p>
 
-        {/* CTA — bouton marine + lien */}
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 12,
-            marginTop: 6,
-          }}
-        >
-          <Link href={`/paroisses/${paroisse.slug}`} className="btn btn-primary">
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 14 }}>
+          <Link
+            href={`/paroisses/${paroisse.slug}`}
+            className="btn btn-primary"
+            style={{ padding: '11px 16px', fontSize: 13.5 }}
+          >
             Voir les horaires
           </Link>
-          <Link href="/prier" className="btn btn-on-dark" style={{ boxShadow: 'var(--sh-1)' }}>
+          <Link
+            href="/prier"
+            className="btn btn-on-dark"
+            style={{ padding: '11px 16px', fontSize: 13.5, boxShadow: 'var(--sh-1)' }}
+          >
             Lectures du jour
           </Link>
         </div>

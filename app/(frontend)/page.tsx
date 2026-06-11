@@ -170,7 +170,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   return (
     <>
-      <h1 className="sr-only">Paroisses Nîmes Sud-Ouest</h1>
       <JsonLd data={organizationLd} />
       <JsonLd data={websiteLd} />
 
@@ -192,6 +191,38 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         {/* Note: ParishBar is rendered globally by layout via ParishSelector (mode="default" returns null on "/"
           and mode="hero" is only used within HomeHero in old implementation).
           The sticky parish bar on home is provided by the ParishSelector rendered by layout.tsx at top level. */}
+
+        {/* ── Header « Bonjour » large-title (direction A) ── */}
+        <header style={{ padding: '14px 20px 10px' }}>
+          <p
+            style={{
+              fontSize: 13,
+              fontWeight: 500,
+              color: 'var(--c-text-muted)',
+              margin: 0,
+              textTransform: 'capitalize',
+            }}
+          >
+            {new Date().toLocaleDateString('fr-FR', {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+              timeZone: 'Europe/Paris',
+            })}
+          </p>
+          <h1
+            style={{
+              fontFamily: 'var(--ff-display)',
+              fontSize: 28,
+              fontWeight: 700,
+              letterSpacing: '-0.03em',
+              color: 'var(--c-text)',
+              margin: '2px 0 0',
+            }}
+          >
+            Bonjour
+          </h1>
+        </header>
 
         {/* ── HomeHero — entrée douce (scale) au chargement ── */}
         {paroisse ? (
