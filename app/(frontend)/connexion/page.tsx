@@ -71,7 +71,6 @@ export default async function ConnexionPage({
                 fontFamily: 'var(--ff-display)',
                 fontSize: 26,
                 fontWeight: 600,
-                fontStyle: 'italic',
                 color: 'var(--c-text)',
                 lineHeight: 1.25,
                 margin: 0,

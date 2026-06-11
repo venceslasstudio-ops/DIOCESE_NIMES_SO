@@ -246,7 +246,8 @@ export function SearchResultsClient() {
           <p
             style={{
               fontFamily: 'var(--ff-display)',
-              fontStyle: 'italic',
+              fontWeight: 600,
+              letterSpacing: '-0.02em',
               fontSize: 18,
               lineHeight: 1.4,
               color: 'var(--c-text)',

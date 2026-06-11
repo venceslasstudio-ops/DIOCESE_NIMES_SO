@@ -368,6 +368,14 @@
   outline: none;
 }
 
+/* Content width: Bounded (DESIGN.md §Layout) — garde-fou global desktop.
+   Les pages denses (home, prier, communaute) se bornent plus serré (760px). */
+#main-content {
+  max-width: 1080px;
+  margin-inline: auto;
+  width: 100%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
