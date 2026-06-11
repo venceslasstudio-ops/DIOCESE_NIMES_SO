@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Playfair_Display, Inter, JetBrains_Mono } from 'next/font/google'
+import { Instrument_Serif } from 'next/font/google'
 import type { ReactNode } from 'react'
 
 import './c/tokens.css'
@@ -8,25 +8,13 @@ import './c/tokens.css'
 // children and we don't want `next build` to hang on prerender.
 export const dynamic = 'force-dynamic'
 
-const playfair = Playfair_Display({
-  variable: '--font-display-c',
+// DESIGN.md v3 (B3) : pile système pour tout le texte (0 Ko téléchargé),
+// Instrument Serif italique en accent display uniquement (1-2 mots).
+const instrumentSerif = Instrument_Serif({
+  variable: '--font-accent-c',
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: '400',
   style: ['normal', 'italic'],
-  display: 'swap',
-})
-
-const inter = Inter({
-  variable: '--font-body-c',
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-  display: 'swap',
-})
-
-const jetMono = JetBrains_Mono({
-  variable: '--font-mono-c',
-  subsets: ['latin'],
-  weight: ['400', '500'],
   display: 'swap',
 })
 
@@ -41,7 +29,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     title: 'NSO Contributeur',
     capable: true,
-    statusBarStyle: 'black-translucent',
+    statusBarStyle: 'default',
   },
   icons: {
     apple: [{ url: '/icons/icon-source-contributeur-1024.png', sizes: '1024x1024' }],
@@ -57,25 +45,21 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: 'cover',
-  themeColor: '#1C322D',
+  themeColor: '#FFFFFF',
 }
 
 export default function ContributeurLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="fr"
-      className={`${playfair.variable} ${inter.variable} ${jetMono.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="fr" className={instrumentSerif.variable} suppressHydrationWarning>
       <body
         style={{
           margin: 0,
           padding: 0,
-          background: '#f4efe7',
+          background: '#FFFFFF',
           fontFamily:
-            'var(--font-body-c), Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", system-ui, sans-serif',
+            "-apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif",
           minHeight: '100dvh',
-          color: '#1c322d',
+          color: '#18181B',
           WebkitFontSmoothing: 'antialiased',
         }}
       >
