@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import type { Paroisse } from '@/payload-types'
 import type { NotifPrefs, NotificationType } from '@/lib/notifications/notif-prefs-schema'
 import { getDefaultNotifPrefs } from '@/lib/notifications/notif-prefs-schema'
+import { paroisseColor } from '../../../../lib/paroisses/colors'
 
 // ── Canvas-faithful design tokens ──────────────────────────────
 const PARISH_COLORS: Record<string, string> = {
@@ -334,7 +335,7 @@ export function NotifPrefsForm({ initialPrefs, paroisses }: NotifPrefsFormProps)
           {paroisses.map((p, i) => {
             const slug = p.slug
             const enabled = prefs.byParoisse[slug]?.enabled ?? false
-            const color = p.couleur ?? getParishColor(slug)
+            const color = paroisseColor(slug) ?? getParishColor(slug)
             return (
               <div
                 key={slug}

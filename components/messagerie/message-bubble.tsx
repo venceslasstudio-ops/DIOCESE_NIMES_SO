@@ -45,7 +45,6 @@ export function MessageBubble({
             color: 'var(--c-text-muted)',
             fontSize: 13.5,
             lineHeight: 1.4,
-            fontStyle: 'italic',
           }}
         >
           Message retiré

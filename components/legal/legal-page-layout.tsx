@@ -104,7 +104,6 @@ export function LegalPageLayout({
         <p
           style={{
             fontFamily: 'var(--ff-display)',
-            fontStyle: 'italic',
             fontSize: 17,
             color: 'var(--c-text-muted)',
             textAlign: 'center',

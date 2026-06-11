@@ -47,7 +47,6 @@ export default function IntentionsPage() {
             padding: '0 0 0 20px',
             position: 'relative',
             fontFamily: 'var(--ff-display)',
-            fontStyle: 'italic',
             fontSize: 'clamp(17px, 4.4vw, 21px)',
             lineHeight: 1.45,
             color: 'var(--c-text-secondary)',

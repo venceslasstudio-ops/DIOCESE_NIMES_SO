@@ -48,7 +48,7 @@ export function TextSizeSection() {
             margin: 0,
           }}
         >
-          « Demeurez en moi, et moi en vous. » — Jn 15, 4
+          « Demeurez en moi, et moi en vous. » · Jn 15, 4
         </p>
 
         {/* Slider track */}

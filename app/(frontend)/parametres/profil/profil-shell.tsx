@@ -13,6 +13,7 @@ import {
 import { useAutoSave } from '@/lib/forms/use-auto-save'
 import { trackEvent } from '@/lib/analytics/plausible'
 import { UserAvatar } from '@/components/user/user-avatar'
+import { paroisseColor } from '../../../../lib/paroisses/colors'
 
 interface ProfilShellProps {
   initialProfile: ProfileMe
@@ -392,7 +393,7 @@ export function ProfilShell({ initialProfile, paroisses }: ProfilShellProps) {
                     width: 8,
                     height: 8,
                     borderRadius: '50%',
-                    background: p.couleur ?? getParoisseCouleur(p.nom),
+                    background: paroisseColor(p.slug) ?? getParoisseCouleur(p.nom),
                     flexShrink: 0,
                   }}
                 />

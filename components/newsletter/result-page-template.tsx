@@ -71,7 +71,6 @@ export function ResultPageTemplate({
         style={{
           fontSize: 'clamp(26px, 7vw, 32px)',
           fontWeight: 500,
-          fontStyle: 'italic',
           lineHeight: 1.15,
           letterSpacing: '-0.02em',
           color: 'var(--c-text)',
