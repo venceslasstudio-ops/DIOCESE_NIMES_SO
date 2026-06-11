@@ -29,6 +29,15 @@ export function DockNav() {
   const [unreadCount, setUnreadCount] = useState(0)
   // Infinity = pointeur hors du dock → scale 1 partout
   const mouseX = useMotionValue(Infinity)
+  const navRef = useRef<HTMLElement>(null)
+
+  // Contrat e2e (smoke.spec.ts) : data-mounted-at posé une seule fois au mount,
+  // prouve que le dock ne se re-monte jamais pendant la navigation.
+  useEffect(() => {
+    if (navRef.current && !navRef.current.hasAttribute('data-mounted-at')) {
+      navRef.current.setAttribute('data-mounted-at', String(Date.now()))
+    }
+  }, [])
 
   if (pathname.startsWith('/admin')) return null
   if (pathname.startsWith('/connexion')) return null
@@ -37,6 +46,8 @@ export function DockNav() {
 
   return (
     <motion.nav
+      ref={navRef}
+      id="main-nav"
       aria-label="Navigation principale"
       className="dock"
       initial={reduced ? false : { y: 24, opacity: 0 }}

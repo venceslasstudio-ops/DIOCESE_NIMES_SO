@@ -24,11 +24,11 @@ import { ParishPill } from './parish-pill'
  * override silencieusement pour ne pas exiger une migration DB.
  */
 const PAROISSE_HEX: Record<string, string> = {
-  bethleem: '#c58a3d',
-  'notre-dame-des-enfants': '#4a6e94',
-  caissargues: '#8e4a6e',
-  'saint-pierre': '#b14b4b',
-  'saint-cesaire': '#5e8b6f',
+  bethleem: '#7a4d08',
+  'notre-dame-des-enfants': '#33567f',
+  caissargues: '#7e3f63',
+  'saint-pierre': '#93312f',
+  'saint-cesaire': '#3a5f44',
 }
 
 interface PillItem {
