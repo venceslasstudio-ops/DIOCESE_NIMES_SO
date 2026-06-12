@@ -5,9 +5,14 @@
 // `overrideAccess: false` : les access control et hooks des collections
 // (badwords, autoSlug, assignAuteur, validateParoisseContrib, transitions de
 // statut) s'appliquent tels quels.
+//
+// Contrat de robustesse (C2 audit 2026-06-13) : cette action ne throw JAMAIS.
+// Tout échec (validation, auth, DB, drift) retourne `{ ok: false, error }`
+// pour que le composer affiche l'erreur inline sans perdre la saisie.
+// Le succès retourne `{ ok: true }` : la confirmation est rendue côté client
+// (écran de succès M2), plus de redirect ni de `?created=1`.
 
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
 import type { TypedUser } from 'payload'
 import { z } from 'zod'
 
@@ -19,7 +24,7 @@ import { textToLexical } from '@/lib/lexical/text-to-lexical'
 import { TYPES_CONTENU, type TypeContenu } from '@/app/(contributeur)/c/publier/config'
 import type { Utilisateur } from '@/payload-types'
 
-export type PublierContenuResult = { ok: true } | { ok: false; error: string }
+export type PublierContenuResult = { ok: true } | { ok: false; error: string; code?: 'auth' }
 
 type Mode = 'draft' | 'publish' | 'schedule'
 
@@ -54,53 +59,58 @@ const datePublicationProgrammeeSchema = z
     message: 'La date de publication programmée doit être dans le futur.',
   })
 
-const annonceSchema = z.object({
-  titre: z
-    .string()
-    .trim()
-    .min(3, 'Le titre doit faire au moins 3 caractères.')
-    .max(120, 'Le titre ne peut pas dépasser 120 caractères.'),
+const titreSchema = z
+  .string()
+  .trim()
+  .min(3, 'Le titre doit faire au moins 3 caractères.')
+  .max(120, 'Le titre ne peut pas dépasser 120 caractères.')
+
+const annonceBase = z.object({
+  titre: titreSchema,
   contenu: z.string().trim().min(10, 'Le contenu doit faire au moins 10 caractères.'),
   paroisse: z.coerce.number().int().positive('Choisissez une paroisse.'),
   categorie: z.enum(['annonce', 'evenement', 'besoin', 'offre', 'urgence']),
   dateExpiration: optional(localDate),
   lienExterne: optional(z.string().trim().regex(HTTPS_URL, 'Le lien doit commencer par https://.')),
 })
+const annonceSchema = annonceBase
+// Brouillon (M10) : seul le titre est exigé — le reste se complète plus tard.
+// Le contenu d'un brouillon peut être court (pas de min 10 caractères).
+const annonceDraft = annonceBase.partial().extend({
+  titre: titreSchema,
+  contenu: optional(z.string().trim()),
+})
 
-const evenementSchema = z
-  .object({
-    titre: z
-      .string()
-      .trim()
-      .min(3, 'Le titre doit faire au moins 3 caractères.')
-      .max(120, 'Le titre ne peut pas dépasser 120 caractères.'),
-    dateDebut: localDate,
-    dateFin: optional(localDate),
-    paroisses: z
-      .array(z.coerce.number().int().positive())
-      .min(1, 'Choisissez au moins une paroisse.'),
-    categorie: z.enum([
-      'messe',
-      'messe-speciale',
-      'annulation-messe',
-      'catechese',
-      'reunion',
-      'kermesse',
-      'pelerinage',
-      'concert',
-      'formation',
-      'adoration',
-      'autre',
-    ]),
-    lieu: optional(z.string().trim().max(200, 'Le lieu ne peut pas dépasser 200 caractères.')),
-    description: optional(z.string().trim()),
-  })
-  .refine((v) => !v.dateFin || v.dateFin >= v.dateDebut, {
-    message: 'La date de fin doit être après le début.',
-    path: ['dateFin'],
-  })
+const evenementBase = z.object({
+  titre: titreSchema,
+  dateDebut: localDate,
+  dateFin: optional(localDate),
+  paroisses: z
+    .array(z.coerce.number().int().positive())
+    .min(1, 'Choisissez au moins une paroisse.'),
+  categorie: z.enum([
+    'messe',
+    'messe-speciale',
+    'annulation-messe',
+    'catechese',
+    'reunion',
+    'kermesse',
+    'pelerinage',
+    'concert',
+    'formation',
+    'adoration',
+    'autre',
+  ]),
+  lieu: optional(z.string().trim().max(200, 'Le lieu ne peut pas dépasser 200 caractères.')),
+  description: optional(z.string().trim()),
+})
+const evenementSchema = evenementBase.refine((v) => !v.dateFin || v.dateFin >= v.dateDebut, {
+  message: 'La date de fin doit être après le début.',
+  path: ['dateFin'],
+})
+const evenementDraft = evenementBase.partial().extend({ titre: titreSchema })
 
-const vieParoisseSchema = z.object({
+const vieParoisseBase = z.object({
   type: z.enum(['deces', 'mariage', 'bapteme']),
   nomPrincipal: z
     .string()
@@ -112,6 +122,10 @@ const vieParoisseSchema = z.object({
   paroisse: z.coerce.number().int().positive('Choisissez une paroisse.'),
   description: optional(z.string().trim()),
   consentementPublication: z.preprocess((v) => v === 'true' || v === true, z.boolean()),
+})
+const vieParoisseSchema = vieParoisseBase
+const vieParoisseDraft = vieParoisseBase.partial().extend({
+  nomPrincipal: vieParoisseBase.shape.nomPrincipal,
 })
 
 const missionSchema = z.object({
@@ -142,7 +156,7 @@ const missionSchema = z.object({
   nbVolontairesMax: optional(z.coerce.number().int().min(1)),
 })
 
-const groupeSchema = z.object({
+const groupeBase = z.object({
   nom: z
     .string()
     .trim()
@@ -169,6 +183,8 @@ const groupeSchema = z.object({
     z.string().trim().regex(PHONE, 'Format de téléphone invalide (ex. +33612345678).'),
   ),
 })
+const groupeSchema = groupeBase
+const groupeDraft = groupeBase.partial().extend({ nom: groupeBase.shape.nom })
 
 // ── Helpers ────────────────────────────────────────────────────
 function formDataToRecord(formData: FormData): Record<string, string | string[]> {
@@ -209,8 +225,50 @@ function payloadErrorMessage(err: unknown): string {
   return 'La publication a échoué. Réessayez dans un instant.'
 }
 
+type PayloadClient = Awaited<ReturnType<typeof getPayload>>
+
+/**
+ * Paroisse de rattachement par défaut pour un brouillon minimal (M10) :
+ * la collection exige une paroisse (champ DB requis, pas de migration ici),
+ * on prend la première paroisse du contributeur, sinon la première de
+ * l'ensemble — le brouillon reste éditable avant toute publication.
+ */
+async function fallbackParoisseId(payload: PayloadClient, user: Utilisateur): Promise<number> {
+  if (user.role === 'contributeur') {
+    const first = (user.paroissesContrib ?? [])[0]
+    if (first) return typeof first === 'object' ? first.id : first
+  }
+  const { docs } = await payload.find({
+    collection: 'paroisses',
+    limit: 1,
+    sort: 'id',
+    overrideAccess: true,
+  })
+  const id = docs[0]?.id
+  if (!id) throw new Error('Aucune paroisse disponible pour rattacher le brouillon.')
+  return id
+}
+
 // ── Action principale ──────────────────────────────────────────
 export async function publierContenu(
+  type: TypeContenu,
+  formData: FormData,
+): Promise<PublierContenuResult> {
+  // Garde-fou global : une server action qui throw fait tomber le composer
+  // sur l'error boundary plein écran et détruit la saisie (crash C2).
+  try {
+    return await publierContenuInner(type, formData)
+  } catch (err) {
+    const message = payloadErrorMessage(err)
+    logger.warn(
+      { op: 'c.publier.unhandled', type, error: message },
+      'Erreur inattendue dans publierContenu',
+    )
+    return { ok: false, error: message }
+  }
+}
+
+async function publierContenuInner(
   type: TypeContenu,
   formData: FormData,
 ): Promise<PublierContenuResult> {
@@ -230,7 +288,8 @@ export async function publierContenu(
   if (!user) {
     return {
       ok: false,
-      error: 'Vous devez être connecté pour publier. Connectez-vous puis réessayez.',
+      code: 'auth',
+      error: 'Vous devez être connecté pour publier. Votre saisie est conservée.',
     }
   }
 
@@ -251,6 +310,7 @@ export async function publierContenu(
 
   const modeRaw = formData.get('mode')
   const mode: Mode = modeRaw === 'draft' ? 'draft' : modeRaw === 'schedule' ? 'schedule' : 'publish'
+  const isDraft = mode === 'draft'
 
   // ── Programmation : annonces/événements, rôles à publication directe ──
   let datePublicationProgrammee: string | null = null
@@ -277,22 +337,24 @@ export async function publierContenu(
 
   // NB : ces collections portent leur workflow dans le champ `statut` (pattern
   // historique du projet) — on n'utilise pas le versionnement draft de Payload
-  // (`draft: false` partout) pour ne pas créer de double état.
+  // (`draft: false` partout). Conséquence M10 : les champs `required` des
+  // collections s'appliquent aussi aux brouillons → un brouillon minimal
+  // (titre seul) reçoit des fallbacks raisonnables, corrigés avant publication.
   try {
     let createdId: string | number
 
     switch (type) {
       case 'annonce': {
-        const parsed = annonceSchema.safeParse(raw)
+        const parsed = isDraft ? annonceDraft.safeParse(raw) : annonceSchema.safeParse(raw)
         if (!parsed.success) return { ok: false, error: firstZodMessage(parsed.error) }
         const d = parsed.data
         const created = await payload.create({
           collection: 'annonces',
           data: {
             titre: d.titre,
-            contenu: textToLexical(d.contenu) as never,
-            paroisse: d.paroisse,
-            categorie: d.categorie,
+            contenu: textToLexical(d.contenu ?? '') as never,
+            paroisse: d.paroisse ?? (await fallbackParoisseId(payload, user)),
+            categorie: d.categorie ?? 'annonce',
             dateExpiration: d.dateExpiration ?? null,
             lienExterne: d.lienExterne ?? null,
             // validateStatutTransition force `draft` à la création pour un
@@ -325,7 +387,7 @@ export async function publierContenu(
       }
 
       case 'evenement': {
-        const parsed = evenementSchema.safeParse(raw)
+        const parsed = isDraft ? evenementDraft.safeParse(raw) : evenementSchema.safeParse(raw)
         if (!parsed.success) return { ok: false, error: firstZodMessage(parsed.error) }
         const d = parsed.data
         const created = await payload.create({
@@ -333,11 +395,15 @@ export async function publierContenu(
           data: {
             titre: d.titre,
             description: d.description ? (textToLexical(d.description) as never) : null,
-            dateDebut: d.dateDebut,
+            // Brouillon sans date : on pose « maintenant », corrigé à l'édition.
+            dateDebut: d.dateDebut ?? new Date().toISOString(),
             dateFin: d.dateFin ?? null,
-            paroisses: d.paroisses,
+            paroisses:
+              d.paroisses && d.paroisses.length > 0
+                ? d.paroisses
+                : [await fallbackParoisseId(payload, user)],
             lieu: d.lieu ?? null,
-            categorie: d.categorie,
+            categorie: d.categorie ?? 'autre',
             // Un contributeur soumet un brouillon qu'un prêtre publiera.
             // `scheduled` : publication différée par le cron publish-scheduled.
             statut:
@@ -357,19 +423,21 @@ export async function publierContenu(
       }
 
       case 'vie-paroisse': {
-        const parsed = vieParoisseSchema.safeParse(raw)
+        const parsed = isDraft ? vieParoisseDraft.safeParse(raw) : vieParoisseSchema.safeParse(raw)
         if (!parsed.success) return { ok: false, error: firstZodMessage(parsed.error) }
         const d = parsed.data
         const created = await payload.create({
           collection: 'vie-paroisse',
           data: {
-            type: d.type,
+            // Brouillon sans type : « baptême » par défaut, corrigé à l'édition.
+            type: d.type ?? 'bapteme',
             nomPrincipal: d.nomPrincipal,
             nomSecondaire: d.nomSecondaire ?? null,
-            dateEvenement: d.dateEvenement,
-            paroisse: d.paroisse,
+            dateEvenement: d.dateEvenement ?? new Date().toISOString(),
+            paroisse: d.paroisse ?? (await fallbackParoisseId(payload, user)),
             description: d.description ? (textToLexical(d.description) as never) : null,
-            consentementPublication: d.consentementPublication,
+            // Brouillon : pas de consentement implicite.
+            consentementPublication: d.consentementPublication ?? false,
             // TODO(upload média) : photo + consentementPhoto à la v2 du composer.
             consentementPhoto: false,
             // validateVieParoisse retombe sur `draft` si le rôle ne publie pas.
@@ -416,18 +484,19 @@ export async function publierContenu(
       }
 
       case 'groupe': {
-        const parsed = groupeSchema.safeParse(raw)
+        const parsed = isDraft ? groupeDraft.safeParse(raw) : groupeSchema.safeParse(raw)
         if (!parsed.success) return { ok: false, error: firstZodMessage(parsed.error) }
         const d = parsed.data
         const created = await payload.create({
           collection: 'groupes',
           data: {
             nom: d.nom,
-            categorieGroupe: d.categorieGroupe,
-            paroisse: d.paroisse,
+            categorieGroupe: d.categorieGroupe ?? 'autre',
+            paroisse: d.paroisse ?? (await fallbackParoisseId(payload, user)),
             description: d.description ? (textToLexical(d.description) as never) : null,
             responsable: {
-              nom: d.responsableNom,
+              // Brouillon sans responsable : à compléter avant publication.
+              nom: d.responsableNom ?? 'À préciser',
               email: d.responsableEmail ?? null,
               telephone: d.responsableTelephone ?? null,
             },
@@ -460,5 +529,5 @@ export async function publierContenu(
   }
 
   revalidatePath('/c/contenu')
-  redirect(`/c/contenu?type=${type}&created=1`)
+  return { ok: true }
 }

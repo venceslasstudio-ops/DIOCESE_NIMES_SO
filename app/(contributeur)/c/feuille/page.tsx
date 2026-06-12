@@ -10,6 +10,7 @@ import {
   type Status,
 } from '@/components/contributeur/primitives'
 import { I } from '@/components/contributeur/icons'
+import { DemoBanner } from '@/components/contributeur/demo-banner'
 
 export const dynamic = 'force-dynamic'
 
@@ -53,8 +54,8 @@ const OTHERS: Edition[] = [
   {
     p: 'caissargues',
     n: 'Caissargues',
-    time: '—',
-    size: '—',
+    time: '·',
+    size: '·',
     pages: 2,
     st: 'draft',
     note: 'Sections non configurées',
@@ -91,6 +92,7 @@ export default function FeuillePage() {
       />
 
       <div className="c-scroll" style={{ paddingBottom: 110 }}>
+        <DemoBanner />
         {/* Week selector */}
         <div style={{ padding: '0 14px 14px' }}>
           <div

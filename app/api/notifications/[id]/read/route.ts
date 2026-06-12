@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache'
 import { type NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
@@ -67,6 +68,9 @@ export async function POST(req: NextRequest, { params }: Params) {
     }
 
     logger.info({ userId: user.id, notificationId: id }, 'notification.read')
+
+    // Invalide le badge cloche caché de l'espace contributeur.
+    revalidateTag(`c-alerts-${String(user.id)}`)
 
     return NextResponse.json({ ok: true })
   } catch (err) {

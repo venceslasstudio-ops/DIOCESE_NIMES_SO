@@ -1,10 +1,11 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 
 import { getCurrentUser } from '@/lib/auth/getCurrentUser'
+import { MODERATION_CACHE_TAG } from '@/lib/contributeur/moderation-data'
 import { createAdminClient } from '@/lib/supabase/server'
 import { getLogger } from '@/lib/logger'
 import type { Utilisateur } from '@/payload-types'
@@ -60,6 +61,7 @@ export async function moderateIntention(
       { moderatorId: user?.id ?? 'dev', intentionId: id, decision },
       'moderation.intention.decided',
     )
+    revalidateTag(MODERATION_CACHE_TAG)
     revalidatePath('/c/moderation')
     return { ok: true }
   } catch (err) {
@@ -94,6 +96,7 @@ export async function moderateComment(
       { moderatorId: user?.id ?? 'dev', commentId: id, decision },
       decision === 'keep' ? 'moderation.comment.approved' : 'moderation.comment.removed',
     )
+    revalidateTag(MODERATION_CACHE_TAG)
     revalidatePath('/c/moderation')
     return { ok: true }
   } catch (err) {

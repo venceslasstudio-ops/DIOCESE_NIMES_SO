@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache'
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import configPromise from '@payload-config'
@@ -138,6 +139,9 @@ export async function POST(req: Request) {
       id: ticketId,
       data: updateData,
     })
+
+    // Invalide les compteurs cachés de l'espace contributeur (inbox, tuiles, badges).
+    revalidateTag('c-moderation')
 
     const durationMs = 0 // on ne mesure pas ici
 

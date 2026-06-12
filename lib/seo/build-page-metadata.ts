@@ -1,7 +1,10 @@
 import type { Metadata } from 'next'
 import { buildCanonical } from './build-canonical'
 
-type PageMetadataType = 'website' | 'article' | 'event' | 'profile'
+// NB : uniquement des types OpenGraph supportés par Next Metadata.
+// 'event' n'en fait PAS partie (throw "Invalid OpenGraph type" au runtime) —
+// les événements passent par type 'article' + JSON-LD schema.org/Event.
+type PageMetadataType = 'website' | 'article' | 'profile'
 
 interface BuildPageMetadataOptions {
   title: string
@@ -73,8 +76,8 @@ export function buildPageMetadata(opts: BuildPageMetadataOptions): Metadata {
       url: buildCanonical(canonical),
       siteName,
       locale,
-      // Next.js Metadata typing accepte 'website' | 'article' ; on autorise les
-      // valeurs étendues comme 'event'/'profile' qui sont valides côté OG runtime.
+      // Next.js Metadata type l'union OG de façon discriminée ; 'profile' est
+      // supporté au runtime mais le cast simplifie le typage.
       type: type as 'website' | 'article',
       images: ogImage ? [ogImage] : undefined,
       ...(type === 'article' && publishedAt

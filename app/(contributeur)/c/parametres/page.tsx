@@ -1,6 +1,7 @@
 /* eslint-disable jsx-a11y/aria-role */
 import { CFrame, CNavbar, CTopBar, StatusBar } from '@/components/contributeur/primitives'
 import { I } from '@/components/contributeur/icons'
+import { DemoBanner } from '@/components/contributeur/demo-banner'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,8 +11,8 @@ const BRANDING = [
   { l: "Nom de l'application", v: 'Nîmes Sud-Ouest' },
   { l: 'Description', v: 'Ensemble paroissial · 5 paroisses' },
   { l: 'Logo', v: 'logo-cercle.png' },
-  { l: 'Couleur primaire', v: '#1C322D', swatch: '#1C322D' },
-  { l: 'Police titres', v: 'Playfair Display' },
+  { l: 'Couleur primaire', v: '#0B1220', swatch: '#0B1220' },
+  { l: 'Police titres', v: 'Pile système + Instrument Serif' },
 ]
 
 const PAROISSES = [
@@ -51,6 +52,7 @@ export default function ParametresPage() {
       />
 
       <div className="c-scroll" style={{ paddingBottom: 110 }}>
+        <DemoBanner />
         {/* Maintenance */}
         <div style={{ padding: '0 14px 14px' }}>
           <div className="surface" style={{ padding: 14 }}>

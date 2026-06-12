@@ -32,8 +32,8 @@ export const metadata: Metadata = {
     statusBarStyle: 'default',
   },
   icons: {
-    apple: [{ url: '/icons/icon-source-contributeur-1024.png', sizes: '1024x1024' }],
-    icon: [{ url: '/icons/icon-source-contributeur-1024.png' }],
+    apple: [{ url: '/icons/icon-contributeur-180.png', sizes: '180x180' }],
+    icon: [{ url: '/icons/icon-contributeur-180.png', sizes: '180x180' }],
   },
   robots: { index: false, follow: false },
   formatDetection: { telephone: false },

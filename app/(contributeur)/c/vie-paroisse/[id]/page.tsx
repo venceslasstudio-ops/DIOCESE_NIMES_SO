@@ -9,6 +9,7 @@ import {
   StatusChip,
 } from '@/components/contributeur/primitives'
 import { I } from '@/components/contributeur/icons'
+import { DemoBanner } from '@/components/contributeur/demo-banner'
 
 export const dynamic = 'force-dynamic'
 
@@ -84,6 +85,7 @@ export default function DecesViewPage() {
       />
 
       <div className="c-scroll" style={{ paddingBottom: 110 }}>
+        <DemoBanner />
         <div style={{ padding: '0 16px' }}>
           <div className="micro" style={{ color: 'var(--c-text-muted)', marginBottom: 8 }}>
             Aperçu paroissien
@@ -151,7 +153,7 @@ export default function DecesViewPage() {
                 Jeanne <span className="display-italic">Boyer</span>
               </Display>
               <div style={{ fontSize: 12, color: 'var(--c-text-muted)', marginTop: 6 }}>
-                <span style={{ fontFamily: 'var(--ff-mono)' }}>1934 — 2026</span> · 92 ans
+                <span style={{ fontFamily: 'var(--ff-mono)' }}>1934 · 2026</span> · 92 ans
               </div>
               <div style={{ height: 1, background: 'var(--c-border)', margin: '14px 0' }} />
               <div style={{ fontSize: 12.5, lineHeight: 1.55, color: 'var(--c-text)' }}>
@@ -174,7 +176,7 @@ export default function DecesViewPage() {
             >
               <I.calendar size={16} color="var(--c-primary)" />
               <div>
-                <div style={{ fontSize: 12, fontWeight: 600 }}>Vendredi 17 mai 2026 — 14:30</div>
+                <div style={{ fontSize: 12, fontWeight: 600 }}>Vendredi 17 mai 2026 · 14:30</div>
                 <div style={{ fontSize: 10.5, color: 'var(--c-secondary)' }}>
                   Église Saint-Pierre, Nîmes
                 </div>

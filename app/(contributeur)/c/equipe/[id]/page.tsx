@@ -10,10 +10,11 @@ import {
   StickyBar,
 } from '@/components/contributeur/primitives'
 import { I } from '@/components/contributeur/icons'
+import { DemoBanner } from '@/components/contributeur/demo-banner'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata = { title: 'Profil — édition' }
+export const metadata = { title: 'Profil · édition' }
 
 export default function MemberEditPage() {
   return (
@@ -22,12 +23,13 @@ export default function MemberEditPage() {
       <CTopBar
         role="pretre"
         back="/c/equipe"
-        title="Profil — édition"
+        title="Profil · édition"
         subtitle="Anne Cardes"
         action={<SavedBanner text="Sauvegardé · 4 s" />}
       />
 
       <div className="c-scroll" style={{ paddingBottom: 110 }}>
+        <DemoBanner />
         <div style={{ padding: '0 16px 0', textAlign: 'center' }}>
           <div style={{ position: 'relative', display: 'inline-block' }}>
             <Avatar name="Anne Cardes" size={88} color="var(--p-nde)" />
@@ -77,7 +79,7 @@ export default function MemberEditPage() {
                 justifyContent: 'space-between',
               }}
             >
-              <span style={{ fontSize: 13 }}>Catéchèse — primaire & première communion</span>
+              <span style={{ fontSize: 13 }}>Catéchèse · primaire & première communion</span>
               <I.chevronRight size={14} color="var(--c-text-muted)" />
             </div>
           </Field>

@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import Link from 'next/link'
-import PetitesAnnoncesFeed from '../../../../components/communaute/annonces/petites-annonces-feed'
-import { CategorieFilter } from '../../../../components/communaute/annonces/categorie-filter'
-import { getCurrentUser } from '../../../../lib/auth/getCurrentUser'
-import { I } from '../../../../components/design-system/primitives'
+import PetitesAnnoncesFeed from '@/components/communaute/annonces/petites-annonces-feed'
+import { CategorieFilter } from '@/components/communaute/annonces/categorie-filter'
+import { getCurrentUser } from '@/lib/auth/getCurrentUser'
+import { I } from '@/components/design-system/primitives'
 
 export const dynamic = 'force-dynamic'
 

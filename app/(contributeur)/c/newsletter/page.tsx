@@ -1,6 +1,7 @@
 /* eslint-disable jsx-a11y/aria-role */
 import { CFrame, CSecH, CTopBar, KpiTile, StatusBar } from '@/components/contributeur/primitives'
 import { I } from '@/components/contributeur/icons'
+import { DemoBanner } from '@/components/contributeur/demo-banner'
 
 export const dynamic = 'force-dynamic'
 
@@ -35,12 +36,12 @@ const SECTIONS = [
   },
   {
     t: 'Citation hebdo',
-    c: "« Le don de l'Esprit » — Saint Augustin",
+    c: "« Le don de l'Esprit », Saint Augustin",
     on: false,
   },
   {
     t: 'Campagne de dons',
-    c: 'Carême solidaire — 8 924 €',
+    c: 'Carême solidaire · 8 924 €',
     on: false,
   },
 ]
@@ -79,6 +80,7 @@ export default function NewsletterPage() {
       />
 
       <div className="c-scroll" style={{ paddingBottom: 110 }}>
+        <DemoBanner />
         <div
           style={{
             padding: '0 14px 14px',
@@ -104,7 +106,7 @@ export default function NewsletterPage() {
               fontWeight: 500,
               borderRadius: 12,
             }}
-            defaultValue="Pentecôte — pèlerinage, kermesse et 3 obsèques à venir"
+            defaultValue="Pentecôte : pèlerinage, kermesse et 3 obsèques à venir"
             aria-label="Objet de l'email"
           />
         </div>
@@ -201,7 +203,7 @@ export default function NewsletterPage() {
           >
             <I.calendar size={16} color="var(--c-primary)" />
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 12, fontWeight: 600 }}>Vendredi 16 mai 2026 — 18:00</div>
+              <div style={{ fontSize: 12, fontWeight: 600 }}>Vendredi 16 mai 2026 · 18:00</div>
               <div style={{ fontSize: 10.5, color: 'var(--c-text-muted)', marginTop: 2 }}>
                 Avant les messes du week-end
               </div>

@@ -1,6 +1,6 @@
 import { FadeGroup, FadeItem } from '@/components/effects'
 import { getLecturesDuJour } from '@/lib/aelf/get-lectures'
-import { sanitizeAelfHtml } from '@/lib/aelf/sanitize'
+import { sanitizeAelfHtml, sanitizeAelfInline } from '@/lib/aelf/sanitize'
 import type { AelfInformations, AelfLecture } from '@/lib/aelf/types'
 
 // ─── Sub-components (all server) ─────────────────────────────────────────────
@@ -80,7 +80,12 @@ function LectureCard({ lecture }: { lecture: AelfLecture }) {
       ) : null}
 
       {isPsalm && lecture.refrain_psalmique ? (
-        <p className="lecture-antienne mt-3 mb-0">R/ {lecture.refrain_psalmique}</p>
+        <p className="lecture-antienne mt-3 mb-0">
+          {'R/ '}
+          <span
+            dangerouslySetInnerHTML={{ __html: sanitizeAelfInline(lecture.refrain_psalmique) }}
+          />
+        </p>
       ) : null}
 
       <div

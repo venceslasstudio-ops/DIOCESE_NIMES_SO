@@ -18,7 +18,9 @@ export function DashboardModerateur({
   todo,
   activity,
 }: DashboardModerateurProps) {
-  const moderationCount = todo.signalements + todo.intentions + todo.verifications
+  // Même somme que counts.total de l'inbox /c/moderation (badge dock cohérent).
+  const moderationCount =
+    todo.signalements + todo.commentaires + todo.intentions + todo.verifications
 
   return (
     <CFrame>
@@ -48,18 +50,23 @@ export function DashboardModerateur({
             {
               label: 'Signalements',
               count: todo.signalements,
-              href: '/c/moderation',
+              href: '/c/moderation?type=signalements',
               urgent: true,
+            },
+            {
+              label: 'Commentaires à relire',
+              count: todo.commentaires,
+              href: '/c/moderation?type=commentaires',
             },
             {
               label: 'Intentions en attente',
               count: todo.intentions,
-              href: '/c/moderation',
+              href: '/c/moderation?type=intentions',
             },
             {
               label: 'Comptes à vérifier',
               count: todo.verifications,
-              href: '/c/moderation',
+              href: '/c/moderation?type=verifications',
             },
           ]}
         />

@@ -366,46 +366,92 @@ export const KpiTile: React.FC<{
 
 // ─────────────────────────────────────────────────────────────
 // Field — input wrapper
+//
+// A11y (M7) : le label est associé programmatiquement au contrôle.
+// Deux modes :
+//  - children render-prop : reçoit { id, labelId, errorId } — le contrôle
+//    pose `id={id}` (label htmlFor) ou `aria-labelledby={labelId}` pour les
+//    groupes de chips, et `aria-describedby={errorId}` pour l'erreur.
+//  - children ReactNode (legacy) : si l'enfant est un élément unique sans id,
+//    il est cloné avec `id` + `aria-describedby` pour relier le label.
 // ─────────────────────────────────────────────────────────────
+export interface FieldA11y {
+  /** À poser sur le contrôle (le label pointe dessus via htmlFor). */
+  id: string
+  /** À référencer en aria-labelledby pour les groupes (chips, switch). */
+  labelId: string
+  /** À référencer en aria-describedby quand une erreur est affichée. */
+  errorId?: string
+}
+
 export const Field: React.FC<{
   label: string
   hint?: string
   error?: string
   required?: boolean
-  children: React.ReactNode
-}> = ({ label, hint, error, required, children }) => (
-  <div style={{ marginBottom: 14 }}>
-    <div
-      style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        marginBottom: 6,
-        alignItems: 'center',
-      }}
-    >
-      <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--c-text)' }}>
-        {label}
-        {required ? <span style={{ color: 'var(--c-warning)', marginLeft: 4 }}>*</span> : null}
-      </span>
-      {hint ? <span style={{ fontSize: 10, color: 'var(--c-text-muted)' }}>{hint}</span> : null}
-    </div>
-    {children}
-    {error ? (
+  children: React.ReactNode | ((a11y: FieldA11y) => React.ReactNode)
+}> = ({ label, hint, error, required, children }) => {
+  const uid = React.useId()
+  const id = `field-${uid}`
+  const labelId = `${id}-label`
+  const errorId = error ? `${id}-error` : undefined
+
+  let content: React.ReactNode
+  if (typeof children === 'function') {
+    content = children({ id, labelId, errorId })
+  } else if (
+    React.isValidElement<{ id?: string; 'aria-describedby'?: string }>(children) &&
+    !children.props.id
+  ) {
+    content = React.cloneElement(children, { id, 'aria-describedby': errorId })
+  } else {
+    content = children
+  }
+
+  return (
+    <div style={{ marginBottom: 14 }}>
       <div
         style={{
-          fontSize: 10.5,
-          color: 'var(--c-warning)',
-          marginTop: 5,
-          display: 'inline-flex',
-          gap: 4,
+          display: 'flex',
+          justifyContent: 'space-between',
+          marginBottom: 6,
           alignItems: 'center',
         }}
       >
-        <I.warning size={11} /> {error}
+        <label
+          id={labelId}
+          htmlFor={id}
+          style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--c-text)' }}
+        >
+          {label}
+          {required ? (
+            <span aria-hidden="true" style={{ color: 'var(--c-warning)', marginLeft: 4 }}>
+              *
+            </span>
+          ) : null}
+        </label>
+        {hint ? <span style={{ fontSize: 10, color: 'var(--c-text-muted)' }}>{hint}</span> : null}
       </div>
-    ) : null}
-  </div>
-)
+      {content}
+      {error ? (
+        <div
+          id={errorId}
+          role="alert"
+          style={{
+            fontSize: 10.5,
+            color: 'var(--c-warning)',
+            marginTop: 5,
+            display: 'inline-flex',
+            gap: 4,
+            alignItems: 'center',
+          }}
+        >
+          <I.warning size={11} aria-hidden="true" /> {error}
+        </div>
+      ) : null}
+    </div>
+  )
+}
 
 // ─────────────────────────────────────────────────────────────
 // Saved banner
@@ -734,7 +780,7 @@ export const CNavbar: React.FC<{
 export const CLogo: React.FC<{ size?: number }> = ({ size = 56 }) => (
   // eslint-disable-next-line @next/next/no-img-element
   <img
-    src="/icons/icon-source-contributeur-1024.png"
+    src="/icons/icon-contributeur-72.webp"
     width={size}
     height={size}
     alt="Espace contributeur — Diocèse de Nîmes"

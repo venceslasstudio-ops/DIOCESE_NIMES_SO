@@ -145,6 +145,15 @@ export async function createNotification(
     'notification.created',
   )
 
+  // Invalide le badge cloche caché de l'espace contributeur (best-effort :
+  // certains appels arrivent hors contexte requête Next, ex. crons).
+  try {
+    const { revalidateTag } = await import('next/cache')
+    revalidateTag(`c-alerts-${String(input.userId)}`)
+  } catch (err) {
+    logger.warn({ err, userId: input.userId }, 'notification.revalidate-tag.failed')
+  }
+
   return doc
 }
 

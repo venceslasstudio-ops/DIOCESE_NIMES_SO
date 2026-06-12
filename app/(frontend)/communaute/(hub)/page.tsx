@@ -9,7 +9,7 @@ import { createServerClient } from '@/lib/supabase/server'
 import { ChevRight, HandHeart, I } from '@/components/design-system/primitives'
 import { FadeGroup, FadeItem, SpotlightCard } from '@/components/effects'
 import { ILLUSTRATIONS } from '@/lib/images/catalog'
-import { paroisseColor as canonicalParoisseColor } from '../../../lib/paroisses/colors'
+import { paroisseColor as canonicalParoisseColor } from '@/lib/paroisses/colors'
 
 export const dynamic = 'force-dynamic'
 

@@ -177,7 +177,8 @@ export interface ContenuHrefParams {
   type?: string
   statut?: string
   q?: string
-  page?: number
+  /** Curseur de pagination : `updatedAt` ISO du dernier item affiché. */
+  cursor?: string
   /** Mode démo dev uniquement : conserve ?role= dans la navigation. */
   role?: string
 }
@@ -187,7 +188,7 @@ export function buildContenuHref(params: ContenuHrefParams): string {
   if (params.type && params.type !== 'tous') sp.set('type', params.type)
   if (params.statut && params.statut !== 'tous') sp.set('statut', params.statut)
   if (params.q) sp.set('q', params.q)
-  if (params.page && params.page > 1) sp.set('page', String(params.page))
+  if (params.cursor) sp.set('cursor', params.cursor)
   if (params.role) sp.set('role', params.role)
   const qs = sp.toString()
   return qs ? `/c/contenu?${qs}` : '/c/contenu'

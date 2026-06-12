@@ -1,11 +1,9 @@
 import Link from 'next/link'
-import { getPayload } from 'payload'
-import config from '@payload-config'
 
 import { CFrame, CNavbar, CTopBar, Display, RoleBadge } from '@/components/contributeur/primitives'
 import { I } from '@/components/contributeur/icons'
 import { requireModerationAccess } from '@/lib/contributeur/moderation-auth'
-import { getModerationInbox } from '@/lib/contributeur/moderation-data'
+import { getModerationInboxCached } from '@/lib/contributeur/moderation-data'
 import { getUnreadAlertsCount } from '@/lib/contributeur/dashboard-data'
 import {
   FILTER_TO_KIND,
@@ -39,10 +37,9 @@ export default async function ModerationInboxPage({
 }) {
   const params = await searchParams
   const { uiRole, user } = await requireModerationAccess(params.role)
-  const payload = await getPayload({ config })
   const [{ items, counts }, alertCount] = await Promise.all([
-    getModerationInbox(),
-    getUnreadAlertsCount(payload, user?.id),
+    getModerationInboxCached(),
+    getUnreadAlertsCount(user?.id),
   ])
 
   const filter: InboxFilter = isFilter(params.type) ? params.type : 'tous'

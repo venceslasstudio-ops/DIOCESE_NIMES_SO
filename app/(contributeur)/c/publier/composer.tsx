@@ -4,14 +4,16 @@ import Link from 'next/link'
 import * as React from 'react'
 
 import { publierContenu } from '@/app/actions/contributeur/publier'
+import { useFormDraft } from '@/hooks/use-form-draft'
 import { I } from '@/components/contributeur/icons'
-import { CFrame, type Role } from '@/components/contributeur/primitives'
+import { CFrame, SavedBanner, type Role } from '@/components/contributeur/primitives'
 
 import { TYPE_META, type ParoisseLite, type TypeContenu } from './config'
 import { DEFAULTS, FIELDS, type FieldValue, type FormValues } from './fields'
 import { FieldInput } from './composer-fields'
 import { HomelieIndisponible } from './homelie-indisponible'
 import { PreviewCard } from './preview-card'
+import { SuccessScreen } from './success-screen'
 
 interface ComposerProps {
   type: TypeContenu
@@ -21,12 +23,43 @@ interface ComposerProps {
   roleQS: string
 }
 
+type Mode = 'draft' | 'publish' | 'schedule'
+
+interface ComposerError {
+  message: string
+  /** Affiche un lien « Se connecter » (session absente/expirée). */
+  auth?: boolean
+}
+
+interface ComposerSuccess {
+  mode: Mode
+  scheduledFor?: string
+}
+
+/** Champ « titre » exigé pour enregistrer un brouillon minimal (M10). */
+const DRAFT_TITLE_FIELD: Partial<Record<TypeContenu, string>> = {
+  annonce: 'titre',
+  evenement: 'titre',
+  'vie-paroisse': 'nomPrincipal',
+  groupe: 'nom',
+}
+
 export const Composer: React.FC<ComposerProps> = ({ type, role, paroisses, roleQS }) => {
   const meta = TYPE_META[type]
-  const [values, setValues] = React.useState<FormValues>(() => ({ ...DEFAULTS[type] }))
+  // Autosave local (M10) : la saisie est persistée par type en localStorage
+  // (debounce 500 ms), restaurée à l'ouverture et purgée après succès.
+  const defaults = React.useMemo<FormValues>(() => ({ ...DEFAULTS[type] }), [type])
+  const {
+    draft: values,
+    update,
+    clear: clearDraft,
+    hydrated,
+  } = useFormDraft<FormValues>(`c-publier-${type}`, defaults)
+  const [restored, setRestored] = React.useState(false)
   const [view, setView] = React.useState<'edit' | 'preview'>('edit')
   const [errors, setErrors] = React.useState<Record<string, string>>({})
-  const [globalError, setGlobalError] = React.useState<string | null>(null)
+  const [globalError, setGlobalError] = React.useState<ComposerError | null>(null)
+  const [success, setSuccess] = React.useState<ComposerSuccess | null>(null)
   const [pending, startTransition] = React.useTransition()
   const scrollRef = React.useRef<HTMLDivElement>(null)
 
@@ -42,12 +75,25 @@ export const Composer: React.FC<ComposerProps> = ({ type, role, paroisses, roleQ
   const avecBrouillon = type !== 'mission'
   const visibleFields = FIELDS[type].filter((f) => !f.showIf || f.showIf(values))
 
+  // Signale la restauration d'une saisie précédente (une fois, post-hydratation).
+  React.useEffect(() => {
+    if (!hydrated) return
+    const meaningful = Object.entries(values).some(([k, v]) => {
+      if (Array.isArray(v)) return v.length > 0
+      if (typeof v === 'string') return v.trim() !== '' && v !== defaults[k]
+      return v !== (defaults[k] ?? false)
+    })
+    if (meaningful) setRestored(true)
+    // Volontaire : uniquement au passage hydrated=false→true.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated])
+
   if (type === 'homelie') {
     return <HomelieIndisponible role={role} roleQS={roleQS} />
   }
 
   const onChange = (name: string, value: FieldValue) => {
-    setValues((v) => ({ ...v, [name]: value }))
+    update({ [name]: value })
     setErrors((e) => {
       if (!(name in e)) return e
       const { [name]: _gone, ...rest } = e
@@ -55,8 +101,29 @@ export const Composer: React.FC<ComposerProps> = ({ type, role, paroisses, roleQ
     })
   }
 
-  const validate = (): Record<string, string> => {
+  const resetSaisie = () => {
+    clearDraft()
+    setRestored(false)
+    setErrors({})
+    setGlobalError(null)
+  }
+
+  /**
+   * Validation client par mode : un brouillon ne demande que le titre (M10),
+   * la publication/programmation exige tous les champs requis.
+   */
+  const validate = (mode: Mode): Record<string, string> => {
     const errs: Record<string, string> = {}
+    if (mode === 'draft') {
+      const titleField = DRAFT_TITLE_FIELD[type]
+      if (titleField) {
+        const v = values[titleField]
+        if (!(typeof v === 'string' && v.trim().length >= 3)) {
+          errs[titleField] = 'Donnez au moins un titre (3 caractères) pour garder un brouillon.'
+        }
+      }
+      return errs
+    }
     for (const f of visibleFields) {
       if (!f.required) continue
       const v = values[f.name]
@@ -80,7 +147,7 @@ export const Composer: React.FC<ComposerProps> = ({ type, role, paroisses, roleQ
     return `${String(d.getFullYear())}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
   }
 
-  const submit = (mode: 'draft' | 'publish' | 'schedule') => {
+  const submit = (mode: Mode) => {
     if (mode === 'schedule') {
       // Validation client : date requise et strictement dans le futur.
       if (!scheduleDate) {
@@ -94,11 +161,11 @@ export const Composer: React.FC<ComposerProps> = ({ type, role, paroisses, roleQ
       }
       setScheduleError(null)
     }
-    const errs = validate()
+    const errs = validate(mode)
     if (Object.keys(errs).length > 0) {
       setErrors(errs)
       setView('edit')
-      setGlobalError('Quelques champs demandent encore votre attention.')
+      setGlobalError({ message: 'Quelques champs demandent encore votre attention.' })
       scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
       return
     }
@@ -116,8 +183,24 @@ export const Composer: React.FC<ComposerProps> = ({ type, role, paroisses, roleQ
       else if (typeof v === 'string' && v.trim()) fd.set(f.name, v)
     }
     startTransition(async () => {
-      const res = await publierContenu(type, fd)
-      if (!res.ok) setGlobalError(res.error)
+      // C2 : aucun échec (action, réseau, session) ne doit faire tomber le
+      // composer sur l'error boundary — tout s'affiche inline, saisie intacte.
+      try {
+        const res = await publierContenu(type, fd)
+        if (res.ok) {
+          setSuccess({ mode, scheduledFor: mode === 'schedule' ? scheduleDate : undefined })
+          setScheduleOpen(false)
+          clearDraft()
+          setRestored(false)
+        } else {
+          setGlobalError({ message: res.error, auth: res.code === 'auth' })
+        }
+      } catch {
+        setGlobalError({
+          message:
+            'La connexion a été interrompue — rien n’a été perdu. Vérifiez votre réseau puis réessayez.',
+        })
+      }
     })
   }
 
@@ -172,224 +255,278 @@ export const Composer: React.FC<ComposerProps> = ({ type, role, paroisses, roleQ
         >
           {meta.composerTitle}
         </h1>
-        <div
-          style={{
-            display: 'flex',
-            gap: 2,
-            padding: 3,
-            borderRadius: 9999,
-            background: 'var(--c-bg-2)',
-            flexShrink: 0,
-          }}
-          role="group"
-          aria-label="Basculer entre rédaction et aperçu"
-        >
-          <button
-            type="button"
-            style={segBtn(view === 'edit')}
-            aria-pressed={view === 'edit'}
-            onClick={() => {
-              setView('edit')
+        {!success ? (
+          <div
+            style={{
+              display: 'flex',
+              gap: 2,
+              padding: 3,
+              borderRadius: 9999,
+              background: 'var(--c-bg-2)',
+              flexShrink: 0,
             }}
+            role="group"
+            aria-label="Basculer entre rédaction et aperçu"
           >
-            Rédiger
-          </button>
-          <button
-            type="button"
-            style={segBtn(view === 'preview')}
-            aria-pressed={view === 'preview'}
-            onClick={() => {
-              setView('preview')
-            }}
-          >
-            Aperçu
-          </button>
-        </div>
-      </div>
-
-      <div className="c-scroll" ref={scrollRef}>
-        {view === 'edit' ? (
-          <div style={{ padding: '14px 16px 4px' }}>
-            {visibleFields.map((f) => (
-              <FieldInput
-                key={f.name}
-                def={f}
-                values={values}
-                paroisses={paroisses}
-                error={errors[f.name]}
-                onChange={onChange}
-              />
-            ))}
-            {enReview ? (
-              <div
-                className="surface-cream"
-                style={{ padding: 12, display: 'flex', gap: 10, alignItems: 'flex-start' }}
-              >
-                <I.eye size={15} color="var(--c-text-muted)" style={{ marginTop: 1 }} />
-                <p
-                  style={{
-                    margin: 0,
-                    fontSize: 12,
-                    lineHeight: 1.5,
-                    color: 'var(--c-text-muted)',
-                  }}
-                >
-                  Merci pour votre contribution. Un prêtre ou un modérateur relira votre contenu
-                  avant sa publication.
-                </p>
-              </div>
-            ) : null}
-          </div>
-        ) : (
-          <PreviewCard type={type} values={values} paroisses={paroisses} />
-        )}
-      </div>
-
-      {scheduleOpen ? (
-        <div
-          className="surface"
-          role="group"
-          aria-label="Programmer la publication"
-          style={{
-            position: 'absolute',
-            left: 14,
-            right: 14,
-            bottom: 92,
-            zIndex: 24,
-            padding: 14,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 10,
-            boxShadow: 'var(--sh-2)',
-          }}
-        >
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <I.clock size={15} color="var(--c-text-muted)" />
-            <p style={{ margin: 0, fontSize: 13, fontWeight: 600 }}>Programmer la publication</p>
-          </div>
-          <label
-            htmlFor="composer-schedule-date"
-            style={{ fontSize: 11.5, color: 'var(--c-text-muted)' }}
-          >
-            Date et heure de parution (la publication sera automatique)
-          </label>
-          <input
-            id="composer-schedule-date"
-            className="input"
-            type="datetime-local"
-            min={minScheduleValue()}
-            value={scheduleDate}
-            aria-invalid={scheduleError ? true : undefined}
-            onChange={(e) => {
-              setScheduleDate(e.target.value)
-              setScheduleError(null)
-            }}
-            style={{ WebkitAppearance: 'none', appearance: 'none' }}
-          />
-          {scheduleError ? (
-            <p role="alert" style={{ margin: 0, fontSize: 12, color: 'var(--c-warning)' }}>
-              {scheduleError}
-            </p>
-          ) : null}
-          <div style={{ display: 'flex', gap: 8 }}>
             <button
               type="button"
-              className="btn btn-secondary"
-              style={{ padding: '0 14px' }}
-              disabled={pending}
+              style={segBtn(view === 'edit')}
+              aria-pressed={view === 'edit'}
               onClick={() => {
-                setScheduleOpen(false)
-                setScheduleError(null)
+                setView('edit')
               }}
             >
-              Annuler
+              Rédiger
             </button>
+            <button
+              type="button"
+              style={segBtn(view === 'preview')}
+              aria-pressed={view === 'preview'}
+              onClick={() => {
+                setView('preview')
+              }}
+            >
+              Aperçu
+            </button>
+          </div>
+        ) : null}
+      </div>
+
+      {success ? (
+        <SuccessScreen
+          type={type}
+          mode={success.mode}
+          enReview={enReview}
+          scheduledFor={success.scheduledFor}
+          roleQS={roleQS}
+        />
+      ) : (
+        <>
+          <div className="c-scroll" ref={scrollRef}>
+            {view === 'edit' ? (
+              <div style={{ padding: '14px 16px 4px' }}>
+                {restored ? (
+                  <div style={{ marginBottom: 12 }}>
+                    <SavedBanner
+                      text="Saisie précédente restaurée"
+                      action={
+                        <button
+                          type="button"
+                          onClick={resetSaisie}
+                          style={{
+                            border: 'none',
+                            background: 'none',
+                            padding: 0,
+                            font: 'inherit',
+                            color: 'inherit',
+                            textDecoration: 'underline',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Repartir de zéro
+                        </button>
+                      }
+                    />
+                  </div>
+                ) : null}
+                {visibleFields.map((f) => (
+                  <FieldInput
+                    key={f.name}
+                    def={f}
+                    values={values}
+                    paroisses={paroisses}
+                    error={errors[f.name]}
+                    onChange={onChange}
+                  />
+                ))}
+                {enReview ? (
+                  <div
+                    className="surface-cream"
+                    style={{ padding: 12, display: 'flex', gap: 10, alignItems: 'flex-start' }}
+                  >
+                    <I.eye size={15} color="var(--c-text-muted)" style={{ marginTop: 1 }} />
+                    <p
+                      style={{
+                        margin: 0,
+                        fontSize: 12,
+                        lineHeight: 1.5,
+                        color: 'var(--c-text-muted)',
+                      }}
+                    >
+                      Merci pour votre contribution. Un prêtre ou un modérateur relira votre contenu
+                      avant sa publication.
+                    </p>
+                  </div>
+                ) : null}
+              </div>
+            ) : (
+              <PreviewCard type={type} values={values} paroisses={paroisses} />
+            )}
+          </div>
+
+          {scheduleOpen ? (
+            <div
+              className="surface"
+              role="group"
+              aria-label="Programmer la publication"
+              style={{
+                position: 'absolute',
+                left: 14,
+                right: 14,
+                bottom: 92,
+                zIndex: 24,
+                padding: 14,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 10,
+                boxShadow: 'var(--sh-2)',
+              }}
+            >
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <I.clock size={15} color="var(--c-text-muted)" />
+                <p style={{ margin: 0, fontSize: 13, fontWeight: 600 }}>
+                  Programmer la publication
+                </p>
+              </div>
+              <label
+                htmlFor="composer-schedule-date"
+                style={{ fontSize: 11.5, color: 'var(--c-text-muted)' }}
+              >
+                Date et heure de parution (la publication sera automatique)
+              </label>
+              <input
+                id="composer-schedule-date"
+                className="input"
+                type="datetime-local"
+                min={minScheduleValue()}
+                value={scheduleDate}
+                aria-label="Date et heure de publication programmée"
+                aria-invalid={scheduleError ? true : undefined}
+                onChange={(e) => {
+                  setScheduleDate(e.target.value)
+                  setScheduleError(null)
+                }}
+                style={{ WebkitAppearance: 'none', appearance: 'none' }}
+              />
+              {scheduleError ? (
+                <p role="alert" style={{ margin: 0, fontSize: 12, color: 'var(--c-warning)' }}>
+                  {scheduleError}
+                </p>
+              ) : null}
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  style={{ padding: '0 14px' }}
+                  disabled={pending}
+                  onClick={() => {
+                    setScheduleOpen(false)
+                    setScheduleError(null)
+                  }}
+                >
+                  Annuler
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  style={{ flex: 1 }}
+                  disabled={pending}
+                  onClick={() => {
+                    submit('schedule')
+                  }}
+                >
+                  {pending ? 'Envoi en cours…' : 'Programmer'}
+                </button>
+              </div>
+            </div>
+          ) : null}
+
+          {globalError ? (
+            <div
+              role="alert"
+              style={{
+                position: 'absolute',
+                left: 14,
+                right: 14,
+                bottom: scheduleOpen ? 310 : 92,
+                zIndex: 23,
+                display: 'flex',
+                gap: 9,
+                alignItems: 'flex-start',
+                padding: '11px 13px',
+                borderRadius: 12,
+                background: 'var(--c-warning-bg)',
+                border: '1px solid rgba(153, 27, 27, 0.18)',
+                color: 'var(--c-warning)',
+                fontSize: 12.5,
+                lineHeight: 1.45,
+                boxShadow: 'var(--sh-2)',
+              }}
+            >
+              <I.warning size={15} style={{ marginTop: 1 }} />
+              <span style={{ flex: 1 }}>
+                {globalError.message}
+                {globalError.auth ? (
+                  <>
+                    {' '}
+                    <Link
+                      href="/c/connexion"
+                      style={{ color: 'inherit', fontWeight: 700, textDecoration: 'underline' }}
+                    >
+                      Se connecter
+                    </Link>
+                  </>
+                ) : null}
+              </span>
+            </div>
+          ) : null}
+
+          <div className="c-sticky-bar">
+            {avecBrouillon ? (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                style={{ padding: '0 14px' }}
+                disabled={pending}
+                aria-label="Enregistrer le brouillon"
+                onClick={() => {
+                  submit('draft')
+                }}
+              >
+                {peutProgrammer ? 'Brouillon' : 'Enregistrer le brouillon'}
+              </button>
+            ) : null}
+            {peutProgrammer ? (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                style={{ padding: '0 12px', gap: 6 }}
+                disabled={pending}
+                aria-expanded={scheduleOpen}
+                aria-label="Programmer la publication à une date choisie"
+                onClick={() => {
+                  setScheduleOpen((o) => !o)
+                  setScheduleError(null)
+                }}
+              >
+                <I.clock size={15} />
+                Programmer
+              </button>
+            ) : null}
             <button
               type="button"
               className="btn btn-primary"
               style={{ flex: 1 }}
               disabled={pending}
               onClick={() => {
-                submit('schedule')
+                submit('publish')
               }}
             >
-              {pending ? 'Envoi en cours…' : 'Programmer'}
+              {pending ? 'Envoi en cours…' : enReview ? 'Soumettre' : 'Publier'}
             </button>
           </div>
-        </div>
-      ) : null}
-
-      {globalError ? (
-        <div
-          role="alert"
-          style={{
-            position: 'absolute',
-            left: 14,
-            right: 14,
-            bottom: scheduleOpen ? 310 : 92,
-            zIndex: 23,
-            display: 'flex',
-            gap: 9,
-            alignItems: 'flex-start',
-            padding: '11px 13px',
-            borderRadius: 12,
-            background: 'var(--c-warning-bg)',
-            border: '1px solid rgba(153, 27, 27, 0.18)',
-            color: 'var(--c-warning)',
-            fontSize: 12.5,
-            lineHeight: 1.45,
-            boxShadow: 'var(--sh-2)',
-          }}
-        >
-          <I.warning size={15} style={{ marginTop: 1 }} />
-          <span style={{ flex: 1 }}>{globalError}</span>
-        </div>
-      ) : null}
-
-      <div className="c-sticky-bar">
-        {avecBrouillon ? (
-          <button
-            type="button"
-            className="btn btn-secondary"
-            style={{ padding: '0 14px' }}
-            disabled={pending}
-            aria-label="Enregistrer le brouillon"
-            onClick={() => {
-              submit('draft')
-            }}
-          >
-            {peutProgrammer ? 'Brouillon' : 'Enregistrer le brouillon'}
-          </button>
-        ) : null}
-        {peutProgrammer ? (
-          <button
-            type="button"
-            className="btn btn-secondary"
-            style={{ padding: '0 12px', gap: 6 }}
-            disabled={pending}
-            aria-expanded={scheduleOpen}
-            aria-label="Programmer la publication à une date choisie"
-            onClick={() => {
-              setScheduleOpen((o) => !o)
-              setScheduleError(null)
-            }}
-          >
-            <I.clock size={15} />
-            Programmer
-          </button>
-        ) : null}
-        <button
-          type="button"
-          className="btn btn-primary"
-          style={{ flex: 1 }}
-          disabled={pending}
-          onClick={() => {
-            submit('publish')
-          }}
-        >
-          {pending ? 'Envoi en cours…' : enReview ? 'Soumettre' : 'Publier'}
-        </button>
-      </div>
+        </>
+      )}
     </CFrame>
   )
 }

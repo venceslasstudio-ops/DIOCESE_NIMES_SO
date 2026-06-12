@@ -19,7 +19,9 @@ export interface DashboardPretreProps {
 }
 
 export function DashboardPretre({ firstName, alertCount, todo, activity }: DashboardPretreProps) {
-  const moderationCount = todo.signalements + todo.intentions + todo.verifications
+  // Même somme que counts.total de l'inbox /c/moderation (badge dock cohérent).
+  const moderationCount =
+    todo.signalements + todo.commentaires + todo.intentions + todo.verifications
   const totalTodo = todo.brouillonsAValider + moderationCount
 
   return (
@@ -52,18 +54,23 @@ export function DashboardPretre({ firstName, alertCount, todo, activity }: Dashb
             {
               label: 'Signalements',
               count: todo.signalements,
-              href: '/c/moderation',
+              href: '/c/moderation?type=signalements',
               urgent: true,
+            },
+            {
+              label: 'Commentaires à relire',
+              count: todo.commentaires,
+              href: '/c/moderation?type=commentaires',
             },
             {
               label: 'Intentions en attente',
               count: todo.intentions,
-              href: '/c/moderation',
+              href: '/c/moderation?type=intentions',
             },
             {
               label: 'Comptes à vérifier',
               count: todo.verifications,
-              href: '/c/moderation',
+              href: '/c/moderation?type=verifications',
             },
             {
               label: 'Inscriptions récentes',

@@ -240,16 +240,17 @@ interface ListeProps {
   items: ContenuItem[]
   total: number
   hasMore: boolean
+  /** Curseur updatedAt du dernier item — passé à « Voir la suite ». */
+  nextCursor: string | null
   type: ContenuType | 'tous'
   statut: StatutFilter
   q: string
-  page: number
   moderationVisible: boolean
   demoRole?: string
 }
 
 export function ContenuListe(props: ListeProps) {
-  const { items, total, hasMore, type, statut, q, page, demoRole } = props
+  const { items, total, hasMore, nextCursor, type, statut, q, demoRole } = props
 
   if (items.length === 0) {
     const clearHref = buildContenuHref({ type, role: demoRole })
@@ -270,14 +271,14 @@ export function ContenuListe(props: ListeProps) {
           <ContenuCard key={`${item.type}-${String(item.id)}`} item={item} />
         ))}
       </div>
-      {hasMore ? (
+      {hasMore && nextCursor ? (
         <div style={{ padding: '0 14px 8px' }}>
           <Link
-            href={buildContenuHref({ type, statut, q, page: page + 1, role: demoRole })}
+            href={buildContenuHref({ type, statut, q, cursor: nextCursor, role: demoRole })}
             className="btn btn-secondary btn-block"
             style={{ height: 44, fontSize: 13 }}
           >
-            Voir plus
+            Voir la suite
           </Link>
         </div>
       ) : null}

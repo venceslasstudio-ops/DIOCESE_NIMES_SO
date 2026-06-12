@@ -18,3 +18,17 @@ export function sanitizeAelfHtml(html: string): string {
     },
   })
 }
+
+/**
+ * Sanitisation inline pour les fragments AELF rendus DANS un élément de texte
+ * existant (ex. refrain psalmique dans un <p>). L'API renvoie parfois du HTML
+ * (`<p><strong>…</strong></p>`) : on ne garde que la mise en forme inline
+ * (strong/em/br) et on strippe les balises de bloc, sinon le HTML s'affiche
+ * littéralement (audit M4).
+ */
+export function sanitizeAelfInline(html: string): string {
+  return sanitizeHtml(html, {
+    allowedTags: ['strong', 'em', 'br'],
+    allowedAttributes: {},
+  }).trim()
+}

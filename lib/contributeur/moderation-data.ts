@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 
@@ -115,51 +116,57 @@ export async function getModerationInbox(): Promise<ModerationInbox> {
   }
   const flagged = (flaggedRes.data ?? []) as CommentRow[]
 
-  // ── Enrichissement des signalements : contenu ciblé ──────────────
+  // ── Enrichissements (3 lookups indépendants, en parallèle) ───────
   const ticketDocs = tickets.docs
   const commentTargetIds = ticketDocs.filter((t) => t.type === 'commentaire').map((t) => t.targetId)
   const annonceTargetIds = ticketDocs
     .filter((t) => t.type === 'annonce')
     .map((t) => Number(t.targetId))
     .filter((n) => !Number.isNaN(n))
+  const authorIds = [...new Set(flagged.map((c) => c.user_id).filter(Boolean))] as string[]
 
   const commentContents = new Map<string, string>()
-  if (commentTargetIds.length > 0) {
-    const { data } = await supabase
-      .from('annonce_commentaires')
-      .select('id, contenu')
-      .in('id', commentTargetIds)
-    for (const row of (data ?? []) as { id: string; contenu: string }[]) {
-      commentContents.set(row.id, row.contenu)
-    }
-  }
-
   const annonceTitles = new Map<number, string>()
-  if (annonceTargetIds.length > 0) {
-    const annonces = await payload.find({
-      collection: 'annonces',
-      where: { id: { in: annonceTargetIds } },
-      limit: annonceTargetIds.length,
-      depth: 0,
-      overrideAccess: true,
-    })
-    for (const doc of annonces.docs as { id: number; titre?: string | null }[]) {
-      annonceTitles.set(doc.id, doc.titre ?? `Annonce #${doc.id}`)
-    }
-  }
-
-  // ── Auteurs des commentaires flaggés ─────────────────────────────
-  const authorIds = [...new Set(flagged.map((c) => c.user_id).filter(Boolean))] as string[]
   const authorNames = new Map<string, string>()
-  if (authorIds.length > 0) {
-    const { data } = await supabase
-      .from('public_profiles')
-      .select('user_id, nom')
-      .in('user_id', authorIds)
-    for (const row of (data ?? []) as { user_id: string; nom: string | null }[]) {
-      if (row.nom) authorNames.set(row.user_id, row.nom)
-    }
-  }
+
+  await Promise.all([
+    // Contenu des commentaires signalés
+    (async () => {
+      if (commentTargetIds.length === 0) return
+      const { data } = await supabase
+        .from('annonce_commentaires')
+        .select('id, contenu')
+        .in('id', commentTargetIds)
+      for (const row of (data ?? []) as { id: string; contenu: string }[]) {
+        commentContents.set(row.id, row.contenu)
+      }
+    })(),
+    // Titres des annonces signalées
+    (async () => {
+      if (annonceTargetIds.length === 0) return
+      const annonces = await payload.find({
+        collection: 'annonces',
+        where: { id: { in: annonceTargetIds } },
+        limit: annonceTargetIds.length,
+        depth: 0,
+        overrideAccess: true,
+      })
+      for (const doc of annonces.docs as { id: number; titre?: string | null }[]) {
+        annonceTitles.set(doc.id, doc.titre ?? `Annonce #${doc.id}`)
+      }
+    })(),
+    // Auteurs des commentaires flaggés
+    (async () => {
+      if (authorIds.length === 0) return
+      const { data } = await supabase
+        .from('public_profiles')
+        .select('user_id, nom')
+        .in('user_id', authorIds)
+      for (const row of (data ?? []) as { user_id: string; nom: string | null }[]) {
+        if (row.nom) authorNames.set(row.user_id, row.nom)
+      }
+    })(),
+  ])
 
   // ── Normalisation ────────────────────────────────────────────────
   const signalementItems: InboxItem[] = ticketDocs.map((t) => {
@@ -244,3 +251,17 @@ export async function getModerationInbox(): Promise<ModerationInbox> {
     },
   }
 }
+
+/** Tag de cache de l'inbox de modération — invalidé par toute décision de modération. */
+export const MODERATION_CACHE_TAG = 'c-moderation'
+
+/**
+ * Version cachée de l'inbox (30 s + tag `c-moderation`). Données globales
+ * (identiques pour tous les modérateurs) — pas de cache par utilisateur à
+ * keyer ici. Source unique des compteurs : page /c/moderation, tuiles et
+ * badge dock des dashboards — garantit la cohérence visuelle (M9).
+ */
+export const getModerationInboxCached = unstable_cache(getModerationInbox, ['c-moderation-inbox'], {
+  revalidate: 30,
+  tags: [MODERATION_CACHE_TAG],
+})

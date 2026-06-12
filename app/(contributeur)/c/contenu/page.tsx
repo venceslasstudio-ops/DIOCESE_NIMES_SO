@@ -9,7 +9,7 @@ import {
   type ContenuType,
   type StatutFilter,
 } from '@/lib/contributeur/contenu-config'
-import { CONTENU_MAX_PAGE, fetchContenu } from '@/lib/contributeur/contenu-query'
+import { fetchContenu } from '@/lib/contributeur/contenu-query'
 
 import { ContenuFiltres } from './filtres'
 import { ContenuListe } from './liste'
@@ -32,7 +32,7 @@ interface SearchParams {
   type?: string
   statut?: string
   q?: string
-  page?: string
+  cursor?: string
   role?: string
 }
 
@@ -60,10 +60,17 @@ export default async function ContenuPage({
   const statut: StatutFilter =
     params.statut && isStatutFilter(params.statut) ? params.statut : 'tous'
   const q = (params.q ?? '').trim().slice(0, 100)
-  const parsedPage = Number.parseInt(params.page ?? '1', 10)
-  const page = Number.isNaN(parsedPage) ? 1 : Math.min(Math.max(parsedPage, 1), CONTENU_MAX_PAGE)
+  // Curseur de pagination : updatedAt ISO du dernier item — rejeté si invalide.
+  const cursorRaw = (params.cursor ?? '').slice(0, 40)
+  const cursor = cursorRaw && !Number.isNaN(Date.parse(cursorRaw)) ? cursorRaw : null
 
-  const { items, total, hasMore } = await fetchContenu({ user, type, statut, q, page })
+  const { items, total, hasMore, nextCursor } = await fetchContenu({
+    user,
+    type,
+    statut,
+    q,
+    cursor,
+  })
 
   return (
     <CFrame>
@@ -79,10 +86,10 @@ export default async function ContenuPage({
           items={items}
           total={total}
           hasMore={hasMore}
+          nextCursor={nextCursor}
           type={type}
           statut={statut}
           q={q}
-          page={page}
           moderationVisible={moderationVisible}
           demoRole={demoRole}
         />

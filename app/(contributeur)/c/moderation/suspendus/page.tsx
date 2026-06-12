@@ -7,6 +7,7 @@ import {
   StatusBar,
   type ParishSlug,
 } from '@/components/contributeur/primitives'
+import { DemoBanner } from '@/components/contributeur/demo-banner'
 import { requireModerationAccess } from '@/lib/contributeur/moderation-auth'
 
 export const dynamic = 'force-dynamic'
@@ -73,6 +74,7 @@ export default async function SuspendedAccountsPage({
       />
 
       <div className="c-scroll" style={{ paddingBottom: 110 }}>
+        <DemoBanner />
         <div
           style={{
             padding: '4px 14px 10px',

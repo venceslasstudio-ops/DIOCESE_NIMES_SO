@@ -2,9 +2,9 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { ChevronRight } from 'lucide-react'
-import HomeliesFeed from '../../../../components/prier/homelies/homelies-feed'
-import { HomeliesFilters } from '../../../../components/prier/homelies/homelies-filters'
-import { HomelieCardSkeleton } from '../../../../components/prier/homelies/homelie-card-skeleton'
+import HomeliesFeed from '@/components/prier/homelies/homelies-feed'
+import { HomeliesFilters } from '@/components/prier/homelies/homelies-filters'
+import { HomelieCardSkeleton } from '@/components/prier/homelies/homelie-card-skeleton'
 
 export const dynamic = 'force-dynamic'
 

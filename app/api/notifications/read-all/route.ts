@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache'
 import { type NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
@@ -53,6 +54,9 @@ export async function POST(req: NextRequest) {
     const count = await markAllNotificationsRead(payload, user.id)
 
     logger.info({ userId: user.id, count }, 'notification.read_all')
+
+    // Invalide le badge cloche caché de l'espace contributeur.
+    revalidateTag(`c-alerts-${String(user.id)}`)
 
     return NextResponse.json({ ok: true, count })
   } catch (err) {

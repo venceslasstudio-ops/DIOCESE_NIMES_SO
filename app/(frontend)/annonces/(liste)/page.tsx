@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
-import AnnoncesFeed from '../../../components/feed/annonces-feed'
-import { CategoryFilter } from '../../../components/feed/category-filter'
-import { AnnonceCardSkeleton } from '../../../components/feed/annonce-card-skeleton'
-import { AnnoncesAppBar } from '../../../components/annonces/annonces-app-bar'
+import AnnoncesFeed from '@/components/feed/annonces-feed'
+import { CategoryFilter } from '@/components/feed/category-filter'
+import { AnnonceCardSkeleton } from '@/components/feed/annonce-card-skeleton'
+import { AnnoncesAppBar } from '@/components/annonces/annonces-app-bar'
 
 export const dynamic = 'force-dynamic'
 

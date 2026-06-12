@@ -1,5 +1,6 @@
 import { CFrame, CNavbar, CTopBar, StatusBar } from '@/components/contributeur/primitives'
 import { I, type IconName } from '@/components/contributeur/icons'
+import { DemoBanner } from '@/components/contributeur/demo-banner'
 import { requireModerationAccess } from '@/lib/contributeur/moderation-auth'
 
 export const dynamic = 'force-dynamic'
@@ -119,6 +120,7 @@ export default async function AuditLogPage({
       />
 
       <div className="c-scroll" style={{ paddingBottom: 110 }}>
+        <DemoBanner />
         <div style={{ padding: '4px 14px 10px' }}>
           <div
             style={{

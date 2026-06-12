@@ -5,6 +5,7 @@ import config from '@payload-config'
 import { CFrame, CNavbar, CTopBar, type Role } from '@/components/contributeur/primitives'
 import { I, type IconName } from '@/components/contributeur/icons'
 import { getCurrentUser } from '@/lib/auth/getCurrentUser'
+import { getModerationInboxCached } from '@/lib/contributeur/moderation-data'
 import { listNotifications } from '@/lib/notifications/queries'
 import { formatRelativeTime } from '@/lib/utils/format-relative-time'
 import type { Notification, Utilisateur } from '@/payload-types'
@@ -183,7 +184,7 @@ function AlertRow({ item }: { item: AlertItem }) {
   )
 }
 
-function EmptyState() {
+function EmptyState({ moderationPending }: { moderationPending: number | null }) {
   return (
     <div style={{ padding: '56px 32px', textAlign: 'center' }}>
       <span
@@ -200,9 +201,30 @@ function EmptyState() {
       </span>
       <div style={{ fontSize: 14.5, fontWeight: 600 }}>Aucune alerte pour le moment</div>
       <p className="body-sm" style={{ marginTop: 6, marginBottom: 0 }}>
-        Vous serez prévenu ici dès qu&apos;une activité vous concerne : validations, signalements,
-        intentions.
+        Vous serez prévenu ici dès qu&apos;une notification vous concerne : réponses, mentions,
+        nouveautés sur vos publications.
       </p>
+      {moderationPending !== null && moderationPending > 0 ? (
+        <p className="body-sm" style={{ marginTop: 14, marginBottom: 0 }}>
+          <Link
+            href="/c/moderation"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              color: 'var(--c-text)',
+              fontWeight: 600,
+              textDecoration: 'none',
+              borderBottom: '1px solid var(--c-border-2)',
+              paddingBottom: 1,
+            }}
+          >
+            <I.shield size={13} aria-hidden="true" />
+            {moderationPending} {moderationPending > 1 ? 'éléments attendent' : 'élément attend'} en
+            modération
+          </Link>
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -246,6 +268,17 @@ export default async function AlertesPage({
         ? 'Mode démo'
         : 'Tout est lu'
 
+  // Les signalements/intentions/vérifications ne génèrent pas d'alerte
+  // individuelle : ils vivent dans Modération. Pour les rôles qui modèrent,
+  // l'empty state pointe vers la file (même source cachée que /c/moderation).
+  const moderates = role === 'pretre' || role === 'moderateur' || role === 'super'
+  let moderationPending: number | null = null
+  if (items.length === 0 && moderates && !isDemo) {
+    moderationPending = await getModerationInboxCached()
+      .then((inbox) => inbox.counts.total)
+      .catch(() => null)
+  }
+
   return (
     <CFrame>
       <CTopBar
@@ -258,7 +291,7 @@ export default async function AlertesPage({
 
       <div className="c-scroll">
         {items.length === 0 ? (
-          <EmptyState />
+          <EmptyState moderationPending={moderationPending} />
         ) : (
           <div
             style={{

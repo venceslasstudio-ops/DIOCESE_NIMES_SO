@@ -70,9 +70,9 @@ export default async function ContributeurDashboardPage({
   switch (role) {
     case 'pretre': {
       const [todo, activity, alertCount] = await Promise.all([
-        getTodoCounts(payload),
+        getTodoCounts(),
         getMyActivity(payload, { auteurId, includeNonAuthored: true }),
-        getUnreadAlertsCount(payload, auteurId),
+        getUnreadAlertsCount(auteurId),
       ])
       return (
         <DashboardPretre
@@ -85,9 +85,9 @@ export default async function ContributeurDashboardPage({
     }
     case 'contributeur': {
       const [myPending, activity, alertCount] = await Promise.all([
-        getMyPendingCounts(payload, auteurId),
+        getMyPendingCounts(auteurId),
         getMyActivity(payload, { auteurId }),
-        getUnreadAlertsCount(payload, auteurId),
+        getUnreadAlertsCount(auteurId),
       ])
       return (
         <DashboardContributeur
@@ -101,9 +101,9 @@ export default async function ContributeurDashboardPage({
     }
     case 'moderateur': {
       const [todo, activity, alertCount] = await Promise.all([
-        getTodoCounts(payload),
+        getTodoCounts(),
         getMyActivity(payload, { auteurId }),
-        getUnreadAlertsCount(payload, auteurId),
+        getUnreadAlertsCount(auteurId),
       ])
       return (
         <DashboardModerateur
@@ -116,10 +116,10 @@ export default async function ContributeurDashboardPage({
     }
     case 'super': {
       const [todo, overview, activity, alertCount] = await Promise.all([
-        getTodoCounts(payload),
-        getOverviewStats(payload),
+        getTodoCounts(),
+        getOverviewStats(),
         getMyActivity(payload, { auteurId, includeNonAuthored: true }),
-        getUnreadAlertsCount(payload, auteurId),
+        getUnreadAlertsCount(auteurId),
       ])
       return (
         <DashboardAnalytics

@@ -34,7 +34,6 @@ import {
 } from './contenu-config'
 
 export const CONTENU_PAGE_SIZE = 20
-export const CONTENU_MAX_PAGE = 10
 
 export interface FetchContenuOptions {
   /** `null` = mode démo (dev uniquement) : pas de scoping. */
@@ -42,13 +41,22 @@ export interface FetchContenuOptions {
   type: ContenuType | 'tous'
   statut: StatutFilter
   q: string
-  page: number
+  /**
+   * Curseur de pagination : `updatedAt` (ISO) du dernier item affiché.
+   * Seuls les documents strictement plus anciens sont retournés — coût
+   * constant par page (PAGE_SIZE par collection), contrairement à l'ancien
+   * `limit = PAGE_SIZE × page`.
+   */
+  cursor: string | null
 }
 
 export interface ContenuResult {
   items: ContenuItem[]
+  /** Total des documents correspondant aux filtres (indépendant du curseur). */
   total: number
   hasMore: boolean
+  /** Curseur à passer pour la page suivante (« Voir la suite »). */
+  nextCursor: string | null
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -172,16 +180,18 @@ const VP_ICON: Record<VieParoisse['type'], ContenuItem['icon']> = {
 // ─────────────────────────────────────────────────────────────
 interface PartialResult {
   items: ContenuItem[]
+  /** Total correspondant aux filtres, sans le curseur. */
   total: number
+  /** Documents restants après le curseur (= total si pas de curseur). */
+  remaining: number
 }
 
-const EMPTY: PartialResult = { items: [], total: 0 }
+const EMPTY: PartialResult = { items: [], total: 0, remaining: 0 }
 
 async function fetchOne(
   payload: Payload,
   type: ContenuType,
   opts: FetchContenuOptions,
-  limit: number,
 ): Promise<PartialResult> {
   const sWhere = statutWhere(type, opts.statut, canSeeModeration(opts.user))
   if (sWhere === null) return EMPTY
@@ -189,22 +199,49 @@ async function fetchOne(
   const clauses: Where[] = []
   if (sWhere) clauses.push(sWhere)
   if (opts.q) clauses.push({ [SEARCH_FIELD[type]]: { like: opts.q } })
-  const where: Where | undefined = clauses.length > 0 ? { and: clauses } : undefined
+  const baseWhere: Where | undefined = clauses.length > 0 ? { and: clauses } : undefined
+
+  const cursorClauses: Where[] = opts.cursor
+    ? [...clauses, { updatedAt: { less_than: opts.cursor } }]
+    : clauses
+  const where: Where | undefined = cursorClauses.length > 0 ? { and: cursorClauses } : undefined
 
   const common = {
     where,
     sort: '-updatedAt',
-    limit,
+    limit: CONTENU_PAGE_SIZE,
     depth: 1,
     user: opts.user ?? undefined,
     overrideAccess: opts.user === null,
   }
 
+  // Total hors curseur (en-tête « N publications » stable de page en page).
+  // Sans curseur, `totalDocs` du find suffit — pas de requête supplémentaire.
+  const totalPromise: Promise<number> | null = opts.cursor
+    ? payload
+        .count({
+          collection: TYPE_CONFIG[type].collection,
+          where: baseWhere,
+          user: opts.user ?? undefined,
+          overrideAccess: opts.user === null,
+        })
+        .then((r) => r.totalDocs)
+    : null
+
+  const withTotal = async (partial: {
+    remaining: number
+    items: ContenuItem[]
+  }): Promise<PartialResult> => ({
+    items: partial.items,
+    remaining: partial.remaining,
+    total: totalPromise ? await totalPromise : partial.remaining,
+  })
+
   switch (type) {
     case 'annonce': {
       const r = await payload.find({ collection: 'annonces', ...common })
-      return {
-        total: r.totalDocs,
+      return withTotal({
+        remaining: r.totalDocs,
         items: r.docs.map((d) => {
           const status = annonceStatus(d)
           return {
@@ -222,12 +259,12 @@ async function fetchOne(
             href: adminHref(type, d.id),
           }
         }),
-      }
+      })
     }
     case 'evenement': {
       const r = await payload.find({ collection: 'evenements', ...common })
-      return {
-        total: r.totalDocs,
+      return withTotal({
+        remaining: r.totalDocs,
         items: r.docs.map((d) => ({
           id: d.id,
           type,
@@ -241,12 +278,12 @@ async function fetchOne(
           icon: TYPE_CONFIG.evenement.icon,
           href: adminHref(type, d.id),
         })),
-      }
+      })
     }
     case 'homelie': {
       const r = await payload.find({ collection: 'homelies', ...common })
-      return {
-        total: r.totalDocs,
+      return withTotal({
+        remaining: r.totalDocs,
         items: r.docs.map((d) => ({
           id: d.id,
           type,
@@ -258,12 +295,12 @@ async function fetchOne(
           icon: TYPE_CONFIG.homelie.icon,
           href: adminHref(type, d.id),
         })),
-      }
+      })
     }
     case 'vie-paroisse': {
       const r = await payload.find({ collection: 'vie-paroisse', ...common })
-      return {
-        total: r.totalDocs,
+      return withTotal({
+        remaining: r.totalDocs,
         items: r.docs.map((d) => {
           const couple =
             d.type === 'mariage' && d.nomSecondaire
@@ -280,12 +317,12 @@ async function fetchOne(
             href: adminHref(type, d.id),
           }
         }),
-      }
+      })
     }
     case 'mission': {
       const r = await payload.find({ collection: 'missions', ...common })
-      return {
-        total: r.totalDocs,
+      return withTotal({
+        remaining: r.totalDocs,
         items: r.docs.map((d) => ({
           id: d.id,
           type,
@@ -297,12 +334,12 @@ async function fetchOne(
           icon: TYPE_CONFIG.mission.icon,
           href: adminHref(type, d.id),
         })),
-      }
+      })
     }
     case 'groupe': {
       const r = await payload.find({ collection: 'groupes', ...common })
-      return {
-        total: r.totalDocs,
+      return withTotal({
+        remaining: r.totalDocs,
         items: r.docs.map((d: Groupe) => ({
           id: d.id,
           type,
@@ -314,7 +351,7 @@ async function fetchOne(
           icon: TYPE_CONFIG.groupe.icon,
           href: adminHref(type, d.id),
         })),
-      }
+      })
     }
   }
 }
@@ -323,15 +360,13 @@ async function fetchOne(
 // Fetch principal
 // ─────────────────────────────────────────────────────────────
 export async function fetchContenu(opts: FetchContenuOptions): Promise<ContenuResult> {
-  const page = Math.min(Math.max(opts.page, 1), CONTENU_MAX_PAGE)
-  const limit = CONTENU_PAGE_SIZE * page
   const types: ContenuType[] = opts.type === 'tous' ? CONTENU_TYPES : [opts.type]
 
   const payload = await getPayload({ config })
   const results = await Promise.all(
     types.map(async (t) => {
       try {
-        return await fetchOne(payload, t, opts, limit)
+        return await fetchOne(payload, t, opts)
       } catch (err) {
         // Une collection en erreur (access, drift) ne casse pas la bibliothèque.
         payload.logger.warn({ err, type: t }, '[contenu] fetch partiel en échec')
@@ -344,7 +379,15 @@ export async function fetchContenu(opts: FetchContenuOptions): Promise<ContenuRe
     .flatMap((r) => r.items)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
   const total = results.reduce((sum, r) => sum + r.total, 0)
-  const items = merged.slice(0, limit)
+  const remaining = results.reduce((sum, r) => sum + r.remaining, 0)
+  const items = merged.slice(0, CONTENU_PAGE_SIZE)
 
-  return { items, total, hasMore: total > items.length }
+  const hasMore = remaining > items.length
+  const last = items.at(-1)
+  return {
+    items,
+    total,
+    hasMore,
+    nextCursor: hasMore && last ? last.updatedAt : null,
+  }
 }

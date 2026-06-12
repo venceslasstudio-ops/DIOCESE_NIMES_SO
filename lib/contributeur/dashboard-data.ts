@@ -1,9 +1,13 @@
 import 'server-only'
 
-import type { CollectionSlug, Payload, Where } from 'payload'
+import { unstable_cache } from 'next/cache'
+import { getPayload, type CollectionSlug, type Payload, type Where } from 'payload'
+import config from '@payload-config'
 
 import type { Annonce, Evenement, Homelie, Paroisse } from '@/payload-types'
 import type { Status } from '@/components/contributeur/primitives'
+
+import { getModerationInboxCached } from './moderation-data'
 
 // ─────────────────────────────────────────────────────────────
 // Types
@@ -12,11 +16,13 @@ import type { Status } from '@/components/contributeur/primitives'
 export interface TodoCounts {
   /** Annonces en statut `review` (workflow draft → review → published). */
   brouillonsAValider: number
-  /** Tickets de modération en statut `en_attente`. */
+  /** Signalements actifs (`en_attente` + `en_traitement`) — aligné sur l'inbox. */
   signalements: number
+  /** Commentaires retenus par le filtre auto (hors signalements) — aligné sur l'inbox. */
+  commentaires: number
   /** Intentions de prière en statut `pending`. */
   intentions: number
-  /** Demandes de vérification de compte en statut `en_attente`. */
+  /** Demandes de vérification (`en_attente` + `en_traitement`) — aligné sur l'inbox. */
   verifications: number
   /** Inscriptions actives créées au cours des 7 derniers jours. */
   inscriptions7j: number
@@ -108,72 +114,128 @@ function evenementStatus(statut: Evenement['statut']): Status {
 // Compteurs « À faire maintenant »
 // ─────────────────────────────────────────────────────────────
 
-export async function getTodoCounts(payload: Payload): Promise<TodoCounts> {
-  const since7j = new Date(Date.now() - 7 * DAY_MS).toISOString()
-  const [brouillonsAValider, signalements, intentions, verifications, inscriptions7j] =
-    await Promise.all([
+/**
+ * Compteurs non-modération (contenu + inscriptions), cachés 30 s.
+ * Données globales (overrideAccess) servies aux rôles staff uniquement —
+ * pas de donnée par-utilisateur, pas de key à ajouter.
+ */
+const getContentTodoCountsCached = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config })
+    const since7j = new Date(Date.now() - 7 * DAY_MS).toISOString()
+    const [brouillonsAValider, inscriptions7j] = await Promise.all([
       safeCount(payload, 'annonces', { statut: { equals: 'review' } }),
-      safeCount(payload, 'moderation-tickets', { statut: { equals: 'en_attente' } }),
-      safeCount(payload, 'intentions-priere', { statut: { equals: 'pending' } }),
-      safeCount(payload, 'verification-requests', { status: { equals: 'en_attente' } }),
       safeCount(payload, 'inscriptions', {
         and: [{ createdAt: { greater_than_equal: since7j } }, { statut: { equals: 'active' } }],
       }),
     ])
-  return { brouillonsAValider, signalements, intentions, verifications, inscriptions7j }
+    return { brouillonsAValider, inscriptions7j }
+  },
+  ['c-todo-content-counts'],
+  { revalidate: 30, tags: ['c-todo'] },
+)
+
+/**
+ * Compteurs du dashboard. Les chiffres de modération proviennent de la MÊME
+ * source cachée que la page /c/moderation (`getModerationInboxCached`) :
+ * tuiles dashboard, badge dock et en-tête « À traiter » affichent donc
+ * toujours les mêmes valeurs (M9).
+ */
+export async function getTodoCounts(): Promise<TodoCounts> {
+  const [content, inbox] = await Promise.all([
+    getContentTodoCountsCached(),
+    getModerationInboxCached().catch(() => null),
+  ])
+  return {
+    ...content,
+    signalements: inbox?.counts.signalements ?? 0,
+    commentaires: inbox?.counts.commentaires ?? 0,
+    intentions: inbox?.counts.intentions ?? 0,
+    verifications: inbox?.counts.verifications ?? 0,
+  }
 }
 
 // ─────────────────────────────────────────────────────────────
 // Compteurs personnels (contributeur)
 // ─────────────────────────────────────────────────────────────
 
-export async function getMyPendingCounts(
-  payload: Payload,
-  auteurId?: number,
-): Promise<MyPendingCounts> {
-  const scope = (statut: Annonce['statut']): Where =>
-    auteurId
-      ? { and: [{ auteur: { equals: auteurId } }, { statut: { equals: statut } }] }
-      : { statut: { equals: statut } }
-  const [enValidation, brouillons] = await Promise.all([
-    safeCount(payload, 'annonces', scope('review')),
-    safeCount(payload, 'annonces', scope('draft')),
-  ])
-  return { enValidation, brouillons }
+/** Caché 30 s, keyé par auteur — jamais de cache croisé entre utilisateurs. */
+export async function getMyPendingCounts(auteurId?: number): Promise<MyPendingCounts> {
+  const cached = unstable_cache(
+    async () => {
+      const payload = await getPayload({ config })
+      const scope = (statut: Annonce['statut']): Where =>
+        auteurId
+          ? { and: [{ auteur: { equals: auteurId } }, { statut: { equals: statut } }] }
+          : { statut: { equals: statut } }
+      const [enValidation, brouillons] = await Promise.all([
+        safeCount(payload, 'annonces', scope('review')),
+        safeCount(payload, 'annonces', scope('draft')),
+      ])
+      return { enValidation, brouillons }
+    },
+    ['c-my-pending', auteurId === undefined ? 'demo' : String(auteurId)],
+    { revalidate: 30, tags: ['c-todo'] },
+  )
+  return cached()
 }
 
 // ─────────────────────────────────────────────────────────────
 // Vue d'ensemble (super-admin)
 // ─────────────────────────────────────────────────────────────
 
-export async function getOverviewStats(payload: Payload): Promise<OverviewStats> {
-  const now = new Date().toISOString()
-  const since30j = new Date(Date.now() - 30 * DAY_MS).toISOString()
-  const [annoncesPubliees, evenementsAVenir, comptesVerifies, ticketsResolus30j] =
-    await Promise.all([
-      safeCount(payload, 'annonces', { statut: { equals: 'published' } }),
-      safeCount(payload, 'evenements', {
-        and: [{ statut: { equals: 'published' } }, { dateDebut: { greater_than_equal: now } }],
-      }),
-      safeCount(payload, 'utilisateurs', {
-        and: [{ verifie: { equals: true } }, { archived: { equals: false } }],
-      }),
-      safeCount(payload, 'moderation-tickets', {
-        and: [{ statut: { equals: 'resolu' } }, { updatedAt: { greater_than_equal: since30j } }],
-      }),
-    ])
-  return { annoncesPubliees, evenementsAVenir, comptesVerifies, ticketsResolus30j }
-}
+/** Statistiques globales, cachées 60 s (tag `c-moderation` : tickets résolus). */
+export const getOverviewStats = unstable_cache(
+  async (): Promise<OverviewStats> => {
+    const payload = await getPayload({ config })
+    const now = new Date().toISOString()
+    const since30j = new Date(Date.now() - 30 * DAY_MS).toISOString()
+    const [annoncesPubliees, evenementsAVenir, comptesVerifies, ticketsResolus30j] =
+      await Promise.all([
+        safeCount(payload, 'annonces', { statut: { equals: 'published' } }),
+        safeCount(payload, 'evenements', {
+          and: [{ statut: { equals: 'published' } }, { dateDebut: { greater_than_equal: now } }],
+        }),
+        safeCount(payload, 'utilisateurs', {
+          and: [{ verifie: { equals: true } }, { archived: { equals: false } }],
+        }),
+        safeCount(payload, 'moderation-tickets', {
+          and: [{ statut: { equals: 'resolu' } }, { updatedAt: { greater_than_equal: since30j } }],
+        }),
+      ])
+    return { annoncesPubliees, evenementsAVenir, comptesVerifies, ticketsResolus30j }
+  },
+  ['c-overview-stats'],
+  { revalidate: 60, tags: ['c-todo', 'c-moderation'] },
+)
 
 // ─────────────────────────────────────────────────────────────
 // Alertes non lues (cloche top bar)
 // ─────────────────────────────────────────────────────────────
 
-export async function getUnreadAlertsCount(payload: Payload, userId?: number): Promise<number> {
+/** Tag de cache du compteur d'alertes d'un utilisateur. */
+export function alertsCacheTag(userId: number): string {
+  return `c-alerts-${String(userId)}`
+}
+
+/**
+ * Badge de la cloche = notifications in-app non lues, uniquement.
+ * Caché 30 s, keyé par utilisateur ; invalidé via `alertsCacheTag` quand une
+ * notification est créée ou marquée lue.
+ */
+export async function getUnreadAlertsCount(userId?: number): Promise<number> {
   if (!userId) return 0
-  return safeCount(payload, 'notifications', {
-    and: [{ user: { equals: userId } }, { read: { equals: false } }],
-  })
+  const cached = unstable_cache(
+    async () => {
+      const payload = await getPayload({ config })
+      return safeCount(payload, 'notifications', {
+        and: [{ user: { equals: userId } }, { read: { equals: false } }],
+      })
+    },
+    ['c-unread-alerts', String(userId)],
+    { revalidate: 30, tags: [alertsCacheTag(userId)] },
+  )
+  return cached()
 }
 
 // ─────────────────────────────────────────────────────────────

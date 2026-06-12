@@ -12,6 +12,7 @@ import {
   type ParishSlug,
 } from '@/components/contributeur/primitives'
 import { I } from '@/components/contributeur/icons'
+import { DemoBanner } from '@/components/contributeur/demo-banner'
 
 export const dynamic = 'force-dynamic'
 
@@ -75,6 +76,7 @@ export default function EquipePage() {
       />
 
       <div className="c-scroll" style={{ paddingBottom: 110 }}>
+        <DemoBanner />
         <div
           style={{
             padding: '4px 14px 10px',

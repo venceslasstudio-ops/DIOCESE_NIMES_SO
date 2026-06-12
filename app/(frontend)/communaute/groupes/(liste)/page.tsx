@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { z } from 'zod'
-import GroupesFeed from '../../../../components/communaute/groupes/groupes-feed'
-import { CategorieFilterGroupes } from '../../../../components/communaute/groupes/categorie-filter-groupes'
-import { GroupeCardSkeleton } from '../../../../components/communaute/groupes/groupe-card-skeleton'
-import { VALID_PAROISSES } from '../../../../lib/feed/params'
-import { VALID_CATEGORIES_GROUPES } from '../../../../lib/groupes/categories'
-import { getGroupesFeed } from '../../../../lib/groupes/get-groupes'
+import GroupesFeed from '@/components/communaute/groupes/groupes-feed'
+import { CategorieFilterGroupes } from '@/components/communaute/groupes/categorie-filter-groupes'
+import { GroupeCardSkeleton } from '@/components/communaute/groupes/groupe-card-skeleton'
+import { VALID_PAROISSES } from '@/lib/feed/params'
+import { VALID_CATEGORIES_GROUPES } from '@/lib/groupes/categories'
+import { getGroupesFeed } from '@/lib/groupes/get-groupes'
 
 export const dynamic = 'force-dynamic'
 
