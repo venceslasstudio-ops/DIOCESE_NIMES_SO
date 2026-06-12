@@ -79,3 +79,4 @@ tmp/
 
 # Workspace local impeccable (audits UI)
 .impeccable/
+reports/

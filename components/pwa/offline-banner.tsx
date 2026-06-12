@@ -35,7 +35,7 @@ export function OfflineBanner() {
         <path d="M2 8.82a15 15 0 0 1 4.17-2.65" />
         <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76" />
       </svg>
-      Hors ligne — contenus mis en cache disponibles
+      Hors ligne · contenus mis en cache disponibles
     </div>
   )
 }

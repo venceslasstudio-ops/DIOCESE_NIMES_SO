@@ -73,7 +73,7 @@ export default function OfflinePage() {
             textAlign: 'center',
           }}
         >
-          Tu es hors connexion
+          Vous êtes hors connexion
         </h1>
 
         <p
@@ -85,7 +85,7 @@ export default function OfflinePage() {
             margin: 0,
           }}
         >
-          Voici ce qui reste disponible depuis ton appareil&nbsp;:
+          Voici ce qui reste disponible depuis votre appareil&nbsp;:
         </p>
       </div>
 
