@@ -1,8 +1,8 @@
 // Définitions de champs du composer, par type de contenu.
 // Champs dans l'ordre d'importance — alignés sur les champs requis des collections.
-// TODO(upload média) : photo (annonces), image (événements, groupes), photo +
-// consentementPhoto (vie-paroisse), audio (homélies) et documents (groupes)
-// arriveront avec l'upload Supabase Storage — hors périmètre de cette v1.
+// Photo : annonces, événements et vie-paroisse acceptent une image compressée
+// côté client (PHOTO_CONFIG ci-dessous + photo-field.tsx). Reste à venir :
+// audio (homélies) et documents/image (groupes).
 
 import {
   CATEGORIES_ANNONCE,
@@ -276,6 +276,21 @@ export const FIELDS: Record<TypeContenu, FieldDef[]> = {
       placeholder: '+33 6 12 34 56 78',
     },
   ],
+}
+
+/** Types acceptant une photo + champ relation cible dans la collection. */
+export interface PhotoConfig {
+  /** Nom du champ relation medias dans la collection Payload. */
+  fieldName: 'photo' | 'image'
+  label: string
+  /** Catégorie du média créé dans la collection medias. */
+  category: 'image-annonce' | 'image-evenement' | 'photo-vie-paroisse'
+}
+
+export const PHOTO_CONFIG: Partial<Record<TypeContenu, PhotoConfig>> = {
+  annonce: { fieldName: 'photo', label: 'Photo', category: 'image-annonce' },
+  evenement: { fieldName: 'image', label: 'Image', category: 'image-evenement' },
+  'vie-paroisse': { fieldName: 'photo', label: 'Photo', category: 'photo-vie-paroisse' },
 }
 
 /** Valeurs initiales par type (chips pré-sélectionnés raisonnables). */

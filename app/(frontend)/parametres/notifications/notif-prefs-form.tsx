@@ -288,7 +288,7 @@ export function NotifPrefsForm({ initialPrefs, paroisses }: NotifPrefsFormProps)
                   onChange={(v) => {
                     updateTypeChannel(type, 'push', v)
                   }}
-                  ariaLabel={`${TYPE_LABELS[type]} — Push ${prefs.byType[type].push ? 'activé' : 'désactivé'}`}
+                  ariaLabel={`${TYPE_LABELS[type]} · Push ${prefs.byType[type].push ? 'activé' : 'désactivé'}`}
                 />
               </span>
               <span style={{ width: 50, display: 'flex', justifyContent: 'center' }}>
@@ -297,7 +297,7 @@ export function NotifPrefsForm({ initialPrefs, paroisses }: NotifPrefsFormProps)
                   onChange={(v) => {
                     updateTypeChannel(type, 'email', v)
                   }}
-                  ariaLabel={`${TYPE_LABELS[type]} — Email ${prefs.byType[type].email ? 'activé' : 'désactivé'}`}
+                  ariaLabel={`${TYPE_LABELS[type]} · Email ${prefs.byType[type].email ? 'activé' : 'désactivé'}`}
                 />
               </span>
             </div>
@@ -363,7 +363,7 @@ export function NotifPrefsForm({ initialPrefs, paroisses }: NotifPrefsFormProps)
                   onChange={(v) => {
                     updateParoisse(slug, v)
                   }}
-                  ariaLabel={`${p.nom} — notifications ${enabled ? 'activées' : 'désactivées'}`}
+                  ariaLabel={`${p.nom} · notifications ${enabled ? 'activées' : 'désactivées'}`}
                 />
               </div>
             )

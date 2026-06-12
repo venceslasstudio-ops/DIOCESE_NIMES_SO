@@ -248,7 +248,9 @@
   text-decoration: none;
   transition:
     color 150ms ease,
-    background 150ms ease;
+    background 150ms ease,
+    transform 150ms ease,
+    opacity 150ms ease;
 }
 .c-navbar .tab.active {
   color: #ffffff;
@@ -310,6 +312,9 @@
   border: 1px solid var(--c-border);
   border-radius: var(--r-3);
 }
+/* `.surface-cream` : alias déprécié de `.surface-soft` (renommage sans
+   changement de valeur — la palette v3 n'a plus de crème). */
+.c-app .surface-soft,
 .c-app .surface-cream {
   background: var(--c-surface-2);
   border: 1px solid var(--c-hairline);
@@ -425,7 +430,9 @@
   transition:
     background 150ms ease,
     color 150ms ease,
-    border-color 150ms ease;
+    border-color 150ms ease,
+    transform 150ms ease,
+    opacity 150ms ease;
   text-decoration: none;
 }
 .c-app .btn-primary {
@@ -469,6 +476,15 @@
   outline-offset: 2px;
 }
 
+/* Press-state discret (B0) — feedback tactile sur les contrôles courants.
+   Le scale est débrayé sous prefers-reduced-motion (cf. bloc Reduced motion). */
+.c-app .btn:active,
+.c-app .chip:active,
+.c-navbar .tab:active {
+  transform: scale(0.985);
+  opacity: 0.9;
+}
+
 /* ─── Chips ────────────────────────────────────────────── */
 .c-app .chip {
   display: inline-flex;
@@ -485,6 +501,9 @@
   white-space: nowrap;
   cursor: pointer;
   border: 1px solid transparent;
+  transition:
+    transform 150ms ease,
+    opacity 150ms ease;
 }
 .c-app .chip.outline {
   background: transparent;
@@ -630,5 +649,11 @@
   .c-app *::after {
     transition: none !important;
     animation: none !important;
+  }
+  /* Press-state : pas de scale (mouvement), l'opacité reste comme feedback. */
+  .c-app .btn:active,
+  .c-app .chip:active,
+  .c-navbar .tab:active {
+    transform: none;
   }
 }

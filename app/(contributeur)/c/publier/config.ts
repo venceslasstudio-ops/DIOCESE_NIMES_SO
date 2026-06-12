@@ -31,6 +31,8 @@ interface TypeMeta {
   label: string
   /** Titre du composer (« Nouvelle annonce »…) */
   composerTitle: string
+  /** Titre du composer en mode édition (« Modifier l'annonce »…) */
+  editTitle: string
   description: string
   icon: IconName
   /** Rôles UI autorisés à créer — reflet des access `create` des collections. */
@@ -51,6 +53,7 @@ export const TYPE_META: Record<TypeContenu, TypeMeta> = {
   annonce: {
     label: 'Annonce',
     composerTitle: 'Nouvelle annonce',
+    editTitle: 'Modifier l’annonce',
     description: 'Une information à partager au fil de la paroisse',
     icon: 'mega',
     roles: ['pretre', 'contributeur', 'super'],
@@ -59,6 +62,7 @@ export const TYPE_META: Record<TypeContenu, TypeMeta> = {
   evenement: {
     label: 'Événement',
     composerTitle: 'Nouvel événement',
+    editTitle: 'Modifier l’événement',
     description: 'Messe, réunion, concert… avec date et lieu',
     icon: 'calendar',
     roles: ['pretre', 'contributeur', 'super'],
@@ -67,6 +71,7 @@ export const TYPE_META: Record<TypeContenu, TypeMeta> = {
   homelie: {
     label: 'Homélie',
     composerTitle: 'Nouvelle homélie',
+    editTitle: 'Modifier l’homélie',
     description: 'Un enregistrement audio et sa transcription',
     icon: 'mic',
     roles: ['pretre', 'contributeur', 'super'],
@@ -75,6 +80,7 @@ export const TYPE_META: Record<TypeContenu, TypeMeta> = {
   'vie-paroisse': {
     label: 'Vie de paroisse',
     composerTitle: 'Vie de paroisse',
+    editTitle: 'Modifier la publication',
     description: 'Baptême, mariage ou décès dans la communauté',
     icon: 'church',
     roles: ['pretre', 'contributeur', 'super'],
@@ -83,6 +89,7 @@ export const TYPE_META: Record<TypeContenu, TypeMeta> = {
   mission: {
     label: 'Mission',
     composerTitle: 'Nouvelle mission',
+    editTitle: 'Modifier la mission',
     description: 'Un appel aux bénévoles, ponctuel ou régulier',
     icon: 'handHeart',
     roles: ['pretre', 'contributeur', 'super'],
@@ -91,6 +98,7 @@ export const TYPE_META: Record<TypeContenu, TypeMeta> = {
   groupe: {
     label: 'Groupe',
     composerTitle: 'Nouveau groupe',
+    editTitle: 'Modifier le groupe',
     description: "Un mouvement ou une équipe dans l'annuaire",
     icon: 'people',
     roles: ['pretre', 'super'],

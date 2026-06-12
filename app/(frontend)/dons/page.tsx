@@ -16,7 +16,7 @@ export const revalidate = 3600
 
 export function generateMetadata(): Metadata {
   return buildPageMetadata({
-    title: 'Faire un don — Denier, quête, missions — Nîmes Sud-Ouest',
+    title: 'Faire un don · Denier, quête, missions · Nîmes Sud-Ouest',
     description:
       "Faire un don au denier, soutenir une mission paroissiale ou une famille en difficulté : 6 façons de soutenir l'Église catholique du Nîmes Sud-Ouest. Don déductible des impôts.",
     canonical: '/dons',
@@ -94,7 +94,7 @@ function DonCard({ don, url }: { don: DonType; url: string }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`Faire un don — ${don.titre}`}
+      aria-label={`Faire un don · ${don.titre}`}
       style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
     >
       <div
@@ -264,7 +264,7 @@ function CampagneCacheCard({
       target="_blank"
       rel="noopener noreferrer"
       style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
-      aria-label={`Campagne diocésaine — ${titre}`}
+      aria-label={`Campagne diocésaine · ${titre}`}
     >
       <div
         className="card"
@@ -287,7 +287,7 @@ function CampagneCacheCard({
             <span
               className="badge"
               style={{ background: 'var(--c-or-soft)', color: 'var(--c-or)', whiteSpace: 'nowrap' }}
-              title="Source momentanément indisponible — données du dernier import"
+              title="Source momentanément indisponible · données du dernier import"
             >
               Données du {formatStaleDate(lastFetchedAt)}
             </span>

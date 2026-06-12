@@ -34,7 +34,7 @@ export default function GlobalError({ error, reset }: Props) {
                       font-size: 0.875rem; font-weight: 500; cursor: pointer; text-decoration: none;
                       transition: opacity 0.15s; }
           button:hover, a:hover { opacity: 0.8; }
-          .primary { background: #08294A; color: #fff; }
+          .primary { background: #0B1220; color: #fff; }
           .secondary { background: #F1F5F9; color: #0F172A; }
           code { font-size: 0.7rem; opacity: 0.3; font-family: monospace; }
         `}</style>
@@ -110,7 +110,7 @@ export default function GlobalError({ error, reset }: Props) {
               type="button"
               onClick={reset}
               style={{
-                background: '#08294A',
+                background: '#0B1220',
                 color: '#fff',
                 border: 'none',
                 borderRadius: '1rem',

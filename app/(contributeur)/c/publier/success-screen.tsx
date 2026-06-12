@@ -22,6 +22,8 @@ interface SuccessScreenProps {
   /** Valeur datetime-local si mode === 'schedule'. */
   scheduledFor?: string
   roleQS: string
+  /** Mode édition : le document existait déjà (copy adaptée). */
+  edited?: boolean
 }
 
 const CHECK_STYLES = `
@@ -103,12 +105,19 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({
   enReview,
   scheduledFor,
   roleQS,
+  edited = false,
 }) => {
   const label = TYPE_META[type].label.toLowerCase()
 
   let heading: string
   let detail: string
-  if (mode === 'draft') {
+  if (edited && mode === 'draft') {
+    heading = 'Modifications enregistrées'
+    detail = `Votre ${label} reste en brouillon — retrouvez-${type === 'annonce' ? 'la' : 'le'} dans Contenu.`
+  } else if (edited && mode === 'publish' && !enReview) {
+    heading = 'C’est mis à jour !'
+    detail = `Votre ${label} modifié${type === 'annonce' || type === 'mission' ? 'e' : ''} est en ligne, visible par les paroissiens.`
+  } else if (mode === 'draft') {
     heading = 'Brouillon enregistré'
     detail = `Votre ${label} vous attend dans Contenu — reprenez-${type === 'annonce' ? 'la' : 'le'} quand vous voulez.`
   } else if (mode === 'schedule') {

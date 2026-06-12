@@ -7,6 +7,7 @@ import { headers } from 'next/headers'
 import { getParoisseBySlug } from '../../../../lib/payload/getParoisses'
 import { ILLUSTRATIONS, type IllustrationKey } from '@/lib/images/catalog'
 import { getNextMass } from '../../../../lib/horaires/get-next-mass'
+import { libelleJourRelatif } from '../../../../lib/horaires/relative-day'
 import {
   getFeuilleMetadata,
   type FeuilleMetadata,
@@ -127,13 +128,6 @@ function formatHeure(hhmm: string): string {
   const [hh, mm] = hhmm.split(':')
   if (mm === '00') return `${String(Number(hh))} h`
   return `${String(Number(hh))} h ${mm}`
-}
-
-/** Compute number of days difference */
-function diffJours(now: Date, target: Date): number {
-  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-  const targetMidnight = new Date(target.getFullYear(), target.getMonth(), target.getDate())
-  return Math.round((targetMidnight.getTime() - todayMidnight.getTime()) / 86_400_000)
 }
 
 /** Format next mass date: "Dim. 17 mai · 10 h 30" */
@@ -261,8 +255,8 @@ export default async function ParoisseSlugPage({ params }: Props) {
   if (nextMass) {
     nextMassDateStr = formatNextMassDate(nextMass.dateTime)
     const dt = new Date(nextMass.dateTime)
-    const jours = diffJours(now, dt)
-    const joursStr = jours === 0 ? "aujourd'hui" : jours === 1 ? 'demain' : `dans ${jours} jours`
+    // Libellé calendaire Europe/Paris partagé avec l'accueil (lib/horaires/relative-day)
+    const joursStr = libelleJourRelatif(now, dt)
     nextMassMeta = nextMass.fete ? `${joursStr} · ${nextMass.fete}` : joursStr
   }
 

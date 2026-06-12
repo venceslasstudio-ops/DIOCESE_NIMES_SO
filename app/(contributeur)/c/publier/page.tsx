@@ -1,12 +1,14 @@
 import { redirect } from 'next/navigation'
 
 import { getCurrentUser } from '@/lib/auth/getCurrentUser'
+import { getEnv } from '@/lib/env'
 import { getAllParoisses } from '@/lib/payload/getParoisses'
 import type { Role } from '@/components/contributeur/primitives'
 
 import { ChoiceScreen } from './choice-screen'
 import { Composer } from './composer'
 import { TYPE_META, TYPES_CONTENU, type ParoisseLite, type TypeContenu } from './config'
+import { fetchEditData } from './edit-data'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,7 +29,7 @@ const toUiRole = (role: string): Role | null => {
 export default async function PublierPage({
   searchParams,
 }: {
-  searchParams: Promise<{ type?: string; role?: string }>
+  searchParams: Promise<{ type?: string; role?: string; edit?: string }>
 }) {
   const params = await searchParams
   const user = await getCurrentUser()
@@ -70,6 +72,28 @@ export default async function PublierPage({
     !TYPE_META[type as TypeContenu].roles.includes(role)
   ) {
     redirect(`/c/publier${roleQS}`)
+  }
+
+  // Mode édition : /c/publier?type=<type>&edit=<id> (href de /c/contenu).
+  // Lecture scoped par l'access control (user + overrideAccess: false) ;
+  // mode démo dev sans session : override, comme la bibliothèque de contenu.
+  const editId = params.edit ? Number(params.edit) : null
+  if (editId !== null) {
+    if (!Number.isInteger(editId) || editId <= 0) redirect(`/c/publier${roleQS}`)
+    if (!user && getEnv().NODE_ENV === 'production') redirect('/c/connexion')
+    const editData = await fetchEditData(type as TypeContenu, editId, user)
+    if (!editData) redirect(`/c/contenu${roleQS}`)
+    return (
+      <Composer
+        type={type as TypeContenu}
+        role={role}
+        paroisses={paroisses}
+        roleQS={roleQS}
+        editId={editId}
+        initialValues={editData.values}
+        initialPhoto={editData.photo}
+      />
+    )
   }
 
   return <Composer type={type as TypeContenu} role={role} paroisses={paroisses} roleQS={roleQS} />

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
-import { headers } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 
 import { getEnv } from '@/lib/env'
 import { getCurrentUser } from '@/lib/auth/getCurrentUser'
@@ -19,8 +19,10 @@ import { buildOrganization } from '@/lib/seo/schema/build-organization'
 import { buildWebsite } from '@/lib/seo/schema/build-website'
 import { JsonLd } from '@/components/seo/json-ld'
 
+import { PARISH_COOKIE_KEY } from '@/lib/parish-cookie'
 import { FadeIn } from '@/components/effects'
 import { HomeHero } from '@/components/home/home-hero'
+import { HomeHeroPending } from '@/components/home/home-hero-pending'
 import { TodayLiturgicalStrip } from '@/components/home/today-strip'
 import { VieParoisseSectionGuarded } from '@/components/home/vie-paroisse-section-guarded'
 import { SiteFooter } from '@/components/footer/site-footer'
@@ -40,20 +42,43 @@ const VALID_PAROISSE_SET = new Set<string>(VALID_PAROISSES)
 
 function resolveParoisseSlug(
   urlSlug: string | undefined,
+  cookieSlug: string | undefined,
   userParoisseSlug: string | undefined,
   defaultParishSlug: string | undefined,
 ): string {
+  // Priorité : deep-link URL > choix persisté (cookie selected_paroisse,
+  // écrit par le sélecteur) > paroisse du profil > défaut du diocèse.
+  // Sans la lecture du cookie, le choix de paroisse ne survivait pas à une
+  // réouverture de l'app : la carte « Prochaine messe » retombait sur
+  // Bethléem alors que le sélecteur affichait la paroisse choisie.
   if (urlSlug && VALID_PAROISSE_SET.has(urlSlug)) return urlSlug
+  // 'toutes' est un état de filtre, pas une paroisse : la carte « Prochaine
+  // messe » a besoin d'une paroisse concrète — on retombe alors sur le profil
+  // ou le défaut (comportement d'avant la persistance).
+  if (cookieSlug && cookieSlug !== 'toutes' && VALID_PAROISSE_SET.has(cookieSlug)) {
+    return cookieSlug
+  }
   if (userParoisseSlug && VALID_PAROISSE_SET.has(userParoisseSlug)) return userParoisseSlug
   if (defaultParishSlug && VALID_PAROISSE_SET.has(defaultParishSlug)) return defaultParishSlug
   return 'bethleem'
 }
 
+async function readParishCookie(): Promise<string | undefined> {
+  const cookieStore = await cookies()
+  const raw = cookieStore.get(PARISH_COOKIE_KEY)?.value
+  if (!raw) return undefined
+  try {
+    return decodeURIComponent(raw)
+  } catch {
+    return undefined
+  }
+}
+
 export async function generateMetadata({ searchParams }: HomePageProps): Promise<Metadata> {
   const resolvedParams = await searchParams
   const rawSlug = typeof resolvedParams.paroisse === 'string' ? resolvedParams.paroisse : undefined
-  const paroisseSlug =
-    rawSlug !== undefined && VALID_PAROISSE_SET.has(rawSlug) ? rawSlug : 'bethleem'
+  const cookieSlug = await readParishCookie()
+  const paroisseSlug = resolveParoisseSlug(rawSlug, cookieSlug, undefined, undefined)
 
   const [paroisses, branding] = await Promise.all([getAllParoisses(), getBranding()])
   const paroisse = paroisses.find((p) => p.slug === paroisseSlug)
@@ -125,7 +150,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       ? user.paroisse.slug
       : undefined
 
-  const paroisseSlug = resolveParoisseSlug(rawSlug, userParoisseSlug, defaultParishSlug)
+  const cookieSlug = await readParishCookie()
+  const paroisseSlug = resolveParoisseSlug(rawSlug, cookieSlug, userParoisseSlug, defaultParishSlug)
   const paroisse = paroisses.find((p) => p.slug === paroisseSlug)
 
   // Détection iOS côté serveur pour le CTA itinéraire (Apple Maps)
@@ -227,7 +253,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         {/* ── HomeHero — entrée douce (scale) au chargement ── */}
         {paroisse ? (
           <FadeIn variant="scale">
-            <HomeHero paroisse={paroisse} initialNextMass={initialNextMass} isIOS={isIOS} />
+            <HomeHeroPending>
+              <HomeHero paroisse={paroisse} initialNextMass={initialNextMass} isIOS={isIOS} />
+            </HomeHeroPending>
           </FadeIn>
         ) : null}
 

@@ -421,7 +421,7 @@ export default function PublierPetiteAnnonceForm({ defaultParoisse }: Props) {
             id="prix"
             type="number"
             min={0}
-            placeholder="Ex : 40 — laisser vide si sans prix"
+            placeholder="Ex : 40 · laisser vide si sans prix"
             style={inputStyle}
             {...register('prix')}
           />

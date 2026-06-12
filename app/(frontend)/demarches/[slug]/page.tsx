@@ -106,7 +106,7 @@ export default async function DemarcheDetailPage({
   const contactTel = selectedParoisse?.telephone ?? null
   const paroisseNom = selectedParoisse?.nom ?? 'la paroisse'
   const mailtoHref = contactEmail
-    ? `mailto:${contactEmail}?subject=${encodeURIComponent(`Demande — ${demarche.titre}`)}`
+    ? `mailto:${contactEmail}?subject=${encodeURIComponent(`Demande : ${demarche.titre}`)}`
     : 'mailto:'
   const telHref = contactTel
     ? `tel:${contactTel.replace(/\s/g, '')}`
@@ -468,7 +468,7 @@ export default async function DemarcheDetailPage({
             className="micro"
             style={{ color: colors.fg, margin: 0, fontSize: 'inherit', fontWeight: 'inherit' }}
           >
-            Prendre contact — {paroisseNom}
+            Prendre contact · {paroisseNom}
           </h2>
           <div style={{ marginTop: 10, display: 'flex', gap: 8 }}>
             {/* Email button — primary */}

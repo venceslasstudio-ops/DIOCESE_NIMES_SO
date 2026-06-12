@@ -47,7 +47,7 @@ export function DeleteModal({ open, onClose, onConfirm }: DeleteModalProps) {
             id="delete-modal-title"
             className="text-lg font-semibold text-[var(--color-text-primary)]"
           >
-            Suppression du compte — Étape {step}/3
+            Suppression du compte · Étape {step}/3
           </h3>
           <button
             onClick={close}

@@ -76,6 +76,35 @@ export default async function PrierPage({
       <DateNav dateStr={dateStr} office={office} isToday={isToday} />
       <OfficeTabs dateStr={dateStr} office={office} isToday={isToday} />
 
+      {/* Accès direct aux intentions — en zone haute : le CTA de bas de page
+          reste, mais il était enfoui sous plusieurs écrans de lectures
+          (audit personas, Marie-Jeanne). */}
+      <div className="mx-4 mt-3">
+        <Link
+          href="/prier/intentions"
+          className="flex min-h-[52px] items-center gap-3 rounded-2xl border border-[var(--c-border)] bg-[var(--c-surface)] px-4 py-3 no-underline shadow-[var(--sh-1)]"
+        >
+          <span
+            aria-hidden="true"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+            style={{ background: 'var(--c-or-soft, #f6efdd)', color: 'var(--c-or, #7a4d08)' }}
+          >
+            <CandleIcon />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[14.5px] font-semibold text-[var(--c-text)]">
+              Confier une intention de prière
+            </span>
+            <span className="block text-[12.5px] text-[var(--c-text-secondary)]">
+              Elle sera portée par la communauté
+            </span>
+          </span>
+          <span aria-hidden="true" className="font-bold text-[var(--c-primary)]">
+            →
+          </span>
+        </Link>
+      </div>
+
       {/* Textes — Suspense boundary (clé = date+office pour re-suspendre) */}
       <Suspense key={`${dateStr}:${office ?? 'messe'}`} fallback={<PrierLecturesSkeleton />}>
         {office ? (

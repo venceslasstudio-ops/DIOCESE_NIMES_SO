@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 
+import { DatePicker } from '@/components/contributeur/date-picker'
 import { Field } from '@/components/contributeur/primitives'
 
 import { chipSlugFor, type ParoisseLite } from './config'
@@ -174,19 +175,16 @@ export const FieldInput: React.FC<FieldInputProps> = ({
       return (
         <Field label={def.label} hint={def.hint} error={error} required={def.required}>
           {(a11y) => (
-            <input
+            <DatePicker
               id={a11y.id}
-              className="input"
-              type={def.kind === 'datetime' ? 'datetime-local' : 'date'}
+              withTime={def.kind === 'datetime'}
               max={def.max}
               value={typeof value === 'string' ? value : ''}
-              onChange={(e) => {
-                onChange(def.name, e.target.value)
+              onChange={(v) => {
+                onChange(def.name, v)
               }}
-              aria-label={def.label}
               aria-invalid={error ? true : undefined}
               aria-describedby={a11y.errorId}
-              style={{ WebkitAppearance: 'none', appearance: 'none' }}
             />
           )}
         </Field>

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { NextMassInfo } from '../../lib/horaires/types'
+import { diffJoursCalendairesParis, libelleJourRelatif } from '../../lib/horaires/relative-day'
 
 interface HomeHeroCountdownProps {
   initial: NextMassInfo | null
@@ -22,17 +23,22 @@ function parseTarget(iso: string): number {
   return new Date(plain).getTime()
 }
 
-function formatCountdownText(diffMs: number): string {
+function formatCountdownText(diffMs: number, target: Date): string {
   if (diffMs <= 0) return 'Messe en cours'
 
+  // Arrondi calendaire Europe/Paris (helper partagé avec la page paroisse) :
+  // dès que la messe n'est pas aujourd'hui, on parle en jours calendaires
+  // (« demain », « dans 2 jours ») — jamais en durée de 24 h, source du
+  // « dans 1 jour » faux relevé par l'audit personas.
+  const now = new Date(target.getTime() - diffMs)
+  if (diffJoursCalendairesParis(now, target) >= 1) {
+    return libelleJourRelatif(now, target)
+  }
+
   const totalSeconds = Math.floor(diffMs / 1000)
-  const days = Math.floor(totalSeconds / 86_400)
-  const hours = Math.floor((totalSeconds % 86_400) / 3600)
+  const hours = Math.floor(totalSeconds / 3600)
   const minutes = Math.floor((totalSeconds % 3600) / 60)
 
-  if (days > 0) {
-    return `dans ${String(days)} jour${days > 1 ? 's' : ''}`
-  }
   if (hours > 0) {
     const m = minutes > 0 ? ` ${String(minutes)} min` : ''
     return `dans ${String(hours)} h${m}`
@@ -71,7 +77,10 @@ export function HomeHeroCountdown({
   const refreshTriggeredRef = useRef(false)
 
   const target = massInfo ? parseTarget(massInfo.dateTime) : 0
-  const countdownText = useMemo(() => formatCountdownText(remainingMs), [remainingMs])
+  const countdownText = useMemo(
+    () => formatCountdownText(remainingMs, new Date(target)),
+    [remainingMs, target],
+  )
   const imminent = remainingMs > 0 && remainingMs <= 90 * 60_000
 
   useEffect(() => {

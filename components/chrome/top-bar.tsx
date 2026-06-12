@@ -178,7 +178,7 @@ function ParishDropdown() {
         {current.color ? (
           <span className="dot" style={{ background: '#fff', width: 7, height: 7 }} aria-hidden />
         ) : null}
-        <span style={{ maxWidth: 130, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <span style={{ maxWidth: 150, overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {current.nom}
         </span>
         <ChevronDown

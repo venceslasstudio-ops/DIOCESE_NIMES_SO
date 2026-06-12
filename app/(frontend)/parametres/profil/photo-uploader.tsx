@@ -93,7 +93,7 @@ export function PhotoUploader({ currentUrl, onUploaded, onRemove }: PhotoUploade
             {uploading ? 'Envoi en cours…' : 'Glisse une photo ici ou clique pour choisir'}
           </label>
           <p className="mt-1 text-xs text-[var(--color-text-primary)]/40">
-            JPEG, PNG, WebP — max 3 Mo
+            JPEG, PNG, WebP · max 3 Mo
           </p>
         </div>
 

@@ -11,7 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
-import { useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 
 const intentionSchema = z
   .object({
@@ -39,6 +39,15 @@ type IntentionFormData = z.infer<typeof intentionSchema>
 
 export function IntentionForm() {
   const [isPending, startTransition] = useTransition()
+  // Confirmation inline persistante : le toast seul disparaissait trop vite
+  // pour être lu (audit personas, Marie-Jeanne). L'état reste affiché tant
+  // que l'utilisateur ne choisit pas de confier une autre intention.
+  const [submitted, setSubmitted] = useState(false)
+  const confirmationRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (submitted) confirmationRef.current?.focus()
+  }, [submitted])
   const {
     register,
     handleSubmit,
@@ -64,6 +73,7 @@ export function IntentionForm() {
         if (result.success) {
           toast.success('Votre intention a été confiée, elle sera publiée après relecture')
           reset()
+          setSubmitted(true)
         } else {
           toast.error(result.error ?? 'Une erreur est survenue')
         }
@@ -71,6 +81,65 @@ export function IntentionForm() {
         toast.error("Impossible de soumettre l'intention")
       }
     })
+  }
+
+  if (submitted) {
+    return (
+      <Card className="bg-surface/50 mb-8 border-none shadow-sm">
+        <CardContent className="pt-6">
+          <div
+            ref={confirmationRef}
+            role="status"
+            tabIndex={-1}
+            className="flex flex-col items-start gap-3 focus:outline-none"
+            data-testid="intention-confirmation"
+          >
+            <div className="flex items-start gap-3">
+              <span
+                aria-hidden="true"
+                className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+                style={{
+                  background: 'color-mix(in srgb, var(--c-success, #1a5c36) 12%, #ffffff)',
+                  color: 'var(--c-success, #1a5c36)',
+                }}
+              >
+                <svg
+                  width={18}
+                  height={18}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2.4}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="m4.5 12.5 5 5 10-11" />
+                </svg>
+              </span>
+              <div>
+                <p className="text-base font-semibold" style={{ color: 'var(--c-text)' }}>
+                  Votre intention a bien été transmise.
+                </p>
+                <p className="mt-1 text-sm" style={{ color: 'var(--c-text-secondary)' }}>
+                  Elle sera lue par l&apos;équipe avant publication, puis portée par la communauté
+                  lors de la prochaine messe.
+                </p>
+              </div>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              onClick={() => {
+                setSubmitted(false)
+              }}
+            >
+              Confier une autre intention
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    )
   }
 
   return (

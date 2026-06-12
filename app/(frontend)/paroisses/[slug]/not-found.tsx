@@ -39,7 +39,7 @@ export default function ParoisseNotFound() {
         <div>
           <h1 className="font-display text-2xl font-semibold">Paroisse introuvable</h1>
           <p className="mt-2 max-w-xs text-sm opacity-60">
-            Cette paroisse n&apos;existe pas — voici nos 5 paroisses.
+            Cette paroisse n&apos;existe pas : voici nos 5 paroisses.
           </p>
         </div>
       </div>

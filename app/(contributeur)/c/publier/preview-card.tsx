@@ -23,14 +23,24 @@ interface PreviewCardProps {
   type: TypeContenu
   values: FormValues
   paroisses: ParoisseLite[]
+  /** Photo attachée (object URL ou URL du média existant). */
+  photoUrl?: string | null
+  /** Vie-paroisse : photo jointe mais sans accord famille → masquée au public. */
+  photoMasquee?: boolean
 }
 
 const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
 
-const excerpt = (text: string, max = 220): string => {
-  const flat = text.replace(/\s*\n+\s*/g, ' ').trim()
-  return flat.length > max ? `${flat.slice(0, max).trimEnd()}…` : flat
-}
+/**
+ * Texte → paragraphes, comme `textToLexical` côté serveur : les blocs
+ * séparés par une ligne vide deviennent des paragraphes distincts.
+ */
+const toParagraphs = (text: string): string[] =>
+  text
+    .replace(/\r\n/g, '\n')
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter((p) => p.length > 0)
 
 /** « Marie Dupont » → « Marie D. » quand la famille n'a pas donné son accord. */
 const anonymise = (nom: string): string => {
@@ -49,7 +59,13 @@ const Placeholder: React.FC<{ children: React.ReactNode }> = ({ children }) => (
  * Aperçu fidèle (approximation propre) de la carte telle qu'elle apparaîtra
  * côté paroissien : titre display, extrait, chip paroisse, date FR.
  */
-export const PreviewCard: React.FC<PreviewCardProps> = ({ type, values, paroisses }) => {
+export const PreviewCard: React.FC<PreviewCardProps> = ({
+  type,
+  values,
+  paroisses,
+  photoUrl = null,
+  photoMasquee = false,
+}) => {
   const selectedIds = Array.isArray(values.paroisses)
     ? values.paroisses
     : str(values.paroisse)
@@ -92,7 +108,7 @@ export const PreviewCard: React.FC<PreviewCardProps> = ({ type, values, paroisse
   const dateLine = dateRaw ? formatDateFr(dateRaw, type !== 'vie-paroisse') : ''
   const lieu = str(values.lieu)
 
-  const body = excerpt(str(values.contenu) || str(values.description))
+  const paragraphs = toParagraphs(str(values.contenu) || str(values.description))
   const responsable = str(values.responsableNom)
   const urgent = values.urgence === 'urgente'
 
@@ -103,6 +119,39 @@ export const PreviewCard: React.FC<PreviewCardProps> = ({ type, values, paroisse
       </div>
 
       <div className="surface" style={{ borderRadius: 16, padding: 16 }}>
+        {photoUrl && !photoMasquee ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={photoUrl}
+            alt={titre ? `Photo — ${titre}` : 'Photo de la publication'}
+            style={{
+              display: 'block',
+              width: 'calc(100% + 32px)',
+              margin: '-16px -16px 14px',
+              maxHeight: 190,
+              objectFit: 'cover',
+              borderRadius: '16px 16px 0 0',
+            }}
+          />
+        ) : null}
+        {photoUrl && photoMasquee ? (
+          <div
+            className="surface-cream"
+            style={{
+              display: 'flex',
+              gap: 8,
+              alignItems: 'center',
+              padding: '9px 11px',
+              marginBottom: 12,
+              borderRadius: 10,
+              fontSize: 11.5,
+              color: 'var(--c-text-muted)',
+            }}
+          >
+            <I.eye size={14} aria-hidden="true" />
+            Photo jointe mais masquée au public — accord de la famille manquant.
+          </div>
+        ) : null}
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
           {selectedParoisses.length > 0 ? (
             selectedParoisses.map((p) => {
@@ -159,20 +208,36 @@ export const PreviewCard: React.FC<PreviewCardProps> = ({ type, values, paroisse
           </div>
         ) : null}
 
-        <p
-          style={{
-            margin: '10px 0 0',
-            fontSize: 13.5,
-            lineHeight: 1.55,
-            color: body ? 'var(--c-secondary)' : 'var(--c-text-mute2)',
-            fontStyle: body ? 'normal' : 'italic',
-          }}
-        >
-          {body ||
-            (type === 'groupe'
+        {paragraphs.length > 0 ? (
+          paragraphs.map((p, i) => (
+            <p
+              key={i}
+              style={{
+                margin: i === 0 ? '10px 0 0' : '8px 0 0',
+                fontSize: 13.5,
+                lineHeight: 1.55,
+                color: 'var(--c-secondary)',
+                whiteSpace: 'pre-line',
+              }}
+            >
+              {p}
+            </p>
+          ))
+        ) : (
+          <p
+            style={{
+              margin: '10px 0 0',
+              fontSize: 13.5,
+              lineHeight: 1.55,
+              color: 'var(--c-text-mute2)',
+              fontStyle: 'italic',
+            }}
+          >
+            {type === 'groupe'
               ? 'La description du groupe apparaîtra ici.'
-              : 'Votre texte apparaîtra ici, comme dans le fil de la paroisse.')}
-        </p>
+              : 'Votre texte apparaîtra ici, comme dans le fil de la paroisse.'}
+          </p>
+        )}
 
         {type === 'groupe' && responsable ? (
           <div

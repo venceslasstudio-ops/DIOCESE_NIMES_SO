@@ -64,7 +64,7 @@ export function LiturgicalPaletteSection({ liturgicalAvailable }: LiturgicalPale
         <div style={{ fontSize: 11, color: 'var(--c-text-muted)' }}>
           {liturgicalAvailable
             ? 'Violet en Avent/Carême, blanc à Pâques…'
-            : 'Bientôt disponible — Avent, Carême, Pâques…'}
+            : 'Bientôt disponible : Avent, Carême, Pâques…'}
         </div>
       </div>
       <CanvasSwitch

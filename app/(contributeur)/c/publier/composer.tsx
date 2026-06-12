@@ -3,15 +3,17 @@
 import Link from 'next/link'
 import * as React from 'react'
 
-import { publierContenu } from '@/app/actions/contributeur/publier'
+import { modifierContenu, publierContenu } from '@/app/actions/contributeur/publier'
 import { useFormDraft } from '@/hooks/use-form-draft'
 import { I } from '@/components/contributeur/icons'
 import { CFrame, SavedBanner, type Role } from '@/components/contributeur/primitives'
 
 import { TYPE_META, type ParoisseLite, type TypeContenu } from './config'
-import { DEFAULTS, FIELDS, type FieldValue, type FormValues } from './fields'
+import { DEFAULTS, FIELDS, PHOTO_CONFIG, type FieldValue, type FormValues } from './fields'
 import { FieldInput } from './composer-fields'
+import type { EditPhoto } from './edit-data'
 import { HomelieIndisponible } from './homelie-indisponible'
+import { PhotoField, type PhotoState } from './photo-field'
 import { PreviewCard } from './preview-card'
 import { SuccessScreen } from './success-screen'
 
@@ -21,6 +23,12 @@ interface ComposerProps {
   paroisses: ParoisseLite[]
   /** Query string à préserver en dev (`?role=…`) pour les liens internes. */
   roleQS: string
+  /** Mode édition : id du document ré-ouvert depuis /c/contenu. */
+  editId?: number | null
+  /** Valeurs initiales du document édité (mode édition uniquement). */
+  initialValues?: FormValues | null
+  /** Photo déjà attachée au document édité. */
+  initialPhoto?: EditPhoto | null
 }
 
 type Mode = 'draft' | 'publish' | 'schedule'
@@ -44,18 +52,38 @@ const DRAFT_TITLE_FIELD: Partial<Record<TypeContenu, string>> = {
   groupe: 'nom',
 }
 
-export const Composer: React.FC<ComposerProps> = ({ type, role, paroisses, roleQS }) => {
+export const Composer: React.FC<ComposerProps> = ({
+  type,
+  role,
+  paroisses,
+  roleQS,
+  editId = null,
+  initialValues = null,
+  initialPhoto = null,
+}) => {
   const meta = TYPE_META[type]
+  const isEdit = editId !== null
   // Autosave local (M10) : la saisie est persistée par type en localStorage
   // (debounce 500 ms), restaurée à l'ouverture et purgée après succès.
-  const defaults = React.useMemo<FormValues>(() => ({ ...DEFAULTS[type] }), [type])
+  // Mode édition : pas d'autosave (le document DB est la source de vérité),
+  // le formulaire part des valeurs du document.
+  const defaults = React.useMemo<FormValues>(
+    () => ({ ...DEFAULTS[type], ...(isEdit ? initialValues : null) }),
+    [type, isEdit, initialValues],
+  )
   const {
     draft: values,
     update,
     clear: clearDraft,
     hydrated,
-  } = useFormDraft<FormValues>(`c-publier-${type}`, defaults)
+  } = useFormDraft<FormValues>(`c-publier-${type}`, defaults, { disabled: isEdit })
   const [restored, setRestored] = React.useState(false)
+  // Photo (annonce/événement/vie-paroisse) : hors autosave — un File ne se
+  // sérialise pas en localStorage. En édition, part de la photo existante.
+  const photoConf = PHOTO_CONFIG[type]
+  const [photo, setPhoto] = React.useState<PhotoState>(
+    initialPhoto ? { kind: 'existing', ...initialPhoto } : { kind: 'none' },
+  )
   const [view, setView] = React.useState<'edit' | 'preview'>('edit')
   const [errors, setErrors] = React.useState<Record<string, string>>({})
   const [globalError, setGlobalError] = React.useState<ComposerError | null>(null)
@@ -77,7 +105,7 @@ export const Composer: React.FC<ComposerProps> = ({ type, role, paroisses, roleQ
 
   // Signale la restauration d'une saisie précédente (une fois, post-hydratation).
   React.useEffect(() => {
-    if (!hydrated) return
+    if (!hydrated || isEdit) return
     const meaningful = Object.entries(values).some(([k, v]) => {
       if (Array.isArray(v)) return v.length > 0
       if (typeof v === 'string') return v.trim() !== '' && v !== defaults[k]
@@ -103,6 +131,7 @@ export const Composer: React.FC<ComposerProps> = ({ type, role, paroisses, roleQ
 
   const resetSaisie = () => {
     clearDraft()
+    setPhoto({ kind: 'none' })
     setRestored(false)
     setErrors({})
     setGlobalError(null)
@@ -182,15 +211,33 @@ export const Composer: React.FC<ComposerProps> = ({ type, role, paroisses, roleQ
       } else if (typeof v === 'boolean') fd.set(f.name, v ? 'true' : 'false')
       else if (typeof v === 'string' && v.trim()) fd.set(f.name, v)
     }
+    // Photo : fichier compressé client + intention (keep/replace/remove).
+    if (photoConf) {
+      if (photo.kind === 'new') {
+        fd.set('photoAction', 'replace')
+        fd.set('photoFile', photo.file)
+      } else if (photo.kind === 'existing') {
+        fd.set('photoAction', 'keep')
+      } else if (isEdit && initialPhoto) {
+        fd.set('photoAction', 'remove')
+      }
+      // Accord famille (vie-paroisse) : envoyé avec la photo.
+      if (type === 'vie-paroisse') {
+        fd.set('consentementPhoto', values.consentementPhoto === true ? 'true' : 'false')
+      }
+    }
     startTransition(async () => {
       // C2 : aucun échec (action, réseau, session) ne doit faire tomber le
       // composer sur l'error boundary — tout s'affiche inline, saisie intacte.
       try {
-        const res = await publierContenu(type, fd)
+        const res = isEdit
+          ? await modifierContenu(type, editId, fd)
+          : await publierContenu(type, fd)
         if (res.ok) {
           setSuccess({ mode, scheduledFor: mode === 'schedule' ? scheduleDate : undefined })
           setScheduleOpen(false)
           clearDraft()
+          setPhoto({ kind: 'none' })
           setRestored(false)
         } else {
           setGlobalError({ message: res.error, auth: res.code === 'auth' })
@@ -253,7 +300,7 @@ export const Composer: React.FC<ComposerProps> = ({ type, role, paroisses, roleQ
             textOverflow: 'ellipsis',
           }}
         >
-          {meta.composerTitle}
+          {isEdit ? meta.editTitle : meta.composerTitle}
         </h1>
         {!success ? (
           <div
@@ -299,6 +346,7 @@ export const Composer: React.FC<ComposerProps> = ({ type, role, paroisses, roleQ
           enReview={enReview}
           scheduledFor={success.scheduledFor}
           roleQS={roleQS}
+          edited={isEdit}
         />
       ) : (
         <>
@@ -339,6 +387,24 @@ export const Composer: React.FC<ComposerProps> = ({ type, role, paroisses, roleQ
                     onChange={onChange}
                   />
                 ))}
+                {photoConf ? (
+                  <PhotoField label={photoConf.label} photo={photo} onChange={setPhoto} />
+                ) : null}
+                {type === 'vie-paroisse' && photo.kind !== 'none' ? (
+                  <FieldInput
+                    def={{
+                      kind: 'toggle',
+                      name: 'consentementPhoto',
+                      label: 'Accord de la famille pour afficher la photo',
+                      description:
+                        'Sans cet accord (RGPD), la photo ne sera jamais visible publiquement.',
+                    }}
+                    values={values}
+                    paroisses={paroisses}
+                    error={errors.consentementPhoto}
+                    onChange={onChange}
+                  />
+                ) : null}
                 {enReview ? (
                   <div
                     className="surface-cream"
@@ -360,7 +426,23 @@ export const Composer: React.FC<ComposerProps> = ({ type, role, paroisses, roleQ
                 ) : null}
               </div>
             ) : (
-              <PreviewCard type={type} values={values} paroisses={paroisses} />
+              <PreviewCard
+                type={type}
+                values={values}
+                paroisses={paroisses}
+                photoUrl={
+                  photo.kind === 'new'
+                    ? photo.previewUrl
+                    : photo.kind === 'existing'
+                      ? photo.url
+                      : null
+                }
+                photoMasquee={
+                  type === 'vie-paroisse'
+                    ? photo.kind !== 'none' && values.consentementPhoto !== true
+                    : false
+                }
+              />
             )}
           </div>
 

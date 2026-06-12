@@ -733,6 +733,7 @@
 
 .card-surface,
 .card-surface-peach,
+.card-surface-ink,
 .card-surface-sage,
 .card-surface-white,
 [data-surface='light'] {
@@ -748,6 +749,9 @@
 .card-surface-peach {
   background-color: #ffe8d6;
 }
+/* `.card-surface-sage` : alias déprécié de `.card-surface-ink`
+   (renommage v3 sans changement de valeur). */
+.card-surface-ink,
 .card-surface-sage {
   background-color: var(--c-sage-soft);
 }
@@ -1068,12 +1072,14 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 12px;
+  /* Cible tactile >= 44 px (WCAG 2.5.5) — public senior sur mobile */
+  min-height: 44px;
+  padding: 10px 14px;
   border-radius: var(--r-pill);
   background: var(--c-neutral-100);
   border: 1px solid var(--c-border);
   color: var(--c-text);
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -1102,12 +1108,14 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 10px 12px;
+  /* Cible tactile >= 44 px par option (public senior) */
+  min-height: 44px;
+  padding: 11px 12px;
   border-radius: var(--r-3);
   border: none;
   background: transparent;
   color: var(--c-text);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 500;
   text-align: left;
   cursor: pointer;

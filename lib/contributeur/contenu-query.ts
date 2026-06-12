@@ -71,8 +71,21 @@ function refs(...values: (number | Paroisse | null | undefined)[]): ContenuParoi
   return values.map((v) => paroisseRef(v)).filter((r): r is ContenuParoisseRef => r !== null)
 }
 
+/** Types ré-ouvrables dans le composer /c/publier (édition in-app). */
+const COMPOSER_EDIT_TYPES: ContenuType[] = [
+  'annonce',
+  'evenement',
+  'vie-paroisse',
+  'mission',
+  'groupe',
+]
+
 function adminHref(type: ContenuType, id: number): string {
-  if (type === 'vie-paroisse') return `/c/vie-paroisse/${String(id)}`
+  // Édition in-app : le composer ré-ouvre le document (?type=…&edit=…).
+  // Seule l'homélie reste dans /admin (fichier audio requis).
+  if (COMPOSER_EDIT_TYPES.includes(type)) {
+    return `/c/publier?type=${type}&edit=${String(id)}`
+  }
   return `/admin/collections/${TYPE_CONFIG[type].collection}/${String(id)}`
 }
 

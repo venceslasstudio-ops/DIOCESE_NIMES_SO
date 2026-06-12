@@ -104,7 +104,7 @@ export function NotificationItem({ notification, onRead, groupCount, onExpandGro
         textDecoration: 'none',
         color: 'inherit',
       }}
-      aria-label={`${notification.title}${isUnread ? ' — non lu' : ''}`}
+      aria-label={`${notification.title}${isUnread ? ' · non lu' : ''}`}
     >
       {/* Unread dot */}
       {isUnread ? (

@@ -17,6 +17,7 @@ import type { TypedUser } from 'payload'
 import { z } from 'zod'
 
 import { getCurrentUser } from '@/lib/auth/getCurrentUser'
+import { getEnv } from '@/lib/env'
 import { getPayload } from '@/lib/payload/getPayloadHMR'
 import { checkKVRateLimit } from '@/lib/rate-limit/kv'
 import { logger } from '@/lib/logger'
@@ -122,6 +123,8 @@ const vieParoisseBase = z.object({
   paroisse: z.coerce.number().int().positive('Choisissez une paroisse.'),
   description: optional(z.string().trim()),
   consentementPublication: z.preprocess((v) => v === 'true' || v === true, z.boolean()),
+  // Accord famille pour la photo — pertinent uniquement si une photo est jointe.
+  consentementPhoto: z.preprocess((v) => v === 'true' || v === true, z.boolean()),
 })
 const vieParoisseSchema = vieParoisseBase
 const vieParoisseDraft = vieParoisseBase.partial().extend({
@@ -187,15 +190,86 @@ const groupeSchema = groupeBase
 const groupeDraft = groupeBase.partial().extend({ nom: groupeBase.shape.nom })
 
 // ── Helpers ────────────────────────────────────────────────────
+/** Clés réservées au pilotage de l'action — exclues du record zod. */
+const CONTROL_KEYS = ['mode', 'datePublicationProgrammee', 'photoFile', 'photoAction']
+
 function formDataToRecord(formData: FormData): Record<string, string | string[]> {
   const out: Record<string, string | string[]> = {}
   for (const key of new Set(formData.keys())) {
-    if (key === 'mode' || key === 'datePublicationProgrammee') continue
+    if (CONTROL_KEYS.includes(key)) continue
     const all = formData.getAll(key).filter((v): v is string => typeof v === 'string')
     out[key] = key === 'paroisses' ? all : (all[0] ?? '')
   }
   if (!('paroisses' in out)) delete out.paroisses
   return out
+}
+
+// ── Photo (annonce / événement / vie-paroisse) ─────────────────
+const PHOTO_MIMES = ['image/jpeg', 'image/png', 'image/webp']
+
+type PhotoAction = 'none' | 'keep' | 'replace' | 'remove'
+
+/** Lit l'intention photo du formulaire (fichier compressé côté client). */
+function getPhotoIntent(formData: FormData): { action: PhotoAction; file: File | null } {
+  const raw = formData.get('photoAction')
+  const action: PhotoAction = raw === 'keep' || raw === 'replace' || raw === 'remove' ? raw : 'none'
+  const file = formData.get('photoFile')
+  return { action, file: file instanceof File && file.size > 0 ? file : null }
+}
+
+class PhotoUploadError extends Error {}
+
+/**
+ * Crée le document medias depuis le fichier compressé client.
+ * `overrideAccess: false` : l'access `create` de la collection medias
+ * (super-admin/prêtre/contributeur) et ses hooks (MIME, taille, quota,
+ * uploadedBy) s'appliquent tels quels.
+ */
+async function createPhotoMedia(
+  payload: PayloadClient,
+  user: TypedUser,
+  file: File,
+  category: 'image-annonce' | 'image-evenement' | 'photo-vie-paroisse',
+  paroisseId: number | undefined,
+  alt: string,
+): Promise<number> {
+  if (!PHOTO_MIMES.includes(file.type)) {
+    throw new PhotoUploadError('La photo doit être au format JPEG, PNG ou WebP.')
+  }
+  const maxBytes = getEnv().MEDIAS_MAX_IMAGE_BYTES
+  if (file.size > maxBytes) {
+    const mb = (maxBytes / 1024 / 1024).toFixed(0)
+    throw new PhotoUploadError(
+      `La photo dépasse ${mb} Mo malgré la compression. Choisissez une image plus légère.`,
+    )
+  }
+  const buffer = Buffer.from(await file.arrayBuffer())
+  const created = await payload.create({
+    collection: 'medias',
+    data: {
+      alt: alt.slice(0, 160) || 'Photo du composer',
+      category,
+      paroisse: paroisseId ?? null,
+    },
+    file: {
+      data: buffer,
+      mimetype: file.type,
+      name: file.name || 'photo.webp',
+      size: buffer.length,
+    },
+    user,
+    overrideAccess: false,
+  })
+  return created.id
+}
+
+/** Suppression best-effort d'un média orphelin (échec de création du doc). */
+async function deleteOrphanMedia(payload: PayloadClient, id: number): Promise<void> {
+  try {
+    await payload.delete({ collection: 'medias', id, overrideAccess: true })
+  } catch {
+    // Un orphelin reste nettoyable depuis /admin — on ne masque pas l'erreur d'origine.
+  }
 }
 
 function firstZodMessage(error: z.ZodError): string {
@@ -332,6 +406,7 @@ async function publierContenuInner(
   }
 
   const raw = formDataToRecord(formData)
+  const photoIntent = getPhotoIntent(formData)
   const payload = await getPayload()
   const payloadUser: TypedUser = user
 
@@ -340,6 +415,10 @@ async function publierContenuInner(
   // (`draft: false` partout). Conséquence M10 : les champs `required` des
   // collections s'appliquent aussi aux brouillons → un brouillon minimal
   // (titre seul) reçoit des fallbacks raisonnables, corrigés avant publication.
+  // Photo : le média est créé d'abord ; si la création du document échoue
+  // ensuite, le média orphelin est supprimé (best-effort) dans le catch.
+  let uploadedPhotoId: number | null = null
+  let docCreated = false
   try {
     let createdId: string | number
 
@@ -348,12 +427,23 @@ async function publierContenuInner(
         const parsed = isDraft ? annonceDraft.safeParse(raw) : annonceSchema.safeParse(raw)
         if (!parsed.success) return { ok: false, error: firstZodMessage(parsed.error) }
         const d = parsed.data
+        if (photoIntent.file) {
+          uploadedPhotoId = await createPhotoMedia(
+            payload,
+            payloadUser,
+            photoIntent.file,
+            'image-annonce',
+            d.paroisse,
+            d.titre,
+          )
+        }
         const created = await payload.create({
           collection: 'annonces',
           data: {
             titre: d.titre,
             contenu: textToLexical(d.contenu ?? '') as never,
             paroisse: d.paroisse ?? (await fallbackParoisseId(payload, user)),
+            photo: uploadedPhotoId,
             categorie: d.categorie ?? 'annonce',
             dateExpiration: d.dateExpiration ?? null,
             lienExterne: d.lienExterne ?? null,
@@ -390,10 +480,21 @@ async function publierContenuInner(
         const parsed = isDraft ? evenementDraft.safeParse(raw) : evenementSchema.safeParse(raw)
         if (!parsed.success) return { ok: false, error: firstZodMessage(parsed.error) }
         const d = parsed.data
+        if (photoIntent.file) {
+          uploadedPhotoId = await createPhotoMedia(
+            payload,
+            payloadUser,
+            photoIntent.file,
+            'image-evenement',
+            d.paroisses?.[0],
+            d.titre,
+          )
+        }
         const created = await payload.create({
           collection: 'evenements',
           data: {
             titre: d.titre,
+            image: uploadedPhotoId,
             description: d.description ? (textToLexical(d.description) as never) : null,
             // Brouillon sans date : on pose « maintenant », corrigé à l'édition.
             dateDebut: d.dateDebut ?? new Date().toISOString(),
@@ -426,6 +527,16 @@ async function publierContenuInner(
         const parsed = isDraft ? vieParoisseDraft.safeParse(raw) : vieParoisseSchema.safeParse(raw)
         if (!parsed.success) return { ok: false, error: firstZodMessage(parsed.error) }
         const d = parsed.data
+        if (photoIntent.file) {
+          uploadedPhotoId = await createPhotoMedia(
+            payload,
+            payloadUser,
+            photoIntent.file,
+            'photo-vie-paroisse',
+            d.paroisse,
+            d.nomPrincipal,
+          )
+        }
         const created = await payload.create({
           collection: 'vie-paroisse',
           data: {
@@ -436,10 +547,11 @@ async function publierContenuInner(
             dateEvenement: d.dateEvenement ?? new Date().toISOString(),
             paroisse: d.paroisse ?? (await fallbackParoisseId(payload, user)),
             description: d.description ? (textToLexical(d.description) as never) : null,
+            photo: uploadedPhotoId,
             // Brouillon : pas de consentement implicite.
             consentementPublication: d.consentementPublication ?? false,
-            // TODO(upload média) : photo + consentementPhoto à la v2 du composer.
-            consentementPhoto: false,
+            // RGPD : l'accord famille ne vaut que si une photo est jointe.
+            consentementPhoto: uploadedPhotoId !== null && d.consentementPhoto === true,
             // validateVieParoisse retombe sur `draft` si le rôle ne publie pas.
             statut: mode === 'publish' && canPublishDirect ? 'published' : 'draft',
           },
@@ -515,15 +627,292 @@ async function publierContenuInner(
         return { ok: false, error: 'Type de contenu inconnu.' }
     }
 
+    docCreated = true
     logger.info(
       { op: 'c.publier.create', type, id: createdId, userId: String(user.id), mode, role },
       'Contenu créé depuis le composer',
     )
   } catch (err) {
+    if (uploadedPhotoId !== null && !docCreated) {
+      await deleteOrphanMedia(payload, uploadedPhotoId)
+    }
     const message = payloadErrorMessage(err)
     logger.warn(
       { op: 'c.publier.create.error', type, userId: String(user.id), error: message },
       'Échec de création depuis le composer',
+    )
+    return { ok: false, error: message }
+  }
+
+  revalidatePath('/c/contenu')
+  return { ok: true }
+}
+
+// ── Édition in-app (M-édition) ─────────────────────────────────
+// /c/publier?type=<type>&edit=<id> : le composer ré-ouvre un document
+// existant et le met à jour via `payload.update` avec `user` +
+// `overrideAccess: false` — access control et hooks (validateStatutTransition,
+// validateParoisseContrib, badwords…) s'appliquent comme dans l'admin.
+
+/** Types éditables dans le composer (l'homélie reste dans /admin). */
+const EDITABLE_TYPES: TypeContenu[] = ['annonce', 'evenement', 'vie-paroisse', 'mission', 'groupe']
+
+export async function modifierContenu(
+  type: TypeContenu,
+  id: number,
+  formData: FormData,
+): Promise<PublierContenuResult> {
+  try {
+    return await modifierContenuInner(type, id, formData)
+  } catch (err) {
+    const message = payloadErrorMessage(err)
+    logger.warn(
+      { op: 'c.publier.update.unhandled', type, id, error: message },
+      'Erreur inattendue dans modifierContenu',
+    )
+    return { ok: false, error: message }
+  }
+}
+
+async function modifierContenuInner(
+  type: TypeContenu,
+  id: number,
+  formData: FormData,
+): Promise<PublierContenuResult> {
+  if (!EDITABLE_TYPES.includes(type) || !Number.isInteger(id) || id <= 0) {
+    return { ok: false, error: 'Contenu introuvable ou non modifiable ici.' }
+  }
+
+  const user = await getCurrentUser()
+  if (!user) {
+    return {
+      ok: false,
+      code: 'auth',
+      error: 'Vous devez être connecté pour modifier ce contenu. Votre saisie est conservée.',
+    }
+  }
+  const role: Utilisateur['role'] = user.role
+  const canPublishDirect = role === 'pretre' || role === 'super-admin'
+  if (!canPublishDirect && role !== 'contributeur') {
+    return { ok: false, error: 'Votre rôle ne permet pas de modifier ce contenu.' }
+  }
+
+  const { allowed } = await checkKVRateLimit(`c:publier:${String(user.id)}`, 20, 3600)
+  if (!allowed) {
+    return { ok: false, error: 'Beaucoup de modifications d’un coup ! Réessayez dans une heure.' }
+  }
+
+  const modeRaw = formData.get('mode')
+  const mode: Mode = modeRaw === 'draft' ? 'draft' : modeRaw === 'schedule' ? 'schedule' : 'publish'
+  const isDraft = mode === 'draft'
+
+  let datePublicationProgrammee: string | null = null
+  if (mode === 'schedule') {
+    if (!SCHEDULABLE_TYPES.includes(type) || !canPublishDirect) {
+      return { ok: false, error: 'La programmation n’est pas disponible pour ce contenu.' }
+    }
+    const parsedDate = datePublicationProgrammeeSchema.safeParse(
+      formData.get('datePublicationProgrammee'),
+    )
+    if (!parsedDate.success) return { ok: false, error: firstZodMessage(parsedDate.error) }
+    datePublicationProgrammee = parsedDate.data
+  }
+
+  const raw = formDataToRecord(formData)
+  const photoIntent = getPhotoIntent(formData)
+  const payload = await getPayload()
+  const payloadUser: TypedUser = user
+
+  /** Champ relation photo à poser sur le doc (undefined = ne pas toucher). */
+  const photoUpdate = async (
+    category: 'image-annonce' | 'image-evenement' | 'photo-vie-paroisse',
+    paroisseId: number | undefined,
+    alt: string,
+  ): Promise<number | null | undefined> => {
+    if (photoIntent.action === 'remove') return null
+    if (photoIntent.action === 'replace' && photoIntent.file) {
+      return await createPhotoMedia(
+        payload,
+        payloadUser,
+        photoIntent.file,
+        category,
+        paroisseId,
+        alt,
+      )
+    }
+    return undefined
+  }
+
+  let uploadedPhotoId: number | undefined | null
+  let docUpdated = false
+  try {
+    switch (type) {
+      case 'annonce': {
+        const parsed = isDraft ? annonceDraft.safeParse(raw) : annonceSchema.safeParse(raw)
+        if (!parsed.success) return { ok: false, error: firstZodMessage(parsed.error) }
+        const d = parsed.data
+        uploadedPhotoId = await photoUpdate('image-annonce', d.paroisse, d.titre)
+        await payload.update({
+          collection: 'annonces',
+          id,
+          data: {
+            titre: d.titre,
+            contenu: textToLexical(d.contenu ?? '') as never,
+            ...(d.paroisse ? { paroisse: d.paroisse } : {}),
+            ...(d.categorie ? { categorie: d.categorie } : {}),
+            dateExpiration: d.dateExpiration ?? null,
+            lienExterne: d.lienExterne ?? null,
+            ...(uploadedPhotoId !== undefined ? { photo: uploadedPhotoId } : {}),
+            statut:
+              mode === 'schedule'
+                ? 'scheduled'
+                : mode === 'publish'
+                  ? canPublishDirect
+                    ? 'published'
+                    : 'review'
+                  : 'draft',
+            datePublicationProgrammee,
+          },
+          user: payloadUser,
+          overrideAccess: false,
+          draft: false,
+        })
+        break
+      }
+
+      case 'evenement': {
+        const parsed = isDraft ? evenementDraft.safeParse(raw) : evenementSchema.safeParse(raw)
+        if (!parsed.success) return { ok: false, error: firstZodMessage(parsed.error) }
+        const d = parsed.data
+        uploadedPhotoId = await photoUpdate('image-evenement', d.paroisses?.[0], d.titre)
+        await payload.update({
+          collection: 'evenements',
+          id,
+          data: {
+            titre: d.titre,
+            description: d.description ? (textToLexical(d.description) as never) : null,
+            ...(d.dateDebut ? { dateDebut: d.dateDebut } : {}),
+            dateFin: d.dateFin ?? null,
+            ...(d.paroisses && d.paroisses.length > 0 ? { paroisses: d.paroisses } : {}),
+            lieu: d.lieu ?? null,
+            ...(d.categorie ? { categorie: d.categorie } : {}),
+            ...(uploadedPhotoId !== undefined ? { image: uploadedPhotoId } : {}),
+            statut:
+              mode === 'schedule'
+                ? 'scheduled'
+                : mode === 'publish' && canPublishDirect
+                  ? 'published'
+                  : 'draft',
+            datePublicationProgrammee,
+          },
+          user: payloadUser,
+          overrideAccess: false,
+          draft: false,
+        })
+        break
+      }
+
+      case 'vie-paroisse': {
+        const parsed = isDraft ? vieParoisseDraft.safeParse(raw) : vieParoisseSchema.safeParse(raw)
+        if (!parsed.success) return { ok: false, error: firstZodMessage(parsed.error) }
+        const d = parsed.data
+        uploadedPhotoId = await photoUpdate('photo-vie-paroisse', d.paroisse, d.nomPrincipal)
+        const photoRetiree = uploadedPhotoId === null
+        await payload.update({
+          collection: 'vie-paroisse',
+          id,
+          data: {
+            ...(d.type ? { type: d.type } : {}),
+            nomPrincipal: d.nomPrincipal,
+            nomSecondaire: d.nomSecondaire ?? null,
+            ...(d.dateEvenement ? { dateEvenement: d.dateEvenement } : {}),
+            ...(d.paroisse ? { paroisse: d.paroisse } : {}),
+            description: d.description ? (textToLexical(d.description) as never) : null,
+            ...(uploadedPhotoId !== undefined ? { photo: uploadedPhotoId } : {}),
+            consentementPublication: d.consentementPublication ?? false,
+            consentementPhoto: photoRetiree ? false : d.consentementPhoto === true,
+            statut: mode === 'publish' && canPublishDirect ? 'published' : 'draft',
+          },
+          user: payloadUser,
+          overrideAccess: false,
+        })
+        break
+      }
+
+      case 'mission': {
+        const parsed = missionSchema.safeParse(raw)
+        if (!parsed.success) return { ok: false, error: firstZodMessage(parsed.error) }
+        const d = parsed.data
+        if (d.nbVolontairesMin && d.nbVolontairesMax && d.nbVolontairesMax < d.nbVolontairesMin) {
+          return {
+            ok: false,
+            error: 'Le maximum de volontaires doit être au moins égal au minimum.',
+          }
+        }
+        await payload.update({
+          collection: 'missions',
+          id,
+          data: {
+            titre: d.titre,
+            description: d.description ? (textToLexical(d.description) as never) : null,
+            paroisse: d.paroisse,
+            categoriemission: d.categoriemission,
+            urgence: d.urgence,
+            dateDebut: d.dateDebut ?? null,
+            dateFin: d.dateFin ?? null,
+            nbVolontairesMin: d.nbVolontairesMin ?? null,
+            nbVolontairesMax: d.nbVolontairesMax ?? null,
+          },
+          user: payloadUser,
+          overrideAccess: false,
+          draft: false,
+        })
+        break
+      }
+
+      case 'groupe': {
+        const parsed = isDraft ? groupeDraft.safeParse(raw) : groupeSchema.safeParse(raw)
+        if (!parsed.success) return { ok: false, error: firstZodMessage(parsed.error) }
+        const d = parsed.data
+        await payload.update({
+          collection: 'groupes',
+          id,
+          data: {
+            nom: d.nom,
+            ...(d.categorieGroupe ? { categorieGroupe: d.categorieGroupe } : {}),
+            ...(d.paroisse ? { paroisse: d.paroisse } : {}),
+            description: d.description ? (textToLexical(d.description) as never) : null,
+            responsable: {
+              nom: d.responsableNom ?? 'À préciser',
+              email: d.responsableEmail ?? null,
+              telephone: d.responsableTelephone ?? null,
+            },
+            statut: mode === 'publish' ? 'published' : 'draft',
+          },
+          user: payloadUser,
+          overrideAccess: false,
+          draft: false,
+        })
+        break
+      }
+
+      default:
+        return { ok: false, error: 'Type de contenu inconnu.' }
+    }
+
+    docUpdated = true
+    logger.info(
+      { op: 'c.publier.update', type, id, userId: String(user.id), mode, role },
+      'Contenu modifié depuis le composer',
+    )
+  } catch (err) {
+    if (typeof uploadedPhotoId === 'number' && !docUpdated) {
+      await deleteOrphanMedia(payload, uploadedPhotoId)
+    }
+    const message = payloadErrorMessage(err)
+    logger.warn(
+      { op: 'c.publier.update.error', type, id, userId: String(user.id), error: message },
+      'Échec de modification depuis le composer',
     )
     return { ok: false, error: message }
   }

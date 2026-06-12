@@ -355,6 +355,8 @@ export const KpiTile: React.FC<{
           fontWeight: 500,
           color: accent,
           lineHeight: 1,
+          whiteSpace: 'nowrap',
+          fontVariantNumeric: 'tabular-nums',
         }}
       >
         {value}

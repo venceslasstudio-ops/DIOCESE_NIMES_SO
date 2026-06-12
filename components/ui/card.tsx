@@ -2,9 +2,11 @@ import * as React from 'react'
 
 import { cn } from '@/lib/utils/cn'
 
-type CardSurface = 'cream' | 'peach' | 'sage' | 'white' | 'dark'
+/** `cream` est un alias déprécié de `soft` (renommage v3, valeurs inchangées). */
+type CardSurface = 'soft' | 'cream' | 'peach' | 'sage' | 'white' | 'dark'
 
 const surfaceClasses: Record<CardSurface, string> = {
+  soft: 'bg-[var(--c-neutral-100)] text-[var(--c-text)]',
   cream: 'bg-[var(--c-neutral-100)] text-[var(--c-text)]',
   peach: 'bg-[var(--c-sage-soft)] text-[var(--c-text)]',
   sage: 'bg-[var(--c-sage-soft)] text-[var(--c-text)]',
