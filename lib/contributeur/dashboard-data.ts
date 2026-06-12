@@ -92,12 +92,14 @@ function parishSlugOf(p: number | Paroisse | null | undefined): string | null {
 const ANNONCE_STATUS: Record<Annonce['statut'], Status> = {
   draft: 'draft',
   review: 'pending',
+  scheduled: 'scheduled',
   published: 'published',
   archived: 'archived',
 }
 
 function evenementStatus(statut: Evenement['statut']): Status {
   if (statut === 'published') return 'published'
+  if (statut === 'scheduled') return 'scheduled'
   if (statut === 'annule') return 'archived'
   return 'draft'
 }

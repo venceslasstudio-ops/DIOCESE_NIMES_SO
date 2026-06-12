@@ -617,7 +617,11 @@ export interface Annonce {
   extrait?: string | null
   paroisse: number | Paroisse
   categorie: 'annonce' | 'evenement' | 'besoin' | 'offre' | 'urgence'
-  statut: 'draft' | 'review' | 'published' | 'archived'
+  statut: 'draft' | 'review' | 'scheduled' | 'published' | 'archived'
+  /**
+   * À cette date, le cron publish-scheduled passera l’annonce en « Publié » automatiquement.
+   */
+  datePublicationProgrammee?: string | null
   /**
    * Raison du refus (visible uniquement par modérateurs/prêtres/admins).
    */
@@ -857,7 +861,11 @@ export interface Evenement {
     attemptCount?: number | null
     syncedAt?: string | null
   }
-  statut?: ('draft' | 'published' | 'annule') | null
+  statut?: ('draft' | 'scheduled' | 'published' | 'annule') | null
+  /**
+   * À cette date, le cron publish-scheduled passera l’événement en « Publié » automatiquement.
+   */
+  datePublicationProgrammee?: string | null
   updatedAt: string
   createdAt: string
   _status?: ('draft' | 'published') | null
@@ -1919,6 +1927,7 @@ export interface AnnoncesSelect<T extends boolean = true> {
   paroisse?: T
   categorie?: T
   statut?: T
+  datePublicationProgrammee?: T
   commentaireModeration?: T
   publishedAt?: T
   photo?: T
@@ -2054,6 +2063,7 @@ export interface EvenementsSelect<T extends boolean = true> {
         syncedAt?: T
       }
   statut?: T
+  datePublicationProgrammee?: T
   updatedAt?: T
   createdAt?: T
   _status?: T

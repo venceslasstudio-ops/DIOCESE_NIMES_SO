@@ -30,6 +30,14 @@ export const Composer: React.FC<ComposerProps> = ({ type, role, paroisses, roleQ
   const [pending, startTransition] = React.useTransition()
   const scrollRef = React.useRef<HTMLDivElement>(null)
 
+  // Programmation de publication — annonces/événements, rôles à publication
+  // directe uniquement (le contributeur passe par la relecture).
+  const peutProgrammer =
+    (role === 'pretre' || role === 'super') && (type === 'annonce' || type === 'evenement')
+  const [scheduleOpen, setScheduleOpen] = React.useState(false)
+  const [scheduleDate, setScheduleDate] = React.useState('')
+  const [scheduleError, setScheduleError] = React.useState<string | null>(null)
+
   const enReview = role === 'contributeur' && meta.reviewPourContributeur
   const avecBrouillon = type !== 'mission'
   const visibleFields = FIELDS[type].filter((f) => !f.showIf || f.showIf(values))
@@ -65,7 +73,27 @@ export const Composer: React.FC<ComposerProps> = ({ type, role, paroisses, roleQ
     return errs
   }
 
-  const submit = (mode: 'draft' | 'publish') => {
+  /** Valeur min du datetime-local : maintenant + 5 min, en heure locale. */
+  const minScheduleValue = () => {
+    const d = new Date(Date.now() + 5 * 60 * 1000)
+    const pad = (n: number) => String(n).padStart(2, '0')
+    return `${String(d.getFullYear())}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+  }
+
+  const submit = (mode: 'draft' | 'publish' | 'schedule') => {
+    if (mode === 'schedule') {
+      // Validation client : date requise et strictement dans le futur.
+      if (!scheduleDate) {
+        setScheduleError('Choisissez une date et une heure de publication.')
+        return
+      }
+      const d = new Date(scheduleDate)
+      if (Number.isNaN(d.getTime()) || d.getTime() <= Date.now()) {
+        setScheduleError('La date de publication doit être dans le futur.')
+        return
+      }
+      setScheduleError(null)
+    }
     const errs = validate()
     if (Object.keys(errs).length > 0) {
       setErrors(errs)
@@ -77,6 +105,7 @@ export const Composer: React.FC<ComposerProps> = ({ type, role, paroisses, roleQ
     setGlobalError(null)
     const fd = new FormData()
     fd.set('mode', mode)
+    if (mode === 'schedule') fd.set('datePublicationProgrammee', scheduleDate)
     for (const f of visibleFields) {
       const v = values[f.name]
       if (Array.isArray(v)) {
@@ -216,6 +245,80 @@ export const Composer: React.FC<ComposerProps> = ({ type, role, paroisses, roleQ
         )}
       </div>
 
+      {scheduleOpen ? (
+        <div
+          className="surface"
+          role="group"
+          aria-label="Programmer la publication"
+          style={{
+            position: 'absolute',
+            left: 14,
+            right: 14,
+            bottom: 92,
+            zIndex: 24,
+            padding: 14,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
+            boxShadow: 'var(--sh-2)',
+          }}
+        >
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <I.clock size={15} color="var(--c-text-muted)" />
+            <p style={{ margin: 0, fontSize: 13, fontWeight: 600 }}>Programmer la publication</p>
+          </div>
+          <label
+            htmlFor="composer-schedule-date"
+            style={{ fontSize: 11.5, color: 'var(--c-text-muted)' }}
+          >
+            Date et heure de parution (la publication sera automatique)
+          </label>
+          <input
+            id="composer-schedule-date"
+            className="input"
+            type="datetime-local"
+            min={minScheduleValue()}
+            value={scheduleDate}
+            aria-invalid={scheduleError ? true : undefined}
+            onChange={(e) => {
+              setScheduleDate(e.target.value)
+              setScheduleError(null)
+            }}
+            style={{ WebkitAppearance: 'none', appearance: 'none' }}
+          />
+          {scheduleError ? (
+            <p role="alert" style={{ margin: 0, fontSize: 12, color: 'var(--c-warning)' }}>
+              {scheduleError}
+            </p>
+          ) : null}
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              style={{ padding: '0 14px' }}
+              disabled={pending}
+              onClick={() => {
+                setScheduleOpen(false)
+                setScheduleError(null)
+              }}
+            >
+              Annuler
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              style={{ flex: 1 }}
+              disabled={pending}
+              onClick={() => {
+                submit('schedule')
+              }}
+            >
+              {pending ? 'Envoi en cours…' : 'Programmer'}
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       {globalError ? (
         <div
           role="alert"
@@ -223,7 +326,7 @@ export const Composer: React.FC<ComposerProps> = ({ type, role, paroisses, roleQ
             position: 'absolute',
             left: 14,
             right: 14,
-            bottom: 92,
+            bottom: scheduleOpen ? 310 : 92,
             zIndex: 23,
             display: 'flex',
             gap: 9,
@@ -250,11 +353,29 @@ export const Composer: React.FC<ComposerProps> = ({ type, role, paroisses, roleQ
             className="btn btn-secondary"
             style={{ padding: '0 14px' }}
             disabled={pending}
+            aria-label="Enregistrer le brouillon"
             onClick={() => {
               submit('draft')
             }}
           >
-            Enregistrer le brouillon
+            {peutProgrammer ? 'Brouillon' : 'Enregistrer le brouillon'}
+          </button>
+        ) : null}
+        {peutProgrammer ? (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            style={{ padding: '0 12px', gap: 6 }}
+            disabled={pending}
+            aria-expanded={scheduleOpen}
+            aria-label="Programmer la publication à une date choisie"
+            onClick={() => {
+              setScheduleOpen((o) => !o)
+              setScheduleError(null)
+            }}
+          >
+            <I.clock size={15} />
+            Programmer
           </button>
         ) : null}
         <button

@@ -32,6 +32,12 @@ interface CronJob {
 
 const JOBS: ReadonlyArray<CronJob> = [
   {
+    cron: '*/5 * * * *',
+    endpoint: '/api/cron/publish-scheduled',
+    description:
+      'Every 5 min — publication des annonces/événements programmés (refonte contributeur 2026-06)',
+  },
+  {
     cron: '0 6 * * *',
     endpoint: '/api/cron/aelf-prefetch',
     description: 'Daily 06:00 — prefetch AELF lectures du lendemain (story 3.1)',

@@ -15,6 +15,19 @@ import { formatRelativeTime } from '@/lib/utils/format-relative-time'
 // ─────────────────────────────────────────────────────────────
 // Card
 // ─────────────────────────────────────────────────────────────
+/** « jeudi 18 juin à 09:00 » — date de publication programmée. */
+function formatScheduledAt(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const date = new Intl.DateTimeFormat('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(d)
+  const time = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(d)
+  return `${date} à ${time}`
+}
+
 function ContenuCard({ item }: { item: ContenuItem }) {
   const cfg = TYPE_CONFIG[item.type]
   const Icon = I[item.icon]
@@ -68,6 +81,20 @@ function ContenuCard({ item }: { item: ContenuItem }) {
             {formatRelativeTime(item.updatedAt)}
           </span>
         </span>
+        {item.scheduledAt ? (
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              fontSize: 10.5,
+              color: 'var(--c-text-muted)',
+            }}
+          >
+            <I.clock size={11} aria-hidden="true" />
+            Publication le {formatScheduledAt(item.scheduledAt)}
+          </span>
+        ) : null}
         {item.note ? (
           <span style={{ fontSize: 10.5, color: 'var(--c-warning)', fontStyle: 'italic' }}>
             « {item.note} »
@@ -110,7 +137,8 @@ function emptyConfig(
     return {
       icon: 'clock',
       title: 'Aucune publication programmée',
-      body: 'La programmation arrive bientôt avec le nouveau composer. Vous pourrez choisir la date et l’heure de parution.',
+      body: 'Depuis le composer, le bouton « Programmer » permet de choisir la date et l’heure de parution d’une annonce ou d’un événement.',
+      cta: { label: 'Publier', href: '/c/publier' },
     }
   }
   if (statut === 'rejected') {

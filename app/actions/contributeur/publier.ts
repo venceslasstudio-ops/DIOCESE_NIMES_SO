@@ -20,7 +20,10 @@ import type { Utilisateur } from '@/payload-types'
 
 export type PublierContenuResult = { ok: true } | { ok: false; error: string }
 
-type Mode = 'draft' | 'publish'
+type Mode = 'draft' | 'publish' | 'schedule'
+
+/** Types qui supportent la programmation de publication. */
+const SCHEDULABLE_TYPES: TypeContenu[] = ['annonce', 'evenement']
 
 // ── Lexical minimal : texte brut → root > paragraphs > text ────
 // (même forme que scripts/seed/lib/lexical-from-markdown.ts ; validée par
@@ -102,6 +105,15 @@ const localDate = z
 
 const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess((v) => (v === '' || v === null ? undefined : v), schema.optional())
+
+/** Date de programmation : datetime-local valide ET strictement dans le futur. */
+const datePublicationProgrammeeSchema = z
+  .string({ error: 'Choisissez une date et une heure de publication.' })
+  .min(1, 'Choisissez une date et une heure de publication.')
+  .pipe(localDate)
+  .refine((iso) => new Date(iso).getTime() > Date.now(), {
+    message: 'La date de publication programmée doit être dans le futur.',
+  })
 
 const annonceSchema = z.object({
   titre: z
@@ -223,7 +235,7 @@ const groupeSchema = z.object({
 function formDataToRecord(formData: FormData): Record<string, string | string[]> {
   const out: Record<string, string | string[]> = {}
   for (const key of new Set(formData.keys())) {
-    if (key === 'mode') continue
+    if (key === 'mode' || key === 'datePublicationProgrammee') continue
     const all = formData.getAll(key).filter((v): v is string => typeof v === 'string')
     out[key] = key === 'paroisses' ? all : (all[0] ?? '')
   }
@@ -236,6 +248,19 @@ function firstZodMessage(error: z.ZodError): string {
 }
 
 function payloadErrorMessage(err: unknown): string {
+  // Drift DB : colonne date_publication_programmee ou valeur d'enum 'scheduled'
+  // absente (migration 20260612_010000_scheduled_publication non appliquée).
+  const raw = [
+    err instanceof Error ? err.message : '',
+    err instanceof Error && err.cause instanceof Error ? err.cause.message : '',
+  ].join(' | ')
+  if (
+    /date_publication_programmee|invalid input value for enum enum_(annonces|_?evenements)/i.test(
+      raw,
+    )
+  ) {
+    return 'La programmation de publication n’est pas encore activée sur la base de données. Publiez sans programmer, ou réessayez après la mise à jour.'
+  }
   if (err && typeof err === 'object' && 'data' in err) {
     const data = (err as { data?: { errors?: { message?: string }[] } }).data
     const msg = data?.errors?.[0]?.message
@@ -285,7 +310,28 @@ export async function publierContenu(
     return { ok: false, error: 'Beaucoup de publications d’un coup ! Réessayez dans une heure.' }
   }
 
-  const mode: Mode = formData.get('mode') === 'draft' ? 'draft' : 'publish'
+  const modeRaw = formData.get('mode')
+  const mode: Mode = modeRaw === 'draft' ? 'draft' : modeRaw === 'schedule' ? 'schedule' : 'publish'
+
+  // ── Programmation : annonces/événements, rôles à publication directe ──
+  let datePublicationProgrammee: string | null = null
+  if (mode === 'schedule') {
+    if (!SCHEDULABLE_TYPES.includes(type)) {
+      return { ok: false, error: 'Ce type de contenu ne peut pas être programmé.' }
+    }
+    if (!canPublishDirect) {
+      return {
+        ok: false,
+        error: 'La programmation est réservée aux prêtres et aux administrateurs.',
+      }
+    }
+    const parsedDate = datePublicationProgrammeeSchema.safeParse(
+      formData.get('datePublicationProgrammee'),
+    )
+    if (!parsedDate.success) return { ok: false, error: firstZodMessage(parsedDate.error) }
+    datePublicationProgrammee = parsedDate.data
+  }
+
   const raw = formDataToRecord(formData)
   const payload = await getPayload()
   const payloadUser: TypedUser = user
@@ -312,7 +358,14 @@ export async function publierContenu(
             lienExterne: d.lienExterne ?? null,
             // validateStatutTransition force `draft` à la création pour un
             // contributeur — la soumission en relecture se fait juste après.
-            statut: mode === 'publish' && canPublishDirect ? 'published' : 'draft',
+            // `scheduled` : publication différée par le cron publish-scheduled.
+            statut:
+              mode === 'schedule'
+                ? 'scheduled'
+                : mode === 'publish' && canPublishDirect
+                  ? 'published'
+                  : 'draft',
+            datePublicationProgrammee,
           },
           user: payloadUser,
           overrideAccess: false,
@@ -347,7 +400,14 @@ export async function publierContenu(
             lieu: d.lieu ?? null,
             categorie: d.categorie,
             // Un contributeur soumet un brouillon qu'un prêtre publiera.
-            statut: mode === 'publish' && canPublishDirect ? 'published' : 'draft',
+            // `scheduled` : publication différée par le cron publish-scheduled.
+            statut:
+              mode === 'schedule'
+                ? 'scheduled'
+                : mode === 'publish' && canPublishDirect
+                  ? 'published'
+                  : 'draft',
+            datePublicationProgrammee,
           },
           user: payloadUser,
           overrideAccess: false,

@@ -87,9 +87,11 @@ function statutWhere(
   moderationVisible: boolean,
 ): Where | null | undefined {
   if (statut === 'tous') return undefined
-  // La programmation de publication arrive avec le nouveau composer :
-  // aucune collection ne porte encore ce statut.
-  if (statut === 'scheduled') return null
+  // Programmation de publication : seuls annonces et événements la portent.
+  if (statut === 'scheduled') {
+    if (type === 'annonce' || type === 'evenement') return { statut: { equals: 'scheduled' } }
+    return null
+  }
 
   switch (type) {
     case 'annonce':
@@ -136,12 +138,14 @@ const SEARCH_FIELD: Record<ContenuType, string> = {
 function annonceStatus(d: Annonce): Status {
   if (d.statut === 'review') return 'pending'
   if (d.statut === 'draft') return d.commentaireModeration ? 'rejected' : 'draft'
+  if (d.statut === 'scheduled') return 'scheduled'
   if (d.statut === 'archived') return 'archived'
   return 'published'
 }
 
 function evenementStatus(d: Evenement): Status {
   if (d.statut === 'draft') return 'draft'
+  if (d.statut === 'scheduled') return 'scheduled'
   if (d.statut === 'annule') return 'archived'
   return 'published'
 }
@@ -212,6 +216,8 @@ async function fetchOne(
             paroisses: refs(d.paroisse),
             byline: typeof d.auteur === 'object' && d.auteur !== null ? d.auteur.nom : undefined,
             note: status === 'rejected' ? (d.commentaireModeration ?? undefined) : undefined,
+            scheduledAt:
+              status === 'scheduled' ? (d.datePublicationProgrammee ?? undefined) : undefined,
             icon: TYPE_CONFIG.annonce.icon,
             href: adminHref(type, d.id),
           }
@@ -230,6 +236,8 @@ async function fetchOne(
           updatedAt: d.updatedAt,
           paroisses: refs(...d.paroisses),
           byline: d.lieu ?? undefined,
+          scheduledAt:
+            d.statut === 'scheduled' ? (d.datePublicationProgrammee ?? undefined) : undefined,
           icon: TYPE_CONFIG.evenement.icon,
           href: adminHref(type, d.id),
         })),

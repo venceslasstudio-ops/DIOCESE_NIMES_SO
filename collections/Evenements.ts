@@ -224,6 +224,7 @@ export const Evenements: CollectionConfig = {
       type: 'select',
       options: [
         { label: 'Brouillon', value: 'draft' },
+        { label: 'Programmé', value: 'scheduled' },
         { label: 'Publié', value: 'published' },
         { label: 'Annulé', value: 'annule' },
       ],
@@ -233,6 +234,22 @@ export const Evenements: CollectionConfig = {
           (user as unknown as { role?: string })?.role !== 'contributeur',
       },
       admin: { position: 'sidebar' },
+    },
+    {
+      name: 'datePublicationProgrammee',
+      type: 'date',
+      label: 'Date de publication programmée',
+      access: {
+        update: ({ req: { user } }) =>
+          (user as unknown as { role?: string })?.role !== 'contributeur',
+      },
+      admin: {
+        position: 'sidebar',
+        condition: (data) => (data as { statut?: string }).statut === 'scheduled',
+        date: { pickerAppearance: 'dayAndTime' },
+        description:
+          'À cette date, le cron publish-scheduled passera l’événement en « Publié » automatiquement.',
+      },
     },
   ],
 }

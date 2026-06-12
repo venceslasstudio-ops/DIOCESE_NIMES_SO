@@ -147,6 +147,8 @@ export interface ContenuItem {
   byline?: string
   /** Commentaire de modération (contenus refusés). */
   note?: string
+  /** Date de publication programmée (contenus `scheduled`). */
+  scheduledAt?: string
   /** Icône spécifique au document (ex. baptême/mariage/décès). */
   icon: IconName
   /** Destination au tap : page détail in-app si elle existe, sinon admin. */
