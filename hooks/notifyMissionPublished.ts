@@ -14,20 +14,21 @@ export const notifyMissionPublished: CollectionAfterChangeHook = ({
 
   const mission = doc as Mission
 
-  // Détecter la première ouverture (statut → 'ouverte' depuis un autre statut)
-  const isPremierePublication =
-    operation === 'update' &&
+  // Publication = création directe en 'ouverte' (statut par défaut — il n'y a
+  // pas de workflow draft sur les missions) OU transition vers 'ouverte'
+  // depuis un autre statut. Jamais sur un simple update sans transition.
+  const isPublication =
     mission.statut === 'ouverte' &&
     !mission.notifPushEnvoyee &&
-    (previousDoc as Mission | undefined)?.statut !== 'ouverte'
+    (operation === 'create' || (previousDoc as Mission | undefined)?.statut !== 'ouverte')
 
-  if (!isPremierePublication) return
+  if (!isPublication) return
 
   void import('@/lib/notifications/dispatcher')
     .then(({ dispatch }) =>
       dispatch(req.payload, {
         collection: 'missions',
-        operation: 'update',
+        operation,
         doc,
         previousDoc,
       }),

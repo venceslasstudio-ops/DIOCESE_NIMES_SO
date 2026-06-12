@@ -92,8 +92,22 @@ describe('notifyMissionPublished hook', () => {
     )
   })
 
-  it("ne déclenche PAS dispatch sur create avec statut 'ouverte'", async () => {
+  it("déclenche dispatch sur create avec statut 'ouverte' (publication directe)", async () => {
     const doc = makeMission({ statut: 'ouverte', notifPushEnvoyee: false })
+    const args = makeArgs({ doc, operation: 'create' })
+
+    notifyMissionPublished(args as any)
+    await new Promise((r) => setTimeout(r, 10))
+
+    expect(mockDispatch).toHaveBeenCalledOnce()
+    expect(mockDispatch).toHaveBeenCalledWith(
+      args.req.payload,
+      expect.objectContaining({ collection: 'missions', operation: 'create' }),
+    )
+  })
+
+  it("ne déclenche PAS dispatch sur create avec statut 'pourvue'", async () => {
+    const doc = makeMission({ statut: 'pourvue', notifPushEnvoyee: false })
     const args = makeArgs({ doc, operation: 'create' })
 
     notifyMissionPublished(args as any)

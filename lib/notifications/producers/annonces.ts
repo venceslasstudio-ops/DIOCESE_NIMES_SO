@@ -3,13 +3,14 @@ import type { DispatchEvent, NotificationIntent, WithNotifDispatch } from '../di
 
 export function detect(event: DispatchEvent): NotificationIntent | null {
   if (event.collection !== 'annonces') return null
-  if (event.operation !== 'update') return null
 
   const doc = event.doc as Annonce & WithNotifDispatch
   const prev = event.previousDoc as (Annonce & WithNotifDispatch) | undefined
 
+  // Transition vers published : update draft/review→published OU création
+  // directe en published (prêtre/super-admin).
   if (doc.statut !== 'published') return null
-  if (prev?.statut === 'published') return null
+  if (event.operation === 'update' && prev?.statut === 'published') return null
   if (doc.notifDispatchedAt) return null
 
   const paroisseSlug =

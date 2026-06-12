@@ -16,7 +16,7 @@ export function detect(event: DispatchEvent): NotificationIntent | null {
 
   return {
     type: 'homelie',
-    title: '🎙️ Nouvelle homélie',
+    title: 'Nouvelle homélie disponible',
     body: doc.titre,
     url: `/prier/homelies/${doc.slug ?? ''}`,
     paroisseSlug,

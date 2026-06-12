@@ -116,8 +116,19 @@ describe('producers/annonces', () => {
     expect(detectAnnonces(event)).toBeNull()
   })
 
-  it('retourne null si operation create', () => {
+  it('retourne un intent si création directe en published (prêtre/super-admin)', () => {
     const event: DispatchEvent = { collection: 'annonces', operation: 'create', doc: makeAnnonce() }
+    const intent = detectAnnonces(event)
+    expect(intent).not.toBeNull()
+    expect(intent?.type).toBe('annonce')
+  })
+
+  it('retourne null si création en draft', () => {
+    const event: DispatchEvent = {
+      collection: 'annonces',
+      operation: 'create',
+      doc: makeAnnonce({ statut: 'draft' }),
+    }
     expect(detectAnnonces(event)).toBeNull()
   })
 })
@@ -241,6 +252,27 @@ describe('producers/missions', () => {
     }
     expect(detectMissions(event)).toBeNull()
   })
+
+  it("retourne un intent à la création directe en 'ouverte' (statut par défaut)", () => {
+    const event: DispatchEvent = {
+      collection: 'missions',
+      operation: 'create',
+      doc: makeMission(),
+    }
+    const intent = detectMissions(event)
+    expect(intent).not.toBeNull()
+    expect(intent?.title).toBe('Nouvelle mission de bénévolat')
+    expect(intent?.url).toBe('/communaute/benevolat/m-test')
+  })
+
+  it("retourne null à la création avec statut 'pourvue'", () => {
+    const event: DispatchEvent = {
+      collection: 'missions',
+      operation: 'create',
+      doc: makeMission({ statut: 'pourvue' }),
+    }
+    expect(detectMissions(event)).toBeNull()
+  })
 })
 
 // ─── Intentions (no-op car pas de paroisse) ────────────────────────────────
@@ -303,6 +335,28 @@ describe('producers/vie-paroisse', () => {
       previousDoc: makeVieParoisse({ statut: 'draft' }),
     }
     expect(detectVieParoisse(event)).toBeNull()
+  })
+
+  it('pointe vers la page publique /vie-paroisse avec titre « Vie de paroisse »', () => {
+    const event: DispatchEvent = {
+      collection: 'vie-paroisse',
+      operation: 'update',
+      doc: makeVieParoisse(),
+      previousDoc: makeVieParoisse({ statut: 'draft' }),
+    }
+    const intent = detectVieParoisse(event)
+    expect(intent?.title).toBe('Vie de paroisse')
+    expect(intent?.url).toBe('/vie-paroisse')
+    expect(intent?.body).toBe('Mariage — Alice Martin')
+  })
+
+  it('retourne un intent si création directe en published', () => {
+    const event: DispatchEvent = {
+      collection: 'vie-paroisse',
+      operation: 'create',
+      doc: makeVieParoisse(),
+    }
+    expect(detectVieParoisse(event)).not.toBeNull()
   })
 })
 

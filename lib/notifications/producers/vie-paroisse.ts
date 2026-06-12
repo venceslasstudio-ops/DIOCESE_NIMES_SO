@@ -2,20 +2,21 @@ import type { VieParoisse } from '@/payload-types'
 import type { DispatchEvent, NotificationIntent, WithNotifDispatch } from '../dispatcher-types'
 
 const TYPE_LABELS: Record<VieParoisse['type'], string> = {
-  deces: '⚱️ Décès',
-  mariage: '💍 Mariage',
-  bapteme: '💧 Baptême',
+  deces: 'Décès',
+  mariage: 'Mariage',
+  bapteme: 'Baptême',
 }
 
 export function detect(event: DispatchEvent): NotificationIntent | null {
   if (event.collection !== 'vie-paroisse') return null
-  if (event.operation !== 'update') return null
 
   const doc = event.doc as VieParoisse & WithNotifDispatch
   const prev = event.previousDoc as (VieParoisse & WithNotifDispatch) | undefined
 
+  // Transition vers published : update draft→published OU création directe
+  // en published (prêtre/super-admin).
   if (doc.statut !== 'published') return null
-  if (prev?.statut === 'published') return null
+  if (event.operation === 'update' && prev?.statut === 'published') return null
   if (doc.notifDispatchedAt) return null
 
   const paroisseSlug =
@@ -35,9 +36,9 @@ export function detect(event: DispatchEvent): NotificationIntent | null {
 
   return {
     type: 'vie-paroisse',
-    title: typeLabel,
-    body: nom,
-    url: `/communaute`,
+    title: 'Vie de paroisse',
+    body: `${typeLabel} — ${nom}`,
+    url: `/vie-paroisse`,
     paroisseSlug,
     channels: { push: true, inApp: true, emailDigest: false },
     targets: {
