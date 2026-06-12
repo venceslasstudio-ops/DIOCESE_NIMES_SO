@@ -147,6 +147,10 @@ const envSchema = z
     // ─── Digest fan-out (story 5.10) ─ configurables selon le tier Resend ───
     RESEND_BATCH_SIZE: z.coerce.number().int().positive().default(50),
     RESEND_BATCH_PAUSE_MS: z.coerce.number().int().nonnegative().default(500),
+    // ─── Groq (transcription automatique des homélies — Whisper) ─
+    // Optionnelle : absente = transcription auto désactivée proprement
+    // (saisie manuelle inchangée). Clé gratuite : https://console.groq.com
+    GROQ_API_KEY: z.string().min(1).optional(),
     // ─── Meilisearch / Search (story 8.7) ─────────────────────
     MEILI_HOST: z.url().optional(),
     MEILI_SEARCH_KEY: z.string().min(1).optional(),

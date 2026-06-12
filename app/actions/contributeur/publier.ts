@@ -15,6 +15,7 @@ import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { getPayload } from '@/lib/payload/getPayloadHMR'
 import { checkKVRateLimit } from '@/lib/rate-limit/kv'
 import { logger } from '@/lib/logger'
+import { textToLexical } from '@/lib/lexical/text-to-lexical'
 import { TYPES_CONTENU, type TypeContenu } from '@/app/(contributeur)/c/publier/config'
 import type { Utilisateur } from '@/payload-types'
 
@@ -24,68 +25,6 @@ type Mode = 'draft' | 'publish' | 'schedule'
 
 /** Types qui supportent la programmation de publication. */
 const SCHEDULABLE_TYPES: TypeContenu[] = ['annonce', 'evenement']
-
-// ── Lexical minimal : texte brut → root > paragraphs > text ────
-// (même forme que scripts/seed/lib/lexical-from-markdown.ts ; validée par
-// lib/payload/validate-lexical.ts — paragraph/text/linebreak autorisés)
-interface LexicalTextNode {
-  type: 'text'
-  text: string
-  format: 0
-  detail: 0
-  mode: 'normal'
-  style: ''
-  version: 1
-}
-interface LexicalParagraph {
-  type: 'paragraph'
-  children: (LexicalTextNode | { type: 'linebreak'; version: 1 })[]
-  version: 1
-  direction: null
-  format: ''
-  indent: 0
-  textStyle: ''
-  textFormat: 0
-}
-
-function textToLexical(text: string): { root: Record<string, unknown> } {
-  const paragraphs = text
-    .replace(/\r\n/g, '\n')
-    .split(/\n{2,}/)
-    .map((p) => p.trim())
-    .filter((p) => p.length > 0)
-
-  const children: LexicalParagraph[] = (paragraphs.length > 0 ? paragraphs : ['']).map((p) => {
-    const lines = p.split('\n')
-    const nodes: LexicalParagraph['children'] = []
-    lines.forEach((line, i) => {
-      if (i > 0) nodes.push({ type: 'linebreak', version: 1 })
-      nodes.push({
-        type: 'text',
-        text: line,
-        format: 0,
-        detail: 0,
-        mode: 'normal',
-        style: '',
-        version: 1,
-      })
-    })
-    return {
-      type: 'paragraph',
-      children: nodes,
-      version: 1,
-      direction: null,
-      format: '',
-      indent: 0,
-      textStyle: '',
-      textFormat: 0,
-    }
-  })
-
-  return {
-    root: { type: 'root', children, version: 1, direction: null, format: '', indent: 0 },
-  }
-}
 
 // ── Schémas zod par type ───────────────────────────────────────
 const HTTPS_URL = /^https:\/\/[^\s<>"']+$/

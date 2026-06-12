@@ -5,6 +5,7 @@ import { homelieCreate, homelieRead, homelieUpdateDelete } from '../lib/payload/
 import { validateParoisseContrib } from '../hooks/validateParoisseContrib'
 import { autoSlugHomelie } from '../hooks/autoSlugHomelie'
 import { notifyHomeliePublished } from '../hooks/notifyHomeliePublished'
+import { transcribeHomelie } from '../hooks/transcribeHomelie'
 import { wpSyncedField } from '../lib/wp-sync/wp-synced-field'
 import { wpSyncAfterChange, wpSyncAfterDelete } from '../hooks/wp-sync/after-change-document'
 import { searchIndexAfterChange, searchIndexAfterDelete } from '../hooks/search/index-after-change'
@@ -36,6 +37,7 @@ export const Homelies: CollectionConfig = {
     afterChange: [
       wpSyncAfterChange,
       notifyHomeliePublished,
+      transcribeHomelie,
       searchIndexAfterChange,
       makeRevalidateAfterChange({
         kind: 'homelies',
@@ -128,6 +130,10 @@ export const Homelies: CollectionConfig = {
       type: 'richText',
       label: 'Transcription (optionnelle)',
       editor: lexicalEditor({}),
+      admin: {
+        description:
+          'Si laissé vide, une transcription automatique (Groq Whisper) est générée depuis l’audio après l’enregistrement. Relisez-la avant publication — la reconnaissance vocale peut comporter des erreurs.',
+      },
     },
     wpSyncedField,
     {

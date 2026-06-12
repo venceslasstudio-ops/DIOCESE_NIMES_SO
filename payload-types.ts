@@ -747,6 +747,9 @@ export interface Homelie {
   paroisse: number | Paroisse
   date: string
   audio: number | Media
+  /**
+   * Si laissé vide, une transcription automatique (Groq Whisper) est générée depuis l’audio après l’enregistrement. Relisez-la avant publication — la reconnaissance vocale peut comporter des erreurs.
+   */
   transcript?: {
     root: {
       type: string
