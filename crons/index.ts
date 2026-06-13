@@ -38,6 +38,12 @@ const JOBS: ReadonlyArray<CronJob> = [
       'Every 5 min — publication des annonces/événements programmés (refonte contributeur 2026-06)',
   },
   {
+    cron: '*/10 * * * *',
+    endpoint: '/api/cron/generate-homelie-audio',
+    description:
+      'Every 10 min — synthèse vocale des homélies en attente (texte→TTS, refonte contributeur 2026-06)',
+  },
+  {
     cron: '0 6 * * *',
     endpoint: '/api/cron/aelf-prefetch',
     description: 'Daily 06:00 — prefetch AELF lectures du lendemain (story 3.1)',

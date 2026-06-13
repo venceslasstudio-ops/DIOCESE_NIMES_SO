@@ -108,7 +108,9 @@ export const PreviewCard: React.FC<PreviewCardProps> = ({
   const dateLine = dateRaw ? formatDateFr(dateRaw, type !== 'vie-paroisse') : ''
   const lieu = str(values.lieu)
 
-  const paragraphs = toParagraphs(str(values.contenu) || str(values.description))
+  const paragraphs = toParagraphs(
+    str(values.contenu) || str(values.description) || str(values.texte),
+  )
   const responsable = str(values.responsableNom)
   const urgent = values.urgence === 'urgente'
 

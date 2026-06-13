@@ -26,10 +26,12 @@ export const annonceUpdate: Access = ({ req: { user } }) => {
   if (isSuperAdmin(user) || isPretre(user) || isModerateur(user)) return true
 
   const date24hAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+  // `published` inclus : l'auteur peut corriger son annonce publiée — la
+  // transition autorisée est alors published → review (validateStatutTransition).
   const result: Where = {
     and: [
       { auteur: { equals: user.id } },
-      { statut: { in: ['draft', 'review'] } },
+      { statut: { in: ['draft', 'review', 'published'] } },
       { createdAt: { greater_than: date24hAgo } },
     ],
   }

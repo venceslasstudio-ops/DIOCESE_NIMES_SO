@@ -768,7 +768,11 @@ export const CNavbar: React.FC<{
   return (
     <nav className="c-navbar" aria-label="Navigation principale">
       {left.map(renderTab)}
-      <Link href="/c/publier" className="tab-publish" aria-label="Publier">
+      <Link
+        href={active === 'publier' ? '/c' : '/c/publier'}
+        className={`tab-publish ${active === 'publier' ? 'is-open' : ''}`}
+        aria-label={active === 'publier' ? 'Fermer et revenir à l’accueil' : 'Publier'}
+      >
         <I.plus size={24} />
       </Link>
       {right.map(renderTab)}

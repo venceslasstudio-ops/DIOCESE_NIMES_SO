@@ -120,7 +120,9 @@ describe('annonceUpdate (access control)', () => {
     expect(result).toMatchObject({
       and: [
         { auteur: { equals: 5 } },
-        { statut: { in: ['draft', 'review'] } },
+        // `published` inclus (K2) : l'auteur peut rouvrir son annonce publiée
+        // en relecture (published → review via validateStatutTransition).
+        { statut: { in: ['draft', 'review', 'published'] } },
         { createdAt: { greater_than: expect.any(String) } },
       ],
     })

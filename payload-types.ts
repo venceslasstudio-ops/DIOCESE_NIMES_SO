@@ -532,8 +532,9 @@ export interface Media {
  */
 export interface VieParoisse {
   id: number
+  createdBy?: (number | null) | Utilisateur
   type: 'deces' | 'mariage' | 'bapteme'
-  statut: 'draft' | 'published'
+  statut: 'draft' | 'review' | 'published'
   /**
    * Auto-généré : <type>-<nom>-<année>
    */
@@ -746,9 +747,8 @@ export interface Homelie {
   pretre: string
   paroisse: number | Paroisse
   date: string
-  audio: number | Media
   /**
-   * Si laissé vide, une transcription automatique (Groq Whisper) est générée depuis l’audio après l’enregistrement. Relisez-la avant publication — la reconnaissance vocale peut comporter des erreurs.
+   * Le texte est la source de l’homélie : l’audio est généré automatiquement par synthèse vocale après la publication. Si vous déposez plutôt un audio, le texte peut être transcrit automatiquement (Groq Whisper).
    */
   transcript?: {
     root: {
@@ -765,6 +765,16 @@ export interface Homelie {
     }
     [k: string]: unknown
   } | null
+  /**
+   * Laissez vide : l’audio est créé automatiquement depuis le texte (voix prédéfinie). Un fichier déposé ici remplace la génération.
+   */
+  audio?: (number | null) | Media
+  /**
+   * Géré automatiquement par le moteur TTS (cron toutes les 10 min).
+   */
+  audioStatus?: ('pending' | 'processing' | 'done' | 'error') | null
+  ttsError?: string | null
+  audioGenere?: boolean | null
   wpSynced?: {
     status?: ('pending' | 'synced' | 'failed' | 'skipped' | 'disabled') | null
     wpPostId?: string | null
@@ -802,6 +812,7 @@ export interface IntentionsPriere {
  */
 export interface Evenement {
   id: number
+  createdBy?: (number | null) | Utilisateur
   titre: string
   slug?: string | null
   description?: {
@@ -864,7 +875,7 @@ export interface Evenement {
     attemptCount?: number | null
     syncedAt?: string | null
   }
-  statut?: ('draft' | 'scheduled' | 'published' | 'annule') | null
+  statut?: ('draft' | 'review' | 'scheduled' | 'published' | 'annule') | null
   /**
    * À cette date, le cron publish-scheduled passera l’événement en « Publié » automatiquement.
    */
@@ -1902,6 +1913,7 @@ export interface ParoissesSelect<T extends boolean = true> {
  * via the `definition` "vie-paroisse_select".
  */
 export interface VieParoisseSelect<T extends boolean = true> {
+  createdBy?: T
   type?: T
   statut?: T
   slug?: T
@@ -2001,8 +2013,11 @@ export interface HomeliesSelect<T extends boolean = true> {
   pretre?: T
   paroisse?: T
   date?: T
-  audio?: T
   transcript?: T
+  audio?: T
+  audioStatus?: T
+  ttsError?: T
+  audioGenere?: T
   wpSynced?:
     | T
     | {
@@ -2035,6 +2050,7 @@ export interface IntentionsPriereSelect<T extends boolean = true> {
  * via the `definition` "evenements_select".
  */
 export interface EvenementsSelect<T extends boolean = true> {
+  createdBy?: T
   titre?: T
   slug?: T
   description?: T

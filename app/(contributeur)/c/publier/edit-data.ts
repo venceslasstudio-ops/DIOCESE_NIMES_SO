@@ -19,9 +19,18 @@ export interface EditPhoto {
   alt: string
 }
 
+/** Métadonnées de workflow du document édité (M8 : ne pas perdre la
+ *  programmation en silence quand on rouvre un contenu programmé). */
+export interface EditMeta {
+  statut: string | null
+  /** Valeur datetime-local si le document est programmé. */
+  datePublicationProgrammee: string
+}
+
 export interface EditData {
   values: FormValues
   photo: EditPhoto | null
+  meta: EditMeta | null
 }
 
 // ── Helpers ────────────────────────────────────────────────────
@@ -105,6 +114,10 @@ export async function fetchEditData(
             lienExterne: d.lienExterne ?? '',
           },
           photo: toEditPhoto(d.photo),
+          meta: {
+            statut: d.statut,
+            datePublicationProgrammee: isoToInput(d.datePublicationProgrammee, true),
+          },
         }
       }
       case 'evenement': {
@@ -121,6 +134,10 @@ export async function fetchEditData(
             description: lexicalToText(d.description),
           },
           photo: toEditPhoto(d.image),
+          meta: {
+            statut: d.statut ?? null,
+            datePublicationProgrammee: isoToInput(d.datePublicationProgrammee, true),
+          },
         }
       }
       case 'vie-paroisse': {
@@ -138,6 +155,7 @@ export async function fetchEditData(
             consentementPhoto: d.consentementPhoto ?? false,
           },
           photo: toEditPhoto(d.photo),
+          meta: { statut: d.statut, datePublicationProgrammee: '' },
         }
       }
       case 'mission': {
@@ -156,6 +174,22 @@ export async function fetchEditData(
             nbVolontairesMax: d.nbVolontairesMax != null ? String(d.nbVolontairesMax) : '',
           },
           photo: null,
+          meta: null,
+        }
+      }
+      case 'homelie': {
+        const d = await payload.findByID({ collection: 'homelies', ...common })
+        if (!d) return null
+        return {
+          values: {
+            titre: d.titre,
+            texte: lexicalToText(d.transcript),
+            pretre: d.pretre,
+            paroisse: relId(d.paroisse),
+            date: isoToInput(d.date, false),
+          },
+          photo: null,
+          meta: null,
         }
       }
       case 'groupe': {
@@ -172,6 +206,7 @@ export async function fetchEditData(
             responsableTelephone: d.responsable.telephone ?? '',
           },
           photo: null,
+          meta: null,
         }
       }
       default:

@@ -3,6 +3,7 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical'
 
 import { homelieCreate, homelieRead, homelieUpdateDelete } from '../lib/payload/access-homelies'
 import { validateParoisseContrib } from '../hooks/validateParoisseContrib'
+import { queueHomelieAudio } from '../hooks/queueHomelieAudio'
 import { autoSlugHomelie } from '../hooks/autoSlugHomelie'
 import { notifyHomeliePublished } from '../hooks/notifyHomeliePublished'
 import { transcribeHomelie } from '../hooks/transcribeHomelie'
@@ -33,7 +34,7 @@ export const Homelies: CollectionConfig = {
   },
   hooks: {
     beforeValidate: [autoSlugHomelie],
-    beforeChange: [validateParoisseContrib],
+    beforeChange: [validateParoisseContrib, queueHomelieAudio],
     afterChange: [
       wpSyncAfterChange,
       notifyHomeliePublished,
@@ -116,24 +117,58 @@ export const Homelies: CollectionConfig = {
       defaultValue: () => new Date().toISOString(),
     },
     {
-      name: 'audio',
-      type: 'upload',
-      relationTo: 'medias',
-      label: 'Fichier Audio',
-      required: true,
-      filterOptions: {
-        mimeType: { in: ['audio/mpeg', 'audio/mp4', 'audio/m4a', 'audio/aac'] },
-      },
-    },
-    {
       name: 'transcript',
       type: 'richText',
-      label: 'Transcription (optionnelle)',
+      label: 'Texte de l’homélie',
       editor: lexicalEditor({}),
       admin: {
         description:
-          'Si laissé vide, une transcription automatique (Groq Whisper) est générée depuis l’audio après l’enregistrement. Relisez-la avant publication — la reconnaissance vocale peut comporter des erreurs.',
+          'Le texte est la source de l’homélie : l’audio est généré automatiquement par synthèse vocale après la publication. Si vous déposez plutôt un audio, le texte peut être transcrit automatiquement (Groq Whisper).',
       },
+    },
+    {
+      name: 'audio',
+      type: 'upload',
+      relationTo: 'medias',
+      label: 'Fichier audio (généré ou déposé)',
+      required: false,
+      filterOptions: {
+        mimeType: { in: ['audio/mpeg', 'audio/mp4', 'audio/m4a', 'audio/aac'] },
+      },
+      admin: {
+        description:
+          'Laissez vide : l’audio est créé automatiquement depuis le texte (voix prédéfinie). Un fichier déposé ici remplace la génération.',
+      },
+    },
+    {
+      name: 'audioStatus',
+      type: 'select',
+      label: 'Synthèse vocale',
+      options: [
+        { label: 'En attente de génération', value: 'pending' },
+        { label: 'Génération en cours', value: 'processing' },
+        { label: 'Audio prêt', value: 'done' },
+        { label: 'Erreur de génération', value: 'error' },
+      ],
+      index: true,
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description: 'Géré automatiquement par le moteur TTS (cron toutes les 10 min).',
+      },
+    },
+    {
+      name: 'ttsError',
+      type: 'text',
+      label: 'Dernière erreur TTS',
+      admin: { position: 'sidebar', readOnly: true, condition: (data) => Boolean(data.ttsError) },
+    },
+    {
+      name: 'audioGenere',
+      type: 'checkbox',
+      label: 'Audio issu de la synthèse vocale',
+      defaultValue: false,
+      admin: { hidden: true },
     },
     wpSyncedField,
     {

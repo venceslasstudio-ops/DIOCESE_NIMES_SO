@@ -194,6 +194,32 @@ export const SuccessScreen: React.FC<SuccessScreenProps> = ({
           {detail}
         </p>
 
+        {type === 'homelie' && mode !== 'draft' ? (
+          <div
+            className="surface"
+            style={{
+              marginTop: 18,
+              padding: 16,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 14,
+              textAlign: 'left',
+            }}
+          >
+            <Step
+              state="done"
+              label="Texte publié"
+              sub="Votre homélie est en ligne dès maintenant"
+            />
+            <Step
+              state="current"
+              label="Lecture audio en préparation"
+              sub="La voix est générée automatiquement — disponible d’ici 10 à 15 minutes"
+            />
+            <Step state="todo" label="Écoute" sub="L’audio apparaîtra sur la page de l’homélie" />
+          </div>
+        ) : null}
+
         {mode === 'publish' && enReview ? (
           <div
             className="surface"

@@ -123,13 +123,21 @@ const getContentTodoCountsCached = unstable_cache(
   async () => {
     const payload = await getPayload({ config })
     const since7j = new Date(Date.now() - 7 * DAY_MS).toISOString()
-    const [brouillonsAValider, inscriptions7j] = await Promise.all([
-      safeCount(payload, 'annonces', { statut: { equals: 'review' } }),
-      safeCount(payload, 'inscriptions', {
-        and: [{ createdAt: { greater_than_equal: since7j } }, { statut: { equals: 'active' } }],
-      }),
-    ])
-    return { brouillonsAValider, inscriptions7j }
+    // « À relire » couvre les 3 collections à workflow review (K2).
+    const [annoncesReview, evenementsReview, vieParoisseReview, inscriptions7j] = await Promise.all(
+      [
+        safeCount(payload, 'annonces', { statut: { equals: 'review' } }),
+        safeCount(payload, 'evenements', { statut: { equals: 'review' } }),
+        safeCount(payload, 'vie-paroisse', { statut: { equals: 'review' } }),
+        safeCount(payload, 'inscriptions', {
+          and: [{ createdAt: { greater_than_equal: since7j } }, { statut: { equals: 'active' } }],
+        }),
+      ],
+    )
+    return {
+      brouillonsAValider: annoncesReview + evenementsReview + vieParoisseReview,
+      inscriptions7j,
+    }
   },
   ['c-todo-content-counts'],
   { revalidate: 30, tags: ['c-todo'] },
@@ -164,15 +172,21 @@ export async function getMyPendingCounts(auteurId?: number): Promise<MyPendingCo
   const cached = unstable_cache(
     async () => {
       const payload = await getPayload({ config })
-      const scope = (statut: Annonce['statut']): Where =>
+      const scope = (statut: string, auteurField = 'auteur'): Where =>
         auteurId
-          ? { and: [{ auteur: { equals: auteurId } }, { statut: { equals: statut } }] }
+          ? { and: [{ [auteurField]: { equals: auteurId } }, { statut: { equals: statut } }] }
           : { statut: { equals: statut } }
-      const [enValidation, brouillons] = await Promise.all([
+      // K2 : « En validation » et « Brouillons » couvrent les 3 collections
+      // à workflow review (annonces, événements, vie-paroisse).
+      const [aR, eR, vR, aD, eD, vD] = await Promise.all([
         safeCount(payload, 'annonces', scope('review')),
+        safeCount(payload, 'evenements', scope('review', 'createdBy')),
+        safeCount(payload, 'vie-paroisse', scope('review', 'createdBy')),
         safeCount(payload, 'annonces', scope('draft')),
+        safeCount(payload, 'evenements', scope('draft', 'createdBy')),
+        safeCount(payload, 'vie-paroisse', scope('draft', 'createdBy')),
       ])
-      return { enValidation, brouillons }
+      return { enValidation: aR + eR + vR, brouillons: aD + eD + vD }
     },
     ['c-my-pending', auteurId === undefined ? 'demo' : String(auteurId)],
     { revalidate: 30, tags: ['c-todo'] },

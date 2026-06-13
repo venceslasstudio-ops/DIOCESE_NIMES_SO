@@ -151,6 +151,12 @@ const envSchema = z
     // Optionnelle : absente = transcription auto désactivée proprement
     // (saisie manuelle inchangée). Clé gratuite : https://console.groq.com
     GROQ_API_KEY: z.string().min(1).optional(),
+    // ─── Google Cloud TTS (audio des homélies — Chirp 3 HD fr-FR) ─
+    // Clé API restreinte à texttospeech.googleapis.com (1 M chars/mois
+    // gratuits). Optionnelle : sans clé, les homélies restent en
+    // audioStatus=pending et le cron réessaie au passage suivant.
+    GOOGLE_TTS_API_KEY: z.string().min(1).optional(),
+    GOOGLE_TTS_VOICE: z.string().min(1).default('fr-FR-Chirp3-HD-Charon'),
     // ─── Meilisearch / Search (story 8.7) ─────────────────────
     MEILI_HOST: z.url().optional(),
     MEILI_SEARCH_KEY: z.string().min(1).optional(),

@@ -78,11 +78,11 @@ const COMPOSER_EDIT_TYPES: ContenuType[] = [
   'vie-paroisse',
   'mission',
   'groupe',
+  'homelie',
 ]
 
 function adminHref(type: ContenuType, id: number): string {
   // Édition in-app : le composer ré-ouvre le document (?type=…&edit=…).
-  // Seule l'homélie reste dans /admin (fichier audio requis).
   if (COMPOSER_EDIT_TYPES.includes(type)) {
     return `/c/publier?type=${type}&edit=${String(id)}`
   }
@@ -295,6 +295,12 @@ async function fetchOne(
     }
     case 'homelie': {
       const r = await payload.find({ collection: 'homelies', ...common })
+      const audioLabel = (s: string | null | undefined): string => {
+        if (s === 'pending' || s === 'processing') return ' · Audio en préparation'
+        if (s === 'error') return ' · Audio en échec'
+        if (s === 'done') return ' · Audio prêt'
+        return ''
+      }
       return withTotal({
         remaining: r.totalDocs,
         items: r.docs.map((d) => ({
@@ -304,7 +310,7 @@ async function fetchOne(
           status: 'published',
           updatedAt: d.updatedAt,
           paroisses: refs(d.paroisse),
-          byline: d.pretre,
+          byline: `${d.pretre}${audioLabel(d.audioStatus)}`,
           icon: TYPE_CONFIG.homelie.icon,
           href: adminHref(type, d.id),
         })),

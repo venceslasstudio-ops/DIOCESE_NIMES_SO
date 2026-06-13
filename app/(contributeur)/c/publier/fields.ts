@@ -9,6 +9,7 @@ import {
   CATEGORIES_EVENEMENT,
   CATEGORIES_GROUPE,
   CATEGORIES_MISSION,
+  RECURRENCE_EVENEMENT,
   TYPES_VIE_PAROISSE,
   URGENCES_MISSION,
   type Option,
@@ -97,6 +98,20 @@ export const FIELDS: Record<TypeContenu, FieldDef[]> = {
     { kind: 'datetime', name: 'dateDebut', label: 'Début', required: true },
     { kind: 'datetime', name: 'dateFin', label: 'Fin', hint: 'Optionnel' },
     {
+      kind: 'chips',
+      name: 'recurrence',
+      label: 'Répétition',
+      options: RECURRENCE_EVENEMENT,
+      hint: 'Crée toute la série d’un coup (messe hebdomadaire, caté…)',
+    },
+    {
+      kind: 'date',
+      name: 'recurrenceFin',
+      label: 'Répéter jusqu’au',
+      required: true,
+      showIf: (v) => v.recurrence === 'weekly' || v.recurrence === 'monthly',
+    },
+    {
       kind: 'paroisse',
       name: 'paroisses',
       label: 'Paroisses concernées',
@@ -128,9 +143,36 @@ export const FIELDS: Record<TypeContenu, FieldDef[]> = {
     },
   ],
 
-  // L'homélie exige un fichier audio (champ requis de la collection) :
-  // le composer affiche un état dédié tant que l'upload n'est pas disponible.
-  homelie: [],
+  // Flux texte→TTS : le texte est la source, l'audio est généré
+  // automatiquement par synthèse vocale après publication (cron).
+  homelie: [
+    {
+      kind: 'text',
+      name: 'titre',
+      label: 'Titre',
+      required: true,
+      maxLength: 120,
+      placeholder: 'Ex. « Venez et voyez » — 2e dimanche de Pâques',
+    },
+    {
+      kind: 'textarea',
+      name: 'texte',
+      label: 'Texte de l’homélie',
+      required: true,
+      rows: 14,
+      placeholder:
+        'Collez ou écrivez le texte de votre homélie. La voix de lecture sera générée automatiquement — la ponctuation guide les pauses et l’intonation.',
+    },
+    {
+      kind: 'text',
+      name: 'pretre',
+      label: 'Prêtre',
+      required: true,
+      placeholder: 'Ex. Père Olivier Martin',
+    },
+    { kind: 'paroisse', name: 'paroisse', label: 'Paroisse', required: true },
+    { kind: 'date', name: 'date', label: 'Date de la messe', required: true },
+  ],
 
   'vie-paroisse': [
     {
@@ -296,6 +338,7 @@ export const PHOTO_CONFIG: Partial<Record<TypeContenu, PhotoConfig>> = {
 /** Valeurs initiales par type (chips pré-sélectionnés raisonnables). */
 export const DEFAULTS: Partial<Record<TypeContenu, FormValues>> = {
   annonce: { categorie: 'annonce' },
+  evenement: { recurrence: 'none' },
   mission: { urgence: 'normale' },
   'vie-paroisse': { consentementPublication: true },
 }

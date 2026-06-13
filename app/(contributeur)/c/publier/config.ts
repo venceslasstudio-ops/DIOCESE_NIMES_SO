@@ -72,7 +72,7 @@ export const TYPE_META: Record<TypeContenu, TypeMeta> = {
     label: 'Homélie',
     composerTitle: 'Nouvelle homélie',
     editTitle: 'Modifier l’homélie',
-    description: 'Un enregistrement audio et sa transcription',
+    description: 'Votre texte, mis en ligne et lu à voix haute automatiquement',
     icon: 'mic',
     roles: ['pretre', 'contributeur', 'super'],
     reviewPourContributeur: false,
@@ -130,6 +130,14 @@ export const CATEGORIES_EVENEMENT: Option[] = [
   { value: 'formation', label: 'Formation' },
   { value: 'adoration', label: 'Adoration' },
   { value: 'autre', label: 'Autre' },
+]
+
+// Récurrence (K9) : champ de pilotage du composer — le serveur crée une
+// série de documents, ce n'est pas un champ de la collection evenements.
+export const RECURRENCE_EVENEMENT: Option[] = [
+  { value: 'none', label: 'Une seule fois' },
+  { value: 'weekly', label: 'Chaque semaine' },
+  { value: 'monthly', label: 'Chaque mois' },
 ]
 
 export const TYPES_VIE_PAROISSE: Option[] = [

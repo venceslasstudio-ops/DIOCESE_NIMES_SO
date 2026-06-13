@@ -8,11 +8,10 @@ import { useFormDraft } from '@/hooks/use-form-draft'
 import { I } from '@/components/contributeur/icons'
 import { CFrame, SavedBanner, type Role } from '@/components/contributeur/primitives'
 
-import { TYPE_META, type ParoisseLite, type TypeContenu } from './config'
+import { formatDateFr, TYPE_META, type ParoisseLite, type TypeContenu } from './config'
 import { DEFAULTS, FIELDS, PHOTO_CONFIG, type FieldValue, type FormValues } from './fields'
 import { FieldInput } from './composer-fields'
-import type { EditPhoto } from './edit-data'
-import { HomelieIndisponible } from './homelie-indisponible'
+import type { EditMeta, EditPhoto } from './edit-data'
 import { PhotoField, type PhotoState } from './photo-field'
 import { PreviewCard } from './preview-card'
 import { SuccessScreen } from './success-screen'
@@ -29,6 +28,11 @@ interface ComposerProps {
   initialValues?: FormValues | null
   /** Photo déjà attachée au document édité. */
   initialPhoto?: EditPhoto | null
+  /** Statut/programmation du document édité (M8). */
+  initialMeta?: EditMeta | null
+  /** Duplication (K9) : valeurs préremplies depuis un document existant,
+   *  mais l'envoi CRÉE un nouveau document (pas d'editId). */
+  duplicated?: boolean
 }
 
 type Mode = 'draft' | 'publish' | 'schedule'
@@ -52,6 +56,16 @@ const DRAFT_TITLE_FIELD: Partial<Record<TypeContenu, string>> = {
   groupe: 'nom',
 }
 
+/** Champs mémorisés entre deux publications du même type (M9 : la
+ *  secrétaire multi-paroisses ne re-choisit pas sa paroisse 15 fois). */
+const REMEMBERED_FIELDS = [
+  'paroisse',
+  'paroisses',
+  'categorie',
+  'categoriemission',
+  'categorieGroupe',
+] as const
+
 export const Composer: React.FC<ComposerProps> = ({
   type,
   role,
@@ -60,23 +74,27 @@ export const Composer: React.FC<ComposerProps> = ({
   editId = null,
   initialValues = null,
   initialPhoto = null,
+  initialMeta = null,
+  duplicated = false,
 }) => {
   const meta = TYPE_META[type]
   const isEdit = editId !== null
+  // Duplication : mêmes valeurs initiales que l'édition, sans editId.
+  const prefilled = isEdit || duplicated
   // Autosave local (M10) : la saisie est persistée par type en localStorage
   // (debounce 500 ms), restaurée à l'ouverture et purgée après succès.
   // Mode édition : pas d'autosave (le document DB est la source de vérité),
   // le formulaire part des valeurs du document.
   const defaults = React.useMemo<FormValues>(
-    () => ({ ...DEFAULTS[type], ...(isEdit ? initialValues : null) }),
-    [type, isEdit, initialValues],
+    () => ({ ...DEFAULTS[type], ...(prefilled ? initialValues : null) }),
+    [type, prefilled, initialValues],
   )
   const {
     draft: values,
     update,
     clear: clearDraft,
     hydrated,
-  } = useFormDraft<FormValues>(`c-publier-${type}`, defaults, { disabled: isEdit })
+  } = useFormDraft<FormValues>(`c-publier-${type}`, defaults, { disabled: prefilled })
   const [restored, setRestored] = React.useState(false)
   // Photo (annonce/événement/vie-paroisse) : hors autosave — un File ne se
   // sérialise pas en localStorage. En édition, part de la photo existante.
@@ -95,30 +113,55 @@ export const Composer: React.FC<ComposerProps> = ({
   // directe uniquement (le contributeur passe par la relecture).
   const peutProgrammer =
     (role === 'pretre' || role === 'super') && (type === 'annonce' || type === 'evenement')
-  const [scheduleOpen, setScheduleOpen] = React.useState(false)
-  const [scheduleDate, setScheduleDate] = React.useState('')
+  // Document déjà programmé : panneau ouvert et date préremplie — modifier
+  // ne perd plus la programmation en silence (M8).
+  const editScheduled = isEdit && initialMeta?.statut === 'scheduled'
+  const [scheduleOpen, setScheduleOpen] = React.useState(editScheduled)
+  const [scheduleDate, setScheduleDate] = React.useState(
+    editScheduled ? initialMeta.datePublicationProgrammee : '',
+  )
   const [scheduleError, setScheduleError] = React.useState<string | null>(null)
 
   const enReview = role === 'contributeur' && meta.reviewPourContributeur
-  const avecBrouillon = type !== 'mission'
-  const visibleFields = FIELDS[type].filter((f) => !f.showIf || f.showIf(values))
+  // Missions : pas de workflow brouillon. Homélies : la collection n'a pas
+  // de statut (publication immédiate) — pas de brouillon non plus.
+  const avecBrouillon = type !== 'mission' && type !== 'homelie'
+  const visibleFields = FIELDS[type]
+    .filter((f) => !f.showIf || f.showIf(values))
+    // La récurrence crée une série : pas de sens en édition d'une occurrence.
+    .filter((f) => !isEdit || (f.name !== 'recurrence' && f.name !== 'recurrenceFin'))
 
   // Signale la restauration d'une saisie précédente (une fois, post-hydratation).
   React.useEffect(() => {
-    if (!hydrated || isEdit) return
+    if (!hydrated || prefilled) return
     const meaningful = Object.entries(values).some(([k, v]) => {
       if (Array.isArray(v)) return v.length > 0
       if (typeof v === 'string') return v.trim() !== '' && v !== defaults[k]
       return v !== (defaults[k] ?? false)
     })
     if (meaningful) setRestored(true)
+    else {
+      // M9 : pas de saisie en cours → préremplit paroisse/catégorie avec les
+      // derniers choix mémorisés pour ce type (sans écraser une valeur posée).
+      try {
+        const raw = window.localStorage.getItem(`c-publier-last-${type}`)
+        if (raw) {
+          const last = JSON.parse(raw) as Partial<FormValues>
+          const patch: FormValues = {}
+          for (const k of REMEMBERED_FIELDS) {
+            const cur = values[k]
+            const vide = Array.isArray(cur) ? cur.length === 0 : !cur
+            if (vide && last[k] !== undefined) patch[k] = last[k]
+          }
+          if (Object.keys(patch).length > 0) update(patch)
+        }
+      } catch {
+        // localStorage indisponible (navigation privée) — silencieux.
+      }
+    }
     // Volontaire : uniquement au passage hydrated=false→true.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated])
-
-  if (type === 'homelie') {
-    return <HomelieIndisponible role={role} roleQS={roleQS} />
-  }
 
   const onChange = (name: string, value: FieldValue) => {
     update({ [name]: value })
@@ -234,6 +277,16 @@ export const Composer: React.FC<ComposerProps> = ({
           ? await modifierContenu(type, editId, fd)
           : await publierContenu(type, fd)
         if (res.ok) {
+          // M9 : mémorise paroisse/catégorie pour la prochaine publication.
+          try {
+            const last: FormValues = {}
+            for (const k of REMEMBERED_FIELDS) {
+              if (values[k] !== undefined) last[k] = values[k]
+            }
+            window.localStorage.setItem(`c-publier-last-${type}`, JSON.stringify(last))
+          } catch {
+            // Silencieux — le confort de pré-remplissage n'est pas critique.
+          }
           setSuccess({ mode, scheduledFor: mode === 'schedule' ? scheduleDate : undefined })
           setScheduleOpen(false)
           clearDraft()
@@ -353,6 +406,35 @@ export const Composer: React.FC<ComposerProps> = ({
           <div className="c-scroll" ref={scrollRef}>
             {view === 'edit' ? (
               <div style={{ padding: '14px 16px 4px' }}>
+                {duplicated ? (
+                  <div style={{ marginBottom: 12 }}>
+                    <SavedBanner text="Copie préremplie — pensez à ajuster la date avant de publier" />
+                  </div>
+                ) : null}
+                {editScheduled ? (
+                  <div
+                    className="surface-cream"
+                    style={{
+                      marginBottom: 12,
+                      padding: '10px 13px',
+                      display: 'flex',
+                      gap: 9,
+                      alignItems: 'center',
+                      fontSize: 12.5,
+                      color: 'var(--c-text-muted)',
+                    }}
+                  >
+                    <I.clock size={14} style={{ flexShrink: 0 }} />
+                    <span>
+                      Contenu programmé
+                      {initialMeta.datePublicationProgrammee
+                        ? ` pour le ${formatDateFr(initialMeta.datePublicationProgrammee, true)}`
+                        : ''}
+                      . « Publier » le met en ligne immédiatement ; « Programmer » garde ou change
+                      la date.
+                    </span>
+                  </div>
+                ) : null}
                 {restored ? (
                   <div style={{ marginBottom: 12 }}>
                     <SavedBanner

@@ -21,7 +21,7 @@ export const metadata = { title: 'Publier' }
 export default async function PublierPage({
   searchParams,
 }: {
-  searchParams: Promise<{ type?: string; role?: string; edit?: string }>
+  searchParams: Promise<{ type?: string; role?: string; edit?: string; duplicate?: string }>
 }) {
   const params = await searchParams
   // Garde unifiée K7 : session staff exigée en prod, `?role=` en dev.
@@ -75,8 +75,29 @@ export default async function PublierPage({
         editId={editId}
         initialValues={editData.values}
         initialPhoto={editData.photo}
+        initialMeta={editData.meta}
       />
     )
+  }
+
+  // Mode duplication (K9) : /c/publier?type=<type>&duplicate=<id> — mêmes
+  // valeurs que l'édition mais SANS editId : l'envoi crée un nouveau document.
+  // La photo n'est pas reprise (le média appartient au document d'origine).
+  const duplicateId = params.duplicate ? Number(params.duplicate) : null
+  if (duplicateId !== null && Number.isInteger(duplicateId) && duplicateId > 0) {
+    const dupData = await fetchEditData(type as TypeContenu, duplicateId, user)
+    if (dupData) {
+      return (
+        <Composer
+          type={type as TypeContenu}
+          role={role}
+          paroisses={paroisses}
+          roleQS={roleQS}
+          initialValues={dupData.values}
+          duplicated
+        />
+      )
+    }
   }
 
   return <Composer type={type as TypeContenu} role={role} paroisses={paroisses} roleQS={roleQS} />

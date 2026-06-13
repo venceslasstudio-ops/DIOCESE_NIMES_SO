@@ -41,11 +41,11 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 }
 
+// M7/WCAG : le zoom utilisateur n'est jamais bloqué (presbytie — persona
+// principal). Pas de maximumScale ni userScalable:false.
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: 'cover',
   themeColor: '#FFFFFF',
 }

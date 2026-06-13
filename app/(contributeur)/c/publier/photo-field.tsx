@@ -7,6 +7,8 @@
 
 import * as React from 'react'
 
+import { Skeleton, Spinner } from '@heroui/react'
+
 import { I } from '@/components/contributeur/icons'
 import { Field } from '@/components/contributeur/primitives'
 
@@ -81,6 +83,30 @@ const fmtSize = (bytes: number): string =>
     ? `${(bytes / 1024 / 1024).toFixed(1)} Mo`
     : `${String(Math.max(1, Math.round(bytes / 1024)))} Ko`
 
+/** Aperçu avec apparition en fondu (transition CSS sur l'opacité). */
+const PreviewImage: React.FC<{ src: string; alt: string }> = ({ src, alt }) => {
+  const [loaded, setLoaded] = React.useState(false)
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      key={src}
+      src={src}
+      alt={alt}
+      onLoad={() => {
+        setLoaded(true)
+      }}
+      style={{
+        display: 'block',
+        width: '100%',
+        maxHeight: 220,
+        objectFit: 'cover',
+        opacity: loaded ? 1 : 0,
+        transition: 'opacity 300ms ease',
+      }}
+    />
+  )
+}
+
 interface PhotoFieldProps {
   label: string
   hint?: string
@@ -148,7 +174,42 @@ export const PhotoField: React.FC<PhotoFieldProps> = ({
             }}
           />
 
-          {src ? (
+          {busy ? (
+            <div
+              role="status"
+              style={{
+                position: 'relative',
+                border: '1px solid var(--c-border)',
+                borderRadius: 14,
+                overflow: 'hidden',
+                background: 'var(--c-surface)',
+                height: 160,
+              }}
+            >
+              <Skeleton
+                animationType="shimmer"
+                aria-hidden="true"
+                style={{ position: 'absolute', inset: 0, borderRadius: 0 }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 8,
+                  color: 'var(--c-text-muted)',
+                  fontSize: 12.5,
+                  fontWeight: 500,
+                }}
+              >
+                <Spinner size="sm" color="current" aria-hidden="true" />
+                Préparation de la photo…
+              </div>
+            </div>
+          ) : src ? (
             <div
               style={{
                 border: '1px solid var(--c-border)',
@@ -157,11 +218,9 @@ export const PhotoField: React.FC<PhotoFieldProps> = ({
                 background: 'var(--c-surface)',
               }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <PreviewImage
                 src={src}
                 alt={photo.kind === 'existing' ? photo.alt : 'Aperçu de la photo choisie'}
-                style={{ display: 'block', width: '100%', maxHeight: 220, objectFit: 'cover' }}
               />
               <div
                 style={{
@@ -179,7 +238,7 @@ export const PhotoField: React.FC<PhotoFieldProps> = ({
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  style={{ height: 30, padding: '0 12px', fontSize: 11.5 }}
+                  style={{ height: 44, minWidth: 44, padding: '0 14px', fontSize: 12 }}
                   disabled={busy}
                   onClick={() => inputRef.current?.click()}
                 >
@@ -188,7 +247,7 @@ export const PhotoField: React.FC<PhotoFieldProps> = ({
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  style={{ height: 30, padding: '0 12px', fontSize: 11.5 }}
+                  style={{ height: 44, minWidth: 44, padding: '0 14px', fontSize: 12 }}
                   aria-label="Retirer la photo"
                   disabled={busy}
                   onClick={() => {
@@ -225,7 +284,7 @@ export const PhotoField: React.FC<PhotoFieldProps> = ({
               }}
             >
               <I.image size={17} aria-hidden="true" />
-              {busy ? 'Compression en cours…' : 'Ajouter une photo'}
+              Ajouter une photo
             </button>
           )}
         </div>

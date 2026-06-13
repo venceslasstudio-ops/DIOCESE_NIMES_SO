@@ -189,6 +189,42 @@ const groupeBase = z.object({
 const groupeSchema = groupeBase
 const groupeDraft = groupeBase.partial().extend({ nom: groupeBase.shape.nom })
 
+// Flux texte→TTS (K1) : le texte est la source, l'audio est généré par le
+// cron generate-homelie-audio (hook queueHomelieAudio pose audioStatus).
+const homelieSchema = z.object({
+  titre: titreSchema,
+  texte: z
+    .string()
+    .trim()
+    .min(100, 'Le texte de l’homélie doit faire au moins 100 caractères pour générer l’audio.'),
+  pretre: z.string().trim().min(2, 'Le nom du prêtre est requis.'),
+  paroisse: z.coerce.number().int().positive('Choisissez une paroisse.'),
+  date: localDate,
+})
+
+// Récurrence d'événements (K9) : champs de pilotage du composer, hors zod
+// (z.object les ignore) — lus directement depuis le FormData.
+const RECURRENCE_MAX_OCCURRENCES = 26
+
+function buildRecurrenceDates(
+  startIso: string,
+  endDateStr: string,
+  kind: 'weekly' | 'monthly',
+): string[] {
+  const start = new Date(startIso)
+  const end = new Date(`${endDateStr}T23:59:59`)
+  if (Number.isNaN(end.getTime()) || end <= start) return []
+  const out: string[] = []
+  const d = new Date(start)
+  while (out.length < RECURRENCE_MAX_OCCURRENCES) {
+    if (kind === 'weekly') d.setDate(d.getDate() + 7)
+    else d.setMonth(d.getMonth() + 1)
+    if (d > end) break
+    out.push(d.toISOString())
+  }
+  return out
+}
+
 // ── Helpers ────────────────────────────────────────────────────
 /** Clés réservées au pilotage de l'action — exclues du record zod. */
 const CONTROL_KEYS = ['mode', 'datePublicationProgrammee', 'photoFile', 'photoAction']
@@ -349,14 +385,6 @@ async function publierContenuInner(
   if (!TYPES_CONTENU.includes(type)) {
     return { ok: false, error: 'Type de contenu inconnu.' }
   }
-  if (type === 'homelie') {
-    // TODO(upload média) : la collection homelies exige un fichier audio —
-    // création possible ici dès que l'upload Supabase Storage sera branché.
-    return {
-      ok: false,
-      error: 'Le dépôt d’une homélie nécessite son fichier audio, bientôt disponible ici.',
-    }
-  }
 
   const user = await getCurrentUser()
   if (!user) {
@@ -514,15 +542,92 @@ async function publierContenuInner(
                 : [await fallbackParoisseId(payload, user)],
             lieu: d.lieu ?? null,
             categorie: d.categorie ?? 'autre',
-            // Un contributeur soumet un brouillon qu'un prêtre publiera.
+            // Un contributeur qui « Soumet » crée directement en `review`
+            // (file de relecture du prêtre, K2) — pas de hook qui force draft
+            // sur cette collection, une seule écriture suffit.
             // `scheduled` : publication différée par le cron publish-scheduled.
             statut:
               mode === 'schedule'
                 ? 'scheduled'
-                : mode === 'publish' && canPublishDirect
-                  ? 'published'
+                : mode === 'publish'
+                  ? canPublishDirect
+                    ? 'published'
+                    : 'review'
                   : 'draft',
             datePublicationProgrammee,
+          },
+          user: payloadUser,
+          overrideAccess: false,
+          draft: false,
+        })
+        createdId = created.id
+
+        // ── Récurrence (K9) : crée la série en une fois ───────────────
+        const recurrence = formData.get('recurrence')
+        const recurrenceFin = formData.get('recurrenceFin')
+        if (
+          !isDraft &&
+          d.dateDebut &&
+          (recurrence === 'weekly' || recurrence === 'monthly') &&
+          typeof recurrenceFin === 'string' &&
+          recurrenceFin
+        ) {
+          const starts = buildRecurrenceDates(d.dateDebut, recurrenceFin, recurrence)
+          const durationMs =
+            d.dateFin && d.dateDebut
+              ? new Date(d.dateFin).getTime() - new Date(d.dateDebut).getTime()
+              : 0
+          for (const start of starts) {
+            // Best-effort : un échec d'occurrence n'annule pas la série déjà
+            // créée (slug unique, validation…) — loggé, on continue.
+            try {
+              await payload.create({
+                collection: 'evenements',
+                data: {
+                  titre: d.titre,
+                  image: uploadedPhotoId,
+                  description: d.description ? (textToLexical(d.description) as never) : null,
+                  dateDebut: start,
+                  dateFin:
+                    durationMs > 0
+                      ? new Date(new Date(start).getTime() + durationMs).toISOString()
+                      : null,
+                  paroisses:
+                    d.paroisses && d.paroisses.length > 0
+                      ? d.paroisses
+                      : [await fallbackParoisseId(payload, user)],
+                  lieu: d.lieu ?? null,
+                  categorie: d.categorie ?? 'autre',
+                  statut:
+                    mode === 'schedule' ? 'scheduled' : canPublishDirect ? 'published' : 'review',
+                  datePublicationProgrammee,
+                },
+                user: payloadUser,
+                overrideAccess: false,
+                draft: false,
+              })
+            } catch (err) {
+              logger.warn({ err, start }, 'c.publier.recurrence.occurrence_failed')
+            }
+          }
+        }
+        break
+      }
+
+      case 'homelie': {
+        const parsed = homelieSchema.safeParse(raw)
+        if (!parsed.success) return { ok: false, error: firstZodMessage(parsed.error) }
+        const d = parsed.data
+        // Le hook queueHomelieAudio pose audioStatus='pending' : l'audio est
+        // généré par le cron TTS, jamais inline (Vercel Hobby, K1).
+        const created = await payload.create({
+          collection: 'homelies',
+          data: {
+            titre: d.titre,
+            transcript: textToLexical(d.texte) as never,
+            pretre: d.pretre,
+            paroisse: d.paroisse,
+            date: d.date,
           },
           user: payloadUser,
           overrideAccess: false,
@@ -561,8 +666,10 @@ async function publierContenuInner(
             consentementPublication: d.consentementPublication ?? false,
             // RGPD : l'accord famille ne vaut que si une photo est jointe.
             consentementPhoto: uploadedPhotoId !== null && d.consentementPhoto === true,
-            // validateVieParoisse retombe sur `draft` si le rôle ne publie pas.
-            statut: mode === 'publish' && canPublishDirect ? 'published' : 'draft',
+            // Contributeur qui « Soumet » → directement en `review` (K2) ;
+            // validateVieParoisse clampe `published` pour les rôles qui ne
+            // publient pas.
+            statut: mode === 'publish' ? (canPublishDirect ? 'published' : 'review') : 'draft',
           },
           user: payloadUser,
           overrideAccess: false,
@@ -664,7 +771,14 @@ async function publierContenuInner(
 // validateParoisseContrib, badwords…) s'appliquent comme dans l'admin.
 
 /** Types éditables dans le composer (l'homélie reste dans /admin). */
-const EDITABLE_TYPES: TypeContenu[] = ['annonce', 'evenement', 'vie-paroisse', 'mission', 'groupe']
+const EDITABLE_TYPES: TypeContenu[] = [
+  'annonce',
+  'evenement',
+  'vie-paroisse',
+  'mission',
+  'groupe',
+  'homelie',
+]
 
 export async function modifierContenu(
   type: TypeContenu,
@@ -796,6 +910,28 @@ async function modifierContenuInner(
         break
       }
 
+      case 'homelie': {
+        const parsed = homelieSchema.safeParse(raw)
+        if (!parsed.success) return { ok: false, error: firstZodMessage(parsed.error) }
+        const d = parsed.data
+        // queueHomelieAudio re-déclenche la synthèse si le texte a changé.
+        await payload.update({
+          collection: 'homelies',
+          id,
+          data: {
+            titre: d.titre,
+            transcript: textToLexical(d.texte) as never,
+            pretre: d.pretre,
+            paroisse: d.paroisse,
+            date: d.date,
+          },
+          user: payloadUser,
+          overrideAccess: false,
+          draft: false,
+        })
+        break
+      }
+
       case 'evenement': {
         const parsed = isDraft ? evenementDraft.safeParse(raw) : evenementSchema.safeParse(raw)
         if (!parsed.success) return { ok: false, error: firstZodMessage(parsed.error) }
@@ -813,11 +949,14 @@ async function modifierContenuInner(
             lieu: d.lieu ?? null,
             ...(d.categorie ? { categorie: d.categorie } : {}),
             ...(uploadedPhotoId !== undefined ? { image: uploadedPhotoId } : {}),
+            // Contributeur : l'édition soumise repart en relecture (K2).
             statut:
               mode === 'schedule'
                 ? 'scheduled'
-                : mode === 'publish' && canPublishDirect
-                  ? 'published'
+                : mode === 'publish'
+                  ? canPublishDirect
+                    ? 'published'
+                    : 'review'
                   : 'draft',
             datePublicationProgrammee,
           },
