@@ -1,0 +1,17 @@
+# Secrets — never upload (env is configured in the Vercel dashboard)
+.env
+.env.*
+!.env.example
+
+# Local seed media (untracked, large) — not part of the build
+media/
+
+# Test artifacts & reports
+playwright-report/
+test-results/
+coverage/
+tmp/
+
+# Local tooling
+.vscode/
+.idea/

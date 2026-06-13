@@ -211,6 +211,12 @@ const nextConfig: NextConfig = {
 
 const analyzer = withBundleAnalyzer({ enabled: process.env.ANALYZE === 'true' })
 
+// Sans SENTRY_AUTH_TOKEN, les source maps sont générées mais jamais
+// uploadées : c'est du travail jeté qui ralentit massivement `next build`
+// (génération + instrumentation widenClientFileUpload sur toute l'app).
+// On désactive donc la génération tant qu'aucun token n'est configuré.
+const sentryUploadEnabled = Boolean(process.env.SENTRY_AUTH_TOKEN)
+
 const sentryBuildOptions = {
   org: process.env.SENTRY_ORG,
   project: process.env.SENTRY_PROJECT,
@@ -219,7 +225,8 @@ const sentryBuildOptions = {
   hideSourceMaps: true,
   disableLogger: true,
   tunnelRoute: '/monitoring/tunnel',
-  widenClientFileUpload: true,
+  widenClientFileUpload: sentryUploadEnabled,
+  sourcemaps: { disable: !sentryUploadEnabled },
 }
 
 export default withSentryConfig(
