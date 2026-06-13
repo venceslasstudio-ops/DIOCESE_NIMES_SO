@@ -1,19 +1,20 @@
 /**
- * Rate limiting via Cloudflare KV binding (RATE_LIMIT_KV).
+ * Rate limiting — KV-backed fixed-window counter.
  *
- * Uses a fixed-window counter stored in CF KV. Not atomic — best-effort
- * protection against spam and abuse, acceptable for this use case.
+ * ⚠️ Plateforme : l'app tourne désormais sur Vercel (le déploiement
+ * Cloudflare Pages est abandonné, cf. décision Vercel free tier). Le binding
+ * Cloudflare KV `RATE_LIMIT_KV` n'existe donc plus à l'exécution.
  *
- * In development (no CF context) or if the KV binding is missing, all
- * requests are allowed (graceful degradation).
+ * Ce module n'importe plus `@cloudflare/next-on-pages` : cet import touchait
+ * `process.release` au chargement, ce qui crashait le middleware dans l'Edge
+ * Runtime de Vercel (MIDDLEWARE_INVOCATION_FAILED sur toutes les routes).
  *
- * Manual setup required (Samy):
- *   1. Create KV namespace "RATE_LIMIT_KV" in CF Dashboard
- *   2. Set the ID in wrangler.toml [[kv_namespaces]]
- *   3. Bind it in CF Pages Dashboard (preview + production)
+ * En l'absence de store KV, `checkKVRateLimit` dégrade gracieusement en
+ * autorisant toutes les requêtes — comportement identique à ce qu'on avait
+ * déjà sur Vercel (le binding CF n'était jamais résolu). Pour réactiver un
+ * vrai rate limiting sur Vercel, brancher ici Upstash Redis ou Vercel KV
+ * derrière la même interface `MinimalKV`.
  */
-
-import { getRequestContext } from '@cloudflare/next-on-pages'
 
 export interface RateLimitResult {
   allowed: boolean
@@ -26,19 +27,24 @@ interface MinimalKV {
   put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>
 }
 
+// Augmentation de type partagée : conservée pour les helpers serveur (Node
+// runtime) qui consultent encore `getRequestContext().env.RATE_LIMIT_KV` et
+// dégradent gracieusement (idempotency, quota email, annulation inscription).
+// Purement type-only → effacée à la compilation, sans effet runtime (Edge-safe).
 declare global {
   interface CloudflareEnv {
     RATE_LIMIT_KV?: MinimalKV
   }
 }
 
+/**
+ * Résout le store KV disponible à l'exécution. Sur Vercel sans store
+ * configuré, renvoie `null` → dégradation gracieuse (toutes requêtes
+ * autorisées). Point d'extension : retourner ici un adaptateur Upstash /
+ * Vercel KV implémentant `MinimalKV`.
+ */
 function getKV(): MinimalKV | null {
-  if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') return null
-  try {
-    return getRequestContext().env.RATE_LIMIT_KV ?? null
-  } catch {
-    return null
-  }
+  return null
 }
 
 /**
