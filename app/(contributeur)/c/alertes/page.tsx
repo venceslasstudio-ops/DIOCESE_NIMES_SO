@@ -2,25 +2,19 @@ import Link from 'next/link'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 
-import { CFrame, CNavbar, CTopBar, type Role } from '@/components/contributeur/primitives'
+import { CFrame, CNavbar, CTopBar } from '@/components/contributeur/primitives'
 import { I, type IconName } from '@/components/contributeur/icons'
-import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { getModerationInboxCached } from '@/lib/contributeur/moderation-data'
+import { requireContributorAccess } from '@/lib/contributeur/require-access'
 import { listNotifications } from '@/lib/notifications/queries'
 import { formatRelativeTime } from '@/lib/utils/format-relative-time'
-import type { Notification, Utilisateur } from '@/payload-types'
+import type { Notification } from '@/payload-types'
 
 import { MarkAllReadButton } from './mark-all-read-button'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata = { title: 'Alertes' }
-
-function toUiRole(role: Utilisateur['role']): Role {
-  if (role === 'super-admin') return 'super'
-  if (role === 'pretre' || role === 'moderateur') return role
-  return 'contributeur'
-}
 
 // ─── Icône + tuile pastel par type (B0 : pastel réservé aux tuiles) ───
 const TYPE_META: Record<Notification['type'], { icon: IconName; bg: string; fg: string }> = {
@@ -236,18 +230,15 @@ export default async function AlertesPage({
   searchParams: Promise<{ role?: string }>
 }) {
   const params = await searchParams
-  const user = await getCurrentUser()
-
-  const demoRoleRaw = params.role ?? 'pretre'
-  const allowed: Role[] = ['pretre', 'contributeur', 'moderateur', 'super']
-  const demoRole: Role = allowed.includes(demoRoleRaw as Role) ? (demoRoleRaw as Role) : 'pretre'
+  // Garde unifiée K7 : session staff exigée en prod, `?role=` en dev.
+  const { uiRole: role, user } = await requireContributorAccess(params.role, {
+    nextPath: '/c/alertes',
+  })
 
   let items: AlertItem[]
-  let role: Role
   const isDemo = !user
 
   if (user) {
-    role = toUiRole(user.role)
     const payload = await getPayload({ config })
     const { items: docs } = await listNotifications(payload, {
       userId: user.id,
@@ -256,7 +247,6 @@ export default async function AlertesPage({
     })
     items = docs.map(toAlertItem)
   } else {
-    role = demoRole
     items = demoAlerts()
   }
 

@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/aria-role */
 import {
   Avatar,
   CFrame,
@@ -12,16 +11,30 @@ import {
 import { I } from '@/components/contributeur/icons'
 import { DemoBanner } from '@/components/contributeur/demo-banner'
 
+import { requireContributorAccess } from '@/lib/contributeur/require-access'
+
 export const dynamic = 'force-dynamic'
 
 export const metadata = { title: 'Profil · édition' }
 
-export default function MemberEditPage() {
+export default async function MemberEditPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ role?: string }>
+}) {
+  const { id } = await params
+  const { role } = await searchParams
+  const { uiRole } = await requireContributorAccess(role, {
+    roles: ['super', 'pretre', 'contributeur'],
+    nextPath: `/c/equipe/${id}`,
+  })
   return (
     <CFrame>
       <StatusBar />
       <CTopBar
-        role="pretre"
+        role={uiRole}
         back="/c/equipe"
         title="Profil · édition"
         subtitle="Anne Cardes"

@@ -14,6 +14,8 @@ import {
 import { I } from '@/components/contributeur/icons'
 import { DemoBanner } from '@/components/contributeur/demo-banner'
 
+import { requireContributorAccess } from '@/lib/contributeur/require-access'
+
 export const dynamic = 'force-dynamic'
 
 export const metadata = { title: 'Équipe' }
@@ -46,12 +48,21 @@ const EAP: Member[] = [
 
 const ALL_PARISHES: ParishSlug[] = ['bethleem', 'nde-short', 'caissargues', 'stpierre', 'stcesaire']
 
-export default function EquipePage() {
+export default async function EquipePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ role?: string }>
+}) {
+  const { role } = await searchParams
+  const { uiRole } = await requireContributorAccess(role, {
+    roles: ['super', 'pretre', 'contributeur'],
+    nextPath: '/c/equipe',
+  })
   return (
     <CFrame>
       <StatusBar />
       <CTopBar
-        role="pretre"
+        role={uiRole}
         back="/c"
         title="Équipe"
         subtitle="Bethléem · 14 membres"
@@ -215,7 +226,7 @@ export default function EquipePage() {
         </div>
       </div>
 
-      <CNavbar active="equipe" role="pretre" badge={{}} />
+      <CNavbar active="equipe" role={uiRole} badge={{}} />
     </CFrame>
   )
 }

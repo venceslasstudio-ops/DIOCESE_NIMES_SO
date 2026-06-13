@@ -1,9 +1,8 @@
 import { redirect } from 'next/navigation'
 
-import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import { getEnv } from '@/lib/env'
 import { getAllParoisses } from '@/lib/payload/getParoisses'
-import type { Role } from '@/components/contributeur/primitives'
+import { requireContributorAccess } from '@/lib/contributeur/require-access'
 
 import { ChoiceScreen } from './choice-screen'
 import { Composer } from './composer'
@@ -13,13 +12,6 @@ import { fetchEditData } from './edit-data'
 export const dynamic = 'force-dynamic'
 
 export const metadata = { title: 'Publier' }
-
-const UI_ROLES: Role[] = ['pretre', 'contributeur', 'moderateur', 'super']
-
-const toUiRole = (role: string): Role | null => {
-  if (role === 'super-admin') return 'super'
-  return UI_ROLES.includes(role as Role) ? (role as Role) : null
-}
 
 /**
  * Composer unifié « publier comme on poste » (refonte contributeur 2026-06).
@@ -32,21 +24,12 @@ export default async function PublierPage({
   searchParams: Promise<{ type?: string; role?: string; edit?: string }>
 }) {
   const params = await searchParams
-  const user = await getCurrentUser()
-
-  // Rôle réel si connecté ; fallback dev `?role=` sinon (même convention que /c).
-  let role: Role
-  let roleQS = ''
-  if (user) {
-    const mapped = toUiRole(user.role)
-    if (!mapped) redirect('/c/connexion')
-    role = mapped
-  } else {
-    const raw = params.role ?? 'pretre'
-    if (!UI_ROLES.includes(raw as Role)) redirect('/c/publier?role=pretre')
-    role = raw as Role
-    roleQS = `?role=${raw}`
-  }
+  // Garde unifiée K7 : session staff exigée en prod, `?role=` en dev.
+  const {
+    uiRole: role,
+    user,
+    roleQS,
+  } = await requireContributorAccess(params.role, { nextPath: '/c/publier' })
 
   // Paroisses réelles : celles du contributeur, les 5 pour prêtre/super-admin.
   const all = await getAllParoisses()

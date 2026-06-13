@@ -8,6 +8,12 @@
    refonte écran par écran.
    ========================================================= */
 
+/* HeroUI v3 (styles + thème par défaut en @layer base). Le layout
+   contributeur est un root layout séparé qui n'importe PAS
+   globals.css : l'import doit vivre ici. Le mapping `.c-app`
+   ci-dessous (non layéré) prime sur le @layer base HeroUI. */
+@import '@heroui/styles';
+
 .c-app {
   /* ─── Surfaces (B0) ───────────────────────────────────── */
   --c-bg: #ffffff;
@@ -88,6 +94,77 @@
   --sh-2: 0 4px 6px -4px rgba(15, 23, 42, 0.1);
   --sh-3: 0 10px 15px -3px rgba(15, 23, 42, 0.1), 0 4px 6px -4px rgba(15, 23, 42, 0.1);
   --sh-glow: 0 10px 15px -3px rgba(15, 23, 42, 0.1), 0 4px 6px -4px rgba(15, 23, 42, 0.1);
+
+  /* ─── HeroUI v3 → tokens contributeur (K8) ──────────────
+     Mapping complet du thème par défaut (@layer base) vers
+     l'encre #0B1220. Non layéré → prime sur @heroui/styles. */
+  --background: var(--c-bg);
+  --background-secondary: var(--c-surface-2);
+  --background-tertiary: var(--c-bg-2);
+  --background-inverse: var(--c-bg-warm);
+  --foreground: var(--c-text);
+  --muted: var(--c-text-muted);
+  --surface: var(--c-surface);
+  --surface-foreground: var(--c-text);
+  --surface-hover: var(--c-surface-2);
+  --surface-secondary: var(--c-surface-2);
+  --surface-secondary-foreground: var(--c-text);
+  --surface-tertiary: var(--c-bg-2);
+  --surface-tertiary-foreground: var(--c-text);
+  --accent: var(--c-primary);
+  --accent-hover: #1c2535;
+  --accent-foreground: #ffffff;
+  --accent-soft: var(--c-bg-2);
+  --accent-soft-hover: #e9e9eb;
+  --accent-soft-foreground: var(--c-primary);
+  --default: var(--c-bg-2);
+  --default-foreground: var(--c-text);
+  --default-hover: #e9e9eb;
+  --default-soft: var(--c-surface-2);
+  --default-soft-hover: var(--c-bg-2);
+  --default-soft-foreground: var(--c-text);
+  --danger: var(--c-warning-fill);
+  --danger-hover: #991b1b;
+  --danger-foreground: #ffffff;
+  --danger-soft: var(--c-warning-bg);
+  --danger-soft-hover: #ffe2e6;
+  --danger-soft-foreground: var(--c-warning);
+  --success: var(--c-success);
+  --success-hover: #14492b;
+  --success-foreground: #ffffff;
+  --success-soft: var(--c-success-bg);
+  --success-soft-hover: #dcebe1;
+  --success-soft-foreground: var(--c-success);
+  --warning: var(--c-tertiary-2);
+  --warning-hover: var(--c-tertiary);
+  --warning-foreground: #ffffff;
+  --warning-soft: var(--pastel-amber);
+  --warning-soft-hover: #fff0c8;
+  --warning-soft-foreground: var(--c-tertiary);
+  --border: var(--c-border);
+  --border-secondary: var(--c-border-2);
+  --border-tertiary: var(--c-hairline);
+  --separator: var(--c-border);
+  --separator-secondary: var(--c-hairline);
+  --separator-tertiary: var(--c-hairline);
+  --link: var(--c-primary);
+  --focus: var(--c-primary);
+  --overlay: var(--c-surface);
+  --overlay-foreground: var(--c-text);
+  --backdrop: rgb(11 18 32 / 0.45);
+  --field-background: var(--c-surface);
+  --field-foreground: var(--c-text);
+  --field-placeholder: var(--c-text-mute2);
+  --field-hover: var(--c-surface);
+  --field-border: var(--c-border);
+  --field-border-hover: var(--c-border-2);
+  --field-border-focus: var(--c-primary);
+  --field-border-width: 1px;
+  --field-focus: var(--c-primary);
+  --field-radius: var(--r-3);
+  --radius: var(--r-3);
+  --segment: var(--c-surface);
+  --segment-foreground: var(--c-text);
 
   font-family: var(--ff-body);
   color: var(--c-text);

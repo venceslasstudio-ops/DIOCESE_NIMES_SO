@@ -1,8 +1,16 @@
 import { redirect } from 'next/navigation'
 
+import { requireContributorAccess } from '@/lib/contributeur/require-access'
+
 export const dynamic = 'force-dynamic'
 
 /** Remplacé par la bibliothèque unifiée (refonte contributeur 2026-06). */
-export default function MissionsRedirect() {
+export default async function MissionsRedirect({
+  searchParams,
+}: {
+  searchParams: Promise<{ role?: string }>
+}) {
+  const params = await searchParams
+  await requireContributorAccess(params.role, { nextPath: '/c/missions' })
   redirect('/c/contenu?type=mission')
 }

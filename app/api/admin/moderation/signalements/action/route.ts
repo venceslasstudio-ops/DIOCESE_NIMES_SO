@@ -128,16 +128,36 @@ export async function POST(req: Request) {
       }
     }
 
+    // Idempotence : un ticket déjà clos ne se réécrit pas en silence
+    // (double-clic, deux modérateurs simultanés) — 409 explicite.
+    const currentStatut = (ticket as { statut?: string }).statut
+    if (currentStatut === 'resolu' || currentStatut === 'rejete') {
+      return NextResponse.json(
+        { error: 'Ce signalement a déjà été traité par un modérateur.', statut: currentStatut },
+        { status: 409 },
+      )
+    }
+    if (action === 'take' && currentStatut === 'en_traitement') {
+      return NextResponse.json(
+        { error: 'Ce signalement est déjà pris en charge.', statut: currentStatut },
+        { status: 409 },
+      )
+    }
+
     const newStatut =
       action === 'take' ? 'en_traitement' : action === 'resolve' ? 'resolu' : 'rejete'
 
     const updateData: Record<string, unknown> = { statut: newStatut }
     if (note) updateData.noteModerateur = note
 
+    // `user` est indispensable : les hooks beforeChange (traitePar) et
+    // afterChange (audit-logs) ne tracent rien sans req.user (K4).
     await payload.update({
       collection: 'moderation-tickets',
       id: ticketId,
       data: updateData,
+      user: fullUser,
+      overrideAccess: true,
     })
 
     // Invalide les compteurs cachés de l'espace contributeur (inbox, tuiles, badges).

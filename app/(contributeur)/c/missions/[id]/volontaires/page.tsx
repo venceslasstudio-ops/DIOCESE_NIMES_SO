@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/aria-role */
 import {
   Avatar,
   CFrame,
@@ -7,6 +6,9 @@ import {
   StatusBar,
 } from '@/components/contributeur/primitives'
 import { I } from '@/components/contributeur/icons'
+import { DemoBanner } from '@/components/contributeur/demo-banner'
+
+import { requireContributorAccess } from '@/lib/contributeur/require-access'
 
 export const dynamic = 'force-dynamic'
 
@@ -24,18 +26,30 @@ const PENDING = [
   { n: 'Christine V.', phone: '07 65 ··· ··', when: 'Proposée il y a 3 h' },
 ]
 
-export default function VolontairesPage() {
+export default async function VolontairesPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ role?: string }>
+}) {
+  const { id } = await params
+  const { role } = await searchParams
+  const { uiRole } = await requireContributorAccess(role, {
+    nextPath: `/c/missions/${id}/volontaires`,
+  })
   return (
     <CFrame>
       <StatusBar />
       <CTopBar
-        role="pretre"
+        role={uiRole}
         back="/c/missions"
         title="Volontaires"
         subtitle="« Préparation Kermesse 2026 »"
       />
 
       <div className="c-scroll" style={{ paddingBottom: 110 }}>
+        <DemoBanner />
         <div style={{ padding: '0 16px 14px' }}>
           <div className="surface-cream" style={{ padding: 14 }}>
             <div

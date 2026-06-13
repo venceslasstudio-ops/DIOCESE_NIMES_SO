@@ -11,19 +11,12 @@ import {
   type Role,
 } from '@/components/contributeur/primitives'
 import { I, type IconName } from '@/components/contributeur/icons'
-import { getCurrentUser } from '@/lib/auth/getCurrentUser'
+import { requireContributorAccess } from '@/lib/contributeur/require-access'
 import type { Paroisse, Utilisateur } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata = { title: 'Profil' }
-
-// ─── Mapping rôle Payload → rôle UI ─────────────────────────
-function toUiRole(role: Utilisateur['role']): Role {
-  if (role === 'super-admin') return 'super'
-  if (role === 'pretre' || role === 'moderateur') return role
-  return 'contributeur'
-}
 
 // ─── Mapping slug paroisse réel → slug ParishChip ───────────
 const PARISH_SLUG: Record<string, ParishSlug> = {
@@ -83,6 +76,8 @@ interface Row {
   href: string
   tileBg: string
   tileFg: string
+  /** Fonctionnalité non branchée (maquette) — affiche un badge « Bientôt ». */
+  soon?: boolean
 }
 
 function RowList({ rows }: { rows: Row[] }) {
@@ -122,6 +117,14 @@ function RowList({ rows }: { rows: Row[] }) {
                 </span>
               ) : null}
             </span>
+            {r.soon ? (
+              <span
+                className="chip outline"
+                style={{ height: 22, fontSize: 10.5, padding: '0 8px', flexShrink: 0 }}
+              >
+                Bientôt
+              </span>
+            ) : null}
             <I.chevronRight size={15} color="var(--c-text-mute2)" />
           </Link>
         )
@@ -145,19 +148,17 @@ export default async function ProfilPage({
   searchParams: Promise<{ role?: string }>
 }) {
   const params = await searchParams
-  const user = await getCurrentUser()
-
-  const demoRoleRaw = params.role ?? 'pretre'
-  const allowed: Role[] = ['pretre', 'contributeur', 'moderateur', 'super']
-  const demoRole: Role = allowed.includes(demoRoleRaw as Role) ? (demoRoleRaw as Role) : 'pretre'
+  // Garde unifiée K7 : session staff exigée en prod, `?role=` en dev.
+  const { uiRole: role, user } = await requireContributorAccess(params.role, {
+    nextPath: '/c/profil',
+  })
 
   const isDemo = !user
-  const role: Role = user ? toUiRole(user.role) : demoRole
-  const nom = user ? user.nom : DEMO[demoRole].nom
-  const email = user ? user.email : DEMO[demoRole].email
+  const nom = user ? user.nom : DEMO[role].nom
+  const email = user ? user.email : DEMO[role].email
   const photoUrl = user?.photoUrl ?? undefined
-  const isPublic = user ? user.publicProfile === true : DEMO[demoRole].public
-  const paroisses = user ? userParishSlugs(user) : DEMO[demoRole].paroisses
+  const isPublic = user ? user.publicProfile === true : DEMO[role].public
+  const paroisses = user ? userParishSlugs(user) : DEMO[role].paroisses
 
   const compte: Row[] = [
     {
@@ -194,6 +195,7 @@ export default async function ProfilPage({
       href: '/c/equipe',
       tileBg: 'var(--pastel-blue)',
       tileFg: 'var(--p-nde)',
+      soon: true,
     },
     {
       icon: 'mail',
@@ -202,6 +204,7 @@ export default async function ProfilPage({
       href: '/c/newsletter',
       tileBg: 'var(--pastel-amber)',
       tileFg: 'var(--c-tertiary)',
+      soon: true,
     },
     {
       icon: 'doc',
@@ -210,6 +213,7 @@ export default async function ProfilPage({
       href: '/c/feuille',
       tileBg: 'var(--pastel-rose)',
       tileFg: 'var(--lit-rose)',
+      soon: true,
     },
     ...(role === 'super'
       ? [

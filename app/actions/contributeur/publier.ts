@@ -377,9 +377,18 @@ async function publierContenuInner(
     return { ok: false, error: 'Seuls les prêtres et les administrateurs créent des groupes.' }
   }
 
-  const { allowed } = await checkKVRateLimit(`c:publier:${String(user.id)}`, 20, 3600)
+  // 60/h : une session de saisie réelle (secrétaire le lundi matin) dépasse
+  // facilement 20 écritures création+édition confondues (M6).
+  const { allowed, retryAfterSeconds } = await checkKVRateLimit(
+    `c:publier:${String(user.id)}`,
+    60,
+    3600,
+  )
   if (!allowed) {
-    return { ok: false, error: 'Beaucoup de publications d’un coup ! Réessayez dans une heure.' }
+    return {
+      ok: false,
+      error: `Beaucoup de publications d’un coup ! Réessayez dans ${String(Math.max(1, Math.ceil(retryAfterSeconds / 60)))} min.`,
+    }
   }
 
   const modeRaw = formData.get('mode')
@@ -697,9 +706,16 @@ async function modifierContenuInner(
     return { ok: false, error: 'Votre rôle ne permet pas de modifier ce contenu.' }
   }
 
-  const { allowed } = await checkKVRateLimit(`c:publier:${String(user.id)}`, 20, 3600)
+  const { allowed, retryAfterSeconds } = await checkKVRateLimit(
+    `c:publier:${String(user.id)}`,
+    60,
+    3600,
+  )
   if (!allowed) {
-    return { ok: false, error: 'Beaucoup de modifications d’un coup ! Réessayez dans une heure.' }
+    return {
+      ok: false,
+      error: `Beaucoup de modifications d’un coup ! Réessayez dans ${String(Math.max(1, Math.ceil(retryAfterSeconds / 60)))} min.`,
+    }
   }
 
   const modeRaw = formData.get('mode')

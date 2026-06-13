@@ -1,7 +1,8 @@
-/* eslint-disable jsx-a11y/aria-role */
 import { CFrame, CNavbar, CTopBar, StatusBar } from '@/components/contributeur/primitives'
 import { I } from '@/components/contributeur/icons'
 import { DemoBanner } from '@/components/contributeur/demo-banner'
+
+import { requireContributorAccess } from '@/lib/contributeur/require-access'
 
 export const dynamic = 'force-dynamic'
 
@@ -40,12 +41,21 @@ const INTEGRATIONS = [
   { l: 'Whisper API', s: 'Transcription audio homélies', st: 'OFF', off: true },
 ]
 
-export default function ParametresPage() {
+export default async function ParametresPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ role?: string }>
+}) {
+  const { role } = await searchParams
+  const { uiRole } = await requireContributorAccess(role, {
+    roles: ['super'],
+    nextPath: '/c/parametres',
+  })
   return (
     <CFrame>
       <StatusBar />
       <CTopBar
-        role="super"
+        role={uiRole}
         back="/c/profil"
         title="Paramètres globaux"
         subtitle="Super-admin uniquement"
@@ -251,7 +261,7 @@ export default function ParametresPage() {
         </div>
       </div>
 
-      <CNavbar active="profil" role="super" badge={{}} />
+      <CNavbar active="profil" role={uiRole} badge={{}} />
     </CFrame>
   )
 }

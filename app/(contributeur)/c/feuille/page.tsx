@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/aria-role */
 import {
   CFrame,
   CNavbar,
@@ -11,6 +10,8 @@ import {
 } from '@/components/contributeur/primitives'
 import { I } from '@/components/contributeur/icons'
 import { DemoBanner } from '@/components/contributeur/demo-banner'
+
+import { requireContributorAccess } from '@/lib/contributeur/require-access'
 
 export const dynamic = 'force-dynamic'
 
@@ -62,12 +63,18 @@ const OTHERS: Edition[] = [
   },
 ]
 
-export default function FeuillePage() {
+export default async function FeuillePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ role?: string }>
+}) {
+  const { role } = await searchParams
+  const { uiRole } = await requireContributorAccess(role, { nextPath: '/c/feuille' })
   return (
     <CFrame>
       <StatusBar />
       <CTopBar
-        role="pretre"
+        role={uiRole}
         back="/c"
         title="Feuille paroissiale"
         subtitle="Semaine 20 · 5 éditions générées"
@@ -332,7 +339,7 @@ export default function FeuillePage() {
         </div>
       </div>
 
-      <CNavbar active="profil" role="pretre" badge={{}} />
+      <CNavbar active="profil" role={uiRole} badge={{}} />
     </CFrame>
   )
 }

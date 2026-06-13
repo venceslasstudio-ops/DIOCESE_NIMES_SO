@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/aria-role */
 import {
   CFrame,
   CSecH,
@@ -10,6 +9,8 @@ import {
 } from '@/components/contributeur/primitives'
 import { I } from '@/components/contributeur/icons'
 import { DemoBanner } from '@/components/contributeur/demo-banner'
+
+import { requireContributorAccess } from '@/lib/contributeur/require-access'
 
 export const dynamic = 'force-dynamic'
 
@@ -55,12 +56,21 @@ const SUIVI = [
   },
 ]
 
-export default function DecesViewPage() {
+export default async function DecesViewPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ role?: string }>
+}) {
+  const { id } = await params
+  const { role } = await searchParams
+  const { uiRole } = await requireContributorAccess(role, { nextPath: `/c/vie-paroisse/${id}` })
   return (
     <CFrame>
       <StatusBar />
       <CTopBar
-        role="pretre"
+        role={uiRole}
         back="/c"
         title="Fiche décès"
         subtitle="Publié il y a 2 j · 412 vues"

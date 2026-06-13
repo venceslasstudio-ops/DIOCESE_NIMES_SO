@@ -8,8 +8,9 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: 'NSO Contributeur',
     description:
       'Espace de production paroissial : prêtres, contributeurs, modérateurs, secrétaires.',
+    // `start_url` doit être DANS le scope ('/c/' exclurait '/c' lui-même).
     start_url: '/c',
-    scope: '/c/',
+    scope: '/c',
     display: 'standalone',
     orientation: 'portrait',
     background_color: '#FFFFFF',

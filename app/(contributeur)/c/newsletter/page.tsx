@@ -1,7 +1,8 @@
-/* eslint-disable jsx-a11y/aria-role */
 import { CFrame, CSecH, CTopBar, KpiTile, StatusBar } from '@/components/contributeur/primitives'
 import { I } from '@/components/contributeur/icons'
 import { DemoBanner } from '@/components/contributeur/demo-banner'
+
+import { requireContributorAccess } from '@/lib/contributeur/require-access'
 
 export const dynamic = 'force-dynamic'
 
@@ -46,12 +47,18 @@ const SECTIONS = [
   },
 ]
 
-export default function NewsletterPage() {
+export default async function NewsletterPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ role?: string }>
+}) {
+  const { role } = await searchParams
+  const { uiRole } = await requireContributorAccess(role, { nextPath: '/c/newsletter' })
   return (
     <CFrame>
       <StatusBar />
       <CTopBar
-        role="pretre"
+        role={uiRole}
         back="/c"
         title="Newsletter hebdo"
         subtitle="Envoi vendredi · 1 248 abonnés"

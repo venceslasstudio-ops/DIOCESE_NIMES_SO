@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next'
 import { Instrument_Serif } from 'next/font/google'
 import type { ReactNode } from 'react'
 
+import { CToaster } from '@/components/contributeur/toaster'
+
 import './c/tokens.css'
 
 // Aligns with the parishioner layout — Payload queries are made server-side in
@@ -64,6 +66,7 @@ export default function ContributeurLayout({ children }: { children: ReactNode }
         }}
       >
         {children}
+        <CToaster />
       </body>
     </html>
   )
