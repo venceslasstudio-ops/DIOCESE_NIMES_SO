@@ -1,24 +1,29 @@
 'use client'
 
+import { toast } from '@heroui/react'
 import { useRouter } from 'next/navigation'
 import * as React from 'react'
 
+import { ConfirmDialog } from '@/components/contributeur/confirm-dialog'
 import { I } from '@/components/contributeur/icons'
 
 /**
  * Barre de décision accepter/refuser. Réutilise les routes existantes
  * POST /api/admin/verification/[id]/accept et /reject (motif requis).
+ *
+ * Le refus d'un compte est irréversible côté demandeur (il devra renvoyer
+ * une demande) : on confirme via AlertDialog (M3) après saisie du motif.
+ * Feedback unifié par toasts HeroUI (succès / erreur / déjà traité).
  */
 export function DecisionBar({ requestId, backHref }: { requestId: number; backHref: string }) {
   const router = useRouter()
   const [mode, setMode] = React.useState<'idle' | 'refusing'>('idle')
   const [motif, setMotif] = React.useState('')
   const [pending, setPending] = React.useState<null | 'accept' | 'reject'>(null)
-  const [error, setError] = React.useState<string | null>(null)
+  const [confirmRejectOpen, setConfirmRejectOpen] = React.useState(false)
 
   const call = async (action: 'accept' | 'reject') => {
     setPending(action)
-    setError(null)
     try {
       const res = await fetch(`/api/admin/verification/${requestId}/${action}`, {
         method: 'POST',
@@ -26,16 +31,27 @@ export function DecisionBar({ requestId, backHref }: { requestId: number; backHr
         body: action === 'reject' ? JSON.stringify({ motifRefus: motif }) : JSON.stringify({}),
       })
       const data = (await res.json().catch(() => ({}))) as { error?: string }
-      if (!res.ok) {
-        setError(data.error ?? 'La décision n’a pas pu être enregistrée. Réessayez.')
+      if (res.status === 409) {
+        setConfirmRejectOpen(false)
         setPending(null)
+        toast.warning('Cette demande a déjà été traitée')
+        router.refresh()
         return
       }
+      if (!res.ok) {
+        setConfirmRejectOpen(false)
+        setPending(null)
+        toast.danger(data.error ?? 'La décision n’a pas pu être enregistrée. Réessayez.')
+        return
+      }
+      setConfirmRejectOpen(false)
+      toast.success(action === 'accept' ? 'Compte vérifié' : 'Demande refusée')
       router.push(backHref)
       router.refresh()
     } catch {
-      setError('Connexion impossible. Vérifiez votre réseau et réessayez.')
+      setConfirmRejectOpen(false)
       setPending(null)
+      toast.danger('Connexion impossible. Vérifiez votre réseau et réessayez.')
     }
   }
 
@@ -72,22 +88,6 @@ export function DecisionBar({ requestId, backHref }: { requestId: number; backHr
         </div>
       ) : null}
 
-      {error ? (
-        <p
-          role="alert"
-          style={{
-            margin: '0 0 8px',
-            fontSize: 11.5,
-            color: 'var(--c-warning)',
-            display: 'flex',
-            gap: 5,
-            alignItems: 'center',
-          }}
-        >
-          <I.warning size={13} /> {error}
-        </p>
-      ) : null}
-
       <div style={{ display: 'flex', gap: 8 }}>
         {mode === 'idle' ? (
           <>
@@ -122,7 +122,6 @@ export function DecisionBar({ requestId, backHref }: { requestId: number; backHr
               disabled={pending !== null}
               onClick={() => {
                 setMode('idle')
-                setError(null)
               }}
             >
               Annuler
@@ -132,13 +131,28 @@ export function DecisionBar({ requestId, backHref }: { requestId: number; backHr
               className="btn btn-danger"
               style={{ flex: 1 }}
               disabled={pending !== null || motif.trim().length === 0}
-              onClick={() => void call('reject')}
+              onClick={() => {
+                setConfirmRejectOpen(true)
+              }}
             >
               {pending === 'reject' ? 'Envoi…' : 'Confirmer le refus'}
             </button>
           </>
         )}
       </div>
+
+      <ConfirmDialog
+        open={confirmRejectOpen}
+        onOpenChange={(next) => {
+          if (pending === null) setConfirmRejectOpen(next)
+        }}
+        title="Confirmer le refus du compte"
+        description="La demande de vérification sera refusée et le motif saisi sera transmis au demandeur. Il devra soumettre une nouvelle demande pour être vérifié."
+        confirmLabel="Refuser le compte"
+        destructive
+        busy={pending === 'reject'}
+        onConfirm={() => void call('reject')}
+      />
     </div>
   )
 }

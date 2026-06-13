@@ -1,5 +1,6 @@
 'use client'
 
+import { toast } from '@heroui/react'
 import Link from 'next/link'
 import * as React from 'react'
 
@@ -8,7 +9,15 @@ import { I, type IconName } from '@/components/contributeur/icons'
 import type { InboxItem, InboxKind } from '@/lib/contributeur/moderation-types'
 import { formatRelativeTime } from '@/lib/utils/format-relative-time'
 
-import { moderateComment, moderateIntention } from './actions'
+import {
+  moderateComment,
+  moderateIntention,
+  undoModerateComment,
+  undoModerateIntention,
+} from './actions'
+
+/** Fenêtre d'annulation des actions destructives (M3). */
+const UNDO_MS = 8000
 
 const TILE: Record<InboxKind, { icon: IconName; bg: string; color: string; label: string }> = {
   signalement: {
@@ -54,9 +63,28 @@ const DONE_LABELS: Record<InboxKind, Record<'approve' | 'reject', string>> = {
 
 export function InboxList({ items }: { items: InboxItem[] }) {
   const [states, setStates] = React.useState<Record<string, ItemState>>({})
-  const [announce, setAnnounce] = React.useState('')
 
   const keyOf = (it: InboxItem) => `${it.kind}-${it.id}`
+
+  // Réinverse une action destructive : intention rejected → pending,
+  // commentaire soft-delete → restauré (deleted_at=null). Restaure la carte.
+  const undoAction = async (it: InboxItem, toastId: string) => {
+    const key = keyOf(it)
+    toast.close(toastId)
+    setStates((s) => ({ ...s, [key]: { phase: 'pending', decision: 'reject' } }))
+    const result =
+      it.kind === 'intention'
+        ? await undoModerateIntention(Number(it.id))
+        : await undoModerateComment(it.id)
+    if (result.ok) {
+      setStates((s) => ({ ...s, [key]: { phase: 'idle' } }))
+      toast.success(it.kind === 'intention' ? 'Intention rétablie' : 'Commentaire rétabli')
+    } else {
+      // L'annulation a échoué : l'item reste « traité », on prévient sans casser.
+      setStates((s) => ({ ...s, [key]: { phase: 'done', decision: 'reject' } }))
+      toast.danger(result.error ?? "L'annulation n'a pas pu être appliquée. Réessayez.")
+    }
+  }
 
   const runAction = async (it: InboxItem, decision: 'approve' | 'reject') => {
     const key = keyOf(it)
@@ -67,21 +95,32 @@ export function InboxList({ items }: { items: InboxItem[] }) {
         : await moderateComment(it.id, decision === 'approve' ? 'keep' : 'delete')
     if (result.ok) {
       setStates((s) => ({ ...s, [key]: { phase: 'done', decision } }))
-      setAnnounce(DONE_LABELS[it.kind][decision])
+      // Action destructive (refus / suppression) : toast avec annulation 8s (M3).
+      if (decision === 'reject') {
+        const toastId = toast.warning(DONE_LABELS[it.kind].reject, {
+          timeout: UNDO_MS,
+          actionProps: {
+            children: 'Annuler',
+            variant: 'secondary',
+            onPress: () => {
+              void undoAction(it, toastId)
+            },
+          },
+        })
+      } else {
+        toast.success(DONE_LABELS[it.kind].approve)
+      }
     } else {
       setStates((s) => ({
         ...s,
         [key]: { phase: 'idle', error: result.error ?? 'Une erreur est survenue. Réessayez.' },
       }))
-      setAnnounce(result.error ?? 'Une erreur est survenue. Réessayez.')
+      toast.danger(result.error ?? 'Une erreur est survenue. Réessayez.')
     }
   }
 
   return (
     <div style={{ padding: '8px 16px 0', display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <p aria-live="polite" className="sr-only" style={srOnly}>
-        {announce}
-      </p>
       {items.map((it) => {
         const key = keyOf(it)
         const state = states[key] ?? { phase: 'idle' }
@@ -116,18 +155,6 @@ export function InboxList({ items }: { items: InboxItem[] }) {
       })}
     </div>
   )
-}
-
-const srOnly: React.CSSProperties = {
-  position: 'absolute',
-  width: 1,
-  height: 1,
-  margin: -1,
-  padding: 0,
-  overflow: 'hidden',
-  clip: 'rect(0 0 0 0)',
-  whiteSpace: 'nowrap',
-  border: 0,
 }
 
 function InboxCard({

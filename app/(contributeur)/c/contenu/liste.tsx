@@ -204,9 +204,9 @@ function EmptyState(props: EmptyConfig) {
     >
       <span
         className="tile-icon"
-        style={{ background: 'var(--c-bg-2)', color: 'var(--c-text-muted)' }}
+        style={{ width: 48, height: 48, background: 'var(--c-bg-2)', color: 'var(--c-text-muted)' }}
       >
-        <Icon size={18} />
+        <Icon size={22} />
       </span>
       <p style={{ margin: 0, fontSize: 14.5, fontWeight: 600 }}>{props.title}</p>
       <p

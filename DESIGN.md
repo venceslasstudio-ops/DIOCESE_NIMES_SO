@@ -285,3 +285,30 @@ Règles éditoriales (em-dash interdit, 1 eyebrow max/écran, pas de gradient te
 side-stripe, empty+error states obligatoires, skeletons jamais de spinner, compteurs zéro
 masqués, microcopy FR spécifique), motion débrayée par `prefers-reduced-motion` +
 `data-reduced-motion`, et exigences a11y AAA du projet.
+
+## B10 — Espace contributeur /c : frontière maison ↔ HeroUI v3 (refonte 2026-06-13)
+
+HeroUI v3 (`@heroui/react`) est thémé sous `.c-app` via le bloc « HeroUI v3 → tokens
+contributeur » en tête de `app/(contributeur)/c/tokens.css` (mapping `--accent`,
+`--field-*`, `--surface-*`, `--danger/success/warning-*` sur l'encre `#0B1220`). Pas de
+provider global hormis `Toast.Provider` (monté une fois dans `components/contributeur/toaster.tsx`).
+`@heroui/styles` est importé dans `tokens.css` (le layout `/c` n'importe pas `globals.css`).
+
+**HeroUI pour** : feedback et overlays (`Toast` via `toast.success/danger/promise`,
+`AlertDialog`, `Modal`, `Drawer`), champs (`TextField`, `TextArea`, `NumberField`, `Switch`,
+`Select`, `SearchField`), navigation/segmentation (`Tabs`, `Menu`), listes génériques
+(`EmptyState`, `Skeleton`, `Spinner`, `Tag`/`TagGroup`, `Avatar`, `Tooltip`, `ProgressBar`).
+
+**Maison (NON migrés — identité visuelle métier)** : `StatusChip`, `ParishChip`, `KpiTile`,
+`CNavbar` (dock + FAB « + » animé spring), `CTopBar`, `StickyBar`, `RoleBadge`, `CLogo`,
+le `DatePicker` contributeur (`components/contributeur/date-picker.tsx`) et les chips de
+sélection (catégorie/paroisse) — couleurs paroisses/statuts sans équivalent HeroUI.
+
+**Collisions de noms** : importer en alias préfixe `H` (`import { Avatar as HAvatar }`) quand
+un nom maison existe déjà.
+
+**Feedback après action** : toujours un `toast` (jamais de bannière absolue bricolée) —
+sauf l'erreur d'auth du composer qui garde une bannière inline (lien « Se connecter »).
+Toute décision irréversible (modération, écrasement de programmation) passe par un
+`AlertDialog` de confirmation ; toute action destructive en 1 tap propose un undo (toast
+action) ou une confirmation.

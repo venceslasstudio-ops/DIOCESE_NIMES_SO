@@ -3,6 +3,8 @@
 import Link from 'next/link'
 import * as React from 'react'
 
+import { toast } from '@heroui/react'
+
 import { modifierContenu, publierContenu } from '@/app/actions/contributeur/publier'
 import { useFormDraft } from '@/hooks/use-form-draft'
 import { I } from '@/components/contributeur/icons'
@@ -47,6 +49,13 @@ interface ComposerSuccess {
   mode: Mode
   scheduledFor?: string
 }
+
+// Crossfade léger Rédiger ↔ Aperçu (L5) — débrayé sous reduced-motion.
+const COMPOSER_FADE = `
+@keyframes c-fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.c-fade-view { animation: c-fade-in 200ms ease both; }
+@media (prefers-reduced-motion: reduce) { .c-fade-view { animation: none; } }
+`
 
 /** Champ « titre » exigé pour enregistrer un brouillon minimal (M10). */
 const DRAFT_TITLE_FIELD: Partial<Record<TypeContenu, string>> = {
@@ -293,13 +302,18 @@ export const Composer: React.FC<ComposerProps> = ({
           setPhoto({ kind: 'none' })
           setRestored(false)
         } else {
-          setGlobalError({ message: res.error, auth: res.code === 'auth' })
+          // Erreur d'auth : bannière inline conservée (lien « Se connecter »).
+          // Autres erreurs : toast non bloquant (M21), saisie intacte.
+          if (res.code === 'auth') {
+            setGlobalError({ message: res.error, auth: true })
+          } else {
+            toast.danger(res.error)
+          }
         }
       } catch {
-        setGlobalError({
-          message:
-            'La connexion a été interrompue — rien n’a été perdu. Vérifiez votre réseau puis réessayez.',
-        })
+        toast.danger(
+          'La connexion a été interrompue — rien n’a été perdu. Vérifiez votre réseau puis réessayez.',
+        )
       }
     })
   }
@@ -403,9 +417,10 @@ export const Composer: React.FC<ComposerProps> = ({
         />
       ) : (
         <>
+          <style>{COMPOSER_FADE}</style>
           <div className="c-scroll" ref={scrollRef}>
             {view === 'edit' ? (
-              <div style={{ padding: '14px 16px 4px' }}>
+              <div key="edit" className="c-fade-view" style={{ padding: '14px 16px 4px' }}>
                 {duplicated ? (
                   <div style={{ marginBottom: 12 }}>
                     <SavedBanner text="Copie préremplie — pensez à ajuster la date avant de publier" />
@@ -508,23 +523,25 @@ export const Composer: React.FC<ComposerProps> = ({
                 ) : null}
               </div>
             ) : (
-              <PreviewCard
-                type={type}
-                values={values}
-                paroisses={paroisses}
-                photoUrl={
-                  photo.kind === 'new'
-                    ? photo.previewUrl
-                    : photo.kind === 'existing'
-                      ? photo.url
-                      : null
-                }
-                photoMasquee={
-                  type === 'vie-paroisse'
-                    ? photo.kind !== 'none' && values.consentementPhoto !== true
-                    : false
-                }
-              />
+              <div key="preview" className="c-fade-view">
+                <PreviewCard
+                  type={type}
+                  values={values}
+                  paroisses={paroisses}
+                  photoUrl={
+                    photo.kind === 'new'
+                      ? photo.previewUrl
+                      : photo.kind === 'existing'
+                        ? photo.url
+                        : null
+                  }
+                  photoMasquee={
+                    type === 'vie-paroisse'
+                      ? photo.kind !== 'none' && values.consentementPhoto !== true
+                      : false
+                  }
+                />
+              </div>
             )}
           </div>
 

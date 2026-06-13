@@ -1,10 +1,11 @@
 'use client'
 
+import { toast } from '@heroui/react'
 import { useRouter } from 'next/navigation'
 import * as React from 'react'
 
+import { ConfirmDialog } from '@/components/contributeur/confirm-dialog'
 import { StickyBar } from '@/components/contributeur/primitives'
-import { I } from '@/components/contributeur/icons'
 
 type DecisionAction = 'take' | 'resolve' | 'reject'
 
@@ -25,10 +26,11 @@ export function DecisionForm({
   backHref: string
 }) {
   const router = useRouter()
-  const [selected, setSelected] = React.useState<DecisionAction>('resolve')
+  // M3 : aucune décision présélectionnée — la modératrice choisit explicitement.
+  const [selected, setSelected] = React.useState<DecisionAction | null>(null)
   const [note, setNote] = React.useState('')
   const [pending, setPending] = React.useState(false)
-  const [error, setError] = React.useState<string | null>(null)
+  const [confirmOpen, setConfirmOpen] = React.useState(false)
 
   const decisions: Decision[] = [
     ...(statut === 'en_attente'
@@ -55,9 +57,13 @@ export function DecisionForm({
     },
   ]
 
-  const submit = async () => {
+  // `take` (assignation) est réversible : pas de confirmation. `resolve` et
+  // `reject` clôturent le ticket → AlertDialog de confirmation (M3).
+  const needsConfirm = selected === 'resolve' || selected === 'reject'
+
+  const run = async () => {
+    if (!selected) return
     setPending(true)
-    setError(null)
     try {
       const res = await fetch('/api/admin/moderation/signalements/action', {
         method: 'POST',
@@ -65,18 +71,46 @@ export function DecisionForm({
         body: JSON.stringify({ ticketId, action: selected, note: note || undefined }),
       })
       const data = (await res.json().catch(() => ({}))) as { error?: string }
-      if (!res.ok) {
-        setError(data.error ?? 'La décision n’a pas pu être enregistrée. Réessayez.')
+      if (res.status === 409) {
+        // Ticket déjà traité (double-clic, deux modérateurs) : on n'écrase pas,
+        // on prévient sans casser l'écran puis on resynchronise.
+        setConfirmOpen(false)
         setPending(false)
+        toast.warning('Ce signalement a déjà été traité')
+        router.refresh()
         return
       }
+      if (!res.ok) {
+        setConfirmOpen(false)
+        setPending(false)
+        toast.danger(data.error ?? 'La décision n’a pas pu être enregistrée. Réessayez.')
+        return
+      }
+      setConfirmOpen(false)
+      toast.success('Décision enregistrée')
       router.push(backHref)
       router.refresh()
     } catch {
-      setError('Connexion impossible. Vérifiez votre réseau et réessayez.')
+      setConfirmOpen(false)
       setPending(false)
+      toast.danger('Connexion impossible. Vérifiez votre réseau et réessayez.')
     }
   }
+
+  const onSubmit = () => {
+    if (!selected) return
+    if (needsConfirm) {
+      setConfirmOpen(true)
+      return
+    }
+    void run()
+  }
+
+  const confirmTitle = selected === 'reject' ? 'Confirmer le rejet' : 'Confirmer la décision'
+  const confirmDescription =
+    selected === 'reject'
+      ? "Le signalement sera rejeté et le contenu restera visible. L'auteur du signalement en sera informé. Cette décision est définitive."
+      : "Le signalement sera marqué comme résolu et l'auteur du signalement sera prévenu. Cette décision est définitive."
 
   return (
     <>
@@ -174,9 +208,6 @@ export function DecisionForm({
           }}
         >
           Note interne
-          <span style={{ fontWeight: 400, color: 'var(--c-text-muted)', marginLeft: 6 }}>
-            Visible par les autres modérateurs
-          </span>
         </label>
         <textarea
           id="note-moderateur"
@@ -187,25 +218,21 @@ export function DecisionForm({
             setNote(e.target.value)
           }}
           placeholder="Ex : premier avertissement. Si récidive sous 30 jours, suspension."
+          aria-describedby="note-moderateur-desc"
           style={{ minHeight: 72 }}
         />
-      </div>
-
-      {error ? (
         <p
-          role="alert"
+          id="note-moderateur-desc"
           style={{
-            margin: '10px 0 0',
-            fontSize: 11.5,
-            color: 'var(--c-warning)',
-            display: 'flex',
-            gap: 5,
-            alignItems: 'center',
+            margin: '6px 0 0',
+            fontSize: 10.5,
+            lineHeight: 1.45,
+            color: 'var(--c-text-muted)',
           }}
         >
-          <I.warning size={13} /> {error}
+          Visible uniquement par les modérateurs, jamais envoyée au signaleur.
         </p>
-      ) : null}
+      </div>
 
       <StickyBar
         right={
@@ -213,12 +240,25 @@ export function DecisionForm({
             type="button"
             className="btn btn-primary"
             style={{ flex: 1 }}
-            disabled={pending}
-            onClick={() => void submit()}
+            disabled={pending || selected === null}
+            onClick={onSubmit}
           >
             {pending ? 'Enregistrement…' : 'Confirmer la décision'}
           </button>
         }
+      />
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={(next) => {
+          if (!pending) setConfirmOpen(next)
+        }}
+        title={confirmTitle}
+        description={confirmDescription}
+        confirmLabel={selected === 'reject' ? 'Rejeter le signalement' : 'Résoudre'}
+        destructive={selected === 'reject'}
+        busy={pending}
+        onConfirm={() => void run()}
       />
     </>
   )

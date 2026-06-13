@@ -165,11 +165,13 @@ function AlertRow({ item }: { item: AlertItem }) {
         {!item.read ? (
           <span
             aria-label="Non lue"
+            data-unread-dot
             style={{
               width: 8,
               height: 8,
               borderRadius: 999,
               background: 'var(--c-primary)',
+              transition: 'opacity 200ms ease',
             }}
           />
         ) : null}
