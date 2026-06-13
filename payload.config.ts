@@ -117,7 +117,12 @@ export default buildConfig({
           : env.NODE_ENV === 'production'
             ? 1
             : 10,
-      connectionTimeoutMillis: 5000,
+      // En build : 5s pour fail-fast (évite les hangs silencieux décrits plus
+      // haut). En runtime serverless Vercel : 15s, car une instance froide met
+      // ~5s à établir sa 1re connexion via le pooler Supabase — un timeout à 5s
+      // produisait des échecs de connexion au cold start (ex. /api/health 503,
+      // « timeout exceeded when trying to connect »).
+      connectionTimeoutMillis: process.env.NEXT_PHASE === 'phase-production-build' ? 5000 : 15000,
       idleTimeoutMillis: 30000,
     },
     migrationDir: path.resolve(dirname, 'migrations'),
