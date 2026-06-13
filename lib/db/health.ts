@@ -9,7 +9,13 @@ export interface DbHealth {
   error?: string
 }
 
-const PING_TIMEOUT_MS = 3000
+// 10s : sur Vercel serverless (Hobby), une instance froide doit établir sa
+// première connexion via le pooler Supabase avant le `SELECT 1` — ce cold
+// connect prend ~3-5s. Un timeout à 3s produisait des 503 systématiques sur
+// l'endpoint health (toujours froid car peu de trafic) alors que la DB est
+// saine (les requêtes à chaud répondent en ~0,2s). 10s garde un garde-fou
+// contre un TCP qui ne ferme pas, sans faux négatifs au cold start.
+const PING_TIMEOUT_MS = 10000
 
 /**
  * Pingue la base de données en exécutant `SELECT 1` via le pool pg de Payload.
