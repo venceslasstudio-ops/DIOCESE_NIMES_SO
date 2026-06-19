@@ -86,19 +86,43 @@ export function HomeHero({ paroisse, initialNextMass, isIOS }: HomeHeroProps) {
           boxShadow: 'var(--sh-1)',
         }}
       >
-        <p
+        {/* A1 — eyebrow déclutterée : « Prochaine messe » en casse normale,
+            la saison liturgique passe en chip discret à droite (l'heure reste
+            l'info dominante). */}
+        <div
           style={{
-            fontSize: 11,
-            fontWeight: 700,
-            letterSpacing: '0.06em',
-            textTransform: 'uppercase',
-            color: 'var(--c-text-secondary)',
-            opacity: 0.85,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
             margin: 0,
           }}
         >
-          Prochaine messe · {liturgicalLabel(initialNextMass?.couleurLiturgique)}
-        </p>
+          <span
+            style={{
+              fontSize: 13,
+              fontWeight: 600,
+              letterSpacing: '-0.01em',
+              color: 'var(--c-text-secondary)',
+            }}
+          >
+            Prochaine messe
+          </span>
+          <span
+            style={{
+              flexShrink: 0,
+              fontSize: 11,
+              fontWeight: 600,
+              padding: '3px 9px',
+              borderRadius: 9999,
+              background: 'rgba(255,255,255,0.7)',
+              color: 'var(--c-text-secondary)',
+              border: '1px solid rgba(255,255,255,0.9)',
+            }}
+          >
+            {liturgicalLabel(initialNextMass?.couleurLiturgique)}
+          </span>
+        </div>
 
         {massParts ? (
           <h2
@@ -161,20 +185,52 @@ export function HomeHero({ paroisse, initialNextMass, isIOS }: HomeHeroProps) {
           </span>
         </p>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 14 }}>
+        {/* A1 — hiérarchie d'action : 1 seule action primaire (encre) qui
+            domine ; « Lectures du jour » passe en lien texte + flèche pour ne
+            plus rivaliser visuellement (audit : le visiteur cherche l'horaire). */}
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: '10px 16px',
+            marginTop: 16,
+          }}
+        >
           <Link
             href={`/paroisses/${paroisse.slug}`}
             className="btn btn-primary"
-            style={{ padding: '11px 16px', fontSize: 13.5 }}
+            style={{ padding: '12px 18px', fontSize: 14 }}
           >
             Voir les horaires
           </Link>
           <Link
             href="/prier"
-            className="btn btn-on-dark"
-            style={{ padding: '11px 16px', fontSize: 13.5, boxShadow: 'var(--sh-1)' }}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              minHeight: 44,
+              fontSize: 14,
+              fontWeight: 600,
+              color: 'var(--c-text)',
+              textDecoration: 'none',
+            }}
           >
             Lectures du jour
+            <svg
+              width={15}
+              height={15}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
           </Link>
         </div>
       </div>
