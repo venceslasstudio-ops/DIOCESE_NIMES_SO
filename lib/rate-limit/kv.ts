@@ -1,20 +1,21 @@
 /**
- * Rate limiting — KV-backed fixed-window counter.
+ * Rate limiting — compteur à fenêtre fixe, adossé au KV store partagé.
  *
- * ⚠️ Plateforme : l'app tourne désormais sur Vercel (le déploiement
- * Cloudflare Pages est abandonné, cf. décision Vercel free tier). Le binding
- * Cloudflare KV `RATE_LIMIT_KV` n'existe donc plus à l'exécution.
+ * ⚠️ Plateforme : l'app tourne sur Vercel (le déploiement Cloudflare Pages est
+ * abandonné). Le binding Cloudflare KV `RATE_LIMIT_KV` n'existe plus à
+ * l'exécution. Le store réel est désormais Upstash Redis (REST), résolu par
+ * `lib/kv/store.ts` à partir des variables `UPSTASH_REDIS_REST_*` ou
+ * `KV_REST_API_*`.
  *
- * Ce module n'importe plus `@cloudflare/next-on-pages` : cet import touchait
- * `process.release` au chargement, ce qui crashait le middleware dans l'Edge
- * Runtime de Vercel (MIDDLEWARE_INVOCATION_FAILED sur toutes les routes).
+ * Dégradation gracieuse : sans store configuré (dev local, ou store non
+ * provisionné) OU en cas de panne réseau du store, on autorise la requête
+ * (fail-open) — on ne bloque jamais un usager légitime à cause du rate
+ * limiter lui-même.
  *
- * En l'absence de store KV, `checkKVRateLimit` dégrade gracieusement en
- * autorisant toutes les requêtes — comportement identique à ce qu'on avait
- * déjà sur Vercel (le binding CF n'était jamais résolu). Pour réactiver un
- * vrai rate limiting sur Vercel, brancher ici Upstash Redis ou Vercel KV
- * derrière la même interface `MinimalKV`.
+ * Ce module reste Edge-safe (utilisé par le middleware) : aucune dépendance
+ * Node, le store parle à l'API REST via `fetch`.
  */
+import { isKvConfigured, kvIncrWithTtl } from '@/lib/kv/store'
 
 export interface RateLimitResult {
   allowed: boolean
@@ -27,9 +28,9 @@ interface MinimalKV {
   put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>
 }
 
-// Augmentation de type partagée : conservée pour les helpers serveur (Node
-// runtime) qui consultent encore `getRequestContext().env.RATE_LIMIT_KV` et
-// dégradent gracieusement (idempotency, quota email, annulation inscription).
+// Augmentation de type conservée pour les helpers serveur (Node runtime) qui
+// consultent encore `getRequestContext().env.RATE_LIMIT_KV` et dégradent
+// gracieusement (idempotency, quota email, annulation inscription).
 // Purement type-only → effacée à la compilation, sans effet runtime (Edge-safe).
 declare global {
   interface CloudflareEnv {
@@ -38,22 +39,12 @@ declare global {
 }
 
 /**
- * Résout le store KV disponible à l'exécution. Sur Vercel sans store
- * configuré, renvoie `null` → dégradation gracieuse (toutes requêtes
- * autorisées). Point d'extension : retourner ici un adaptateur Upstash /
- * Vercel KV implémentant `MinimalKV`.
- */
-function getKV(): MinimalKV | null {
-  return null
-}
-
-/**
- * Check and increment rate limit counter for an identifier.
+ * Vérifie et incrémente le compteur de rate limit pour un identifiant.
  *
- * @param identifier    Unique key (user_id, IP, etc.)
- * @param limit         Max requests allowed in the window
- * @param windowSeconds Window duration in seconds
- * @param prefix        Optional namespace prefix to avoid collisions
+ * @param identifier    Clé unique (user_id, IP, etc.)
+ * @param limit         Nombre maximum de requêtes autorisées dans la fenêtre
+ * @param windowSeconds Durée de la fenêtre en secondes
+ * @param prefix        Préfixe de namespace optionnel (évite les collisions)
  */
 export async function checkKVRateLimit(
   identifier: string,
@@ -61,38 +52,36 @@ export async function checkKVRateLimit(
   windowSeconds: number,
   prefix = 'rl',
 ): Promise<RateLimitResult> {
-  const kv = getKV()
-  if (!kv) {
+  // Pas de store configuré → fail-open (comportement identique au dev local).
+  if (!isKvConfigured()) {
     return { allowed: true, retryAfterSeconds: 0, remaining: limit }
   }
 
   const now = Math.floor(Date.now() / 1000)
   const windowKey = Math.floor(now / windowSeconds)
   const key = `${prefix}:${identifier}:${windowKey.toString()}`
+  const resetAt = (windowKey + 1) * windowSeconds
 
-  try {
-    const raw = await kv.get(key)
-    const count = raw ? parseInt(raw, 10) : 0
+  // INCR atomique : la première requête de la fenêtre crée la clé à 1, le TTL
+  // (2× la fenêtre) garantit le nettoyage automatique des compteurs périmés.
+  const count = await kvIncrWithTtl(key, windowSeconds * 2)
 
-    if (count >= limit) {
-      const resetAt = (windowKey + 1) * windowSeconds
-      return {
-        allowed: false,
-        retryAfterSeconds: resetAt - now,
-        remaining: 0,
-      }
-    }
-
-    await kv.put(key, String(count + 1), {
-      expirationTtl: windowSeconds * 2,
-    })
-
-    return {
-      allowed: true,
-      retryAfterSeconds: 0,
-      remaining: limit - count - 1,
-    }
-  } catch {
+  // Échec réseau / store indisponible → fail-open.
+  if (count === null) {
     return { allowed: true, retryAfterSeconds: 0, remaining: limit }
+  }
+
+  if (count > limit) {
+    return {
+      allowed: false,
+      retryAfterSeconds: Math.max(1, resetAt - now),
+      remaining: 0,
+    }
+  }
+
+  return {
+    allowed: true,
+    retryAfterSeconds: 0,
+    remaining: Math.max(0, limit - count),
   }
 }

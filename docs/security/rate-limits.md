@@ -17,13 +17,23 @@
 
 ## Implémentation
 
-- Tous les rate limits utilisent `lib/rate-limit/kv.ts` (Cloudflare KV binding `RATE_LIMIT_KV`).
-- En développement (pas de contexte CF) : graceful degradation (allow all).
-- **Interdit** : `new Map()` en production pour le rate-limiting (stateless Cloudflare Pages).
+- Tous les rate limits passent par `checkKVRateLimit()` dans `lib/rate-limit/kv.ts`.
+- Le store réel est **Upstash Redis (REST)**, résolu par `lib/kv/store.ts` à partir
+  de `UPSTASH_REDIS_REST_URL` / `_TOKEN` (ou les alias Vercel KV `KV_REST_API_*`).
+  Compteur à fenêtre fixe atomique (`INCR` + `EXPIRE`), Edge-safe (utilisé par le
+  middleware), zéro dépendance npm (appel direct à l'API REST via `fetch`).
+- **Dégradation gracieuse (fail-open)** : sans store configuré (dev local, store
+  non provisionné) OU en cas de panne réseau du store, la requête est autorisée.
+  On ne bloque jamais un usager légitime à cause d'une panne du rate limiter.
+- **Interdit** : `new Map()` en production pour le rate-limiting — Vercel comme
+  Cloudflare sont stateless, chaque requête peut frapper une instance différente.
+
+> ⚠️ **Activation en production** : le rate limiting reste **inactif** tant que le
+> store Upstash n'est pas provisionné côté Vercel. Voir
+> [`docs/ops/vercel-hardening-checklist.md`](../ops/vercel-hardening-checklist.md).
 
 ## Vérification CI
 
 ```bash
-grep -r "new Map()" lib/rate-limit/
-# doit retourner 0 résultat
+grep -r "new Map()" lib/rate-limit/   # doit retourner 0 résultat
 ```

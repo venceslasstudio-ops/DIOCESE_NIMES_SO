@@ -165,6 +165,15 @@ const envSchema = z
     // ─── Cloudflare CDN purge (story 8.3) ───────────────────────
     CLOUDFLARE_ZONE_ID: z.string().min(1).optional(),
     CLOUDFLARE_PURGE_TOKEN: z.string().min(1).optional(),
+    // ─── Rate limiting / KV (Upstash Redis REST) ─────────────────
+    // Remplace l'ancien binding Cloudflare KV `RATE_LIMIT_KV`, mort sur Vercel.
+    // Provisionner via Vercel Marketplace (Upstash) ou Upstash directement.
+    // Sans ces variables, le rate limiting dégrade en no-op (fail-open).
+    UPSTASH_REDIS_REST_URL: z.url().optional(),
+    UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
+    // Alias injectés automatiquement par l'intégration Vercel KV / Marketplace.
+    KV_REST_API_URL: z.url().optional(),
+    KV_REST_API_TOKEN: z.string().min(1).optional(),
     // ─── WordPress Sync (story 8.4) ──────────────────────────────
     WP_BASE_URL: z
       .url('WP_BASE_URL doit être une URL valide (ex: https://nimes-catholique.fr/wp-json/wp/v2)')
@@ -289,8 +298,10 @@ export function getEnv(): Env {
         process.env.CI ||
         // Pendant `next build` les API routes/RSC sont importées pour collecter
         // les métadonnées de page. À ce stade, les vars runtime ne sont pas
-        // encore fournies par la plateforme (Cloudflare Pages les injecte à
-        // l'exécution). On dégrade en warning pour ne pas bloquer la build.
+        // encore fournies par la plateforme (Vercel les injecte à l'exécution
+        // des fonctions serverless). On dégrade en warning pour ne pas bloquer
+        // la build. ⚠️ Ce bypass NE doit PAS être activé au runtime : ne jamais
+        // définir SKIP_ENV_VALIDATION dans les env runtime Vercel (build only).
         process.env.NEXT_PHASE === 'phase-production-build'
       ) {
         if (!process.env.SUPPRESS_ENV_WARNINGS) {
@@ -306,8 +317,8 @@ export function getEnv(): Env {
       } else {
         throw new Error(
           `❌ Variables requises en production manquantes : ${missing.join(', ')}\n` +
-            `Configurez ces variables dans Cloudflare Pages → Settings → Environment Variables.\n` +
-            `(Ou ajoutez SKIP_ENV_VALIDATION=1 pour bypasser lors du build)`,
+            `Configurez ces variables dans Vercel → Settings → Environment Variables (scope Production).\n` +
+            `(SKIP_ENV_VALIDATION=1 ne doit servir qu'au build, jamais au runtime.)`,
         )
       }
     }
