@@ -112,7 +112,7 @@ export default function DesabonnementPage({ searchParams }: PageProps) {
       if (res.ok && json.ok) {
         setDone(true)
       } else {
-        setError(json.error ?? 'Une erreur est survenue. Réessaie ou contacte-nous.')
+        setError(json.error ?? 'Une erreur est survenue. Réessayez ou contactez-nous.')
       }
     } catch {
       setError('Impossible de contacter le serveur.')
@@ -174,7 +174,7 @@ export default function DesabonnementPage({ searchParams }: PageProps) {
       </div>
       <h1 style={titleStyle}>Confirmer le désabonnement</h1>
       <p style={bodyStyle}>
-        Confirme pour ne plus recevoir la newsletter de la Paroisse Nîmes Sud-Ouest.
+        Confirmez pour ne plus recevoir la newsletter de la Paroisse Nîmes Sud-Ouest.
       </p>
 
       {error ? (

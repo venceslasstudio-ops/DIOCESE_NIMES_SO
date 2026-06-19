@@ -147,8 +147,8 @@ export function NewsletterForm({ source = 'page newsletter' }: NewsletterFormPro
           Vérifiez votre boîte mail
         </p>
         <p style={{ marginTop: 4, fontSize: 13, color: 'var(--c-text-secondary)' }}>
-          Un email de confirmation vient d&apos;être envoyé. Clique sur le lien pour finaliser ton
-          inscription.
+          Un email de confirmation vient d&apos;être envoyé. Cliquez sur le lien pour finaliser
+          votre inscription.
         </p>
         <button
           type="button"
