@@ -33,8 +33,8 @@ export default function DejaInscritPage() {
     <ResultPageTemplate
       tone="sage"
       icon={<CheckIcon />}
-      title="Tu es déjà inscrit"
-      body="Tu reçois déjà le digest hebdomadaire. La prochaine édition arrive mercredi soir."
+      title="Vous êtes déjà inscrit"
+      body="Vous recevez déjà le digest hebdomadaire. La prochaine édition arrive mercredi soir."
     >
       <Link href="/" className="btn btn-primary" style={{ paddingInline: 28 }}>
         Retour à l&apos;accueil

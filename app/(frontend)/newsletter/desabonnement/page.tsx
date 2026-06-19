@@ -108,7 +108,7 @@ export default function DesabonnementPage({ searchParams }: PageProps) {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ token, email }),
       })
-      const json: { ok?: boolean; error?: string } = await res.json()
+      const json = (await res.json()) as { ok?: boolean; error?: string }
       if (res.ok && json.ok) {
         setDone(true)
       } else {
@@ -146,7 +146,9 @@ export default function DesabonnementPage({ searchParams }: PageProps) {
           <MailOffIcon />
         </div>
         <h1 style={titleStyle}>Désabonnement confirmé</h1>
-        <p style={bodyStyle}>Tu ne recevras plus le digest. Tu peux te réinscrire à tout moment.</p>
+        <p style={bodyStyle}>
+          Vous ne recevrez plus le digest. Vous pouvez vous réinscrire à tout moment.
+        </p>
         <Link href="/newsletter" className="btn btn-primary" style={{ paddingInline: 28 }}>
           Se réinscrire
         </Link>

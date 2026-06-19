@@ -34,7 +34,7 @@ export default function ConfirmationReussiePage() {
       tone="primary"
       icon={<MailIcon />}
       title="Inscription confirmée"
-      body="Tu recevras le digest hebdomadaire chaque mercredi soir."
+      body="Vous recevrez le digest hebdomadaire chaque mercredi soir."
     >
       <Link href="/" className="btn btn-primary" style={{ paddingInline: 28 }}>
         Retour à l&apos;accueil
