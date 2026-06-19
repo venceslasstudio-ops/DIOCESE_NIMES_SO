@@ -151,7 +151,7 @@ export default async function SuspendedAccountsPage({
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  style={{ height: 32, fontSize: 10.5, padding: '0 12px', flex: 1 }}
+                  style={{ height: 44, fontSize: 12, padding: '0 14px', flex: 1 }}
                 >
                   Détails
                 </button>
@@ -160,9 +160,9 @@ export default async function SuspendedAccountsPage({
                     type="button"
                     className="btn btn-ghost"
                     style={{
-                      height: 32,
-                      fontSize: 10.5,
-                      padding: '0 12px',
+                      height: 44,
+                      fontSize: 12,
+                      padding: '0 14px',
                       color: 'var(--c-primary)',
                       border: '1px solid var(--c-border)',
                     }}

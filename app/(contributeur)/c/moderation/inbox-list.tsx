@@ -346,7 +346,7 @@ function InboxCard({
 }
 
 const quickBtn: React.CSSProperties = {
-  height: 36,
+  height: 44,
   padding: '0 14px',
   borderRadius: 9999,
   border: '1px solid transparent',

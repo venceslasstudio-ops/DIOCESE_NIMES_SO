@@ -105,7 +105,7 @@ export function VieParoisseTypeFilters({ currentType }: VieParoisseTypeFiltersPr
               display: 'inline-flex',
               alignItems: 'center',
               gap: 5,
-              padding: '6px 14px',
+              padding: '0 16px',
               borderRadius: 'var(--r-pill)',
               border: `1px solid ${isActive ? 'var(--c-secondary)' : 'var(--c-border)'}`,
               background: isActive ? 'var(--c-secondary)' : 'var(--c-surface)',
@@ -115,7 +115,7 @@ export function VieParoisseTypeFilters({ currentType }: VieParoisseTypeFiltersPr
               cursor: 'pointer',
               whiteSpace: 'nowrap' as const,
               flexShrink: 0,
-              minHeight: 36,
+              minHeight: 44,
               transition: 'background 0.15s, color 0.15s, border-color 0.15s',
             }}
           >

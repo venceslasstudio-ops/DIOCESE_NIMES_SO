@@ -45,8 +45,8 @@ export function OfficeTabs({
               key={tab.label}
               href={hrefFor(tab.key)}
               aria-current={active ? 'page' : undefined}
-              className={`relative flex-1 rounded-full px-2 py-2 text-center text-[13px] font-medium ${
-                active ? 'text-[var(--c-neutral-50,#f4f6f2)]' : 'text-[var(--c-text-muted)]'
+              className={`relative flex min-h-[44px] flex-1 items-center justify-center rounded-full px-2 py-2 text-center text-[13px] font-medium ${
+                active ? 'text-[var(--c-neutral-50,#f4f6f2)]' : 'text-[var(--c-text-secondary)]'
               }`}
             >
               {active ? (

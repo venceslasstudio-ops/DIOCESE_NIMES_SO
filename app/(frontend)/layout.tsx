@@ -228,7 +228,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
             <main
               id="main-content"
               tabIndex={-1}
-              className="relative min-h-screen pb-[calc(76px+env(safe-area-inset-bottom))] focus:outline-none md:pb-12"
+              className="relative min-h-screen pb-[calc(96px+env(safe-area-inset-bottom))] focus:outline-none md:pb-12"
               style={{ viewTransitionName: 'page-content' }}
             >
               {children}

@@ -244,16 +244,16 @@ export default async function FeuillePage({
                 <button
                   type="button"
                   className="btn btn-primary"
-                  style={{ flex: 1, height: 38, fontSize: 11 }}
+                  style={{ flex: 1, height: 44, fontSize: 12.5 }}
                 >
-                  <I.download size={13} /> Télécharger
+                  <I.download size={14} /> Télécharger
                 </button>
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  style={{ flex: 1, height: 38, fontSize: 11 }}
+                  style={{ flex: 1, height: 44, fontSize: 12.5 }}
                 >
-                  <I.refresh size={13} /> Régénérer
+                  <I.refresh size={14} /> Régénérer
                 </button>
               </div>
             </div>

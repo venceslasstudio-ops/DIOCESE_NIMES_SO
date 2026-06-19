@@ -133,7 +133,7 @@ function FilterRadio({ name, value, label, isActive, onChange }: FilterRadioProp
   return (
     <label
       className={[
-        'inline-flex shrink-0 cursor-pointer items-center rounded-full border px-3 py-1 text-sm font-medium transition-all duration-150',
+        'inline-flex min-h-[44px] shrink-0 cursor-pointer items-center rounded-full border px-4 py-1 text-sm font-medium transition-all duration-150',
         'focus-within:ring-2 focus-within:ring-[var(--focus-ring)] focus-within:outline-none',
         isActive
           ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-white'
