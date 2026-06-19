@@ -62,6 +62,7 @@ export function PetiteAnnonceCard({ annonce, priority = false, showParoisse = tr
       aria-label={annonce.titre}
     >
       <article
+        className="tap"
         style={{
           background: 'var(--c-surface)',
           borderRadius: 'var(--r-3)',

@@ -52,6 +52,7 @@ export function AnnonceCard({ annonce, priority = false, showParoisse = true }: 
 
   return (
     <article
+      className="tap"
       style={{
         background: 'var(--c-surface)',
         borderRadius: 'var(--r-3)',

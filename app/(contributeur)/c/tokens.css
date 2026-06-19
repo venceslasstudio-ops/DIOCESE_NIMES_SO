@@ -424,6 +424,30 @@
   border: 1px solid var(--c-border);
   border-radius: var(--r-3);
 }
+/* F3 — profondeur tactile « subtile iOS » : press-state sur surfaces
+   vraiment cliquables uniquement (cartes-liens, tuiles, rows). */
+.c-app .tap {
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms ease-out;
+  will-change: transform;
+}
+@media (hover: hover) {
+  .c-app .tap:hover {
+    box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.16);
+  }
+}
+.c-app .tap:active {
+  transform: scale(0.98);
+  box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.14);
+}
+@media (prefers-reduced-motion: reduce) {
+  .c-app .tap,
+  .c-app .tap:active {
+    transition: none;
+    transform: none;
+  }
+}
 /* `.surface-cream` : alias déprécié de `.surface-soft` (renommage sans
    changement de valeur — la palette v3 n'a plus de crème). */
 .c-app .surface-soft,

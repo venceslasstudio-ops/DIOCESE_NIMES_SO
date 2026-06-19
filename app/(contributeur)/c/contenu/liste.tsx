@@ -37,7 +37,7 @@ function ContenuCard({ item }: { item: ContenuItem }) {
 
   return (
     <div
-      className="surface"
+      className="surface tap"
       style={{
         position: 'relative',
         display: 'flex',

@@ -184,10 +184,12 @@ export const TodoSection: React.FC<{ tiles: TodoTile[] }> = ({ tiles }) => {
             <Link
               key={t.label}
               href={t.href}
+              className="tap"
               style={{
                 textDecoration: 'none',
                 color: 'inherit',
                 display: 'block',
+                borderRadius: 'var(--r-3)',
                 gridColumn: visible.length === 1 ? '1 / -1' : undefined,
               }}
             >
@@ -249,7 +251,7 @@ export const PublishSection: React.FC<{ types: PublishType[] }> = ({ types }) =>
           <Link
             key={type}
             href={`/c/publier?type=${type}`}
-            className="surface"
+            className="surface tap"
             style={{
               padding: '14px 12px',
               display: 'flex',
