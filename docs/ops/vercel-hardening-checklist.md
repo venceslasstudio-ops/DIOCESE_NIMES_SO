@@ -70,6 +70,22 @@ le code.
 - `/admin` → collection **Paroisses** → pour chaque paroisse : téléphone, email,
   adresse, horaires d'accueil.
 
+## 6. 🧹 Retirer le pipeline de déploiement Cloudflare legacy — dette (différé)
+
+Le **runtime** est entièrement migré (plus aucun import `@cloudflare/next-on-pages`
+dans le code applicatif). Restent des résidus du **pipeline de déploiement** CF
+Pages, laissés en place car entrelacés avec des workflows CI :
+
+- Scripts `package.json` : `build:cf`, `preview:cf` (+ deps `@cloudflare/next-on-pages`, `wrangler`).
+- `functions/_cron.ts`, `wrangler.toml` racine (`pages_build_output_dir`).
+- Workflows CI : `preview.yml`, `production.yml`, `rollback.yml`, `lighthouse-ci.yml`
+  référencent `build:cf` / `next-on-pages`.
+
+À nettoyer **ensemble** (script + workflows + deps) une fois confirmé que le déploiement
+passe uniquement par l'intégration Git Vercel / la CLI. Ne pas retirer les scripts
+isolément : cela casserait les workflows qui les appellent. Le worker `crons/`
+(déclencheur des `/api/cron/*`) reste, lui, sur Cloudflare — c'est un choix assumé.
+
 ---
 
 ### État du code (déjà fait, automatique)
