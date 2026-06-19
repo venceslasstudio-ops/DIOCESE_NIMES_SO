@@ -1,6 +1,7 @@
 import { CFrame, CSecH, CTopBar, KpiTile, StatusBar } from '@/components/contributeur/primitives'
 import { I } from '@/components/contributeur/icons'
 import { DemoBanner } from '@/components/contributeur/demo-banner'
+import { NewsletterBuilder, SendNewsletterButton } from './newsletter-controls'
 
 import { requireContributorAccess } from '@/lib/contributeur/require-access'
 
@@ -63,26 +64,11 @@ export default async function NewsletterPage({
         title="Newsletter hebdo"
         subtitle="Envoi vendredi · 1 248 abonnés"
         action={
-          <button
-            type="button"
-            style={{
-              height: 32,
-              padding: '0 12px',
-              borderRadius: 999,
-              background: 'var(--c-primary)',
-              color: '#F4EFE7',
-              border: 'none',
-              fontSize: 11,
-              fontWeight: 600,
-              letterSpacing: 0.04,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 5,
-              fontFamily: 'inherit',
-            }}
-          >
-            <I.send size={13} /> Envoyer
-          </button>
+          <SendNewsletterButton
+            subscribers={1248}
+            elements={14}
+            schedule="vendredi 16 mai 2026 · 18:00"
+          />
         }
       />
 
@@ -120,87 +106,7 @@ export default async function NewsletterPage({
 
         <CSecH title="Contenu sélectionné" action="14 éléments" />
 
-        {/* Le mot du curé */}
-        <div style={{ padding: '0 14px 12px' }}>
-          <div className="surface-sage" style={{ padding: 12 }}>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: 6,
-              }}
-            >
-              <span
-                style={{
-                  fontSize: 10.5,
-                  fontWeight: 600,
-                  color: 'var(--c-primary)',
-                  letterSpacing: 0.08,
-                  textTransform: 'uppercase',
-                }}
-              >
-                Mot du curé
-              </span>
-              <div className="toggle on" style={{ width: 30, height: 18 }}>
-                <div className="knob" style={{ width: 14, height: 14, left: 14 }} />
-              </div>
-            </div>
-            <div
-              style={{
-                fontFamily: 'var(--ff-display)',
-                fontSize: 13,
-                fontStyle: 'italic',
-                color: 'var(--c-text)',
-                lineHeight: 1.5,
-              }}
-            >
-              « Chers paroissiens, la Pentecôte nous appelle à oser… »
-            </div>
-          </div>
-        </div>
-
-        {/* Toggle list of sections */}
-        <div style={{ padding: '0 14px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-          {SECTIONS.map((s, i) => (
-            <div
-              key={i}
-              style={{
-                padding: '12px 14px',
-                background: 'var(--c-surface)',
-                border: '1px solid var(--c-border)',
-                borderRadius: 12,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 11,
-              }}
-            >
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 12.5, fontWeight: 600 }}>{s.t}</div>
-                <div style={{ fontSize: 10.5, color: 'var(--c-text-muted)', marginTop: 2 }}>
-                  {s.c}
-                </div>
-                {s.sensitive ? (
-                  <div
-                    style={{
-                      fontSize: 10,
-                      color: 'var(--c-or-deep)',
-                      marginTop: 4,
-                      display: 'inline-flex',
-                      gap: 3,
-                      alignItems: 'center',
-                    }}
-                  >
-                    <I.lock size={10} /> Accord famille requis
-                  </div>
-                ) : null}
-              </div>
-              <div className={`toggle ${s.on ? 'on' : ''}`}>
-                <div className="knob" />
-              </div>
-            </div>
-          ))}
-        </div>
+        <NewsletterBuilder sections={SECTIONS} />
 
         <CSecH title="Programmation" />
         <div style={{ padding: '0 14px 24px' }}>

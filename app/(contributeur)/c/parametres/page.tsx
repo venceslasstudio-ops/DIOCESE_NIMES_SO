@@ -1,6 +1,7 @@
 import { CFrame, CNavbar, CTopBar, StatusBar } from '@/components/contributeur/primitives'
 import { I } from '@/components/contributeur/icons'
 import { DemoBanner } from '@/components/contributeur/demo-banner'
+import { MaintenanceToggle, PushTestButton } from './settings-controls'
 
 import { requireContributorAccess } from '@/lib/contributeur/require-access'
 
@@ -98,9 +99,7 @@ export default async function ParametresPage({
                   complet.
                 </div>
               </div>
-              <div className="toggle">
-                <div className="knob" />
-              </div>
+              <MaintenanceToggle />
             </div>
           </div>
         </div>
@@ -250,13 +249,7 @@ export default async function ParametresPage({
                 actif
               </span>
             </div>
-            <button
-              type="button"
-              className="btn btn-secondary btn-block"
-              style={{ height: 38, fontSize: 11 }}
-            >
-              <I.bell size={13} /> Tester un envoi global
-            </button>
+            <PushTestButton count={1098} />
           </div>
         </div>
       </div>
