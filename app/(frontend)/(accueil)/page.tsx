@@ -212,8 +212,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         </Suspense>
       ) : null}
 
-      {/* ── Contenu borné (DESIGN.md : Content width Bounded) ── */}
-      <div style={{ maxWidth: 760, marginInline: 'auto', width: '100%' }}>
+      {/* ── Contenu : 760px mobile, grille « now/next » 2 colonnes en desktop (A1) ── */}
+      <div className="home-shell">
         {/* Note: ParishBar is rendered globally by layout via ParishSelector (mode="default" returns null on "/"
           and mode="hero" is only used within HomeHero in old implementation).
           The sticky parish bar on home is provided by the ParishSelector rendered by layout.tsx at top level. */}
@@ -250,86 +250,94 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           </h1>
         </header>
 
-        {/* ── HomeHero — entrée douce (scale) au chargement ── */}
-        {paroisse ? (
-          <FadeIn variant="scale">
-            <HomeHeroPending>
-              <HomeHero paroisse={paroisse} initialNextMass={initialNextMass} isIOS={isIOS} />
-            </HomeHeroPending>
-          </FadeIn>
-        ) : null}
+        <div className="home-grid">
+          {/* ── HomeHero (colonne « now ») — entrée douce (scale) ── */}
+          <div className="home-area-hero">
+            {paroisse ? (
+              <FadeIn variant="scale">
+                <HomeHeroPending>
+                  <HomeHero paroisse={paroisse} initialNextMass={initialNextMass} isIOS={isIOS} />
+                </HomeHeroPending>
+              </FadeIn>
+            ) : null}
+          </div>
 
-        {/* ── Today strip ── */}
-        <Suspense fallback={<div style={{ height: 8 }} aria-hidden="true" />}>
-          <FadeIn delay={0.08}>
-            <TodayLiturgicalStrip intention={intention} />
-          </FadeIn>
-        </Suspense>
+          {/* ── Today strip (colonne « next » contexte, sticky en desktop) ── */}
+          <div className="home-area-aside">
+            <Suspense fallback={<div style={{ height: 8 }} aria-hidden="true" />}>
+              <FadeIn delay={0.08}>
+                <TodayLiturgicalStrip intention={intention} />
+              </FadeIn>
+            </Suspense>
+          </div>
 
-        {/* ── Moments de vie — entrée visible sans scroll profond (parcours deuil) ── */}
-        <div style={{ padding: '18px 16px 0' }}>
-          <Link
-            href="/demarches"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 12,
-              padding: '14px 16px',
-              borderRadius: 'var(--r-4)',
-              background: 'var(--c-surface)',
-              border: '1px solid var(--c-border)',
-              boxShadow: 'var(--sh-1)',
-              textDecoration: 'none',
-              color: 'inherit',
-            }}
-          >
-            <div>
-              <div style={{ fontSize: 15.5, fontWeight: 700, color: 'var(--c-text)' }}>
-                Un baptême, un mariage, un décès&nbsp;?
+          {/* ── Moments de vie — entrée visible sans scroll profond (parcours deuil) ── */}
+          <div className="home-area-moments" style={{ padding: '18px 16px 0' }}>
+            <Link
+              href="/demarches"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+                padding: '14px 16px',
+                borderRadius: 'var(--r-4)',
+                background: 'var(--c-surface)',
+                border: '1px solid var(--c-border)',
+                boxShadow: 'var(--sh-1)',
+                textDecoration: 'none',
+                color: 'inherit',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: 15.5, fontWeight: 700, color: 'var(--c-text)' }}>
+                  Un baptême, un mariage, un décès&nbsp;?
+                </div>
+                <div style={{ fontSize: 13.5, color: 'var(--c-text-secondary)', marginTop: 2 }}>
+                  Toutes les démarches, et un prêtre joignable 24 h/24.
+                </div>
               </div>
-              <div style={{ fontSize: 13.5, color: 'var(--c-text-secondary)', marginTop: 2 }}>
-                Toutes les démarches, et un prêtre joignable 24 h/24.
-              </div>
-            </div>
-            <span aria-hidden="true" style={{ color: 'var(--c-primary)', fontWeight: 700 }}>
-              →
-            </span>
-          </Link>
+              <span aria-hidden="true" style={{ color: 'var(--c-primary)', fontWeight: 700 }}>
+                →
+              </span>
+            </Link>
+          </div>
+
+          {/* ── Vie de la paroisse — heading rendu DANS le composant gardé
+            (sinon heading orphelin au-dessus de rien quand la section est vide) ── */}
+          <div className="home-area-vie" style={{ padding: '0 16px 6px' }}>
+            <Suspense
+              fallback={
+                <div
+                  aria-hidden="true"
+                  className="bg-muted/40 h-24 w-full animate-pulse rounded-lg"
+                />
+              }
+            >
+              <VieParoisseSectionGuarded user={user} paroisseSlug={paroisseSlug} />
+            </Suspense>
+          </div>
+
+          {/* Annonces récentes — section retirée du home : redondante avec
+            /annonces (feed global) qui existe en standalone. Le home reste
+            un résumé éditorial du jour ; la liste paginée vit ailleurs.
+            Suppression validée par FINDINGS-v2 §P0.5 + agent 1. */}
+
+          <div className="home-area-signin">
+            {!user ? (
+              <Suspense
+                fallback={
+                  <div
+                    aria-hidden="true"
+                    className="bg-muted/40 mx-4 mt-2 h-14 animate-pulse rounded-md"
+                  />
+                }
+              >
+                <SigninBanner />
+              </Suspense>
+            ) : null}
+          </div>
         </div>
-
-        {/* ── Vie de la paroisse — heading rendu DANS le composant gardé
-          (sinon heading orphelin au-dessus de rien quand la section est vide) ── */}
-        <div style={{ padding: '0 16px 6px' }}>
-          <Suspense
-            fallback={
-              <div
-                aria-hidden="true"
-                className="bg-muted/40 h-24 w-full animate-pulse rounded-lg"
-              />
-            }
-          >
-            <VieParoisseSectionGuarded user={user} paroisseSlug={paroisseSlug} />
-          </Suspense>
-        </div>
-
-        {/* Annonces récentes — section retirée du home : redondante avec
-          /annonces (feed global) qui existe en standalone. Le home reste
-          un résumé éditorial du jour ; la liste paginée vit ailleurs.
-          Suppression validée par FINDINGS-v2 §P0.5 + agent 1. */}
-
-        {!user ? (
-          <Suspense
-            fallback={
-              <div
-                aria-hidden="true"
-                className="bg-muted/40 mx-4 mt-2 h-14 animate-pulse rounded-md"
-              />
-            }
-          >
-            <SigninBanner />
-          </Suspense>
-        ) : null}
       </div>
 
       <SiteFooter />

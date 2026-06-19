@@ -77,6 +77,48 @@
       animation: none;
     }
   }
+  /* A1 — layout d'accueil « now / next » : 1 colonne en mobile (ordre source
+     préservé : hero → aujourd'hui → moments → vie), 2 colonnes en desktop
+     (hero+moments+vie à gauche, « aujourd'hui » en colonne contexte sticky à
+     droite). Supprime le désert blanc latéral sur grand écran. */
+  .home-shell {
+    width: 100%;
+    max-width: 760px;
+    margin-inline: auto;
+  }
+  @media (min-width: 1024px) {
+    .home-shell {
+      max-width: 1100px;
+    }
+    .home-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+      grid-template-areas:
+        'hero    aside'
+        'moments aside'
+        'vie     aside'
+        'signin  aside';
+      column-gap: 28px;
+      align-items: start;
+    }
+    .home-area-hero {
+      grid-area: hero;
+    }
+    .home-area-aside {
+      grid-area: aside;
+      position: sticky;
+      top: calc(var(--topbar-h, 56px) + 16px);
+    }
+    .home-area-moments {
+      grid-area: moments;
+    }
+    .home-area-vie {
+      grid-area: vie;
+    }
+    .home-area-signin {
+      grid-area: signin;
+    }
+  }
 }
 
 :root {
