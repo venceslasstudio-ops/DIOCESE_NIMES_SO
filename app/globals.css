@@ -241,7 +241,10 @@
   --primary-foreground: #ffffff;
   --secondary: var(--c-surface);
   --secondary-foreground: var(--c-secondary);
-  --muted: var(--c-neutral-100);
+  /* --muted : HeroUI v3 le lit comme couleur de texte atténué (71 usages).
+     Les utilitaires shadcn bg-muted/text-muted-foreground sont morts (pas de
+     --color-muted dans @theme), donc ce slot sert uniquement HeroUI → encre muted. */
+  --muted: var(--c-text-muted);
   --muted-foreground: var(--c-text-muted);
   --accent: var(--c-secondary);
   --accent-foreground: #ffffff;
@@ -266,10 +269,60 @@
   --field-focus: var(--c-primary);
   --field-border-width: 1px;
   --field-radius: 12px;
+  --field-placeholder: var(--c-text-faint);
+  --field-hover: var(--c-surface);
   --radius: 12px;
   --danger: var(--c-urgent);
   --danger-hover: #991b1b;
   --danger-foreground: #ffffff;
+
+  /* ─── HeroUI v3 — mapping COMPLET (F1, miroir de .c-app) pour que
+     Card/Chip/Select/Listbox/Modal/Drawer/Alert/Tabs héritent d'Ollio
+     au lieu du thème HeroUI par défaut. Tous mappés sur les --c-* frontend. */
+  --background-secondary: var(--c-neutral-50);
+  --background-tertiary: var(--c-neutral-100);
+  --background-inverse: var(--c-primary);
+  --surface: var(--c-surface);
+  --surface-foreground: var(--c-text);
+  --surface-hover: var(--c-neutral-50);
+  --surface-secondary: var(--c-neutral-50);
+  --surface-secondary-foreground: var(--c-text);
+  --surface-tertiary: var(--c-neutral-100);
+  --surface-tertiary-foreground: var(--c-text);
+  --accent-soft-foreground: var(--c-primary);
+  --default: var(--c-neutral-100);
+  --default-foreground: var(--c-text);
+  --default-hover: #e9e9eb;
+  --default-soft: var(--c-neutral-50);
+  --default-soft-hover: var(--c-neutral-100);
+  --default-soft-foreground: var(--c-text);
+  --danger-soft: var(--c-rouge-soft);
+  --danger-soft-hover: #ffe2e6;
+  --danger-soft-foreground: var(--c-urgent-text);
+  --success: var(--c-success);
+  --success-hover: #14492b;
+  --success-foreground: #ffffff;
+  --success-soft: var(--c-diocese-green-soft);
+  --success-soft-hover: #dcebe1;
+  --success-soft-foreground: var(--c-success);
+  --warning: var(--c-or);
+  --warning-hover: #553605;
+  --warning-foreground: #ffffff;
+  --warning-soft: var(--c-or-soft);
+  --warning-soft-hover: #fff0c8;
+  --warning-soft-foreground: var(--c-or);
+  --border-secondary: var(--c-border-strong);
+  --border-tertiary: var(--c-divider);
+  --separator: var(--c-border);
+  --separator-secondary: var(--c-divider);
+  --separator-tertiary: var(--c-divider);
+  --link: var(--c-primary);
+  --focus: var(--c-primary);
+  --overlay: var(--c-surface);
+  --overlay-foreground: var(--c-text);
+  --backdrop: rgb(11 18 32 / 0.45);
+  --segment: var(--c-surface);
+  --segment-foreground: var(--c-text);
 
   /* ─── Shadows (alias) ─────────────────────────────────────── */
   --shadow-elevated: var(--sh-hero);

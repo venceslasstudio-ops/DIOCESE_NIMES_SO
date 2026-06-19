@@ -1,5 +1,6 @@
 import { type Metadata } from 'next'
 import IntentionsFeed from '@/components/prier/intentions-feed'
+import { IntentionsFeedSkeleton } from '@/components/prier/intentions-feed-skeleton'
 import { IntentionForm } from '@/components/prier/intention-form'
 import { Suspense } from 'react'
 
@@ -113,20 +114,7 @@ export default function IntentionsPage() {
         >
           Intentions de la communauté
         </h2>
-        <Suspense
-          fallback={
-            <div
-              style={{
-                color: 'var(--c-text-muted)',
-                padding: '32px 0',
-                textAlign: 'center',
-                fontSize: 14,
-              }}
-            >
-              Chargement des intentions…
-            </div>
-          }
-        >
+        <Suspense fallback={<IntentionsFeedSkeleton />}>
           <IntentionsFeed />
         </Suspense>
       </section>

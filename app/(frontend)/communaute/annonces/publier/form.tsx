@@ -12,6 +12,7 @@ import Image from 'next/image'
 import { publierPetiteAnnonce } from '../../../../../app/actions/publier-petite-annonce'
 import { trackEvent } from '../../../../../lib/analytics/plausible'
 import { ArrLeft, IconImage, IconSend } from '../../../../../components/design-system/primitives'
+import { DatePicker } from '../../../../../components/contributeur/date-picker'
 
 const CATEGORIES = [
   { value: 'don', label: 'Don' },
@@ -184,7 +185,7 @@ export default function PublierPetiteAnnonceForm({ defaultParoisse }: Props) {
         method: 'POST',
         body: form,
       })
-      const data: { url?: string; error?: string } = await res.json()
+      const data = (await res.json()) as { url?: string; error?: string }
       if (res.ok && data.url) {
         setImageUrl(data.url)
         toast.success('Photo uploadée')
@@ -200,7 +201,9 @@ export default function PublierPetiteAnnonceForm({ defaultParoisse }: Props) {
 
   const maxDate = new Date()
   maxDate.setDate(maxDate.getDate() + 30)
-  const maxDateStr = maxDate.toISOString().slice(0, 16)
+  const maxDayStr = maxDate.toISOString().slice(0, 10)
+  const todayStr = new Date().toISOString().slice(0, 10)
+  const dateExpirationValue = watch('dateExpiration')
 
   return (
     <div style={{ background: 'var(--c-bg)', minHeight: '100%' }}>
@@ -431,18 +434,16 @@ export default function PublierPetiteAnnonceForm({ defaultParoisse }: Props) {
         {/* Date expiration */}
         <FormCard>
           <MicroLabel>Date d&apos;expiration</MicroLabel>
-          <label
-            htmlFor="dateExpiration"
-            style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}
-          >
-            Date d&apos;expiration
-          </label>
-          <input
+          <DatePicker
             id="dateExpiration"
-            type="datetime-local"
-            max={maxDateStr}
-            style={inputStyle}
-            {...register('dateExpiration')}
+            value={dateExpirationValue}
+            onChange={(v) => {
+              setValue('dateExpiration', v, { shouldValidate: true })
+            }}
+            min={todayStr}
+            max={maxDayStr}
+            placeholder="Choisir une date"
+            aria-invalid={errors.dateExpiration ? true : undefined}
           />
           <p style={{ fontSize: 11, color: 'var(--c-text-muted)', marginTop: 4 }}>
             Maximum 30 jours à partir d&apos;aujourd&apos;hui.

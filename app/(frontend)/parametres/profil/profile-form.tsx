@@ -17,6 +17,32 @@ import { PhotoUploader } from './photo-uploader'
 import { BioEditor } from './bio-editor'
 import { CustomFieldsEditor } from './custom-fields-editor'
 import { UserAvatar } from '@/components/user/user-avatar'
+
+/** Convertit une bio héritée en HTML vers du texte/markdown affichable (B3,
+ *  audit 2026-06-19) : l'éditeur est en texte brut/markdown, certaines bios
+ *  persistées contenaient du HTML (`<p><strong>…`) qui s'affichait tel quel. */
+function htmlBioToText(raw: string | null | undefined): string | null {
+  if (!raw) return raw ?? null
+  if (!/<[a-z][\s\S]*>/i.test(raw)) return raw // déjà du texte brut
+  const text = raw
+    .replace(/<\s*(strong|b)\s*>/gi, '**')
+    .replace(/<\s*\/\s*(strong|b)\s*>/gi, '**')
+    .replace(/<\s*(em|i)\s*>/gi, '*')
+    .replace(/<\s*\/\s*(em|i)\s*>/gi, '*')
+    .replace(/<\s*br\s*\/?\s*>/gi, '\n')
+    .replace(/<\s*\/\s*p\s*>/gi, '\n\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+  return text || null
+}
+
 interface ProfileFormProps {
   initialProfile: ProfileMe
   paroisses: { id: number; slug: string; nom: string; couleur: string | null }[]
@@ -32,7 +58,7 @@ export function ProfileForm({ initialProfile, paroisses }: ProfileFormProps) {
     resolver: zodResolver(profileUpdateSchema),
     defaultValues: {
       nom: initialProfile.nom,
-      bio: initialProfile.bio,
+      bio: htmlBioToText(initialProfile.bio),
       bioPublique: initialProfile.bioPublique,
       jobTitle: initialProfile.jobTitle,
       publicProfile: initialProfile.publicProfile,
