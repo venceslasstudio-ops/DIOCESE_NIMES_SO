@@ -50,16 +50,17 @@ Un token Vercel a été utilisé en clair pendant la mise en place du déploieme
   `rotate-resend-key.ts`, `rotate-vapid.ts`, `rotate-supabase-keys.ts`,
   `rotate-payload-secret.ts`, `rotate-s3-keys.ts`.
 
-## 4. 🔎 Activer la recherche (provider Postgres) — fonctionnel
+## 4. ✅ Recherche — active par défaut (aucune action requise)
 
-Le provider Postgres (`to_tsvector`) ne nécessite aucune infra supplémentaire et
-fonctionne sur la base Supabase existante.
+Le provider Postgres (`to_tsvector`) fonctionne sur la base Supabase existante :
+la migration `20260512_230000_search_tsvector` (colonnes `search_tsv` + index
+GIN + triggers + backfill) est **appliquée**, et `get-provider.ts` résout
+désormais le défaut `noop` → `postgres`. **Aucun reindex** n'est nécessaire (le
+trigger maintient `search_tsv` à chaque écriture).
 
-1. Vercel → Env → `SEARCH_PROVIDER=postgres` (Production).
-   - Le défaut code est désormais `postgres` (cf. `lib/env.ts`), cette étape
-     n'est utile que pour surcharger explicitement.
-2. Réindexer une fois : `pnpm search:reindex` (depuis un poste avec accès DB).
-3. Vérifier `/recherche?q=messe`.
+- Pour passer à Meilisearch plus tard : définir `MEILI_HOST` + clés, puis
+  `pnpm search:reindex`.
+- Vérification : `/recherche?q=messe`.
 
 ## 5. 📇 Saisir les contacts des 5 paroisses — fonctionnel (contenu)
 
