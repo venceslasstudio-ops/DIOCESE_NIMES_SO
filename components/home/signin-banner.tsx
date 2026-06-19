@@ -49,23 +49,34 @@ export function SigninBanner() {
         borderColor: 'color-mix(in srgb, var(--c-primary) 18%, transparent)',
       }}
     >
-      <p className="text-sm text-[var(--color-text-primary)]/80">
-        Connecte-toi pour recevoir les annonces de ta paroisse, t&apos;inscrire aux événements, et
-        recevoir la feuille paroissiale.
+      <p className="text-sm text-[var(--c-text-secondary)]">
+        Connectez-vous pour recevoir les annonces de votre paroisse, vous inscrire aux événements,
+        et recevoir la feuille paroissiale.
       </p>
       <div className="flex shrink-0 items-center gap-2">
         <Link
           href="/connexion"
-          className="focus-visible:ring-ring inline-flex h-9 items-center justify-center rounded-md border border-[var(--color-border)] bg-transparent px-4 text-sm font-medium shadow-sm transition-colors hover:bg-[var(--color-muted)] focus-visible:ring-1 focus-visible:outline-none"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--c-border)] bg-[var(--c-surface)] px-4 text-sm font-semibold transition-colors hover:bg-[var(--c-neutral-100)] focus-visible:ring-2 focus-visible:ring-[var(--c-primary)] focus-visible:outline-none"
         >
           Connexion
         </Link>
         <button
           onClick={handleDismiss}
           aria-label="Masquer l'encart de connexion"
-          className="p-1 text-[var(--color-text-primary)]/60 hover:text-[var(--color-text-primary)] focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:outline-none"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--c-text-muted)] hover:text-[var(--c-text)] focus-visible:ring-2 focus-visible:ring-[var(--c-primary)] focus-visible:outline-none"
         >
-          ✕
+          <svg
+            width={16}
+            height={16}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.2}
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
         </button>
       </div>
     </div>
