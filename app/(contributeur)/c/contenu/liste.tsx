@@ -11,6 +11,7 @@ import {
   type StatutFilter,
 } from '@/lib/contributeur/contenu-config'
 import { formatRelativeTime } from '@/lib/utils/format-relative-time'
+import { ContenuRowMenu } from './row-menu'
 
 // ─────────────────────────────────────────────────────────────
 // Card
@@ -35,23 +36,46 @@ function ContenuCard({ item }: { item: ContenuItem }) {
   const chipSlug = firstParoisse ? parishChipSlug(firstParoisse.slug) : null
 
   return (
-    <Link
-      href={item.href}
+    <div
       className="surface"
-      aria-label={`${cfg.singulier} : ${item.titre}`}
       style={{
+        position: 'relative',
         display: 'flex',
         gap: 12,
         padding: 12,
-        textDecoration: 'none',
-        color: 'inherit',
         alignItems: 'flex-start',
       }}
     >
-      <span className="tile-icon" style={{ background: cfg.tileBg, color: cfg.tileColor }}>
+      {/* Overlay cliquable plein-carte (le menu kebab passe au-dessus) */}
+      <Link
+        href={item.href}
+        aria-label={`${cfg.singulier} : ${item.titre}`}
+        style={{ position: 'absolute', inset: 0, zIndex: 0, borderRadius: 'inherit' }}
+      />
+      <span
+        className="tile-icon"
+        style={{
+          background: cfg.tileBg,
+          color: cfg.tileColor,
+          position: 'relative',
+          zIndex: 1,
+          pointerEvents: 'none',
+        }}
+      >
         <Icon size={18} />
       </span>
-      <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <span
+        style={{
+          flex: 1,
+          minWidth: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 6,
+          position: 'relative',
+          zIndex: 1,
+          pointerEvents: 'none',
+        }}
+      >
         <span
           style={{
             fontSize: 13.5,
@@ -101,10 +125,16 @@ function ContenuCard({ item }: { item: ContenuItem }) {
           </span>
         ) : null}
       </span>
-      <span aria-hidden="true" style={{ color: 'var(--c-text-mute2)', marginTop: 10 }}>
-        <I.chevronRight size={15} />
+      <span style={{ position: 'relative', zIndex: 2, marginTop: 2 }}>
+        <ContenuRowMenu
+          type={item.type}
+          id={item.id}
+          status={item.status}
+          href={item.href}
+          titre={item.titre}
+        />
       </span>
-    </Link>
+    </div>
   )
 }
 
