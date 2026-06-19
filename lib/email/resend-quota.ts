@@ -1,6 +1,6 @@
-import { getRequestContext } from '@cloudflare/next-on-pages'
 import { format } from 'date-fns'
 import { getEnv } from '@/lib/env'
+import { getMinimalKv } from '@/lib/kv/store'
 
 /** Limites quotidiennes par plan Resend (avec marge de sécurité de 5 %).
  *
@@ -32,22 +32,9 @@ function getDailyLimit(): number {
   }
 }
 
-interface MinimalKV {
-  get(key: string): Promise<string | null>
-  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>
-}
-
-function getKV(): MinimalKV | null {
-  try {
-    return getRequestContext().env.RATE_LIMIT_KV ?? null
-  } catch {
-    return null
-  }
-}
-
 export async function checkAndIncrementResendQuota(): Promise<boolean> {
   try {
-    const kv = getKV()
+    const kv = getMinimalKv()
     if (!kv) {
       // En dev/test (pas de KV) : autoriser l'envoi
       return true

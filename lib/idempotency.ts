@@ -1,35 +1,23 @@
 /**
- * Idempotency helper via Cloudflare KV binding (RATE_LIMIT_KV).
+ * Idempotency helper adossé au KV store partagé (Upstash Redis REST).
  *
  * Pattern : le client génère un Idempotency-Key (UUID) et le réutilise pour
  * tout retry du même formulaire. Côté serveur, on consulte le KV avant
  * d'exécuter l'opération ; si la clé existe, on renvoie le résultat caché.
  *
- * En développement (pas de binding CF), `withIdempotency` se dégrade en
- * exécution toujours-fraîche (no-op). `readIdempotencyKey()` reste
- * fonctionnel.
- *
- * Pré-requis prod : binding `RATE_LIMIT_KV` déjà configuré pour le rate-limit.
+ * Sans store configuré (dev local, ou store non provisionné), `withIdempotency`
+ * se dégrade en exécution toujours-fraîche (no-op). `readIdempotencyKey()`
+ * reste fonctionnel.
  */
 
 import 'server-only'
 import { headers } from 'next/headers'
-import { getRequestContext } from '@cloudflare/next-on-pages'
+import { getMinimalKv } from '@/lib/kv/store'
 
 const TTL_SECONDS = 60 * 10 // 10 minutes
 
-interface MinimalKV {
-  get(key: string): Promise<string | null>
-  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>
-}
-
-function getKV(): MinimalKV | null {
-  if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') return null
-  try {
-    return getRequestContext().env.RATE_LIMIT_KV ?? null
-  } catch {
-    return null
-  }
+function getKV() {
+  return getMinimalKv()
 }
 
 /**

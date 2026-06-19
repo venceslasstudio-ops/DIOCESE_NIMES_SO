@@ -31,9 +31,9 @@ vi.mock('@/lib/rate-limit/kv', () => ({
     .mockResolvedValue({ allowed: true, remaining: 5, retryAfterSeconds: 0 }),
 }))
 
-// Mock getRequestContext + KV
-vi.mock('@cloudflare/next-on-pages', () => ({
-  getRequestContext: vi.fn(() => ({ env: { RATE_LIMIT_KV: mockKV } })),
+// Mock KV store (token à usage unique)
+vi.mock('@/lib/kv/store', () => ({
+  getMinimalKv: vi.fn(() => mockKV),
 }))
 
 // Mock payload

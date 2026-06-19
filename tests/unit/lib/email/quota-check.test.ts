@@ -1,14 +1,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 import { checkAndIncrementResendQuota } from '@/lib/email/resend-quota'
+import { getMinimalKv, type MinimalKV } from '@/lib/kv/store'
 
 const mockKV = {
   get: vi.fn(),
   put: vi.fn(),
-}
+} satisfies MinimalKV
 
-vi.mock('@cloudflare/next-on-pages', () => ({
-  getRequestContext: vi.fn(() => ({ env: { RATE_LIMIT_KV: mockKV } }) as never),
+vi.mock('@/lib/kv/store', () => ({
+  getMinimalKv: vi.fn((): MinimalKV | null => mockKV),
 }))
 
 // Simule le plan "free" (limite = 95) pour ces tests, afin de préserver
@@ -20,6 +21,7 @@ vi.mock('@/lib/env', () => ({
 describe('checkAndIncrementResendQuota', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.mocked(getMinimalKv).mockReturnValue(mockKV)
   })
 
   afterEach(() => {
@@ -68,18 +70,10 @@ describe('checkAndIncrementResendQuota', () => {
   })
 
   it('retourne true si KV est indisponible (dev/test)', async () => {
-    vi.mocked(await import('@cloudflare/next-on-pages')).getRequestContext.mockImplementation(
-      () => {
-        throw new Error('No CF context')
-      },
-    )
+    // Store non provisionné → getMinimalKv() renvoie null → fail-open.
+    vi.mocked(getMinimalKv).mockReturnValueOnce(null)
 
     const result = await checkAndIncrementResendQuota()
     expect(result).toBe(true)
-
-    // Restore for other tests
-    vi.mocked(await import('@cloudflare/next-on-pages')).getRequestContext.mockImplementation(
-      () => ({ env: { RATE_LIMIT_KV: mockKV } }) as never,
-    )
   })
 })

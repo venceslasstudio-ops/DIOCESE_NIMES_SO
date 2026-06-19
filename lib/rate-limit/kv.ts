@@ -23,21 +23,6 @@ export interface RateLimitResult {
   remaining: number
 }
 
-interface MinimalKV {
-  get(key: string): Promise<string | null>
-  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>
-}
-
-// Augmentation de type conservée pour les helpers serveur (Node runtime) qui
-// consultent encore `getRequestContext().env.RATE_LIMIT_KV` et dégradent
-// gracieusement (idempotency, quota email, annulation inscription).
-// Purement type-only → effacée à la compilation, sans effet runtime (Edge-safe).
-declare global {
-  interface CloudflareEnv {
-    RATE_LIMIT_KV?: MinimalKV
-  }
-}
-
 /**
  * Vérifie et incrémente le compteur de rate limit pour un identifiant.
  *

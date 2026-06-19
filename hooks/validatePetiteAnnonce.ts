@@ -3,21 +3,7 @@ import type { CollectionBeforeChangeHook } from 'payload'
 
 import { checkBadwords } from '../lib/moderation/badword-filter'
 import { logger } from '../lib/logger'
-
-interface MinimalKV {
-  get(key: string): Promise<string | null>
-  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>
-}
-
-async function getKV(): Promise<MinimalKV | null> {
-  try {
-    const mod = await import('@cloudflare/next-on-pages')
-    const ctx = mod.getRequestContext() as { env?: { RATE_LIMIT_KV?: MinimalKV } }
-    return ctx.env?.RATE_LIMIT_KV ?? null
-  } catch {
-    return null
-  }
-}
+import { getMinimalKv } from '../lib/kv/store'
 
 export const validatePetiteAnnonce: CollectionBeforeChangeHook = async ({
   data,
@@ -94,7 +80,7 @@ export const validatePetiteAnnonce: CollectionBeforeChangeHook = async ({
   }
 
   // Vérifier si l'utilisateur est trusted via KV flag pa_trusted:<userId>
-  const kv = await getKV()
+  const kv = getMinimalKv()
   const trustedKey = `pa_trusted:${String(req.user.id)}`
   let isTrusted = false
   try {

@@ -60,8 +60,8 @@ async function pipeline(commands: (string | number)[][]): Promise<PipelineResult
       cache: 'no-store',
     })
     if (!res.ok) return null
-    const data: PipelineResult = await res.json()
-    return data
+    const raw: unknown = await res.json()
+    return raw as PipelineResult
   } catch {
     return null
   }
@@ -101,4 +101,32 @@ export async function kvGet(key: string): Promise<string | null> {
   const out = await pipeline([['GET', key]])
   const v = out?.[0]?.result
   return typeof v === 'string' ? v : null
+}
+
+/** Pose une valeur (écrase), avec TTL optionnel en secondes. */
+export async function kvSet(key: string, value: string, ttlSeconds?: number): Promise<void> {
+  const cmd: (string | number)[] =
+    ttlSeconds !== undefined ? ['SET', key, value, 'EX', ttlSeconds] : ['SET', key, value]
+  await pipeline([cmd])
+}
+
+/**
+ * Interface KV minimale historique (`get`/`put`) — adaptateur de compatibilité
+ * pour les modules migrés depuis l'ancien binding Cloudflare KV `RATE_LIMIT_KV`
+ * (idempotence, quota email, dédup). Renvoie `null` si le store est
+ * indisponible → l'appelant dégrade gracieusement.
+ */
+export interface MinimalKV {
+  get(key: string): Promise<string | null>
+  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>
+}
+
+export function getMinimalKv(): MinimalKV | null {
+  if (!isKvConfigured()) return null
+  return {
+    get: (key) => kvGet(key),
+    put: async (key, value, options) => {
+      await kvSet(key, value, options?.expirationTtl)
+    },
+  }
 }
