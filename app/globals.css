@@ -77,6 +77,19 @@
       animation: none;
     }
   }
+  /* A2 — petit chip de format (homélies : Audio / Texte). */
+  .prier-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background: var(--c-neutral-100);
+    color: var(--c-text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
   /* A1 — layout d'accueil « now / next » : 1 colonne en mobile (ordre source
      préservé : hero → aujourd'hui → moments → vie), 2 colonnes en desktop
      (hero+moments+vie à gauche, « aujourd'hui » en colonne contexte sticky à

@@ -30,13 +30,14 @@ describe('HomelieCard', () => {
     render(<HomelieCard homelie={mockHomelie} showParoisse={false} />)
 
     expect(screen.getByText('Homélie du 4e dimanche de Carême')).toBeInTheDocument()
-    expect(screen.getByText('Par Père Pierre')).toBeInTheDocument()
-    expect(screen.getByText('10 mars 2024')).toBeInTheDocument()
+    // Méta fusionnée (refonte A2) : « Père Pierre · 10 mars 2024 ».
+    expect(screen.getByText(/Père Pierre/)).toBeInTheDocument()
+    expect(screen.getByText(/10 mars 2024/)).toBeInTheDocument()
   })
 
   it('affiche la paroisse si demandée', () => {
     render(<HomelieCard homelie={mockHomelie} showParoisse={true} />)
-    expect(screen.getByText('Saint-Pierre')).toBeInTheDocument()
+    expect(screen.getByText(/Saint-Pierre/)).toBeInTheDocument()
   })
 
   it('affiche les icônes audio et texte si présents', () => {
