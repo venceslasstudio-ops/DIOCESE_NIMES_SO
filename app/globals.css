@@ -56,6 +56,27 @@
       transform: none;
     }
   }
+  /* A1 — pastille « messe imminente » : pulse ambre doux quand la messe
+     approche (le hero se « réchauffe »). Débrayé par reduced-motion. */
+  .pulse-warm {
+    animation: pulse-warm 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse-warm {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.45;
+      transform: scale(0.82);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pulse-warm {
+      animation: none;
+    }
+  }
 }
 
 :root {

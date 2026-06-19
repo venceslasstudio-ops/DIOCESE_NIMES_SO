@@ -141,11 +141,27 @@ export function HomeHeroCountdown({
 
   return (
     <>
+      {imminent ? (
+        <span
+          className="pulse-warm"
+          aria-hidden="true"
+          style={{
+            display: 'inline-block',
+            width: 7,
+            height: 7,
+            borderRadius: '50%',
+            background: 'var(--c-diocese-orange)',
+            marginRight: 6,
+            verticalAlign: 'middle',
+          }}
+        />
+      ) : null}
       <span
         style={{
           fontSize: isHero ? 14 : 12.5,
           fontWeight: isHero ? 600 : 500,
-          color: 'var(--c-secondary)',
+          // A1 — la messe imminente « réchauffe » le compteur (ambre AAA).
+          color: imminent ? 'var(--c-diocese-orange)' : 'var(--c-secondary)',
         }}
         aria-live="polite"
         data-testid="hero-countdown-text"
@@ -168,10 +184,10 @@ export function HomeHeroCountdown({
           style={{
             fontSize: isHero ? 12 : 11,
             fontWeight: 600,
-            color: 'var(--c-secondary)',
+            color: 'var(--c-diocese-orange)',
             textDecoration: 'underline',
             textUnderlineOffset: 2,
-            marginLeft: isHero ? 4 : 0,
+            marginLeft: isHero ? 6 : 0,
           }}
           aria-label={`Itinéraire vers ${massInfo.paroisseNom}`}
         >
