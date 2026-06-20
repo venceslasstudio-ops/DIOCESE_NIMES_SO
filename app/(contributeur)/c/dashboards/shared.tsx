@@ -317,7 +317,7 @@ export const ActivitySection: React.FC<{
               style={{ background: 'var(--pastel-blue)', color: 'var(--p-nde)' }}
               aria-hidden="true"
             >
-              <I.sparkles size={18} />
+              <I.doc size={18} />
             </span>
             <div>
               <div style={{ fontSize: 13, fontWeight: 600 }}>
