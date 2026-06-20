@@ -314,7 +314,7 @@ export default async function ParoisseSlugPage({ params }: Props) {
         </Link>
       </div>
 
-      <div style={{ paddingBottom: 90 }}>
+      <div className="paroisse-hub" style={{ paddingBottom: 90 }}>
         {/* Hero — photo de l'église + scrim bas pour le texte */}
         <div
           style={{
@@ -402,43 +402,211 @@ export default async function ParoisseSlugPage({ params }: Props) {
           </div>
         </div>
 
-        {/* Next mass card */}
-        {nextMass ? (
-          <div style={{ padding: '20px 16px 0' }}>
-            <div
-              className="card"
-              style={{
-                padding: 14,
-                background: 'linear-gradient(160deg, var(--c-sage-soft) 0%, var(--c-surface) 80%)',
-                borderColor: 'var(--c-border)',
-              }}
-            >
-              <div className="micro">Prochaine messe</div>
-              <h2
-                style={{
-                  fontFamily: 'var(--ff-display)',
-                  fontSize: 22,
-                  fontWeight: 600,
-                  lineHeight: 1.1,
-                  letterSpacing: '-0.02em',
-                  color: 'var(--c-text)',
-                  margin: '4px 0 0',
-                }}
-              >
-                {nextMassDateStr}
-              </h2>
-              {nextMassMeta ? (
-                <div style={{ marginTop: 8, fontSize: 12.5, color: 'var(--c-text-muted)' }}>
-                  {nextMassMeta}
+        <div className="paroisse-grid">
+          <div className="paroisse-area-main">
+            {/* Next mass card */}
+            {nextMass ? (
+              <div style={{ padding: '20px 16px 0' }}>
+                <div
+                  className="card"
+                  style={{
+                    padding: 14,
+                    background:
+                      'linear-gradient(160deg, var(--c-sage-soft) 0%, var(--c-surface) 80%)',
+                    borderColor: 'var(--c-border)',
+                  }}
+                >
+                  <div className="micro">Prochaine messe</div>
+                  <h2
+                    style={{
+                      fontFamily: 'var(--ff-display)',
+                      fontSize: 22,
+                      fontWeight: 600,
+                      lineHeight: 1.1,
+                      letterSpacing: '-0.02em',
+                      color: 'var(--c-text)',
+                      margin: '4px 0 0',
+                    }}
+                  >
+                    {nextMassDateStr}
+                  </h2>
+                  {nextMassMeta ? (
+                    <div style={{ marginTop: 8, fontSize: 12.5, color: 'var(--c-text-muted)' }}>
+                      {nextMassMeta}
+                    </div>
+                  ) : null}
                 </div>
-              ) : null}
-            </div>
-          </div>
-        ) : null}
+              </div>
+            ) : null}
 
-        {/* Horaires des messes */}
-        {horairesRows.length > 0 ? (
-          <>
+            {/* Horaires des messes */}
+            {horairesRows.length > 0 ? (
+              <>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'baseline',
+                    justifyContent: 'space-between',
+                    padding: '20px 16px 8px',
+                  }}
+                >
+                  <div className="micro" style={{ color: 'var(--c-text-muted)' }}>
+                    Horaires des messes
+                  </div>
+                </div>
+                <div style={{ padding: '0 16px' }}>
+                  <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+                    {horairesRows.map(([jour, heure], i) => (
+                      <div
+                        key={jour}
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          padding: '12px 14px',
+                          borderBottom:
+                            i < horairesRows.length - 1 ? '0.5px solid var(--c-divider)' : 'none',
+                          fontSize: 13.5,
+                        }}
+                      >
+                        <span>{jour}</span>
+                        <span style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+                          {heure.replace(/\s*h\s*/g, 'h')}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </>
+            ) : null}
+          </div>
+
+          <div className="paroisse-area-aside">
+            {/* Contact */}
+            {(paroisse.telephone ?? paroisse.email) ? (
+              <>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'baseline',
+                    justifyContent: 'space-between',
+                    padding: '20px 16px 8px',
+                  }}
+                >
+                  <div className="micro" style={{ color: 'var(--c-text-muted)' }}>
+                    Contact
+                  </div>
+                </div>
+                <div style={{ padding: '0 16px 24px' }}>
+                  <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+                    {paroisse.telephone ? (
+                      <a
+                        href={`tel:${paroisse.telephone}`}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 10,
+                          padding: '14px',
+                          borderBottom: paroisse.email ? '0.5px solid var(--c-divider)' : 'none',
+                          textDecoration: 'none',
+                          color: 'inherit',
+                        }}
+                      >
+                        {/* phone icon */}
+                        <svg
+                          width={18}
+                          height={18}
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="var(--c-secondary)"
+                          strokeWidth={1.6}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                          style={{ flexShrink: 0 }}
+                        >
+                          <path d="M21 17v3a2 2 0 0 1-2.2 2 19 19 0 0 1-8.3-3 19 19 0 0 1-6-6A19 19 0 0 1 1.5 4.8 2 2 0 0 1 3.5 2.5h3a2 2 0 0 1 2 1.7 13 13 0 0 0 .7 2.8 2 2 0 0 1-.5 2.1L7.4 10.4a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7A2 2 0 0 1 21 17z" />
+                        </svg>
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontSize: 11, color: 'var(--c-text-muted)' }}>
+                            Téléphone
+                          </div>
+                          <div
+                            style={{ fontFamily: 'var(--ff-mono)', fontSize: 14, fontWeight: 500 }}
+                          >
+                            {paroisse.telephone}
+                          </div>
+                        </div>
+                      </a>
+                    ) : null}
+                    {paroisse.email ? (
+                      <a
+                        href={`mailto:${paroisse.email}`}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 10,
+                          padding: '14px',
+                          textDecoration: 'none',
+                          color: 'inherit',
+                        }}
+                      >
+                        {/* mail icon */}
+                        <svg
+                          width={18}
+                          height={18}
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="var(--c-secondary)"
+                          strokeWidth={1.6}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                          style={{ flexShrink: 0 }}
+                        >
+                          <rect x="3" y="5" width="18" height="14" rx="2" />
+                          <path d="m3 7 9 6 9-6" />
+                        </svg>
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontSize: 11, color: 'var(--c-text-muted)' }}>Email</div>
+                          <div style={{ fontSize: 13.5 }}>{paroisse.email}</div>
+                        </div>
+                      </a>
+                    ) : null}
+                  </div>
+
+                  {/* Feuille paroissiale download */}
+                  {feuilleMeta.exists ? (
+                    <a
+                      href={`/api/feuille-paroissiale/${slug}`}
+                      download
+                      className="btn btn-secondary btn-block"
+                      style={{ marginTop: 12 }}
+                      aria-label={`Télécharger la feuille paroissiale de la semaine ${weekNum}`}
+                    >
+                      {/* download icon */}
+                      <svg
+                        width={16}
+                        height={16}
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.6}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 4v12m0 0 4-4m-4 4-4-4M4 20h16" />
+                      </svg>{' '}
+                      Feuille paroissiale · semaine {weekNum}
+                    </a>
+                  ) : null}
+                </div>
+              </>
+            ) : null}
+
+            {/* Maillage — relie la fiche aux autres surfaces de CETTE paroisse
+            (pré-filtrées). Le plus gros levier ergonomique : la fiche cesse
+            d'être un cul-de-sac. Icône teintée à la couleur de la paroisse. */}
             <div
               style={{
                 display: 'flex',
@@ -448,264 +616,107 @@ export default async function ParoisseSlugPage({ params }: Props) {
               }}
             >
               <div className="micro" style={{ color: 'var(--c-text-muted)' }}>
-                Horaires des messes
+                Aller plus loin à {paroisse.nomCourt ?? paroisse.nom}
               </div>
             </div>
-            <div style={{ padding: '0 16px' }}>
+            <div style={{ padding: '0 16px 28px' }}>
               <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-                {horairesRows.map(([jour, heure], i) => (
-                  <div
-                    key={jour}
+                {[
+                  {
+                    href: `/equipe?paroisse=${slug}`,
+                    label: 'Équipe pastorale',
+                    desc: 'Prêtres, diacres et bénévoles',
+                    icon: (
+                      <>
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                      </>
+                    ),
+                  },
+                  {
+                    href: `/vie-paroisse?paroisse=${slug}`,
+                    label: 'Vie de la paroisse',
+                    desc: 'Baptêmes, mariages, hommages',
+                    icon: (
+                      <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" />
+                    ),
+                  },
+                  {
+                    href: `/communaute/calendrier?paroisse=${slug}`,
+                    label: 'Agenda & événements',
+                    desc: 'Messes, temps forts, rencontres',
+                    icon: (
+                      <>
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <path d="M16 2v4M8 2v4M3 10h18" />
+                      </>
+                    ),
+                  },
+                ].map((row, i, arr) => (
+                  <Link
+                    key={row.href}
+                    href={row.href}
+                    className="tap"
                     style={{
                       display: 'flex',
-                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: 12,
                       padding: '12px 14px',
-                      borderBottom:
-                        i < horairesRows.length - 1 ? '0.5px solid var(--c-divider)' : 'none',
-                      fontSize: 13.5,
+                      borderBottom: i < arr.length - 1 ? '0.5px solid var(--c-divider)' : 'none',
+                      textDecoration: 'none',
+                      color: 'inherit',
                     }}
                   >
-                    <span>{jour}</span>
-                    <span style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
-                      {heure.replace(/\s*h\s*/g, 'h')}
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        width: 34,
+                        height: 34,
+                        borderRadius: 9,
+                        background: couleurSoft,
+                        color: couleur,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <svg
+                        width={17}
+                        height={17}
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.7}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        {row.icon}
+                      </svg>
                     </span>
-                  </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: 14, fontWeight: 500 }}>{row.label}</div>
+                      <div style={{ fontSize: 11.5, color: 'var(--c-text-muted)' }}>{row.desc}</div>
+                    </div>
+                    <svg
+                      width={16}
+                      height={16}
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="var(--c-text-faint)"
+                      strokeWidth={1.6}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      style={{ flexShrink: 0 }}
+                    >
+                      <path d="m9 6 6 6-6 6" />
+                    </svg>
+                  </Link>
                 ))}
               </div>
             </div>
-          </>
-        ) : null}
-
-        {/* Contact */}
-        {(paroisse.telephone ?? paroisse.email) ? (
-          <>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'baseline',
-                justifyContent: 'space-between',
-                padding: '20px 16px 8px',
-              }}
-            >
-              <div className="micro" style={{ color: 'var(--c-text-muted)' }}>
-                Contact
-              </div>
-            </div>
-            <div style={{ padding: '0 16px 24px' }}>
-              <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-                {paroisse.telephone ? (
-                  <a
-                    href={`tel:${paroisse.telephone}`}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 10,
-                      padding: '14px',
-                      borderBottom: paroisse.email ? '0.5px solid var(--c-divider)' : 'none',
-                      textDecoration: 'none',
-                      color: 'inherit',
-                    }}
-                  >
-                    {/* phone icon */}
-                    <svg
-                      width={18}
-                      height={18}
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="var(--c-secondary)"
-                      strokeWidth={1.6}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                      style={{ flexShrink: 0 }}
-                    >
-                      <path d="M21 17v3a2 2 0 0 1-2.2 2 19 19 0 0 1-8.3-3 19 19 0 0 1-6-6A19 19 0 0 1 1.5 4.8 2 2 0 0 1 3.5 2.5h3a2 2 0 0 1 2 1.7 13 13 0 0 0 .7 2.8 2 2 0 0 1-.5 2.1L7.4 10.4a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7A2 2 0 0 1 21 17z" />
-                    </svg>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: 11, color: 'var(--c-text-muted)' }}>Téléphone</div>
-                      <div style={{ fontFamily: 'var(--ff-mono)', fontSize: 14, fontWeight: 500 }}>
-                        {paroisse.telephone}
-                      </div>
-                    </div>
-                  </a>
-                ) : null}
-                {paroisse.email ? (
-                  <a
-                    href={`mailto:${paroisse.email}`}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 10,
-                      padding: '14px',
-                      textDecoration: 'none',
-                      color: 'inherit',
-                    }}
-                  >
-                    {/* mail icon */}
-                    <svg
-                      width={18}
-                      height={18}
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="var(--c-secondary)"
-                      strokeWidth={1.6}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                      style={{ flexShrink: 0 }}
-                    >
-                      <rect x="3" y="5" width="18" height="14" rx="2" />
-                      <path d="m3 7 9 6 9-6" />
-                    </svg>
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: 11, color: 'var(--c-text-muted)' }}>Email</div>
-                      <div style={{ fontSize: 13.5 }}>{paroisse.email}</div>
-                    </div>
-                  </a>
-                ) : null}
-              </div>
-
-              {/* Feuille paroissiale download */}
-              {feuilleMeta.exists ? (
-                <a
-                  href={`/api/feuille-paroissiale/${slug}`}
-                  download
-                  className="btn btn-secondary btn-block"
-                  style={{ marginTop: 12 }}
-                  aria-label={`Télécharger la feuille paroissiale de la semaine ${weekNum}`}
-                >
-                  {/* download icon */}
-                  <svg
-                    width={16}
-                    height={16}
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.6}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 4v12m0 0 4-4m-4 4-4-4M4 20h16" />
-                  </svg>{' '}
-                  Feuille paroissiale · semaine {weekNum}
-                </a>
-              ) : null}
-            </div>
-          </>
-        ) : null}
-
-        {/* Maillage — relie la fiche aux autres surfaces de CETTE paroisse
-            (pré-filtrées). Le plus gros levier ergonomique : la fiche cesse
-            d'être un cul-de-sac. Icône teintée à la couleur de la paroisse. */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'baseline',
-            justifyContent: 'space-between',
-            padding: '20px 16px 8px',
-          }}
-        >
-          <div className="micro" style={{ color: 'var(--c-text-muted)' }}>
-            Aller plus loin à {paroisse.nomCourt ?? paroisse.nom}
-          </div>
-        </div>
-        <div style={{ padding: '0 16px 28px' }}>
-          <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-            {[
-              {
-                href: `/equipe?paroisse=${slug}`,
-                label: 'Équipe pastorale',
-                desc: 'Prêtres, diacres et bénévoles',
-                icon: (
-                  <>
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                    <circle cx="9" cy="7" r="4" />
-                    <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-                  </>
-                ),
-              },
-              {
-                href: `/vie-paroisse?paroisse=${slug}`,
-                label: 'Vie de la paroisse',
-                desc: 'Baptêmes, mariages, hommages',
-                icon: (
-                  <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" />
-                ),
-              },
-              {
-                href: `/communaute/calendrier?paroisse=${slug}`,
-                label: 'Agenda & événements',
-                desc: 'Messes, temps forts, rencontres',
-                icon: (
-                  <>
-                    <rect x="3" y="4" width="18" height="18" rx="2" />
-                    <path d="M16 2v4M8 2v4M3 10h18" />
-                  </>
-                ),
-              },
-            ].map((row, i, arr) => (
-              <Link
-                key={row.href}
-                href={row.href}
-                className="tap"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 12,
-                  padding: '12px 14px',
-                  borderBottom: i < arr.length - 1 ? '0.5px solid var(--c-divider)' : 'none',
-                  textDecoration: 'none',
-                  color: 'inherit',
-                }}
-              >
-                <span
-                  aria-hidden="true"
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: 9,
-                    background: couleurSoft,
-                    color: couleur,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  <svg
-                    width={17}
-                    height={17}
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.7}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    {row.icon}
-                  </svg>
-                </span>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 500 }}>{row.label}</div>
-                  <div style={{ fontSize: 11.5, color: 'var(--c-text-muted)' }}>{row.desc}</div>
-                </div>
-                <svg
-                  width={16}
-                  height={16}
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="var(--c-text-faint)"
-                  strokeWidth={1.6}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                  style={{ flexShrink: 0 }}
-                >
-                  <path d="m9 6 6 6-6 6" />
-                </svg>
-              </Link>
-            ))}
           </div>
         </div>
       </div>
