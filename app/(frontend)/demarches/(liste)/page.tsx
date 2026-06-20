@@ -15,6 +15,7 @@ import { getAllParoisses } from '@/lib/payload/getParoisses'
 import { getSetting } from '@/lib/payload/getSettings'
 import { buildPageMetadata } from '@/lib/seo/build-page-metadata'
 import { buildBreadcrumb, buildFaqPage } from '@/lib/seo/schema'
+import { TrackedFaqAccordion } from '@/components/demarches/tracked-faq-accordion'
 
 export const dynamic = 'force-dynamic'
 
@@ -374,6 +375,31 @@ export default async function DemarchesHubPage({ searchParams }: DemarchesPagePr
           </section>
         )
       })}
+
+      {/* FAQ visible — HUB_FAQ n'existait qu'en JSON-LD (invisible). On la
+          rend ici en accordéon pour répondre aux questions fréquentes sans
+          quitter la page (audit A4). */}
+      {allFaqItems.length > 0 ? (
+        <div style={{ padding: '12px 16px 8px' }}>
+          <h2
+            id="faq-demarches"
+            style={{
+              fontFamily: 'var(--ff-display)',
+              fontSize: 22,
+              fontWeight: 500,
+              letterSpacing: '-0.015em',
+              color: 'var(--c-text)',
+              margin: '16px 0 10px',
+            }}
+          >
+            Questions fréquentes
+          </h2>
+          <TrackedFaqAccordion
+            items={HUB_FAQ.map((it) => ({ question: it.question, reponse: it.reponse }))}
+            headingId="faq-demarches"
+          />
+        </div>
+      ) : null}
 
       {/* Card contact */}
       <div style={{ padding: '0 16px 24px' }}>
