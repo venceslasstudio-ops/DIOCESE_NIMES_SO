@@ -38,6 +38,12 @@ const JOBS: ReadonlyArray<CronJob> = [
       'Every 5 min — publication des annonces/événements programmés (refonte contributeur 2026-06)',
   },
   {
+    cron: '*/5 * * * *',
+    endpoint: '/api/cron/warm',
+    description:
+      'Every 5 min — réchauffe la fonction serverless (init Payload + pool DB) pour éviter le cold-start ~5s du premier visiteur',
+  },
+  {
     cron: '*/10 * * * *',
     endpoint: '/api/cron/generate-homelie-audio',
     description:
