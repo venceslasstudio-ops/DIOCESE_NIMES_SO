@@ -1,65 +1,61 @@
-# Setup — Cron triggers Cloudflare
+# Setup — Cron triggers (GitHub Actions)
 
-## Prérequis
+> Le worker Cloudflare est **abandonné** (déploiement 100 % Vercel). Les crons
+> sont déclenchés par **GitHub Actions** (`.github/workflows/cron.yml`), qui
+> appelle les endpoints `/api/cron/*` du site Vercel. Vercel Hobby ne permet pas
+> de crons plus fréquents qu'une fois par jour, d'où GitHub Actions.
 
-- Compte Cloudflare avec Workers/Pages configurés.
-- `wrangler` CLI installé et authentifié.
-- Variables d'environnement configurées dans `wrangler.toml`.
+## Fonctionnement
 
-## Cron triggers actifs
+`.github/workflows/cron.yml` contient toutes les `schedule:` (en UTC). À chaque
+déclenchement, un step bash mappe `github.event.schedule` → endpoint(s) et fait
+un `POST` authentifié (`Authorization: Bearer ${CRON_INTERNAL_TOKEN}`).
 
-| Schedule      | Handler                                    | Description                              |
-| ------------- | ------------------------------------------ | ---------------------------------------- |
-| `*/5 * * * *` | `app/api/cron/search-health/route.ts`      | Healthcheck Meilisearch                  |
-| `0 2 * * *`   | `app/api/cron/backup-meilisearch/route.ts` | Backup index Meilisearch                 |
-| `0 6 * * 1`   | `app/api/cron/feuille/route.ts`            | Feuille paroissiale — nouvelle semaine   |
-| `0 3 * * *`   | `app/api/cron/feuille/route.ts`            | Feuille paroissiale — fallback quotidien |
+Contraintes GitHub Actions :
 
-## Déploiement des crons
+- Les workflows planifiés ne tournent que sur la **branche par défaut (`main`)**.
+- Granularité minimale **5 min** ; les exécutions peuvent être **retardées** en
+  charge (pas de garantie temps réel — acceptable pour la publication différée).
 
-Les triggers sont déclarés dans `wrangler.toml` :
+## Jobs
 
-```toml
-[[triggers]]
-crons = [
-  "*/5 * * * *",
-  "0 2 * * *",
-  "0 6 * * 1",
-  "0 3 * * *",
-]
-```
+| Schedule (UTC) | Endpoint(s)                                            |
+| -------------- | ------------------------------------------------------ |
+| `*/5 * * * *`  | publish-scheduled                                      |
+| `*/10 * * * *` | generate-homelie-audio                                 |
+| `0 6 * * *`    | aelf-prefetch                                          |
+| `0 3 * * *`    | push-cleanup, account-deletion-execute                 |
+| `0 4 * * *`    | notifications-cleanup, account-deletion-expire-pending |
+| `30 4 * * *`   | calendar-tokens-cleanup                                |
+| `0 9 * * *`    | event-reminders                                        |
+| `0 18 * * 3`   | newsletter-compose                                     |
+| `0 21 * * 3`   | newsletter-send                                        |
+| `0 5 * * 1`    | medias-cleanup                                         |
 
-Déployer :
+## Configuration requise
+
+- **Secret** `CRON_INTERNAL_TOKEN` (Repo → Settings → Secrets → Actions) =
+  **même valeur** que l'env Vercel `CRON_INTERNAL_TOKEN`.
+- **Variable** optionnelle `CRON_SITE_URL` (défaut : URL Vercel de prod) si un
+  domaine custom est utilisé.
+
+Rotation du token : régénérer (`openssl rand -hex 32`), mettre à jour l'env
+Vercel **et** le secret GitHub, puis redéployer Vercel.
+
+## Tester / déclencher manuellement
+
+GitHub → Actions → « Cron jobs » → **Run workflow** → choisir l'endpoint
+(défaut `publish-scheduled`).
+
+Ou en local (avec le token) :
 
 ```bash
-# Preview (push sur branche)
-pnpx wrangler@latest pages deploy
-
-# Production (push sur main)
-pnpx wrangler@latest pages deploy --env production
-```
-
-**Note** : Cloudflare Pages n'active les cron triggers qu'en production (pas en preview).
-
-## Authentification
-
-Toutes les routes cron vérifient le header `Authorization: Bearer ${CRON_INTERNAL_TOKEN}`.
-
-```bash
-# Test local
-curl -X POST http://localhost:3000/api/cron/feuille \
+curl -X POST https://ensemble-paroissiale-nimes.vercel.app/api/cron/publish-scheduled \
   -H "Authorization: Bearer $CRON_INTERNAL_TOKEN"
 ```
 
-## Monitoring
-
-- Les erreurs sont loggées via Pino → Logtail.
-- Les échecs de régénération écrivent un audit log `feuille.regenerated` (si succès) ou `feuille.regenerate.error` (si échec).
-- Le statut de chaque cron est visible dans le dashboard Cloudflare (Workers & Pages > Triggers).
-
 ## Ajouter un nouveau cron
 
-1. Créer `app/api/cron/<nom>/route.ts` (export `POST`).
-2. Appeler `verifyCronToken()` au début.
-3. Ajouter la schedule dans `wrangler.toml [[triggers]] crons`.
-4. Documenter ici.
+1. Créer `app/api/cron/<nom>/route.ts` (export `POST`, `verifyCronToken()` au début).
+2. Ajouter la `schedule:` + le mapping dans `.github/workflows/cron.yml`.
+3. Documenter ici.

@@ -1,0 +1,76 @@
+name: Cron jobs
+
+# Remplace le worker Cloudflare (abandonné) : GitHub Actions déclenche les
+# endpoints /api/cron/* du site Vercel sur le même planning. GitHub n'exécute
+# les workflows planifiés que sur la branche par défaut (main), en UTC, avec
+# une granularité minimale de 5 min (et de possibles délais en charge).
+#
+# Secret requis : CRON_INTERNAL_TOKEN (même valeur que l'env Vercel).
+# Variable optionnelle : CRON_SITE_URL (défaut = URL Vercel de prod).
+
+on:
+  schedule:
+    - cron: '*/5 * * * *' # publication des contenus programmés
+    - cron: '*/10 * * * *' # synthèse vocale homélies
+    - cron: '0 6 * * *' # prefetch lectures AELF du lendemain
+    - cron: '0 3 * * *' # push-cleanup + exécution suppression comptes J+30
+    - cron: '0 4 * * *' # notifications-cleanup + expiration demandes suppression
+    - cron: '30 4 * * *' # cleanup tokens calendrier
+    - cron: '0 9 * * *' # rappels événements J-7 / J-1
+    - cron: '0 18 * * 3' # compose newsletter (mercredi)
+    - cron: '0 21 * * 3' # envoi newsletter (mercredi)
+    - cron: '0 5 * * 1' # garbage collection médias (lundi)
+  workflow_dispatch:
+    inputs:
+      endpoint:
+        description: 'Endpoint /api/cron/<X> à appeler manuellement'
+        required: false
+        default: 'publish-scheduled'
+
+concurrency:
+  group: cron-${{ github.event.schedule || github.event.inputs.endpoint }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Déclenche les endpoints cron du site
+        env:
+          SITE_URL: ${{ vars.CRON_SITE_URL || 'https://ensemble-paroissiale-nimes.vercel.app' }}
+          CRON_TOKEN: ${{ secrets.CRON_INTERNAL_TOKEN }}
+          SCHEDULE: ${{ github.event.schedule }}
+          MANUAL_ENDPOINT: ${{ github.event.inputs.endpoint }}
+        run: |
+          set -uo pipefail
+          if [ -z "${CRON_TOKEN:-}" ]; then
+            echo "::error::Secret CRON_INTERNAL_TOKEN manquant"; exit 1
+          fi
+          case "$SCHEDULE" in
+            '*/5 * * * *')  ENDPOINTS="publish-scheduled" ;;
+            '*/10 * * * *') ENDPOINTS="generate-homelie-audio" ;;
+            '0 6 * * *')    ENDPOINTS="aelf-prefetch" ;;
+            '0 3 * * *')    ENDPOINTS="push-cleanup account-deletion-execute" ;;
+            '0 4 * * *')    ENDPOINTS="notifications-cleanup account-deletion-expire-pending" ;;
+            '30 4 * * *')   ENDPOINTS="calendar-tokens-cleanup" ;;
+            '0 9 * * *')    ENDPOINTS="event-reminders" ;;
+            '0 18 * * 3')   ENDPOINTS="newsletter-compose" ;;
+            '0 21 * * 3')   ENDPOINTS="newsletter-send" ;;
+            '0 5 * * 1')    ENDPOINTS="medias-cleanup" ;;
+            *)              ENDPOINTS="${MANUAL_ENDPOINT:-publish-scheduled}" ;;
+          esac
+          echo "Schedule '${SCHEDULE:-<manuel>}' → endpoints: $ENDPOINTS"
+          FAIL=0
+          for ep in $ENDPOINTS; do
+            echo "── POST /api/cron/$ep"
+            code=$(curl -s -o /tmp/cron-out.json -w '%{http_code}' --max-time 300 -X POST \
+              "$SITE_URL/api/cron/$ep" \
+              -H "Authorization: Bearer $CRON_TOKEN" \
+              -H 'Content-Type: application/json')
+            echo "   HTTP $code"
+            head -c 600 /tmp/cron-out.json 2>/dev/null || true; echo
+            if [ "$code" -ge 400 ] || [ "$code" -lt 200 ]; then FAIL=1; fi
+          done
+          exit $FAIL
