@@ -61,13 +61,13 @@ export function DeleteModal({ open, onClose, onConfirm }: DeleteModalProps) {
         {step === 1 ? (
           <div className="space-y-4">
             <p className="text-sm text-[var(--color-text-primary)]/80">
-              Tu es sur le point de demander la suppression de ton compte. Voici ce qui va se passer
-              :
+              Vous êtes sur le point de demander la suppression de votre compte. Voici ce qui va se
+              passer :
             </p>
             <ul className="list-disc space-y-2 pl-5 text-sm text-[var(--color-text-primary)]/80">
-              <li>Tes données personnelles seront supprimées définitivement après 30 jours.</li>
-              <li>Tes contributions (annonces, commentaires) resteront anonymisées.</li>
-              <li>Tu peux annuler à tout moment durant les 30 jours.</li>
+              <li>Vos données personnelles seront supprimées définitivement après 30 jours.</li>
+              <li>Vos contributions (annonces, commentaires) resteront anonymisées.</li>
+              <li>Vous pouvez annuler à tout moment durant les 30 jours.</li>
             </ul>
             <button
               onClick={() => {
@@ -136,7 +136,7 @@ export function DeleteModal({ open, onClose, onConfirm }: DeleteModalProps) {
         {step === 3 ? (
           <div className="space-y-4">
             <p className="text-sm text-[var(--color-text-primary)]/80">
-              Tape ton email pour confirmer :
+              Saisissez votre email pour confirmer :
             </p>
             <input
               type="email"
@@ -144,7 +144,7 @@ export function DeleteModal({ open, onClose, onConfirm }: DeleteModalProps) {
               onChange={(e) => {
                 setConfirmEmail(e.target.value)
               }}
-              placeholder="ton@email.fr"
+              placeholder="vous@exemple.fr"
               className="w-full rounded-lg border border-[var(--color-border)] bg-transparent px-3 py-2 text-sm"
             />
             <div className="flex gap-3">

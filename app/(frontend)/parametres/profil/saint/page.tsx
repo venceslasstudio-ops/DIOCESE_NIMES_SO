@@ -73,7 +73,7 @@ export default async function SaintPage({ searchParams }: SaintPageProps) {
             Choisir un avatar saint
           </h1>
           <p className="mb-6 text-sm text-[var(--color-text-primary)]/60">
-            Une présence inspirante pour ton profil. Tous nos avatars sont issus du domaine public
+            Une présence inspirante pour votre profil. Tous nos avatars sont issus du domaine public
             ou de Wikimedia Commons.
           </p>
         </>

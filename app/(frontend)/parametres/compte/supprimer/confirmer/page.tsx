@@ -1,3 +1,5 @@
+import Link from 'next/link'
+
 import { SettingsShell } from '@/components/parametres/settings-shell'
 
 export const dynamic = 'force-dynamic'
@@ -14,10 +16,10 @@ export default function DeleteConfirmedPage() {
           Demande confirmée
         </h2>
         <p className="text-sm text-amber-700 dark:text-amber-400">
-          Ton compte sera supprimé dans 30 jours. Tu peux annuler à tout moment depuis{' '}
-          <a href="/parametres/compte" className="underline">
+          Votre compte sera supprimé dans 30 jours. Vous pouvez annuler à tout moment depuis{' '}
+          <Link href="/parametres/compte" className="underline">
             Paramètres → Compte
-          </a>
+          </Link>
           .
         </p>
       </div>

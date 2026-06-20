@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 
 import { trackEvent } from '@/lib/analytics/plausible'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -62,7 +63,7 @@ export function DigestOptInDialog({ open, onClose, userId }: Props) {
       trackEvent('Digest Opt-in From iOS Prompt', { method: 'anonymous' })
     } catch {
       setState('error')
-      setErrorMsg('Une erreur est survenue. Vérifie ton adresse email.')
+      setErrorMsg('Une erreur est survenue. Vérifiez votre adresse email.')
     }
   }
 
@@ -74,15 +75,15 @@ export function DigestOptInDialog({ open, onClose, userId }: Props) {
             ✅
           </span>
           <p className="font-semibold text-zinc-900 dark:text-zinc-100">
-            Tu recevras le digest chaque mercredi !
+            Vous recevrez le digest chaque mercredi !
           </p>
-          <a
+          <Link
             href="/parametres/notifications"
             className="text-primary text-sm underline hover:no-underline"
             onClick={onClose}
           >
             Gérer les paramètres
-          </a>
+          </Link>
         </div>
       )
     }
@@ -182,7 +183,8 @@ export function DigestOptInDialog({ open, onClose, userId }: Props) {
         </DialogHeader>
 
         <p id="digest-dialog-desc" className="text-sm text-zinc-500 dark:text-zinc-400">
-          Chaque mercredi, un résumé de la semaine de tes paroisses directement dans ta boîte mail.
+          Chaque mercredi, un résumé de la semaine de vos paroisses directement dans votre boîte
+          mail.
         </p>
 
         {renderBody()}

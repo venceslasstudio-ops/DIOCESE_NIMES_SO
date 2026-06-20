@@ -202,7 +202,7 @@ function UrgenceObsequesCta({
         variant="urgent"
       />
       <p className="text-sm text-[var(--color-text-primary)]/80">
-        Disponible 24h/24. Tu peux aussi joindre ta paroisse en heures ouvrées.
+        Disponible 24h/24. Vous pouvez aussi joindre votre paroisse en heures ouvrées.
       </p>
       {paroisse?.telephone ? (
         <div className="pt-1">

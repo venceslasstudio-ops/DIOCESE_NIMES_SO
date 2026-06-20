@@ -65,10 +65,10 @@ export function OnboardingStepValeur({ onNext }: StepValeurProps) {
           margin: 0,
         }}
       >
-        Tout ton ensemble paroissial dans une seule app.
+        Tout votre ensemble paroissial dans une seule app.
       </h2>
       <p style={{ color: 'var(--c-text-muted)', fontSize: 14, marginTop: 12, lineHeight: 1.5 }}>
-        Cinq paroisses, un même chemin. Voici ce que tu peux faire :
+        Cinq paroisses, un même chemin. Voici ce que vous pouvez faire :
       </p>
 
       {/* Features */}

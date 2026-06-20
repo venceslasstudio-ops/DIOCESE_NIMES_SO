@@ -263,7 +263,7 @@ export function ProfilShell({ initialProfile, paroisses }: ProfilShellProps) {
             onChange={(e) => {
               setValue('bio', e.target.value || null, { shouldDirty: true })
             }}
-            placeholder="Quelques mots sur toi…"
+            placeholder="Quelques mots sur vous…"
             style={{
               display: 'block',
               width: '100%',

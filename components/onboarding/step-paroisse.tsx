@@ -47,10 +47,10 @@ export function OnboardingStepParoisse({ items, selectedId, onSelect, onNext }: 
           margin: 0,
         }}
       >
-        Quelle paroisse fréquentes-tu&nbsp;?
+        Quelle paroisse fréquentez-vous&nbsp;?
       </h2>
       <p style={{ color: 'var(--c-text-muted)', fontSize: 14, marginTop: 8, lineHeight: 1.5 }}>
-        Tu pourras la changer à tout moment.
+        Vous pourrez la changer à tout moment.
       </p>
 
       {/* 2×3 grid */}

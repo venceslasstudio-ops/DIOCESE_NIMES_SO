@@ -296,7 +296,7 @@ export function PersoSection({ initialTokens, paroisses, userParoisseSlug }: Per
         }),
       })
       if (!res.ok) throw new Error('create_failed')
-      const data: CalendarToken = await res.json()
+      const data = (await res.json()) as CalendarToken
       setTokens((prev) => [data, ...prev])
     } finally {
       setCreating(false)
@@ -315,7 +315,7 @@ export function PersoSection({ initialTokens, paroisses, userParoisseSlug }: Per
   const handleRotate = async (id: number) => {
     const res = await fetch(`/api/calendar-tokens/${String(id)}/rotate`, { method: 'POST' })
     if (!res.ok) throw new Error('rotate_failed')
-    const data: { id: number; token: string } = await res.json()
+    const data = (await res.json()) as { id: number; token: string }
     setTokens((prev) =>
       prev.map((t) => (t.id === id ? { ...t, id: data.id, token: data.token } : t)),
     )
@@ -331,7 +331,7 @@ export function PersoSection({ initialTokens, paroisses, userParoisseSlug }: Per
     return (
       <div className="rounded-xl border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-center">
         <p className="mb-4 text-sm text-[var(--color-text-primary)]/70">
-          Crée un calendrier personnalisé pour synchroniser tes événements paroissiaux dans ton
+          Créez un calendrier personnalisé pour synchroniser vos événements paroissiaux dans votre
           agenda externe.
         </p>
         <button
