@@ -109,14 +109,24 @@ function PersonCard({ member, taille = 'm' }: PersonCardProps) {
         {paroisse ? (
           <div
             style={{
-              fontSize: 10,
-              color,
-              marginTop: 4,
-              fontWeight: 600,
-              textTransform: 'uppercase',
-              letterSpacing: '0.06em',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              marginTop: 6,
+              fontSize: 11,
+              color: 'var(--c-text-muted)',
             }}
           >
+            <span
+              aria-hidden="true"
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: '50%',
+                background: color,
+                flexShrink: 0,
+              }}
+            />
             {paroisse.nom}
           </div>
         ) : null}
