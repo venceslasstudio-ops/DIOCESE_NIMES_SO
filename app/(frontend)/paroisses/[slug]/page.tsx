@@ -594,6 +594,120 @@ export default async function ParoisseSlugPage({ params }: Props) {
             </div>
           </>
         ) : null}
+
+        {/* Maillage — relie la fiche aux autres surfaces de CETTE paroisse
+            (pré-filtrées). Le plus gros levier ergonomique : la fiche cesse
+            d'être un cul-de-sac. Icône teintée à la couleur de la paroisse. */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+            padding: '20px 16px 8px',
+          }}
+        >
+          <div className="micro" style={{ color: 'var(--c-text-muted)' }}>
+            Aller plus loin à {paroisse.nomCourt ?? paroisse.nom}
+          </div>
+        </div>
+        <div style={{ padding: '0 16px 28px' }}>
+          <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+            {[
+              {
+                href: `/equipe?paroisse=${slug}`,
+                label: 'Équipe pastorale',
+                desc: 'Prêtres, diacres et bénévoles',
+                icon: (
+                  <>
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                  </>
+                ),
+              },
+              {
+                href: `/vie-paroisse?paroisse=${slug}`,
+                label: 'Vie de la paroisse',
+                desc: 'Baptêmes, mariages, hommages',
+                icon: (
+                  <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" />
+                ),
+              },
+              {
+                href: `/communaute/calendrier?paroisse=${slug}`,
+                label: 'Agenda & événements',
+                desc: 'Messes, temps forts, rencontres',
+                icon: (
+                  <>
+                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                    <path d="M16 2v4M8 2v4M3 10h18" />
+                  </>
+                ),
+              },
+            ].map((row, i, arr) => (
+              <Link
+                key={row.href}
+                href={row.href}
+                className="tap"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 12,
+                  padding: '12px 14px',
+                  borderBottom: i < arr.length - 1 ? '0.5px solid var(--c-divider)' : 'none',
+                  textDecoration: 'none',
+                  color: 'inherit',
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: 34,
+                    height: 34,
+                    borderRadius: 9,
+                    background: couleurSoft,
+                    color: couleur,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <svg
+                    width={17}
+                    height={17}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1.7}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    {row.icon}
+                  </svg>
+                </span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 14, fontWeight: 500 }}>{row.label}</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--c-text-muted)' }}>{row.desc}</div>
+                </div>
+                <svg
+                  width={16}
+                  height={16}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="var(--c-text-faint)"
+                  strokeWidth={1.6}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  style={{ flexShrink: 0 }}
+                >
+                  <path d="m9 6 6 6-6 6" />
+                </svg>
+              </Link>
+            ))}
+          </div>
+        </div>
       </div>
     </main>
   )
