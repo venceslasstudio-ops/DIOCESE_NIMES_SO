@@ -41,13 +41,26 @@ export function MissionCard({
   nbVolontairesMax: nbVolontairesMaxProp,
 }: Props) {
   const paroisse = resolveParoisse(mission.paroisse)
-  const placesRestantes = mission.nbVolontairesMin
-    ? Math.max(0, mission.nbVolontairesMin - nbEngages)
-    : null
 
-  // Badge de capacité : utilise nbVolontairesMax (cap absolu).
-  // On préfère la prop si fournie, sinon on lit depuis mission.
+  // Objectif de bénévoles : on vise nbVolontairesMin (le besoin réel),
+  // à défaut le cap absolu nbVolontairesMax.
   const capaciteMax = nbVolontairesMaxProp ?? mission.nbVolontairesMax ?? null
+  const target = mission.nbVolontairesMin ?? capaciteMax ?? null
+  const placesRestantes = target !== null ? Math.max(0, target - nbEngages) : null
+  const ratio = target && target > 0 ? Math.min(1, nbEngages / target) : null
+  const isComplet = placesRestantes === 0 && target !== null
+  const isPresqueComplet = placesRestantes !== null && placesRestantes <= 1 && !isComplet
+  const isUrgente = mission.urgence === 'urgente'
+
+  // Couleur de jauge : sémantique de remplissage (complète = apaisée,
+  // urgente ou presque pleine = chaude, sinon couleur de paroisse).
+  const gaugeColor = isComplet
+    ? '#16a34a'
+    : isUrgente
+      ? 'var(--c-danger, #dc2626)'
+      : isPresqueComplet
+        ? '#d97706'
+        : ((paroisse ? paroisseColor(paroisse.slug) : undefined) ?? 'var(--c-action, #0B1220)')
 
   const competences = Array.isArray(mission.competences)
     ? mission.competences
@@ -60,11 +73,11 @@ export function MissionCard({
   return (
     <article
       className={cn(
-        'border-border bg-card hover:border-primary/40 flex flex-col rounded-xl border p-4 transition-colors',
-        mission.urgence === 'urgente' && 'border-destructive border-2',
+        'tap border-border bg-card hover:border-primary/40 flex flex-col rounded-xl border p-4',
+        isUrgente && 'border-destructive border-2',
       )}
     >
-      {mission.urgence === 'urgente' ? (
+      {isUrgente ? (
         <span className="text-destructive mb-2 inline-flex items-center gap-1 text-xs font-semibold">
           <AlertCircle size={12} />
           URGENT
@@ -84,15 +97,6 @@ export function MissionCard({
             }}
           >
             {paroisse.nomCourt ?? paroisse.nom}
-          </span>
-        ) : null}
-        {capaciteMax !== null ? (
-          <span
-            className="bg-muted text-muted-foreground inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs"
-            aria-label={`${String(nbEngages)} sur ${String(capaciteMax)} places prises`}
-          >
-            <Users size={11} aria-hidden="true" />
-            {String(nbEngages)}/{String(capaciteMax)} places
           </span>
         ) : null}
       </div>
@@ -123,7 +127,7 @@ export function MissionCard({
           {competences.map((c) => (
             <span
               key={c}
-              className="bg-muted text-muted-foreground inline-flex rounded-full px-2 py-0.5 text-xs"
+              className="inline-flex rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600"
             >
               {c}
             </span>
@@ -131,21 +135,54 @@ export function MissionCard({
         </div>
       ) : null}
 
-      <div className="mt-auto flex items-center justify-between pt-3">
-        {mission.nbVolontairesMin !== undefined && mission.nbVolontairesMin !== null ? (
-          <span className="text-muted-foreground flex items-center gap-1 text-sm">
-            <Users size={14} />
-            {placesRestantes !== null
-              ? `${String(nbEngages)} / ${String(mission.nbVolontairesMin)} — ${String(placesRestantes)} place${placesRestantes > 1 ? 's' : ''} restante${placesRestantes > 1 ? 's' : ''}`
-              : `${String(nbEngages)} engagé${nbEngages > 1 ? 's' : ''}`}
-          </span>
-        ) : (
-          <span className="text-muted-foreground flex items-center gap-1 text-sm">
-            <Users size={14} />
+      {/* Jauge de places — donne à chaque carte un poids visuel propre
+          selon son remplissage (vide = besoin, pleine = apaisée). */}
+      {ratio !== null && target !== null ? (
+        <div className="mt-auto pt-3">
+          <div className="mb-1.5 flex items-baseline justify-between text-sm">
+            <span
+              className="inline-flex items-center gap-1.5 font-medium"
+              style={{ color: gaugeColor }}
+            >
+              <Users size={14} aria-hidden="true" />
+              {String(nbEngages)} / {String(target)} bénévoles
+            </span>
+            <span
+              className="text-xs font-semibold"
+              style={{ color: isComplet ? '#16a34a' : 'var(--c-text-secondary)' }}
+            >
+              {isComplet
+                ? 'Au complet'
+                : `${String(placesRestantes)} place${(placesRestantes ?? 0) > 1 ? 's' : ''} libre${(placesRestantes ?? 0) > 1 ? 's' : ''}`}
+            </span>
+          </div>
+          <div
+            className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-100"
+            role="progressbar"
+            aria-valuenow={nbEngages}
+            aria-valuemin={0}
+            aria-valuemax={target}
+            aria-label={`${String(nbEngages)} bénévoles sur ${String(target)}`}
+          >
+            <div
+              className="h-full rounded-full transition-[width] duration-500"
+              style={{ width: `${String(Math.round(ratio * 100))}%`, backgroundColor: gaugeColor }}
+            />
+          </div>
+        </div>
+      ) : (
+        <div className="mt-auto pt-3">
+          <span
+            className="flex items-center gap-1.5 text-sm"
+            style={{ color: 'var(--c-text-secondary)' }}
+          >
+            <Users size={14} aria-hidden="true" />
             {String(nbEngages)} engagé{nbEngages > 1 ? 's' : ''}
           </span>
-        )}
+        </div>
+      )}
 
+      <div className="mt-3 flex items-center justify-end border-t border-zinc-100 pt-3">
         <MissionCta
           missionId={mission.id}
           statut={mission.statut}
