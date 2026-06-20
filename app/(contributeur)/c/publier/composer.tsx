@@ -218,6 +218,21 @@ export const Composer: React.FC<ComposerProps> = ({
               : 'Ce champ est requis.'
       }
     }
+    // Cohérence des dates : la fin ne peut pas précéder le début (audit A3 P1).
+    // Le serveur le refuse déjà (publier.ts refine) ; ce contrôle donne un
+    // feedback inline immédiat sans aller-retour réseau.
+    const dDebut = values.dateDebut
+    const dFin = values.dateFin
+    if (
+      typeof dDebut === 'string' &&
+      dDebut &&
+      typeof dFin === 'string' &&
+      dFin &&
+      !errs.dateFin &&
+      new Date(dFin).getTime() < new Date(dDebut).getTime()
+    ) {
+      errs.dateFin = 'La date de fin ne peut pas précéder la date de début.'
+    }
     return errs
   }
 
