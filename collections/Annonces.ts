@@ -167,9 +167,22 @@ export const Annonces: CollectionConfig = {
       options: [
         { label: 'Brouillon', value: 'draft' },
         { label: 'En révision', value: 'review' },
+        { label: 'Programmé', value: 'scheduled' },
         { label: 'Publié', value: 'published' },
         { label: 'Archivé', value: 'archived' },
       ],
+    },
+    {
+      name: 'datePublicationProgrammee',
+      type: 'date',
+      label: 'Date de publication programmée',
+      admin: {
+        position: 'sidebar',
+        condition: (data) => (data as { statut?: string }).statut === 'scheduled',
+        date: { pickerAppearance: 'dayAndTime' },
+        description:
+          'À cette date, le cron publish-scheduled passera l’annonce en « Publié » automatiquement.',
+      },
     },
     {
       name: 'commentaireModeration',

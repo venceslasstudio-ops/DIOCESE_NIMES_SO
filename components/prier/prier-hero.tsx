@@ -80,11 +80,10 @@ export function PrierHero({ date }: PrierHeroProps) {
         padding: '24px 22px',
         borderRadius: 'var(--r-6)',
         background: `
-          radial-gradient(circle at 100% 0%, color-mix(in srgb, ${pillColors.dot} 18%, transparent) 0%, transparent 55%),
-          radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--c-or) 10%, transparent) 0%, transparent 50%),
-          var(--c-bg-warm)
+          radial-gradient(circle at 100% 0%, color-mix(in srgb, ${pillColors.dot} 16%, transparent) 0%, transparent 55%),
+          linear-gradient(to bottom right, #e8f4ff, #fffbe8, #ffe8d6)
         `,
-        border: '1px solid var(--c-border)',
+        border: '1px solid rgba(255, 255, 255, 0.9)',
         position: 'relative',
         overflow: 'hidden',
       }}

@@ -1,7 +1,9 @@
-import Link from 'next/link'
+import { redirect } from 'next/navigation'
 
-import { CFrame, CLogo, Display, Field, StatusBar } from '@/components/contributeur/primitives'
+import { CFrame, CLogo, Display } from '@/components/contributeur/primitives'
+import { ConnexionContributeurForm } from '@/components/contributeur/connexion-form'
 import { I } from '@/components/contributeur/icons'
+import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 
 export const dynamic = 'force-dynamic'
 
@@ -9,10 +11,18 @@ export const metadata = {
   title: 'Connexion',
 }
 
-export default function ConnexionPage() {
+export default async function ConnexionPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>
+}) {
+  const params = await searchParams
+  // Déjà connecté : pas de page de connexion, direction l'espace.
+  const user = await getCurrentUser()
+  if (user) redirect(params.next?.startsWith('/c') ? params.next : '/c')
+
   return (
     <CFrame>
-      <StatusBar />
       <div className="c-scroll" style={{ paddingBottom: 24 }}>
         <div style={{ padding: '40px 22px 22px' }}>
           <CLogo size={56} />
@@ -31,59 +41,9 @@ export default function ConnexionPage() {
           </p>
         </div>
 
-        <form action="/c/role" method="get" style={{ padding: '0 22px 14px' }}>
-          <Field label="Adresse e-mail" hint="Celle de votre paroisse">
-            <input
-              className="input"
-              type="email"
-              name="email"
-              autoComplete="email"
-              defaultValue=""
-              placeholder="prenom.nom@nimes-sud.catholique.fr"
-              required
-            />
-          </Field>
-
-          <button type="submit" className="btn btn-primary btn-block" style={{ marginTop: 8 }}>
-            Recevoir un lien magique <I.arrowRight size={14} />
-          </button>
-
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              margin: '20px 0 10px',
-              color: 'var(--c-text-mute2)',
-              fontSize: 11,
-            }}
-          >
-            <div style={{ flex: 1, height: 1, background: 'var(--c-border)' }} />
-            ou
-            <div style={{ flex: 1, height: 1, background: 'var(--c-border)' }} />
-          </div>
-
-          <Link
-            href="/c/invitation"
-            className="btn btn-secondary btn-block"
-            style={{ marginBottom: 8 }}
-          >
-            <I.qr size={15} /> Scanner mon QR d&apos;invitation
-          </Link>
-          <Link
-            href="/connexion"
-            className="btn btn-ghost btn-block"
-            style={{
-              height: 40,
-              textTransform: 'none',
-              letterSpacing: 0,
-              fontSize: 12,
-              fontWeight: 500,
-            }}
-          >
-            J&apos;ai un mot de passe historique →
-          </Link>
-        </form>
+        <div style={{ padding: '0 22px 14px' }}>
+          <ConnexionContributeurForm next={params.next} />
+        </div>
 
         <div style={{ padding: '10px 22px 0' }}>
           <div className="surface-sage" style={{ padding: 12, display: 'flex', gap: 10 }}>
@@ -102,12 +62,12 @@ export default function ConnexionPage() {
               <I.lock size={13} />
             </div>
             <div>
-              <div style={{ fontSize: 11.5, fontWeight: 600, marginBottom: 2 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 2 }}>
                 Connexion sans mot de passe
               </div>
               <div
                 style={{
-                  fontSize: 10.5,
+                  fontSize: 12,
                   color: 'var(--c-secondary)',
                   lineHeight: 1.45,
                 }}
@@ -120,12 +80,9 @@ export default function ConnexionPage() {
 
         <div
           style={{
-            position: 'absolute',
-            bottom: 16,
-            left: 0,
-            right: 0,
+            marginTop: 28,
             textAlign: 'center',
-            fontSize: 10,
+            fontSize: 11,
             color: 'var(--c-text-mute2)',
           }}
         >

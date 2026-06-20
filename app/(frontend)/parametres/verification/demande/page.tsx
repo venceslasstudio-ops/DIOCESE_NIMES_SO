@@ -90,8 +90,8 @@ export default async function VerificationDemandePage() {
             lineHeight: 1.55,
           }}
         >
-          La vérification te permet de commenter, t&apos;inscrire à des événements, envoyer des
-          messages et prendre des missions bénévoles. Un modérateur examine ta demande sous 48 h.
+          La vérification vous permet de commenter, vous inscrire à des événements, envoyer des
+          messages et prendre des missions bénévoles. Un modérateur examine votre demande sous 48 h.
         </p>
       </div>
 

@@ -1,6 +1,6 @@
 import { parseHomeliesParams } from '../../../lib/feed/params-homelies'
 import { getHomeliesFeed } from '../../../lib/feed/homelies'
-import { HomelieCard } from './homelie-card'
+import { HomelieFeatured, HomelieRow } from './homelie-card'
 import { LoadMoreButton } from './load-more-button'
 import { EmptyFeed } from './empty-feed'
 
@@ -16,17 +16,26 @@ export default async function HomeliesFeed({ searchParams }: Props) {
     return <EmptyFeed paroisse={params.paroisse} pretre={params.pretre} />
   }
 
+  const showParoisse = !params.paroisse || params.paroisse === 'toutes'
+  const [featured, ...rest] = docs
+
   return (
-    <section aria-label="Liste des homélies">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {docs.map((homelie) => (
-          <HomelieCard
-            key={homelie.id}
-            homelie={homelie}
-            showParoisse={!params.paroisse || params.paroisse === 'toutes'}
-          />
-        ))}
-      </div>
+    <section
+      aria-label="Liste des homélies"
+      style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+    >
+      {/* À la une — la dernière homélie ressort ; les archives suivent en liste
+          compacte (table des matières), pour casser le card-slop (A2). */}
+      {featured ? <HomelieFeatured homelie={featured} showParoisse={showParoisse} /> : null}
+
+      {rest.length > 0 ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {rest.map((homelie) => (
+            <HomelieRow key={homelie.id} homelie={homelie} showParoisse={showParoisse} />
+          ))}
+        </div>
+      ) : null}
+
       {hasMore && nextCursor ? (
         <LoadMoreButton cursor={nextCursor} paroisse={params.paroisse} pretre={params.pretre} />
       ) : null}

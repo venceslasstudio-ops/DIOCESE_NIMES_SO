@@ -38,7 +38,7 @@ export function UpdateBanner() {
         }}
         className="rounded-lg px-3 py-1 text-xs font-semibold transition-opacity hover:opacity-80"
         style={{
-          background: 'var(--color-primary, #7A9E7E)',
+          background: 'var(--c-primary, #0F172A)',
           color: 'var(--color-background, #181C19)',
         }}
       >

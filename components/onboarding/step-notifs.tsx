@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 
 import { IconBell, ArrRight, Logo } from '@/components/design-system/primitives'
 import { detectPlatform } from '@/lib/push/platform-detection'
@@ -57,7 +58,7 @@ export function OnboardingStepNotifs({ permission, onSetPermission, onNext }: St
       try {
         const vapidRes = await fetch('/api/push/vapid-public-key')
         if (!vapidRes.ok) return
-        const { publicKey }: { publicKey?: string } = await vapidRes.json()
+        const { publicKey } = (await vapidRes.json()) as { publicKey?: string }
         if (!publicKey) return
         const reg = await navigator.serviceWorker.ready
         const sub = await reg.pushManager.subscribe({
@@ -142,10 +143,10 @@ export function OnboardingStepNotifs({ permission, onSetPermission, onNext }: St
       >
         Ne rien manquer
         <br />
-        de ta paroisse.
+        de votre paroisse.
       </h2>
       <p style={{ color: 'var(--c-text-muted)', fontSize: 14, marginTop: 10, lineHeight: 1.5 }}>
-        Reçois une notification quand une annonce, homélie ou événement important est publié.
+        Recevez une notification quand une annonce, homélie ou événement important est publié.
       </p>
 
       {/* Push permission card */}
@@ -181,13 +182,13 @@ export function OnboardingStepNotifs({ permission, onSetPermission, onNext }: St
           </p>
         ) : permission === 'denied' ? (
           <p style={{ fontSize: 12, color: 'var(--c-text-muted)', marginTop: 8 }}>
-            Bloquées par le navigateur. Active-les dans{' '}
-            <a
+            Bloquées par le navigateur. Activez-les dans{' '}
+            <Link
               href="/parametres/notifications"
               style={{ color: 'var(--c-secondary)', textDecoration: 'underline' }}
             >
               Paramètres
-            </a>
+            </Link>
             .
           </p>
         ) : permission === 'unsupported' ? (
@@ -196,11 +197,11 @@ export function OnboardingStepNotifs({ permission, onSetPermission, onNext }: St
           </p>
         ) : isIosUninstalled ? (
           <p style={{ fontSize: 12, color: 'var(--c-text-muted)', marginTop: 8 }}>
-            Ajoute l&apos;app à l&apos;écran d&apos;accueil pour activer les notifications.
+            Ajoutez l&apos;app à l&apos;écran d&apos;accueil pour activer les notifications.
           </p>
         ) : (
           <p style={{ fontSize: 12, color: 'var(--c-text-muted)', marginTop: 8 }}>
-            Tu peux personnaliser par type et paroisse plus tard.
+            Vous pourrez personnaliser par type et paroisse plus tard.
           </p>
         )}
 

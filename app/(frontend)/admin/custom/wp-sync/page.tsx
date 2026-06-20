@@ -100,7 +100,7 @@ export default function WpSyncAdminPage() {
               }`}
             >
               <span className="h-2 w-2 rounded-full bg-current" />
-              {data.health.ok ? `WP OK — ${String(data.health.latencyMs)}ms` : 'WP indisponible'}
+              {data.health.ok ? `WP OK · ${String(data.health.latencyMs)}ms` : 'WP indisponible'}
             </div>
 
             <div className="flex items-center gap-2">

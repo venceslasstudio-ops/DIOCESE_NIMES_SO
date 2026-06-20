@@ -13,6 +13,7 @@ import {
 import { useAutoSave } from '@/lib/forms/use-auto-save'
 import { trackEvent } from '@/lib/analytics/plausible'
 import { UserAvatar } from '@/components/user/user-avatar'
+import { paroisseColor } from '../../../../lib/paroisses/colors'
 
 interface ProfilShellProps {
   initialProfile: ProfileMe
@@ -97,7 +98,7 @@ export function ProfilShell({ initialProfile, paroisses }: ProfilShellProps) {
         formData.set('file', file)
         const res = await fetch('/api/profile/photo', { method: 'POST', body: formData })
         if (!res.ok) throw new Error('Upload échoué')
-        const { url }: { url: string } = await res.json()
+        const { url } = (await res.json()) as { url: string }
         setValue('photoUrl', url, { shouldDirty: true })
         trackEvent('Profile Photo Uploaded')
       } catch (err) {
@@ -123,7 +124,7 @@ export function ProfilShell({ initialProfile, paroisses }: ProfilShellProps) {
   return (
     <form
       aria-labelledby="profil-heading"
-      style={{ padding: '0 16px', paddingBottom: 90 }}
+      style={{ padding: '0 16px', paddingBottom: 112 }}
       onSubmit={(e) => {
         e.preventDefault()
       }}
@@ -262,7 +263,7 @@ export function ProfilShell({ initialProfile, paroisses }: ProfilShellProps) {
             onChange={(e) => {
               setValue('bio', e.target.value || null, { shouldDirty: true })
             }}
-            placeholder="Quelques mots sur toi…"
+            placeholder="Quelques mots sur vous…"
             style={{
               display: 'block',
               width: '100%',
@@ -392,7 +393,7 @@ export function ProfilShell({ initialProfile, paroisses }: ProfilShellProps) {
                     width: 8,
                     height: 8,
                     borderRadius: '50%',
-                    background: p.couleur ?? getParoisseCouleur(p.nom),
+                    background: paroisseColor(p.slug) ?? getParoisseCouleur(p.nom),
                     flexShrink: 0,
                   }}
                 />
@@ -430,11 +431,14 @@ export function ProfilShell({ initialProfile, paroisses }: ProfilShellProps) {
             borderBottom: '0.5px solid var(--c-divider)',
             display: 'flex',
             justifyContent: 'space-between',
+            gap: 16,
             fontSize: 13.5,
           }}
         >
-          <span style={{ color: 'var(--c-text-muted)' }}>Email</span>
-          <span>{initialProfile.email}</span>
+          <span style={{ color: 'var(--c-text-muted)', flexShrink: 0 }}>Email</span>
+          <span style={{ minWidth: 0, textAlign: 'right', wordBreak: 'break-word' }}>
+            {initialProfile.email}
+          </span>
         </div>
         <div
           style={{
@@ -442,11 +446,12 @@ export function ProfilShell({ initialProfile, paroisses }: ProfilShellProps) {
             borderBottom: '0.5px solid var(--c-divider)',
             display: 'flex',
             justifyContent: 'space-between',
+            gap: 16,
             fontSize: 13.5,
           }}
         >
-          <span style={{ color: 'var(--c-text-muted)' }}>Rôle</span>
-          <span style={{ textTransform: 'capitalize' }}>
+          <span style={{ color: 'var(--c-text-muted)', flexShrink: 0 }}>Rôle</span>
+          <span style={{ textTransform: 'capitalize', textAlign: 'right' }}>
             {initialProfile.role.replace(/-/g, ' ')}
           </span>
         </div>
@@ -455,10 +460,11 @@ export function ProfilShell({ initialProfile, paroisses }: ProfilShellProps) {
             padding: '12px 14px',
             display: 'flex',
             justifyContent: 'space-between',
+            gap: 16,
             fontSize: 13.5,
           }}
         >
-          <span style={{ color: 'var(--c-text-muted)' }}>Inscrit·e depuis</span>
+          <span style={{ color: 'var(--c-text-muted)', flexShrink: 0 }}>Inscrit·e depuis</span>
           <span>
             {new Date(initialProfile.createdAt).toLocaleDateString('fr-FR', {
               month: 'long',

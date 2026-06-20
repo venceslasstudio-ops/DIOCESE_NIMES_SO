@@ -56,7 +56,7 @@ export default function VerificationPendingModEmail({ userEmail, paroisseNom, ba
             </Text>
             <Text style={{ color: '#555', fontSize: '16px', lineHeight: '1.6' }}>
               Tu peux traiter cette demande depuis le{' '}
-              <a href={`${baseUrl}/admin/moderation?tab=comptes`} style={{ color: '#7A9E7E' }}>
+              <a href={`${baseUrl}/admin/moderation?tab=comptes`} style={{ color: '#08294A' }}>
                 tableau de modération
               </a>
               .

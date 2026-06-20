@@ -1,3 +1,4 @@
+import { revalidateTag } from 'next/cache'
 import { type NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
@@ -62,6 +63,9 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
     data: { status: 'en_traitement', traitePar: user.id },
     overrideAccess: true,
   } as never)
+
+  // Invalide les compteurs cachés de l'espace contributeur (inbox, tuiles, badges).
+  revalidateTag('c-moderation')
 
   const targetUserId = typeof r.user === 'object' ? r.user.id : r.user
   logger.info(

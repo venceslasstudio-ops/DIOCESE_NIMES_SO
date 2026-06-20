@@ -167,7 +167,6 @@ export function CommentItem({ comment, currentUserId }: Props) {
               marginTop: 4,
               fontSize: 13,
               color: 'var(--c-text-muted)',
-              fontStyle: 'italic',
             }}
           >
             [Commentaire supprim&eacute;]
@@ -305,9 +304,7 @@ export function CommentItem({ comment, currentUserId }: Props) {
           </div>
         ) : null}
         {comment.edited_at !== null && !editing ? (
-          <span style={{ fontSize: 11, color: 'var(--c-text-faint)', fontStyle: 'italic' }}>
-            modifi&eacute;
-          </span>
+          <span style={{ fontSize: 11, color: 'var(--c-text-muted)' }}>modifi&eacute;</span>
         ) : null}
       </div>
 

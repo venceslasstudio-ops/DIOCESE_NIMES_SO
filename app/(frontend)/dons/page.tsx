@@ -16,7 +16,7 @@ export const revalidate = 3600
 
 export function generateMetadata(): Metadata {
   return buildPageMetadata({
-    title: 'Faire un don — Denier, quête, missions — Nîmes Sud-Ouest',
+    title: 'Faire un don · Denier, quête, missions · Nîmes Sud-Ouest',
     description:
       "Faire un don au denier, soutenir une mission paroissiale ou une famille en difficulté : 6 façons de soutenir l'Église catholique du Nîmes Sud-Ouest. Don déductible des impôts.",
     canonical: '/dons',
@@ -94,7 +94,7 @@ function DonCard({ don, url }: { don: DonType; url: string }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`Faire un don — ${don.titre}`}
+      aria-label={`Faire un don · ${don.titre}`}
       style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
     >
       <div
@@ -116,9 +116,12 @@ function DonCard({ don, url }: { don: DonType; url: string }) {
           >
             <Ic size={20} />
           </div>
-          {don.deduc === true ? (
-            <span className="badge" style={{ background: '#E3F0DC', color: '#245024' }}>
-              66% déductible
+          {don.deduc === false ? (
+            <span
+              className="badge"
+              style={{ background: 'var(--c-neutral-100)', color: 'var(--c-text-muted)' }}
+            >
+              Non déductible
             </span>
           ) : null}
         </div>
@@ -261,7 +264,7 @@ function CampagneCacheCard({
       target="_blank"
       rel="noopener noreferrer"
       style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
-      aria-label={`Campagne diocésaine — ${titre}`}
+      aria-label={`Campagne diocésaine · ${titre}`}
     >
       <div
         className="card"
@@ -284,7 +287,7 @@ function CampagneCacheCard({
             <span
               className="badge"
               style={{ background: 'var(--c-or-soft)', color: 'var(--c-or)', whiteSpace: 'nowrap' }}
-              title="Source momentanément indisponible — données du dernier import"
+              title="Source momentanément indisponible · données du dernier import"
             >
               Données du {formatStaleDate(lastFetchedAt)}
             </span>
@@ -427,6 +430,7 @@ export default async function DonsPage() {
       <JsonLd data={jsonLd} />
 
       <EngagementHero
+        illustration="oliviersVanGogh"
         eyebrow="Soutenir l'Église"
         title="Faire vivre nos paroisses"
         subtitle="Chaque don, petit ou grand, fait grandir les cinq paroisses du Sud-Ouest nîmois."
@@ -434,6 +438,16 @@ export default async function DonsPage() {
 
       {/* Section — Comment soutenir */}
       <SectionHead>Comment soutenir</SectionHead>
+      <p
+        style={{
+          padding: '0 16px 10px',
+          margin: 0,
+          fontSize: 13,
+          color: 'var(--c-text-muted)',
+        }}
+      >
+        Vos dons sont déductibles des impôts à 66 %, sauf mention contraire.
+      </p>
       <div
         style={{
           padding: '0 16px',
@@ -447,26 +461,24 @@ export default async function DonsPage() {
         ))}
       </div>
 
-      {/* Section — Missions en cours */}
-      <SectionHead>Missions en cours</SectionHead>
-      <div style={{ padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {missions.length > 0 ? (
-          missions.map((m) => (
-            <MissionProgressCard
-              key={m.id}
-              titre={m.titre}
-              paroisseNom={m.paroisseNom}
-              paroisseCouleur={m.paroisseCouleur}
-              collecteEuros={m.collecteEuros}
-              objectifEuros={m.objectifEuros}
-            />
-          ))
-        ) : (
-          <p style={{ fontSize: 13, color: 'var(--c-text-muted)', margin: 0 }}>
-            Aucune collecte en cours. Revenez bientôt.
-          </p>
-        )}
-      </div>
+      {/* Section — Missions en cours (masquée quand vide) */}
+      {missions.length > 0 ? (
+        <>
+          <SectionHead>Missions en cours</SectionHead>
+          <div style={{ padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {missions.map((m) => (
+              <MissionProgressCard
+                key={m.id}
+                titre={m.titre}
+                paroisseNom={m.paroisseNom}
+                paroisseCouleur={m.paroisseCouleur}
+                collecteEuros={m.collecteEuros}
+                objectifEuros={m.objectifEuros}
+              />
+            ))}
+          </div>
+        </>
+      ) : null}
 
       {/* Section — Campagnes diocésaines (cache fallback) */}
       {campagnesCache.length > 0 ? (

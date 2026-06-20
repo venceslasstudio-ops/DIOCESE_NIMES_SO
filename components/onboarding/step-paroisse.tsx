@@ -2,6 +2,7 @@
 
 import { IconPeople, IconCross, IconCheck, ArrRight } from '@/components/design-system/primitives'
 import type { ParishRadioItem } from './parish-radio-list'
+import { paroisseColor } from '../../lib/paroisses/colors'
 
 interface StepParoisseProps {
   items: ParishRadioItem[]
@@ -46,10 +47,10 @@ export function OnboardingStepParoisse({ items, selectedId, onSelect, onNext }: 
           margin: 0,
         }}
       >
-        Quelle paroisse fréquentes-tu&nbsp;?
+        Quelle paroisse fréquentez-vous&nbsp;?
       </h2>
       <p style={{ color: 'var(--c-text-muted)', fontSize: 14, marginTop: 8, lineHeight: 1.5 }}>
-        Tu pourras la changer à tout moment.
+        Vous pourrez la changer à tout moment.
       </p>
 
       {/* 2×3 grid */}
@@ -65,7 +66,7 @@ export function OnboardingStepParoisse({ items, selectedId, onSelect, onNext }: 
       >
         {cards.map((p) => {
           const sel = selectedId === p.id
-          const color = p.couleur ?? 'var(--c-secondary)'
+          const color = paroisseColor(p.slug) ?? 'var(--c-secondary)'
           const isAll = p.id === ALL_ID
 
           return (

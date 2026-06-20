@@ -6,12 +6,18 @@ vi.mock('@/lib/audit/log-transition', () => ({
   logTransition: vi.fn().mockResolvedValue(undefined),
 }))
 
+// ── Mock KV rate limit (le hook utilise lib/rate-limit/kv) ────────────────────
+const rateLimitMock = vi.hoisted(() => ({
+  allowed: true,
+  retryAfterSeconds: 0,
+  remaining: 50,
+}))
+vi.mock('../../../lib/rate-limit/kv', () => ({
+  checkKVRateLimit: vi.fn(() => Promise.resolve({ ...rateLimitMock })),
+}))
+
 import { logTransition } from '@/lib/audit/log-transition'
-import {
-  validateStatutTransition,
-  rateMap,
-  RATE_LIMIT,
-} from '../../../hooks/validateStatutTransition'
+import { validateStatutTransition, RATE_LIMIT } from '../../../hooks/validateStatutTransition'
 
 type Statut = 'draft' | 'review' | 'published' | 'archived'
 type Role = 'contributeur' | 'moderateur' | 'pretre' | 'super-admin' | 'utilisateur-verifie'
@@ -74,36 +80,36 @@ const verifiedUser: MockUser = { id: 5, role: 'utilisateur-verifie' }
 // ──────────────────────────────────────────────────────────────────────────────
 
 describe('validateStatutTransition — création', () => {
-  it('force statut=draft pour un contributeur', () => {
-    const result = validateStatutTransition(
+  it('force statut=draft pour un contributeur', async () => {
+    const result = await validateStatutTransition(
       makeArgs({ user: contributeur, operation: 'create', nextStatut: 'review' }) as any,
     )
     expect((result as Record<string, unknown>).statut).toBe('draft')
   })
 
-  it('force statut=draft pour un utilisateur vérifié', () => {
-    const result = validateStatutTransition(
+  it('force statut=draft pour un utilisateur vérifié', async () => {
+    const result = await validateStatutTransition(
       makeArgs({ user: verifiedUser, operation: 'create', nextStatut: 'published' }) as any,
     )
     expect((result as Record<string, unknown>).statut).toBe('draft')
   })
 
-  it('laisse un prêtre publier directement à la création', () => {
-    const result = validateStatutTransition(
+  it('laisse un prêtre publier directement à la création', async () => {
+    const result = await validateStatutTransition(
       makeArgs({ user: pretre, operation: 'create', nextStatut: 'published' }) as any,
     )
     expect((result as Record<string, unknown>).statut).toBe('published')
   })
 
-  it('auto-set publishedAt quand prêtre publie directement', () => {
-    const result = validateStatutTransition(
+  it('auto-set publishedAt quand prêtre publie directement', async () => {
+    const result = await validateStatutTransition(
       makeArgs({ user: pretre, operation: 'create', nextStatut: 'published' }) as any,
     )
     expect((result as Record<string, unknown>).publishedAt).toBeTruthy()
   })
 
-  it('laisse un super-admin définir le statut librement à la création', () => {
-    const result = validateStatutTransition(
+  it('laisse un super-admin définir le statut librement à la création', async () => {
+    const result = await validateStatutTransition(
       makeArgs({ user: superAdmin, operation: 'create', nextStatut: 'review' }) as any,
     )
     expect((result as Record<string, unknown>).statut).toBe('review')
@@ -168,7 +174,7 @@ const TRANSITION_MATRIX: TransitionCase[] = [
 describe.each(TRANSITION_MATRIX)(
   'transition %s : %s → %s (autorisée: %s)',
   (role, fromStatut, toStatut, shouldSucceed) => {
-    it(`${role} : ${fromStatut} → ${toStatut} doit ${shouldSucceed ? 'réussir' : 'échouer'}`, () => {
+    it(`${role} : ${fromStatut} → ${toStatut} doit ${shouldSucceed ? 'réussir' : 'échouer'}`, async () => {
       const user: MockUser = { id: 99, role }
       const args = makeArgs({
         user,
@@ -181,9 +187,9 @@ describe.each(TRANSITION_MATRIX)(
       })
 
       if (shouldSucceed) {
-        expect(validateStatutTransition(args as any)).toBeDefined()
+        await expect(validateStatutTransition(args as any)).resolves.toBeDefined()
       } else {
-        expect(() => validateStatutTransition(args as any)).toThrow()
+        await expect(validateStatutTransition(args as any)).rejects.toThrow()
       }
     })
   },
@@ -194,9 +200,9 @@ describe.each(TRANSITION_MATRIX)(
 // ──────────────────────────────────────────────────────────────────────────────
 
 describe('validateStatutTransition — statut inchangé', () => {
-  it('laisse passer si statut identique', () => {
+  it('laisse passer si statut identique', async () => {
     const args = makeArgs({ user: contributeur, previousStatut: 'draft', nextStatut: 'draft' })
-    expect(validateStatutTransition(args as any)).toBeDefined()
+    await expect(validateStatutTransition(args as any)).resolves.toBeDefined()
   })
 })
 
@@ -205,7 +211,7 @@ describe('validateStatutTransition — statut inchangé', () => {
 // ──────────────────────────────────────────────────────────────────────────────
 
 describe('validateStatutTransition — validation pré-publication', () => {
-  it('rejette la publication si titre manquant', () => {
+  it('rejette la publication si titre manquant', async () => {
     const args = makeArgs({
       user: moderateur,
       previousStatut: 'review',
@@ -220,10 +226,10 @@ describe('validateStatutTransition — validation pré-publication', () => {
         publishedAt: null,
       },
     })
-    expect(() => validateStatutTransition(args as any)).toThrow()
+    await expect(validateStatutTransition(args as any)).rejects.toThrow()
   })
 
-  it('rejette la publication si catégorie manquante', () => {
+  it('rejette la publication si catégorie manquante', async () => {
     const args = makeArgs({
       user: moderateur,
       previousStatut: 'review',
@@ -238,10 +244,10 @@ describe('validateStatutTransition — validation pré-publication', () => {
         publishedAt: null,
       },
     })
-    expect(() => validateStatutTransition(args as any)).toThrow()
+    await expect(validateStatutTransition(args as any)).rejects.toThrow()
   })
 
-  it('accepte la publication si tous les champs requis sont présents', () => {
+  it('accepte la publication si tous les champs requis sont présents', async () => {
     const args = makeArgs({
       user: moderateur,
       previousStatut: 'review',
@@ -256,7 +262,7 @@ describe('validateStatutTransition — validation pré-publication', () => {
         publishedAt: null,
       },
     })
-    expect(validateStatutTransition(args as any)).toBeDefined()
+    await expect(validateStatutTransition(args as any)).resolves.toBeDefined()
   })
 })
 
@@ -265,7 +271,7 @@ describe('validateStatutTransition — validation pré-publication', () => {
 // ──────────────────────────────────────────────────────────────────────────────
 
 describe('validateStatutTransition — publishedAt (AC-8)', () => {
-  it('auto-set publishedAt à la première publication', () => {
+  it('auto-set publishedAt à la première publication', async () => {
     const args = makeArgs({
       user: moderateur,
       previousStatut: 'review',
@@ -280,11 +286,11 @@ describe('validateStatutTransition — publishedAt (AC-8)', () => {
         publishedAt: null,
       },
     })
-    const result = validateStatutTransition(args as any)
+    const result = await validateStatutTransition(args as any)
     expect((result as Record<string, unknown>).publishedAt).toBeTruthy()
   })
 
-  it('ne ré-écrase pas publishedAt si déjà défini', () => {
+  it('ne ré-écrase pas publishedAt si déjà défini', async () => {
     const existingDate = '2026-01-15T10:00:00.000Z'
     const args = makeArgs({
       user: pretre,
@@ -301,7 +307,7 @@ describe('validateStatutTransition — publishedAt (AC-8)', () => {
       },
       extraData: { publishedAt: '2026-05-01T00:00:00.000Z' },
     })
-    const result = validateStatutTransition(args as any)
+    const result = await validateStatutTransition(args as any)
     expect((result as Record<string, unknown>).publishedAt).toBe(existingDate)
   })
 })
@@ -312,43 +318,25 @@ describe('validateStatutTransition — publishedAt (AC-8)', () => {
 
 describe('validateStatutTransition — rate limit', () => {
   beforeEach(() => {
-    rateMap.clear()
+    rateLimitMock.allowed = true
+    rateLimitMock.retryAfterSeconds = 0
   })
 
-  it(`bloque après ${String(RATE_LIMIT)} transitions (retourne 429)`, () => {
-    const userId = '999'
-    const user: MockUser = { id: parseInt(userId), role: 'contributeur' }
-
-    // Remplir la fenêtre de rate limit
-    rateMap.set(userId, { count: RATE_LIMIT, resetAt: Date.now() + 3_600_000 })
+  it(`bloque quand le quota KV (${String(RATE_LIMIT)}/h) est dépassé (429)`, async () => {
+    const user: MockUser = { id: 999, role: 'contributeur' }
+    rateLimitMock.allowed = false
+    rateLimitMock.retryAfterSeconds = 120
 
     const args = makeArgs({ user, previousStatut: 'draft', nextStatut: 'review' })
-
-    let thrownError: Error | null = null
-    try {
-      validateStatutTransition(args as any)
-    } catch (e) {
-      thrownError = e as Error
-    }
-
-    expect(thrownError).not.toBeNull()
-    expect(thrownError?.message).toMatch(/transitions de statut/i)
+    await expect(validateStatutTransition(args as any)).rejects.toThrow(/transitions de statut/i)
   })
 
-  it('permet exactement RATE_LIMIT transitions dans la fenêtre', () => {
-    rateMap.clear()
+  it('laisse passer quand le quota KV est disponible', async () => {
     const user: MockUser = { id: 888, role: 'contributeur' }
+    rateLimitMock.allowed = true
 
-    // 1 à RATE_LIMIT - 1 : ok
-    for (let i = 0; i < RATE_LIMIT - 1; i++) {
-      rateMap.set(String(user.id), {
-        count: i,
-        resetAt: Date.now() + 3_600_000,
-      })
-      const args = makeArgs({ user, previousStatut: 'draft', nextStatut: 'review' })
-      // Pas d'erreur attendue
-      expect(validateStatutTransition(args as any)).toBeDefined()
-    }
+    const args = makeArgs({ user, previousStatut: 'draft', nextStatut: 'review' })
+    await expect(validateStatutTransition(args as any)).resolves.toBeDefined()
   })
 })
 
@@ -359,12 +347,11 @@ describe('validateStatutTransition — rate limit', () => {
 describe('validateStatutTransition — audit log', () => {
   beforeEach(() => {
     vi.mocked(logTransition).mockClear()
-    rateMap.clear()
   })
 
-  it('crée une entrée audit pour chaque transition valide', () => {
+  it('crée une entrée audit pour chaque transition valide', async () => {
     const args = makeArgs({ user: contributeur, previousStatut: 'draft', nextStatut: 'review' })
-    validateStatutTransition(args as any)
+    await validateStatutTransition(args as any)
     expect(logTransition).toHaveBeenCalledOnce()
     expect(logTransition).toHaveBeenCalledWith(
       expect.anything(),
@@ -376,9 +363,9 @@ describe('validateStatutTransition — audit log', () => {
     )
   })
 
-  it("ne crée pas d'entrée audit si statut inchangé", () => {
+  it("ne crée pas d'entrée audit si statut inchangé", async () => {
     const args = makeArgs({ user: contributeur, previousStatut: 'draft', nextStatut: 'draft' })
-    validateStatutTransition(args as any)
+    await validateStatutTransition(args as any)
     expect(logTransition).not.toHaveBeenCalled()
   })
 })
@@ -388,8 +375,8 @@ describe('validateStatutTransition — audit log', () => {
 // ──────────────────────────────────────────────────────────────────────────────
 
 describe('validateStatutTransition — utilisateur non authentifié', () => {
-  it('rejette toute transition si req.user est null', () => {
+  it('rejette toute transition si req.user est null', async () => {
     const args = makeArgs({ user: null, previousStatut: 'draft', nextStatut: 'review' })
-    expect(() => validateStatutTransition(args as any)).toThrow()
+    await expect(validateStatutTransition(args as any)).rejects.toThrow()
   })
 })

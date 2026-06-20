@@ -49,27 +49,27 @@ export function DemarcheCard({
       style={{
         padding: 14,
         borderRadius: 'var(--r-3)',
-        background: bgColor,
+        background: 'var(--c-surface)',
         border: '1px solid var(--c-border)',
+        boxShadow: 'var(--sh-1)',
         display: 'flex',
         gap: 12,
         alignItems: 'flex-start',
         position: 'relative',
       }}
     >
-      {/* Icon cell */}
+      {/* Icon cell — la teinte vit ici, pas sur la row (direction A) */}
       <div
         style={{
           width: 44,
           height: 44,
           borderRadius: 'var(--r-3)',
-          background: '#fff',
+          background: bgColor,
           color: fgColor,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           flexShrink: 0,
-          border: `1px solid color-mix(in srgb, ${fgColor} 20%, transparent)`,
         }}
         aria-hidden="true"
       >

@@ -108,10 +108,12 @@ export const notifyModerationTicket: CollectionAfterChangeHook = async ({
         }
 
         if (reporterEmail) {
-          const noteModerateur = d.noteModerateur
+          // K5 : `noteModerateur` est une note INTERNE (le formulaire de
+          // décision la présente comme visible des seuls modérateurs) —
+          // elle ne doit jamais partir dans l'email au signaleur.
           const resultElement = ModerationResultNotification({
             statut: strField(d, 'statut'),
-            noteModerateur: typeof noteModerateur === 'string' ? noteModerateur : undefined,
+            noteModerateur: undefined,
           })
 
           sendEmail({

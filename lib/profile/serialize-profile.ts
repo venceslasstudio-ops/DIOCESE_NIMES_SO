@@ -1,5 +1,6 @@
 import type { Utilisateur, Paroisse } from '@/payload-types'
 import type { ProfileMe } from './profile-schema'
+import { paroisseColor } from '@/lib/paroisses/colors'
 
 function serializeParoisse(p: number | Paroisse | null | undefined): ProfileMe['paroisse'] {
   if (!p || typeof p === 'number') return null
@@ -7,7 +8,7 @@ function serializeParoisse(p: number | Paroisse | null | undefined): ProfileMe['
     id: p.id,
     slug: p.slug,
     nom: p.nom,
-    couleur: p.couleur ?? '#7A9E7E',
+    couleur: paroisseColor(p.slug) ?? '#08294A',
   }
 }
 

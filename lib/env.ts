@@ -147,6 +147,16 @@ const envSchema = z
     // ─── Digest fan-out (story 5.10) ─ configurables selon le tier Resend ───
     RESEND_BATCH_SIZE: z.coerce.number().int().positive().default(50),
     RESEND_BATCH_PAUSE_MS: z.coerce.number().int().nonnegative().default(500),
+    // ─── Groq (transcription automatique des homélies — Whisper) ─
+    // Optionnelle : absente = transcription auto désactivée proprement
+    // (saisie manuelle inchangée). Clé gratuite : https://console.groq.com
+    GROQ_API_KEY: z.string().min(1).optional(),
+    // ─── Google Cloud TTS (audio des homélies — Chirp 3 HD fr-FR) ─
+    // Clé API restreinte à texttospeech.googleapis.com (1 M chars/mois
+    // gratuits). Optionnelle : sans clé, les homélies restent en
+    // audioStatus=pending et le cron réessaie au passage suivant.
+    GOOGLE_TTS_API_KEY: z.string().min(1).optional(),
+    GOOGLE_TTS_VOICE: z.string().min(1).default('fr-FR-Chirp3-HD-Charon'),
     // ─── Meilisearch / Search (story 8.7) ─────────────────────
     MEILI_HOST: z.url().optional(),
     MEILI_SEARCH_KEY: z.string().min(1).optional(),
@@ -155,6 +165,15 @@ const envSchema = z
     // ─── Cloudflare CDN purge (story 8.3) ───────────────────────
     CLOUDFLARE_ZONE_ID: z.string().min(1).optional(),
     CLOUDFLARE_PURGE_TOKEN: z.string().min(1).optional(),
+    // ─── Rate limiting / KV (Upstash Redis REST) ─────────────────
+    // Remplace l'ancien binding Cloudflare KV `RATE_LIMIT_KV`, mort sur Vercel.
+    // Provisionner via Vercel Marketplace (Upstash) ou Upstash directement.
+    // Sans ces variables, le rate limiting dégrade en no-op (fail-open).
+    UPSTASH_REDIS_REST_URL: z.url().optional(),
+    UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
+    // Alias injectés automatiquement par l'intégration Vercel KV / Marketplace.
+    KV_REST_API_URL: z.url().optional(),
+    KV_REST_API_TOKEN: z.string().min(1).optional(),
     // ─── WordPress Sync (story 8.4) ──────────────────────────────
     WP_BASE_URL: z
       .url('WP_BASE_URL doit être une URL valide (ex: https://nimes-catholique.fr/wp-json/wp/v2)')
@@ -279,8 +298,10 @@ export function getEnv(): Env {
         process.env.CI ||
         // Pendant `next build` les API routes/RSC sont importées pour collecter
         // les métadonnées de page. À ce stade, les vars runtime ne sont pas
-        // encore fournies par la plateforme (Cloudflare Pages les injecte à
-        // l'exécution). On dégrade en warning pour ne pas bloquer la build.
+        // encore fournies par la plateforme (Vercel les injecte à l'exécution
+        // des fonctions serverless). On dégrade en warning pour ne pas bloquer
+        // la build. ⚠️ Ce bypass NE doit PAS être activé au runtime : ne jamais
+        // définir SKIP_ENV_VALIDATION dans les env runtime Vercel (build only).
         process.env.NEXT_PHASE === 'phase-production-build'
       ) {
         if (!process.env.SUPPRESS_ENV_WARNINGS) {
@@ -296,8 +317,8 @@ export function getEnv(): Env {
       } else {
         throw new Error(
           `❌ Variables requises en production manquantes : ${missing.join(', ')}\n` +
-            `Configurez ces variables dans Cloudflare Pages → Settings → Environment Variables.\n` +
-            `(Ou ajoutez SKIP_ENV_VALIDATION=1 pour bypasser lors du build)`,
+            `Configurez ces variables dans Vercel → Settings → Environment Variables (scope Production).\n` +
+            `(SKIP_ENV_VALIDATION=1 ne doit servir qu'au build, jamais au runtime.)`,
         )
       }
     }

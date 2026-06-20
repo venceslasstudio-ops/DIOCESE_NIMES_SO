@@ -58,7 +58,7 @@ export default function VerificationPendingUserEmail({ userName, baseUrl }: Prop
             </Text>
             <Text style={{ color: '#555', fontSize: '16px', lineHeight: '1.6' }}>
               Tu peux suivre l&apos;avancement de ta demande sur la page{' '}
-              <a href={`${baseUrl}/parametres/verification`} style={{ color: '#7A9E7E' }}>
+              <a href={`${baseUrl}/parametres/verification`} style={{ color: '#08294A' }}>
                 Vérification du compte
               </a>
               .

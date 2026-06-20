@@ -42,7 +42,7 @@ export function OnboardingStepValeur({ onNext }: StepValeurProps) {
             height: 200,
             borderRadius: '50%',
             background:
-              'radial-gradient(circle at 30% 30%, rgba(122,158,126,0.22), transparent 60%), var(--c-neutral-100)',
+              'radial-gradient(circle at 30% 30%, rgba(234,226,248,0.8), transparent 60%), var(--c-neutral-100)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -65,10 +65,10 @@ export function OnboardingStepValeur({ onNext }: StepValeurProps) {
           margin: 0,
         }}
       >
-        Tout ton ensemble paroissial dans une seule app.
+        Tout votre ensemble paroissial dans une seule app.
       </h2>
       <p style={{ color: 'var(--c-text-muted)', fontSize: 14, marginTop: 12, lineHeight: 1.5 }}>
-        Cinq paroisses, un même chemin. Voici ce que tu peux faire :
+        Cinq paroisses, un même chemin. Voici ce que vous pouvez faire :
       </p>
 
       {/* Features */}

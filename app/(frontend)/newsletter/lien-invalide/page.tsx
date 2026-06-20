@@ -62,7 +62,6 @@ const titleStyle: React.CSSProperties = {
   fontFamily: 'var(--ff-display)',
   fontSize: 'clamp(26px, 7vw, 32px)',
   fontWeight: 500,
-  fontStyle: 'italic',
   lineHeight: 1.15,
   letterSpacing: '-0.02em',
   color: 'var(--c-text)',
@@ -114,7 +113,7 @@ export default function LienInvalidePage() {
       if (res.ok) {
         setSent(true)
       } else {
-        const json: { error?: string } = await res.json()
+        const json = (await res.json()) as { error?: string }
         setError(json.error ?? 'Une erreur est survenue.')
       }
     } catch {
@@ -151,7 +150,7 @@ export default function LienInvalidePage() {
           margin: 0,
         }}
       >
-        Le lien de confirmation a expiré (valable 24 h) ou est invalide. Saisis ton email pour
+        Le lien de confirmation a expiré (valable 24 h) ou est invalide. Saisissez votre email pour
         recevoir un nouveau lien.
       </p>
 
@@ -172,7 +171,7 @@ export default function LienInvalidePage() {
           }}
         >
           <MailSentIcon />
-          Un nouveau lien a été envoyé. Vérifie ta boîte mail.
+          Un nouveau lien a été envoyé. Vérifiez votre boîte mail.
         </div>
       ) : (
         <form

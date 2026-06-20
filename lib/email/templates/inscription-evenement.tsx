@@ -73,7 +73,7 @@ export default function InscriptionEvenementEmail(props: Props) {
           {/* Header */}
           <Section
             style={{
-              backgroundColor: '#7A9E7E',
+              backgroundColor: '#08294A',
               padding: '24px',
               textAlign: 'center',
             }}
@@ -189,7 +189,7 @@ export default function InscriptionEvenementEmail(props: Props) {
             <Button
               href={`${props.baseUrl}/communaute/calendrier/${props.evenementSlug}`}
               style={{
-                backgroundColor: '#7A9E7E',
+                backgroundColor: '#08294A',
                 color: '#ffffff',
                 borderRadius: '6px',
                 padding: '12px 24px',
@@ -211,14 +211,14 @@ export default function InscriptionEvenementEmail(props: Props) {
               href={props.cancelLink}
               style={{
                 backgroundColor: '#ffffff',
-                color: '#7A9E7E',
+                color: '#08294A',
                 borderRadius: '6px',
                 padding: '10px 20px',
                 fontSize: '14px',
                 fontWeight: 'bold',
                 textDecoration: 'none',
                 display: 'inline-block',
-                border: '2px solid #7A9E7E',
+                border: '2px solid #08294A',
                 marginBottom: '12px',
               }}
             >

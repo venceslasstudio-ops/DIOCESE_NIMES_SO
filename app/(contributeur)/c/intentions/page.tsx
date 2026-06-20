@@ -1,242 +1,79 @@
-/* eslint-disable jsx-a11y/aria-role */
-import {
-  CFrame,
-  CNavbar,
-  CTopBar,
-  ParishChip,
-  StatusBar,
-  type ParishSlug,
-} from '@/components/contributeur/primitives'
-import { I } from '@/components/contributeur/icons'
+import { getPayload } from 'payload'
+import config from '@payload-config'
+
+import { CFrame, CNavbar, CTopBar } from '@/components/contributeur/primitives'
+import { DemoBanner } from '@/components/contributeur/demo-banner'
+import { requireContributorAccess } from '@/lib/contributeur/require-access'
+
+import { IntentionsTabs, type ApprovedIntention } from './intentions-tabs'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata = { title: 'Intentions de prière' }
 
-interface Intention {
-  type: string
-  t: string
-  by: string
-  anon: boolean
-  p: ParishSlug
-  time: string
-}
+/** Limite de la vue de suivi « Approuvées » (M5). */
+const APPROVED_LIMIT = 50
 
-const INTENTIONS: Intention[] = [
-  {
-    type: 'Pour la santé',
-    t: "« Pour mon père malade, qu'il retrouve la paix et le courage. »",
-    by: 'M. D.',
-    anon: true,
-    p: 'nde-short',
-    time: 'il y a 2 h',
-  },
-  {
-    type: 'Action de grâces',
-    t: '« Pour la guérison inattendue de Pierre, merci Seigneur. »',
-    by: 'Famille Roux',
-    anon: false,
-    p: 'stcesaire',
-    time: 'il y a 4 h',
-  },
-  {
-    type: 'Pour un défunt',
-    t: "« Pour mon mari Jean, parti il y a 10 ans. Qu'il soit auprès de toi. »",
-    by: 'Anonyme',
-    anon: true,
-    p: 'bethleem',
-    time: 'hier',
-  },
-  {
-    type: 'Pour des vocations',
-    t: '« Pour que notre paroisse accueille un nouveau séminariste cette année. »',
-    by: 'EAP NDE',
-    anon: false,
-    p: 'nde-short',
-    time: 'hier',
-  },
-  {
-    type: 'Discernement',
-    t: "« Pour ma fille qui doute, qu'elle trouve son chemin… »",
-    by: 'Anonyme',
-    anon: true,
-    p: 'stpierre',
-    time: 'il y a 2 j',
-  },
-]
+/**
+ * Suivi des intentions de prière (M5). La file de relecture reste dans
+ * l'inbox de modération unifiée (`/c/moderation?type=intentions`) : l'onglet
+ * « En attente » y renvoie. L'onglet « Approuvées » est la vue de suivi qui
+ * manquait — les intentions déjà validées, du plus récent au plus ancien.
+ */
+export default async function IntentionsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ role?: string }>
+}) {
+  const { role } = await searchParams
+  const { uiRole, roleQS } = await requireContributorAccess(role, {
+    roles: ['pretre', 'moderateur', 'super'],
+    nextPath: '/c/intentions',
+  })
 
-export default function IntentionsPage() {
+  const payload = await getPayload({ config })
+  const [approvedRes, pendingRes] = await Promise.all([
+    payload.find({
+      collection: 'intentions-priere',
+      where: { statut: { equals: 'approved' } },
+      sort: '-createdAt',
+      limit: APPROVED_LIMIT,
+      depth: 0,
+      overrideAccess: true,
+    }),
+    payload.count({
+      collection: 'intentions-priere',
+      where: { statut: { equals: 'pending' } },
+      overrideAccess: true,
+    }),
+  ])
+
+  const approved: ApprovedIntention[] = approvedRes.docs.map((doc) => ({
+    id: String(doc.id),
+    texte: doc.texte,
+    author: doc.anonyme ? null : (doc.prenom ?? null),
+    createdAt: doc.createdAt,
+  }))
+
   return (
     <CFrame>
-      <StatusBar />
       <CTopBar
-        role="pretre"
+        role={uiRole}
         back="/c"
         title="Intentions de prière"
-        subtitle="14 reçues · 23 priées · 2 déclinées"
-        action={
-          <button
-            type="button"
-            aria-label="Liste imprimable"
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: 12,
-              background: 'var(--c-surface)',
-              border: '1px solid var(--c-border)',
-              display: 'grid',
-              placeItems: 'center',
-              color: 'var(--c-primary)',
-            }}
-          >
-            <I.doc size={15} />
-          </button>
-        }
+        subtitle={`${approved.length} approuvée${approved.length > 1 ? 's' : ''}`}
       />
 
       <div className="c-scroll" style={{ paddingBottom: 110 }}>
-        <div
-          style={{
-            padding: '4px 14px 10px',
-            display: 'flex',
-            gap: 6,
-            overflowX: 'auto',
-            scrollbarWidth: 'none',
-          }}
-        >
-          <span className="chip dark">À traiter · 14</span>
-          <span className="chip outline">Anonymes</span>
-          <span className="chip outline">Identifiées</span>
-          <span className="chip outline">Toutes paroisses</span>
-        </div>
-
-        <div style={{ padding: '0 14px 14px' }}>
-          <div
-            className="surface-cream"
-            style={{ padding: 14, display: 'flex', gap: 11, alignItems: 'center' }}
-          >
-            <div
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 999,
-                background: 'var(--c-primary)',
-                color: '#F4EFE7',
-                display: 'grid',
-                placeItems: 'center',
-              }}
-            >
-              <I.doc size={16} />
-            </div>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 12.5, fontWeight: 600 }}>Imprimer pour la messe</div>
-              <div style={{ fontSize: 10.5, color: 'var(--c-text-muted)', marginTop: 2 }}>
-                Liste anonymisée des intentions · 14 items
-              </div>
-            </div>
-            <I.chevronRight size={14} color="var(--c-text-muted)" />
-          </div>
-        </div>
-
-        <div style={{ padding: '0 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {INTENTIONS.map((it, i) => (
-            <article key={i} className="surface" style={{ padding: 14 }}>
-              <div
-                style={{
-                  display: 'flex',
-                  gap: 6,
-                  marginBottom: 8,
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                }}
-              >
-                <span className="chip outline" style={{ fontSize: 9.5 }}>
-                  {it.type}
-                </span>
-                <ParishChip slug={it.p} small />
-                {it.anon ? (
-                  <span
-                    className="chip"
-                    style={{
-                      background: 'var(--c-bg-2)',
-                      color: 'var(--c-text-muted)',
-                      fontSize: 9.5,
-                    }}
-                  >
-                    <I.lock size={9} /> anon.
-                  </span>
-                ) : null}
-              </div>
-              <blockquote
-                style={{
-                  fontSize: 13,
-                  fontStyle: 'italic',
-                  lineHeight: 1.5,
-                  color: 'var(--c-text)',
-                  margin: 0,
-                }}
-              >
-                {it.t}
-              </blockquote>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  marginTop: 10,
-                  alignItems: 'center',
-                }}
-              >
-                <span style={{ fontSize: 10.5, color: 'var(--c-text-muted)' }}>
-                  — {it.by} · {it.time}
-                </span>
-                <div style={{ display: 'flex', gap: 4 }}>
-                  <button
-                    type="button"
-                    style={{
-                      height: 32,
-                      padding: '0 12px',
-                      borderRadius: 9999,
-                      background: 'var(--c-primary)',
-                      color: '#F4EFE7',
-                      border: 'none',
-                      fontSize: 10.5,
-                      fontWeight: 600,
-                      letterSpacing: 0.04,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 5,
-                      fontFamily: 'inherit',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <I.candle size={12} /> Prier pour
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Actions"
-                    style={{
-                      width: 32,
-                      height: 32,
-                      borderRadius: 999,
-                      background: 'var(--c-surface)',
-                      border: '1px solid var(--c-border)',
-                      display: 'grid',
-                      placeItems: 'center',
-                      color: 'var(--c-text-muted)',
-                    }}
-                  >
-                    <I.kebab size={13} />
-                  </button>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        <div style={{ height: 24 }} />
+        <DemoBanner />
+        <IntentionsTabs
+          pendingCount={pendingRes.totalDocs}
+          approved={approved}
+          roleParam={roleQS ? uiRole : ''}
+        />
       </div>
 
-      <CNavbar active="contenu" role="pretre" badge={{ contenu: 3 }} />
+      <CNavbar active="moderation" role={uiRole} badge={{}} />
     </CFrame>
   )
 }

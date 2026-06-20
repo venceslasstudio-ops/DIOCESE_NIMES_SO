@@ -44,8 +44,8 @@ export function VerificationStatusCard({
           <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">Compte vérifié</h2>
         </div>
         <p className="text-sm text-[var(--color-text-primary)]/70">
-          Ton compte est vérifié depuis le {date}. Tu as accès à toutes les fonctionnalités de la
-          communauté.
+          Votre compte est vérifié depuis le {date}. Vous avez accès à toutes les fonctionnalités de
+          la communauté.
         </p>
         <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {BENEFITS.map((b) => (
@@ -73,7 +73,7 @@ export function VerificationStatusCard({
           </h2>
         </div>
         <p className="text-sm text-[var(--color-text-primary)]/70">
-          Ta demande du {date} a été refusée.
+          Votre demande du {date} a été refusée.
         </p>
         {motifRefus ? (
           <div className="mt-3 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
@@ -81,8 +81,8 @@ export function VerificationStatusCard({
           </div>
         ) : null}
         <p className="mt-3 text-sm text-[var(--color-text-primary)]/70">
-          Tu peux refaire une demande après avoir corrigé les informations et attendu le délai de 48
-          heures.
+          Vous pouvez refaire une demande après avoir corrigé les informations et attendu le délai
+          de 48 heures.
         </p>
         <div className="mt-4">
           <button
@@ -109,7 +109,7 @@ export function VerificationStatusCard({
           </h2>
         </div>
         <p className="text-sm text-[var(--color-text-primary)]/70">
-          Tu as retiré ta demande de vérification. Tu peux en refaire une à tout moment.
+          Vous avez retiré votre demande de vérification. Vous pouvez en refaire une à tout moment.
         </p>
         <div className="mt-4">
           <button
@@ -134,7 +134,7 @@ export function VerificationStatusCard({
         </h2>
         <p className="mb-4 text-sm text-[var(--color-text-primary)]/70">
           La vérification permet de garantir une communauté de confiance. En tant que membre
-          vérifié, tu accèdes à toutes les fonctionnalités interactives.
+          vérifié, vous accédez à toutes les fonctionnalités interactives.
         </p>
         <ul className="space-y-2">
           {BENEFITS.map((b) => (

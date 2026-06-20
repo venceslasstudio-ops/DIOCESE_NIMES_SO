@@ -16,6 +16,7 @@ export const revalidate = 60
 export const dynamicParams = true
 
 import { getEnv } from '../../../../../lib/env'
+import { paroisseColor } from '../../../../../lib/paroisses/colors'
 
 export const dynamic = 'force-dynamic'
 const APP_URL = getEnv().NEXT_PUBLIC_SITE_URL
@@ -200,7 +201,7 @@ export default async function PetiteAnnonceDetailPage({ params }: Props) {
                 background: paroisse.couleur
                   ? `color-mix(in srgb, ${paroisse.couleur} 14%, transparent)`
                   : 'var(--c-neutral-100)',
-                color: paroisse.couleur ?? 'var(--c-text-muted)',
+                color: paroisseColor(paroisse.slug) ?? 'var(--c-text-muted)',
                 padding: '2px 8px',
                 borderRadius: 'var(--r-pill)',
                 fontSize: 11,

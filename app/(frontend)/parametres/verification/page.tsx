@@ -113,8 +113,8 @@ export default async function VerificationPage() {
           }}
         >
           {isVerified
-            ? "Ton compte est vérifié. Tu as accès à toutes les fonctionnalités : commenter, t'inscrire aux événements, envoyer des messages et prendre des missions bénévoles."
-            : "La vérification te permet de commenter, t'inscrire à des événements, envoyer des messages et prendre des missions bénévoles. Un modérateur examine ta demande sous 48 h."}
+            ? 'Votre compte est vérifié. Vous avez accès à toutes les fonctionnalités : commenter, vous inscrire aux événements, envoyer des messages et prendre des missions bénévoles.'
+            : 'La vérification vous permet de commenter, vous inscrire à des événements, envoyer des messages et prendre des missions bénévoles. Un modérateur examine votre demande sous 48 h.'}
         </p>
       </div>
 
@@ -178,7 +178,7 @@ export default async function VerificationPage() {
             <span style={{ fontSize: 14, fontWeight: 600 }}>Demande en cours d&apos;examen</span>
           </div>
           <p style={{ marginTop: 8, fontSize: 13, color: 'var(--c-text-muted)', lineHeight: 1.5 }}>
-            Ta demande a été transmise au modérateur. Tu recevras une notification sous 48 h.
+            Votre demande a été transmise au modérateur. Vous recevrez une notification sous 48 h.
           </p>
           {latestRequest.createdAt ? (
             <p
@@ -227,7 +227,7 @@ export default async function VerificationPage() {
           ) : null}
           {isBlocked && rejectedBlockedUntil ? (
             <p style={{ fontSize: 12, color: 'var(--c-text-muted)', lineHeight: 1.5 }}>
-              Tu pourras refaire une demande le{' '}
+              Vous pourrez refaire une demande le{' '}
               {rejectedBlockedUntil.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}{' '}
               à{' '}
               {rejectedBlockedUntil.toLocaleTimeString('fr-FR', {

@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useCallback, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -16,6 +17,32 @@ import { PhotoUploader } from './photo-uploader'
 import { BioEditor } from './bio-editor'
 import { CustomFieldsEditor } from './custom-fields-editor'
 import { UserAvatar } from '@/components/user/user-avatar'
+
+/** Convertit une bio héritée en HTML vers du texte/markdown affichable (B3,
+ *  audit 2026-06-19) : l'éditeur est en texte brut/markdown, certaines bios
+ *  persistées contenaient du HTML (`<p><strong>…`) qui s'affichait tel quel. */
+function htmlBioToText(raw: string | null | undefined): string | null {
+  if (!raw) return raw ?? null
+  if (!/<[a-z][\s\S]*>/i.test(raw)) return raw // déjà du texte brut
+  const text = raw
+    .replace(/<\s*(strong|b)\s*>/gi, '**')
+    .replace(/<\s*\/\s*(strong|b)\s*>/gi, '**')
+    .replace(/<\s*(em|i)\s*>/gi, '*')
+    .replace(/<\s*\/\s*(em|i)\s*>/gi, '*')
+    .replace(/<\s*br\s*\/?\s*>/gi, '\n')
+    .replace(/<\s*\/\s*p\s*>/gi, '\n\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+  return text || null
+}
+
 interface ProfileFormProps {
   initialProfile: ProfileMe
   paroisses: { id: number; slug: string; nom: string; couleur: string | null }[]
@@ -31,7 +58,7 @@ export function ProfileForm({ initialProfile, paroisses }: ProfileFormProps) {
     resolver: zodResolver(profileUpdateSchema),
     defaultValues: {
       nom: initialProfile.nom,
-      bio: initialProfile.bio,
+      bio: htmlBioToText(initialProfile.bio),
       bioPublique: initialProfile.bioPublique,
       jobTitle: initialProfile.jobTitle,
       publicProfile: initialProfile.publicProfile,
@@ -237,7 +264,7 @@ export function ProfileForm({ initialProfile, paroisses }: ProfileFormProps) {
             value={currentParoisseId ?? ''}
             className="w-full rounded-lg border border-[var(--color-border)]/40 bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
-            <option value="">— Choisir une paroisse —</option>
+            <option value="">Choisir une paroisse…</option>
             {paroisses.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.nom}
@@ -297,12 +324,12 @@ export function ProfileForm({ initialProfile, paroisses }: ProfileFormProps) {
             {new Date(initialProfile.createdAt).toLocaleDateString('fr-FR')}
           </p>
         </div>
-        <a
+        <Link
           href="/parametres/securite"
           className="inline-block text-sm font-medium text-[var(--color-primary)] hover:underline"
         >
           Sécurité du compte →
-        </a>
+        </Link>
       </section>
 
       <div className="flex items-center gap-3 pt-4">

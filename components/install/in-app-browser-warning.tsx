@@ -45,10 +45,10 @@ export function InAppBrowserWarning() {
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-amber-900 dark:text-amber-100">
-            Tu utilises un navigateur intégré
+            Vous utilisez un navigateur intégré
           </p>
           <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-300">
-            Pour une meilleure expérience et les notifications, ouvre dans Safari. Touche le menu{' '}
+            Pour une meilleure expérience et les notifications, ouvrez dans Safari. Touchez le menu{' '}
             <strong>…</strong> puis <strong>Ouvrir dans Safari</strong>.
           </p>
         </div>

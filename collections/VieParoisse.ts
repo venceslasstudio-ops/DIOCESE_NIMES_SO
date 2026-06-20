@@ -16,6 +16,7 @@ import {
 } from '../lib/payload/access'
 import { notifyVieParoissePublished } from '../hooks/notifyVieParoissePublished'
 import { validateParoisseContrib } from '../hooks/validateParoisseContrib'
+import { assignCreatedBy } from '../hooks/assignCreatedBy'
 import { generateSlugVieParoisse, validateVieParoisse } from '../hooks/validateVieParoisse'
 import { feuilleHookVieParoisse } from '../hooks/feuille/vie-paroisse-after-change'
 
@@ -26,9 +27,10 @@ const isAdminUser = (u: UserArg): boolean => isSuperAdmin(u) || isPretre(u) || i
 /**
  * Collection VieParoisse — décès, mariages, baptêmes.
  *
- * Chaque événement est lié à une paroisse et géré avec un workflow
- * de publication simplifié (pas de step review). Consentement photo
- * et publication RGPD gérés explicitement.
+ * Chaque événement est lié à une paroisse et géré avec le workflow
+ * draft → review → published (un contributeur soumet en relecture,
+ * un prêtre/super-admin publie). Consentement photo et publication
+ * RGPD gérés explicitement.
  *
  * Slug : vie-paroisse (conforme CLAUDE.md kebab-case)
  */
@@ -85,12 +87,14 @@ export const VieParoisse: CollectionConfig = {
       if (!isContributeur(u)) return false
       const slugs = paroissesContribSlugs(u)
       if (slugs.length === 0) return false
-      // Contributeur peut modifier ses brouillons dans sa paroisse créés dans les 24h
+      // Contributeur : modifie les documents de sa paroisse créés dans les
+      // 24h — brouillons, soumissions en relecture (retouche avant validation)
+      // et publiés (l'édition repasse en review via le composer, K2).
       const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
       const where: Where = {
         and: [
           { 'paroisse.slug': { in: slugs } },
-          { statut: { equals: 'draft' } },
+          { statut: { in: ['draft', 'review', 'published'] } },
           { createdAt: { greater_than: since } },
         ],
       }
@@ -100,7 +104,7 @@ export const VieParoisse: CollectionConfig = {
   },
   hooks: {
     beforeValidate: [generateSlugVieParoisse],
-    beforeChange: [validateParoisseContrib, validateVieParoisse],
+    beforeChange: [validateParoisseContrib, validateVieParoisse, assignCreatedBy],
     afterChange: [feuilleHookVieParoisse, notifyVieParoissePublished],
     afterRead: [
       ({ doc, req }) => {
@@ -119,6 +123,14 @@ export const VieParoisse: CollectionConfig = {
     ],
   },
   fields: [
+    {
+      name: 'createdBy',
+      type: 'relationship',
+      relationTo: 'utilisateurs',
+      label: 'Créé par',
+      index: true,
+      admin: { position: 'sidebar', readOnly: true },
+    },
     // ─── Sidebar : type, statut, slug ──────────────────────────
     {
       name: 'type',
@@ -140,13 +152,22 @@ export const VieParoisse: CollectionConfig = {
       label: 'Statut',
       options: [
         { label: 'Brouillon', value: 'draft' },
+        { label: 'En révision', value: 'review' },
         { label: 'Publié', value: 'published' },
       ],
       defaultValue: 'draft',
       required: true,
       access: {
-        // Seul pretre/super-admin peut passer en published
-        update: ({ req: { user } }) => canPublish(user),
+        // Seul pretre/super-admin peut passer en published ; un contributeur
+        // ne pose que draft/review (soumission en relecture, K2). Le hook
+        // validateVieParoisse clampe de toute façon `published` pour les
+        // rôles qui ne publient pas.
+        update: ({ req: { user }, data }) => {
+          if (canPublish(user)) return true
+          if (!isContributeur(user)) return false
+          const next = (data as { statut?: string } | undefined)?.statut
+          return next === undefined || next === 'draft' || next === 'review'
+        },
       },
       admin: {
         position: 'sidebar',

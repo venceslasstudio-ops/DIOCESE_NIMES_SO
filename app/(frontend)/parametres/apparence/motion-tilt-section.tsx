@@ -101,7 +101,7 @@ export function MotionTiltSection() {
   }
 
   const subtext = !available
-    ? 'Indisponible — connexion HTTPS requise pour le capteur d’orientation.'
+    ? 'Indisponible : connexion HTTPS requise pour le capteur d’orientation.'
     : (hint ??
       (needsPermission
         ? 'Anime la navbar selon l’inclinaison du téléphone (autorisation requise).'

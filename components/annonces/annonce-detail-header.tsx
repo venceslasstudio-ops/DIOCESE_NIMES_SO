@@ -65,7 +65,7 @@ export function AnnonceDetailHeader({
             style={
               paroisse.couleur
                 ? { backgroundColor: `${paroisse.couleur}20`, color: paroisse.couleur }
-                : { backgroundColor: '#7A9E7E20', color: '#4A634D' }
+                : { backgroundColor: 'var(--c-sage-soft)', color: 'var(--c-secondary)' }
             }
           >
             {paroisse.nom}

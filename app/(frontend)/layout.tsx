@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Fraunces } from 'next/font/google'
-import { GeistSans } from 'geist/font/sans'
-import { GeistMono } from 'geist/font/mono'
+import { Instrument_Serif } from 'next/font/google'
 import { cookies, headers } from 'next/headers'
 import Script from 'next/script'
 import type { ReactNode } from 'react'
@@ -10,10 +8,10 @@ import { AppearanceProvider } from '../../components/appearance/appearance-provi
 import { GlobalErrorListener } from '../../components/global-error-listener'
 import { WebVitalsReporter } from '../../components/observability/web-vitals-reporter'
 import { NavbarErrorBoundary } from '../../components/navbar/navbar-error-boundary'
-import { AuraBottomNav } from '../../components/navbar/aura-bottom-nav'
+import { TopBar } from '../../components/chrome/top-bar'
+import { TabBar } from '../../components/chrome/tab-bar'
 import { SkipLinks } from '../../components/a11y/SkipLinks'
 import { RouteAnnouncer } from '../../components/a11y/RouteAnnouncer'
-import { ParishSelector } from '../../components/parish-selector/parish-selector'
 import { OfflineBanner } from '../../components/pwa/offline-banner'
 import { ReconnectToast } from '../../components/pwa/reconnect-toast'
 import { ServiceWorkerRegister } from '../../components/pwa/sw-register'
@@ -23,7 +21,8 @@ import { APPEARANCE_DEFAULTS } from '../../lib/appearance/schema'
 import type { AppearancePrefs } from '../../lib/appearance/schema'
 import { getCurrentSeason } from '../../lib/liturgique/get-current-season'
 import { getEnv } from '../../lib/env'
-import { ParishProvider, PARISH_COOKIE_KEY } from '../../lib/parish-context'
+import { ParishProvider } from '../../lib/parish-context'
+import { PARISH_COOKIE_KEY } from '../../lib/parish-cookie'
 import { getBranding } from '../../lib/payload/getBranding'
 import { getAllParoisses } from '../../lib/payload/getParoisses'
 import { getSetting } from '../../lib/payload/getSettings'
@@ -37,25 +36,16 @@ import '../globals.css'
 // et peut hang indéfiniment si une connexion Postgres reste idle. Voir CLAUDE.md.
 export const dynamic = 'force-dynamic'
 
-// Fraunces — modern slab-serif with optical sizing, matches the direction-2
-// "Lumineux/Prie en chemin" art direction validated 2026-05-30. `axes: ['opsz']`
-// enables the optical-sizing variable axis so display-tuned glyphs kick in at
-// larger sizes (the 9..144 range). Replaces Playfair Display as the project's
-// display face.
-const fraunces = Fraunces({
-  variable: '--font-display',
+// Ollio v2 (DESIGN.md B3) : pile système pour tout le texte (0 Ko, rendu
+// natif iOS/Android) + Instrument Serif italique en accent display
+// (1 à 3 mots clés dans les grands titres — signature de la référence).
+const instrumentSerif = Instrument_Serif({
+  variable: '--font-accent',
   subsets: ['latin'],
-  // No explicit `weight`: Next.js requires it to be omitted (or `variable`)
-  // when `axes` is set. The variable face covers 100-900 + the opsz range.
-  style: ['normal', 'italic'],
-  axes: ['opsz'],
+  weight: '400',
+  style: 'italic',
   display: 'swap',
 })
-
-// Geist + Geist Mono via the official `geist` package — provides CSS variables
-// `--font-geist-sans` / `--font-geist-mono`. We re-expose them as `--font-sans`
-// / `--font-mono` via a className composition below so the rest of the app
-// keeps using the established variable names.
 
 const HEX_RE = /^#[0-9a-fA-F]{6}$/
 
@@ -88,7 +78,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#F8FAF5',
+  themeColor: '#FFFFFF',
   viewportFit: 'cover',
   width: 'device-width',
   initialScale: 1,
@@ -122,6 +112,8 @@ export default async function FrontendLayout({ children }: { children: ReactNode
   const rawThemeCookie = cookieStore.get('aura_theme')?.value ?? null
   const cookieParish = cookieStore.get(PARISH_COOKIE_KEY)?.value ?? null
 
+  // Dark mode EN PAUSE (DESIGN.md A7) : le cookie est lu et conservé pour
+  // réactivation future, mais le thème servi est toujours 'light'.
   let appearancePrefs = { ...APPEARANCE_DEFAULTS }
   if (rawThemeCookie) {
     const verified = verifyCookieValue(rawThemeCookie)
@@ -132,6 +124,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
       }
     }
   }
+  const servedTheme: AppearancePrefs['theme'] = 'light'
 
   const defaultParishRel = settings?.defaultParish
   const defaultParishSlug =
@@ -157,7 +150,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
 
   // Dataset HTML initiaux pour SSR anti-flash
   const htmlDataset: Record<string, string> = {
-    theme: appearancePrefs.theme,
+    theme: servedTheme,
     'text-size': String(appearancePrefs.textSize),
     density: appearancePrefs.density,
     'reduced-motion': appearancePrefs.reducedMotion,
@@ -167,7 +160,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
     <html
       lang="fr"
       suppressHydrationWarning
-      className={`${fraunces.variable} ${GeistSans.variable} ${GeistMono.variable}`}
+      className={instrumentSerif.variable}
       data-theme={htmlDataset.theme}
       data-text-size={htmlDataset['text-size']}
       data-density={htmlDataset.density}
@@ -186,15 +179,15 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           </>
         ) : null}
         <meta name="x-request-id" content={pageRequestId} />
-        {/* Anti-flash script — exécuté de façon synchrone avant hydratation.
-            Lit le cookie aura_theme (non-HttpOnly) et applique la classe dark.
-            Pour 'auto': détecte le mediaQuery système.
-            Maintenu < 200 chars (script inline ne requiert pas de nonce si hash SHA-256 dans CSP). */}
+        {/* Anti-flash script — dark mode EN PAUSE (DESIGN.md A7) : on force le
+            thème light quel que soit le cookie ou la préférence système. Le
+            script reste en place pour garder le hash CSP stable et réactiver
+            facilement plus tard. */}
         <script
           nonce={nonce}
           suppressHydrationWarning
           dangerouslySetInnerHTML={{
-            __html: `(function(){var c=document.cookie.match(/aura_theme=([^;.]+)/),v=c?c[1]:'auto';if(v==='auto')v=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';var h=document.documentElement;h.dataset.theme=v;h.classList.toggle('dark',v==='dark')})()`,
+            __html: `(function(){var h=document.documentElement;h.dataset.theme='light';h.classList.remove('dark')})()`,
           }}
         />
         {overrideCss ? <style dangerouslySetInnerHTML={{ __html: overrideCss }} /> : null}
@@ -229,11 +222,13 @@ export default async function FrontendLayout({ children }: { children: ReactNode
             defaultParish={defaultParishSlug}
             cookieParish={cookieParish}
           >
-            <ParishSelector />
+            <NavbarErrorBoundary>
+              <TopBar />
+            </NavbarErrorBoundary>
             <main
               id="main-content"
               tabIndex={-1}
-              className="relative min-h-screen pb-[calc(96px+env(safe-area-inset-bottom))] focus:outline-none md:pb-[calc(108px+env(safe-area-inset-bottom))]"
+              className="relative min-h-screen pb-[calc(96px+env(safe-area-inset-bottom))] focus:outline-none md:pb-12"
               style={{ viewTransitionName: 'page-content' }}
             >
               {children}
@@ -241,7 +236,7 @@ export default async function FrontendLayout({ children }: { children: ReactNode
           </ParishProvider>
         </AppearanceProvider>
         <NavbarErrorBoundary>
-          <AuraBottomNav />
+          <TabBar />
         </NavbarErrorBoundary>
         <ServiceWorkerRegister />
         <ReconnectToast />

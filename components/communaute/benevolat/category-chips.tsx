@@ -55,7 +55,7 @@ export function CategoryChips() {
         overflowX: 'auto',
         scrollbarWidth: 'none',
       }}
-      className="[&::-webkit-scrollbar]:hidden"
+      className="scroll-fade-x [&::-webkit-scrollbar]:hidden"
     >
       {CATEGORIES.map((cat) => {
         const isActive = activeValue === cat.value

@@ -23,7 +23,7 @@ export function VerificationTimeline({ request, canWithdraw }: VerificationTimel
   const [withdrawn, setWithdrawn] = useState(false)
 
   const handleWithdraw = async () => {
-    if (!confirm('Retirer ta demande de vérification ?')) return
+    if (!confirm('Retirer votre demande de vérification ?')) return
     setIsWithdrawing(true)
     try {
       const res = await fetch('/api/verification/withdraw', { method: 'POST' })
@@ -95,7 +95,7 @@ export function VerificationTimeline({ request, canWithdraw }: VerificationTimel
 
   return (
     <div className="space-y-6">
-      <ol aria-label="Chronologie de ta demande de vérification" className="relative space-y-6">
+      <ol aria-label="Chronologie de votre demande de vérification" className="relative space-y-6">
         {steps.map((step, idx) => {
           const Icon = step.icon
           const isLast = idx === steps.length - 1

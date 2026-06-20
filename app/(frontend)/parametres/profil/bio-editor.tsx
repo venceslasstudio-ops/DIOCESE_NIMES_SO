@@ -28,7 +28,7 @@ export function BioEditor({ value, onChange }: BioEditorProps) {
         onChange={(e) => {
           onChange(e.target.value || null)
         }}
-        placeholder="Quelques mots sur toi…"
+        placeholder="Quelques mots sur vous…"
         className="w-full resize-none rounded-lg border border-[var(--color-border)]/40 bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
       />
       <div className="mt-1 flex justify-end">
@@ -42,7 +42,7 @@ export function BioEditor({ value, onChange }: BioEditorProps) {
         </span>
       </div>
       <p className="mt-1 text-xs text-[var(--color-text-primary)]/40">
-        Tu peux utiliser **gras**, *italique*, et [liens](https://example.com)
+        Vous pouvez utiliser **gras**, *italique*, et [liens](https://example.com)
       </p>
     </div>
   )

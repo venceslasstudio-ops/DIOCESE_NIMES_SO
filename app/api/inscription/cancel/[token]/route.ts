@@ -1,34 +1,26 @@
 import type { NextRequest } from 'next/server'
 import { NextResponse } from 'next/server'
-import { getRequestContext } from '@cloudflare/next-on-pages'
 
 import { getPayload } from '@/lib/payload/getPayloadHMR'
 import { verifyCancelToken } from '@/lib/email/cancel-token'
 import { checkKVRateLimit } from '@/lib/rate-limit/kv'
+import { getMinimalKv } from '@/lib/kv/store'
 import { getEnv } from '@/lib/env'
 import { logger } from '@/lib/logger'
 
 export const dynamic = 'force-dynamic'
-
-interface MinimalKV {
-  get(key: string): Promise<string | null>
-  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>
-}
-
-function getKV(): MinimalKV | null {
-  try {
-    return getRequestContext().env.RATE_LIMIT_KV ?? null
-  } catch {
-    return null
-  }
-}
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ token: string }> },
 ): Promise<NextResponse> {
   const { token } = await params
-  const ip = request.headers.get('cf-connecting-ip') ?? 'unknown'
+  // Sur Vercel, l'IP cliente est dans x-forwarded-for / x-real-ip
+  // (cf-connecting-ip n'existe plus depuis la migration Cloudflare).
+  const ip =
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+    request.headers.get('x-real-ip') ??
+    'unknown'
 
   // Rate limit : 5 req/min/IP
   const { allowed } = await checkKVRateLimit(`cancel-inscription:${ip}`, 5, 60)
@@ -44,7 +36,7 @@ export async function GET(
     const { inscriptionId, utilisateurId } = await verifyCancelToken(token)
 
     // Vérifier token à usage unique
-    const kv = getKV()
+    const kv = getMinimalKv()
     if (kv) {
       const usedRaw = await kv.get('used_cancel_tokens')
       const usedSet = new Set<string>(usedRaw ? (JSON.parse(usedRaw) as string[]) : [])

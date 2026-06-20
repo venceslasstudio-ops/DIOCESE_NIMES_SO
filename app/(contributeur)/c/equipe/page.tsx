@@ -12,6 +12,9 @@ import {
   type ParishSlug,
 } from '@/components/contributeur/primitives'
 import { I } from '@/components/contributeur/icons'
+import { DemoBanner } from '@/components/contributeur/demo-banner'
+
+import { requireContributorAccess } from '@/lib/contributeur/require-access'
 
 export const dynamic = 'force-dynamic'
 
@@ -45,12 +48,21 @@ const EAP: Member[] = [
 
 const ALL_PARISHES: ParishSlug[] = ['bethleem', 'nde-short', 'caissargues', 'stpierre', 'stcesaire']
 
-export default function EquipePage() {
+export default async function EquipePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ role?: string }>
+}) {
+  const { role } = await searchParams
+  const { uiRole } = await requireContributorAccess(role, {
+    roles: ['super', 'pretre', 'contributeur'],
+    nextPath: '/c/equipe',
+  })
   return (
     <CFrame>
       <StatusBar />
       <CTopBar
-        role="pretre"
+        role={uiRole}
         back="/c"
         title="Équipe"
         subtitle="Bethléem · 14 membres"
@@ -75,6 +87,7 @@ export default function EquipePage() {
       />
 
       <div className="c-scroll" style={{ paddingBottom: 110 }}>
+        <DemoBanner />
         <div
           style={{
             padding: '4px 14px 10px',
@@ -211,46 +224,9 @@ export default function EquipePage() {
             </Link>
           ))}
         </div>
-
-        {/* Inviter */}
-        <div style={{ padding: '20px 14px 24px' }}>
-          <Link
-            href="/c/equipe/invitation"
-            className="surface-cream"
-            style={{
-              padding: 14,
-              display: 'flex',
-              gap: 11,
-              alignItems: 'center',
-              textDecoration: 'none',
-              color: 'inherit',
-            }}
-          >
-            <div
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 999,
-                background: 'var(--c-primary)',
-                color: '#F4EFE7',
-                display: 'grid',
-                placeItems: 'center',
-              }}
-            >
-              <I.qr size={17} />
-            </div>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 12.5, fontWeight: 600 }}>Inviter un nouveau membre</div>
-              <div style={{ fontSize: 10.5, color: 'var(--c-text-muted)', marginTop: 2 }}>
-                QR code ou lien d&apos;invitation pré-rempli
-              </div>
-            </div>
-            <I.chevronRight size={14} color="var(--c-text-muted)" />
-          </Link>
-        </div>
       </div>
 
-      <CNavbar active="equipe" role="pretre" badge={{}} />
+      <CNavbar active="equipe" role={uiRole} badge={{}} />
     </CFrame>
   )
 }

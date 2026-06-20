@@ -51,7 +51,7 @@ export default async function CalendriersPage() {
   return (
     <SettingsShell
       title="Calendriers à exporter"
-      subtitle="Ajoute la paroisse à ton agenda iCloud / Google"
+      subtitle="Ajoutez la paroisse à votre agenda iCloud / Google"
     >
       <section className="mb-10">
         <h2 className="font-display mb-4 text-xl font-semibold text-[var(--color-text-primary)]">

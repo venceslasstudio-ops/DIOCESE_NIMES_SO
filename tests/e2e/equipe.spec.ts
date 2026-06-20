@@ -1,6 +1,11 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
+// Ollio v3 : /equipe = EngagementHero (h1 « L'équipe ») + chips catégorie
+// (liens ?categorie=…, aria-current sur l'actif) + grilles de PersonCard
+// (liens « Voir le profil de … »). Le filtre par paroisse (radios) et les
+// chips paroisse cliquables des cartes ont été retirés par la refonte.
+
 const VIEWPORTS = [
   { name: 'mobile', width: 375, height: 667 },
   { name: 'desktop', width: 1280, height: 720 },
@@ -12,41 +17,26 @@ for (const viewport of VIEWPORTS) {
 
     test('displays team cards', async ({ page }) => {
       await page.goto('/equipe')
-      await expect(page.getByRole('heading', { name: /Notre équipe/i })).toBeVisible()
-      const cards = page.getByRole('listitem')
+      await expect(page.getByRole('heading', { name: /L.équipe/i })).toBeVisible()
+      const cards = page.getByRole('link', { name: /Voir le profil de/i })
       await expect(cards.first()).toBeVisible()
       // Au moins une card visible (seed dev ou prod)
       expect(await cards.count()).toBeGreaterThan(0)
     })
 
-    test('filter parish changes list without full reload', async ({ page }) => {
-      await page.goto('/equipe')
-      await expect(page.getByRole('heading', { name: /Notre équipe/i })).toBeVisible()
-
-      const initialUrl = page.url()
-      const cardsBefore = await page.getByRole('listitem').count()
-      const filterButton = page.getByRole('radio', { name: /Bethléem/i })
-      await filterButton.click()
-
-      await page.waitForURL(/paroisse=bethleem/)
-      expect(page.url()).not.toBe(initialUrl)
-      await expect(page.getByRole('heading', { name: /Notre équipe/i })).toBeVisible()
-      // Le nombre de cards peut changer ; on vérifie juste qu'on a toujours
-      // des cards visibles (évite le cas 0 résultat = page vide).
-      const cardsAfter = await page.getByRole('listitem').count()
-      if (cardsBefore > 0) {
-        await expect(page.getByRole('listitem').first()).toBeVisible()
-      }
-    })
-
     test('filter category changes list', async ({ page }) => {
       await page.goto('/equipe')
-      const filterButton = page.getByRole('radio', { name: /Prêtres/i })
-      await filterButton.click()
+      const chip = page.getByRole('link', { name: 'Prêtres' })
+      await chip.click()
       await page.waitForURL(/categorie=pretre/)
-      await expect(page.getByRole('heading', { name: /Notre équipe/i })).toBeVisible()
+      await expect(page.getByRole('heading', { name: /L.équipe/i })).toBeVisible()
+      // Le chip actif est marqué aria-current
+      await expect(page.getByRole('link', { name: 'Prêtres' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      )
       // Vérifie que les cards sont toujours présentes (ou empty state)
-      const hasCards = (await page.getByRole('listitem').count()) > 0
+      const hasCards = (await page.getByRole('link', { name: /Voir le profil de/i }).count()) > 0
       const hasEmpty = await page
         .getByText(/Aucun membre/i)
         .isVisible()
@@ -54,20 +44,19 @@ for (const viewport of VIEWPORTS) {
       expect(hasCards || hasEmpty).toBe(true)
     })
 
-    test('clicking card navigates to profile', async ({ page }) => {
-      await page.goto('/equipe')
-      const firstCard = page.getByLabel(/Voir le profil de/i).first()
-      await expect(firstCard).toBeVisible()
-      await firstCard.click()
-      await expect(page).toHaveURL(/\/equipe\//)
+    test('filter "Toutes" resets category', async ({ page }) => {
+      await page.goto('/equipe?categorie=pretre')
+      await page.getByRole('link', { name: 'Toutes' }).click()
+      await page.waitForURL((url) => !url.search.includes('categorie='))
+      await expect(page.getByRole('heading', { name: /L.équipe/i })).toBeVisible()
     })
 
-    test('clicking parish chip navigates to parish page', async ({ page }) => {
+    test('clicking card navigates to profile', async ({ page }) => {
       await page.goto('/equipe')
-      const chip = page.getByLabel(/Voir la paroisse/i).first()
-      await expect(chip).toBeVisible()
-      await chip.click()
-      await expect(page).toHaveURL(/\/paroisses\//)
+      const firstCard = page.getByRole('link', { name: /Voir le profil de/i }).first()
+      await expect(firstCard).toBeVisible()
+      await firstCard.click()
+      await expect(page).toHaveURL(/\/equipe\/.+/)
     })
 
     test('axe accessibility check', async ({ page }) => {

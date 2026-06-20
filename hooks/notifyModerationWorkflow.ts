@@ -73,12 +73,16 @@ export const notifyModerationWorkflow: CollectionAfterChangeHook = async ({
   }
 
   // Notification push + in-app via dispatcher (story 5.8)
-  if (operation === 'update' && d.statut === 'published' && prev.statut !== 'published') {
+  // Transition vers published : update draft/review→published OU création
+  // directe en published (prêtre/super-admin). previousDoc vaut {} sur create.
+  const publishedNow =
+    d.statut === 'published' && (operation === 'create' || prev.statut !== 'published')
+  if (publishedNow) {
     void import('../lib/notifications/dispatcher')
       .then(({ dispatch }) =>
         dispatch(payload, {
           collection: 'annonces',
-          operation: 'update',
+          operation,
           doc,
           previousDoc,
         }),

@@ -23,33 +23,44 @@ export async function TodayLiturgicalStrip({ intention }: TodayLiturgicalStripPr
 
   const saint = informations?.fete ?? informations?.jour_liturgique_nom ?? null
   const lectureRef = firstEvangile?.ref ?? null
-  const lectureBody =
+  // verset_evangile / contenu arrivent en HTML AELF : on les réduit en texte
+  // brut pour la citation (le rendu riche vit sur /prier)
+  const rawBody =
     firstEvangile?.verset_evangile ??
-    (firstEvangile?.contenu ? `${firstEvangile.contenu.slice(0, 120).trim()}…` : null)
+    (firstEvangile?.contenu ? `${firstEvangile.contenu.slice(0, 220)}…` : null)
+  const lectureBody = rawBody
+    ? rawBody
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .replace(/^\s*(Alléluia\.\s*)+/i, '')
+        .replace(/\s*Alléluia\.\s*…?\s*$/i, '')
+        .trim()
+        .slice(0, 140)
+    : null
 
   const intentionAuteur = intention?.anonyme || !intention?.prenom ? 'Anonyme' : intention.prenom
   const intentionText = intention?.texte ?? null
 
   return (
     <section aria-label="Aujourd'hui" style={{ marginTop: 18 }}>
-      {/* Section heading — kept as the single eyebrow allowed on this stack */}
+      {/* Titre de section en casse normale (un seul eyebrow par écran : DESIGN.md A11) */}
       <div
         style={{
           padding: '0 16px 10px',
         }}
       >
-        <span
-          className="text-label"
+        <h2
           style={{
-            fontSize: 11,
+            fontFamily: 'var(--ff-display)',
+            fontSize: 20,
             fontWeight: 600,
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
-            color: 'var(--c-text-muted)',
+            letterSpacing: '-0.02em',
+            color: 'var(--c-text)',
+            margin: 0,
           }}
         >
           Aujourd&apos;hui
-        </span>
+        </h2>
       </div>
 
       {/* Lead card (intention) takes 1.6fr, saint takes 1fr — varied hierarchy */}
@@ -66,8 +77,8 @@ export async function TodayLiturgicalStrip({ intention }: TodayLiturgicalStripPr
           style={{
             padding: '18px 18px 16px',
             borderRadius: 'var(--r-5)',
-            background: 'var(--c-or-soft)',
-            border: '1px solid color-mix(in srgb, var(--c-or) 22%, transparent)',
+            background: 'var(--g-lilas)',
+            border: '1px solid rgba(255, 255, 255, 0.9)',
             display: 'flex',
             flexDirection: 'column',
             gap: 8,
@@ -78,10 +89,10 @@ export async function TodayLiturgicalStrip({ intention }: TodayLiturgicalStripPr
           <h3
             style={{
               fontFamily: 'var(--ff-display)',
-              fontSize: 20,
-              fontWeight: 500,
+              fontSize: 18,
+              fontWeight: 600,
               lineHeight: 1.15,
-              letterSpacing: '-0.015em',
+              letterSpacing: '-0.02em',
               color: 'var(--c-text)',
               margin: 0,
             }}
@@ -92,18 +103,16 @@ export async function TodayLiturgicalStrip({ intention }: TodayLiturgicalStripPr
             <>
               <p
                 style={{
-                  fontFamily: 'var(--ff-display)',
-                  fontStyle: 'italic',
                   fontSize: 15.5,
-                  lineHeight: 1.45,
-                  color: 'var(--c-text)',
+                  lineHeight: 1.5,
+                  color: 'var(--c-text-secondary)',
                   margin: 0,
                   textWrap: 'pretty',
                 }}
               >
                 «{' '}
                 {intentionText.length > 110
-                  ? `${intentionText.slice(0, 110).trim()}…`
+                  ? `${intentionText.slice(0, intentionText.lastIndexOf(' ', 110)).trim()}…`
                   : intentionText}{' '}
                 »
               </p>
@@ -121,10 +130,8 @@ export async function TodayLiturgicalStrip({ intention }: TodayLiturgicalStripPr
           ) : (
             <p
               style={{
-                fontFamily: 'var(--ff-display)',
-                fontStyle: 'italic',
                 fontSize: 14.5,
-                lineHeight: 1.45,
+                lineHeight: 1.5,
                 color: 'var(--c-text-muted)',
                 margin: 0,
               }}
@@ -133,7 +140,7 @@ export async function TodayLiturgicalStrip({ intention }: TodayLiturgicalStripPr
               <Link
                 href="/prier/intentions"
                 style={{
-                  color: 'var(--c-or)',
+                  color: 'var(--c-secondary)',
                   textDecoration: 'underline',
                   textUnderlineOffset: 3,
                 }}
@@ -155,8 +162,8 @@ export async function TodayLiturgicalStrip({ intention }: TodayLiturgicalStripPr
               height: '100%',
               padding: 16,
               borderRadius: 'var(--r-5)',
-              background: 'var(--c-bleu-soft)',
-              border: '1px solid color-mix(in srgb, var(--c-bleu) 18%, transparent)',
+              background: 'var(--g-ciel)',
+              border: '1px solid rgba(255, 255, 255, 0.9)',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
@@ -179,9 +186,9 @@ export async function TodayLiturgicalStrip({ intention }: TodayLiturgicalStripPr
                 style={{
                   fontFamily: 'var(--ff-display)',
                   fontSize: 17,
-                  fontWeight: 500,
-                  lineHeight: 1.15,
-                  letterSpacing: '-0.01em',
+                  fontWeight: 600,
+                  lineHeight: 1.2,
+                  letterSpacing: '-0.02em',
                   color: 'var(--c-text)',
                   textWrap: 'balance',
                 }}
@@ -253,10 +260,8 @@ export async function TodayLiturgicalStrip({ intention }: TodayLiturgicalStripPr
             <blockquote
               style={{
                 margin: 0,
-                fontFamily: 'var(--ff-display)',
-                fontStyle: 'italic',
-                fontSize: 18,
-                lineHeight: 1.45,
+                fontSize: 17,
+                lineHeight: 1.55,
                 color: 'var(--c-text)',
                 textWrap: 'pretty',
                 maxWidth: '60ch',

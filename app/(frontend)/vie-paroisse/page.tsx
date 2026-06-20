@@ -169,7 +169,6 @@ function EmptyState() {
       <p
         style={{
           fontFamily: 'var(--ff-display)',
-          fontStyle: 'italic',
           fontSize: 17,
           lineHeight: 1.4,
           color: 'var(--c-text)',
@@ -229,9 +228,10 @@ export default async function VieParoissePage({ searchParams }: PageProps) {
       <div style={{ paddingBottom: 90 }}>
         {/* AppBar */}
         <EngagementHero
+          illustration="nefRomane"
           eyebrow="Avec les familles"
           title="Vie de la paroisse"
-          subtitle="Baptêmes, mariages, départs — nous portons ensemble les grands moments des familles."
+          subtitle="Baptêmes, mariages, départs : nous portons ensemble les grands moments des familles."
         />
 
         {/* Type filter chips */}

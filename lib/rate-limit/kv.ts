@@ -1,19 +1,21 @@
 /**
- * Rate limiting via Cloudflare KV binding (RATE_LIMIT_KV).
+ * Rate limiting — compteur à fenêtre fixe, adossé au KV store partagé.
  *
- * Uses a fixed-window counter stored in CF KV. Not atomic — best-effort
- * protection against spam and abuse, acceptable for this use case.
+ * ⚠️ Plateforme : l'app tourne sur Vercel (le déploiement Cloudflare Pages est
+ * abandonné). Le binding Cloudflare KV `RATE_LIMIT_KV` n'existe plus à
+ * l'exécution. Le store réel est désormais Upstash Redis (REST), résolu par
+ * `lib/kv/store.ts` à partir des variables `UPSTASH_REDIS_REST_*` ou
+ * `KV_REST_API_*`.
  *
- * In development (no CF context) or if the KV binding is missing, all
- * requests are allowed (graceful degradation).
+ * Dégradation gracieuse : sans store configuré (dev local, ou store non
+ * provisionné) OU en cas de panne réseau du store, on autorise la requête
+ * (fail-open) — on ne bloque jamais un usager légitime à cause du rate
+ * limiter lui-même.
  *
- * Manual setup required (Samy):
- *   1. Create KV namespace "RATE_LIMIT_KV" in CF Dashboard
- *   2. Set the ID in wrangler.toml [[kv_namespaces]]
- *   3. Bind it in CF Pages Dashboard (preview + production)
+ * Ce module reste Edge-safe (utilisé par le middleware) : aucune dépendance
+ * Node, le store parle à l'API REST via `fetch`.
  */
-
-import { getRequestContext } from '@cloudflare/next-on-pages'
+import { isKvConfigured, kvIncrWithTtl } from '@/lib/kv/store'
 
 export interface RateLimitResult {
   allowed: boolean
@@ -21,33 +23,13 @@ export interface RateLimitResult {
   remaining: number
 }
 
-interface MinimalKV {
-  get(key: string): Promise<string | null>
-  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>
-}
-
-declare global {
-  interface CloudflareEnv {
-    RATE_LIMIT_KV?: MinimalKV
-  }
-}
-
-function getKV(): MinimalKV | null {
-  if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') return null
-  try {
-    return getRequestContext().env.RATE_LIMIT_KV ?? null
-  } catch {
-    return null
-  }
-}
-
 /**
- * Check and increment rate limit counter for an identifier.
+ * Vérifie et incrémente le compteur de rate limit pour un identifiant.
  *
- * @param identifier    Unique key (user_id, IP, etc.)
- * @param limit         Max requests allowed in the window
- * @param windowSeconds Window duration in seconds
- * @param prefix        Optional namespace prefix to avoid collisions
+ * @param identifier    Clé unique (user_id, IP, etc.)
+ * @param limit         Nombre maximum de requêtes autorisées dans la fenêtre
+ * @param windowSeconds Durée de la fenêtre en secondes
+ * @param prefix        Préfixe de namespace optionnel (évite les collisions)
  */
 export async function checkKVRateLimit(
   identifier: string,
@@ -55,38 +37,36 @@ export async function checkKVRateLimit(
   windowSeconds: number,
   prefix = 'rl',
 ): Promise<RateLimitResult> {
-  const kv = getKV()
-  if (!kv) {
+  // Pas de store configuré → fail-open (comportement identique au dev local).
+  if (!isKvConfigured()) {
     return { allowed: true, retryAfterSeconds: 0, remaining: limit }
   }
 
   const now = Math.floor(Date.now() / 1000)
   const windowKey = Math.floor(now / windowSeconds)
   const key = `${prefix}:${identifier}:${windowKey.toString()}`
+  const resetAt = (windowKey + 1) * windowSeconds
 
-  try {
-    const raw = await kv.get(key)
-    const count = raw ? parseInt(raw, 10) : 0
+  // INCR atomique : la première requête de la fenêtre crée la clé à 1, le TTL
+  // (2× la fenêtre) garantit le nettoyage automatique des compteurs périmés.
+  const count = await kvIncrWithTtl(key, windowSeconds * 2)
 
-    if (count >= limit) {
-      const resetAt = (windowKey + 1) * windowSeconds
-      return {
-        allowed: false,
-        retryAfterSeconds: resetAt - now,
-        remaining: 0,
-      }
-    }
-
-    await kv.put(key, String(count + 1), {
-      expirationTtl: windowSeconds * 2,
-    })
-
-    return {
-      allowed: true,
-      retryAfterSeconds: 0,
-      remaining: limit - count - 1,
-    }
-  } catch {
+  // Échec réseau / store indisponible → fail-open.
+  if (count === null) {
     return { allowed: true, retryAfterSeconds: 0, remaining: limit }
+  }
+
+  if (count > limit) {
+    return {
+      allowed: false,
+      retryAfterSeconds: Math.max(1, resetAt - now),
+      remaining: 0,
+    }
+  }
+
+  return {
+    allowed: true,
+    retryAfterSeconds: 0,
+    remaining: Math.max(0, limit - count),
   }
 }

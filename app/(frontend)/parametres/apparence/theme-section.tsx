@@ -3,19 +3,26 @@
 import { useAppearance } from '@/components/appearance/appearance-provider'
 import type { AppearancePrefs } from '@/lib/appearance/schema'
 
+/**
+ * Dark mode EN PAUSE (DESIGN.md A7) : seul "Clair" est sélectionnable.
+ * Sombre et Auto restent visibles mais désactivés avec un badge "Bientôt" —
+ * la préférence stockée est conservée pour la réactivation future.
+ */
 const THEME_OPTIONS: {
   value: AppearancePrefs['theme']
   label: string
   bg: string
   icon: 'sun' | 'moon' | 'auto'
+  disabled: boolean
 }[] = [
-  { value: 'light', label: 'Clair', bg: '#FCFCFA', icon: 'sun' },
-  { value: 'dark', label: 'Sombre', bg: '#1F2421', icon: 'moon' },
+  { value: 'light', label: 'Clair', bg: '#FFFFFF', icon: 'sun', disabled: false },
+  { value: 'dark', label: 'Sombre', bg: '#0F172A', icon: 'moon', disabled: true },
   {
     value: 'auto',
     label: 'Auto',
-    bg: 'linear-gradient(135deg, #fff 50%, #1F2421 50%)',
+    bg: 'linear-gradient(135deg, #fff 50%, #0F172A 50%)',
     icon: 'auto',
+    disabled: true,
   },
 ]
 
@@ -55,7 +62,7 @@ function MoonIcon() {
 }
 
 export function ThemeSection() {
-  const { prefs, updatePrefs } = useAppearance()
+  const { updatePrefs } = useAppearance()
 
   return (
     <section aria-labelledby="theme-heading">
@@ -80,7 +87,7 @@ export function ThemeSection() {
         style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}
       >
         {THEME_OPTIONS.map((opt) => {
-          const sel = prefs.theme === opt.value
+          const sel = opt.value === 'light'
           return (
             <label
               key={opt.value}
@@ -89,8 +96,10 @@ export function ThemeSection() {
                 borderRadius: 'var(--r-3)',
                 background: sel ? 'var(--c-secondary)' : 'transparent',
                 border: sel ? 'none' : '1px solid var(--c-border)',
-                cursor: 'pointer',
+                cursor: opt.disabled ? 'not-allowed' : 'pointer',
                 display: 'block',
+                opacity: opt.disabled ? 0.55 : 1,
+                position: 'relative',
               }}
             >
               <input
@@ -98,17 +107,21 @@ export function ThemeSection() {
                 name="theme"
                 value={opt.value}
                 checked={sel}
+                disabled={opt.disabled}
                 onChange={() => {
-                  updatePrefs({ theme: opt.value })
+                  if (!opt.disabled) updatePrefs({ theme: opt.value })
                 }}
                 className="sr-only"
-                aria-label={`Thème ${opt.label}`}
+                aria-label={
+                  opt.disabled ? `Thème ${opt.label} (bientôt disponible)` : `Thème ${opt.label}`
+                }
               />
               <div
                 style={{
                   height: 80,
                   borderRadius: 'var(--r-2)',
                   background: opt.bg,
+                  border: '1px solid var(--c-border)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -134,6 +147,18 @@ export function ThemeSection() {
                 }}
               >
                 {opt.label}
+                {opt.disabled ? (
+                  <span
+                    style={{
+                      display: 'block',
+                      fontSize: 10.5,
+                      fontWeight: 500,
+                      color: sel ? 'rgba(255,255,255,0.8)' : 'var(--c-text-muted)',
+                    }}
+                  >
+                    Bientôt
+                  </span>
+                ) : null}
               </div>
             </label>
           )

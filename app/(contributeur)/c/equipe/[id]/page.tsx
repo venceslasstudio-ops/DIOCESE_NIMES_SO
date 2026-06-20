@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/aria-role */
 import {
   Avatar,
   CFrame,
@@ -10,24 +9,40 @@ import {
   StickyBar,
 } from '@/components/contributeur/primitives'
 import { I } from '@/components/contributeur/icons'
+import { DemoBanner } from '@/components/contributeur/demo-banner'
+
+import { requireContributorAccess } from '@/lib/contributeur/require-access'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata = { title: 'Profil — édition' }
+export const metadata = { title: 'Profil · édition' }
 
-export default function MemberEditPage() {
+export default async function MemberEditPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ role?: string }>
+}) {
+  const { id } = await params
+  const { role } = await searchParams
+  const { uiRole } = await requireContributorAccess(role, {
+    roles: ['super', 'pretre', 'contributeur'],
+    nextPath: `/c/equipe/${id}`,
+  })
   return (
     <CFrame>
       <StatusBar />
       <CTopBar
-        role="pretre"
+        role={uiRole}
         back="/c/equipe"
-        title="Profil — édition"
+        title="Profil · édition"
         subtitle="Anne Cardes"
         action={<SavedBanner text="Sauvegardé · 4 s" />}
       />
 
       <div className="c-scroll" style={{ paddingBottom: 110 }}>
+        <DemoBanner />
         <div style={{ padding: '0 16px 0', textAlign: 'center' }}>
           <div style={{ position: 'relative', display: 'inline-block' }}>
             <Avatar name="Anne Cardes" size={88} color="var(--p-nde)" />
@@ -77,7 +92,7 @@ export default function MemberEditPage() {
                 justifyContent: 'space-between',
               }}
             >
-              <span style={{ fontSize: 13 }}>Catéchèse — primaire & première communion</span>
+              <span style={{ fontSize: 13 }}>Catéchèse · primaire & première communion</span>
               <I.chevronRight size={14} color="var(--c-text-muted)" />
             </div>
           </Field>

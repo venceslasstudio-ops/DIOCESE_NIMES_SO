@@ -1,3 +1,7 @@
+// @vitest-environment node
+// Route d'upload binaire (sharp, file-type, File.arrayBuffer) : le runtime node
+// fournit un File avec un arrayBuffer() fonctionnel — jsdom ne l'implémente pas,
+// ce qui faisait échouer les cas 415/200 (catch → 400 "Données invalides").
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest'
 
 // ─── Env mocks (doivent être hoisted avant tout import qui touche getEnv) ───

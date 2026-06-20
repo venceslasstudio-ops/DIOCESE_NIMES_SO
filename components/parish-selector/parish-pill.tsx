@@ -23,8 +23,8 @@ export const ParishPill = forwardRef<HTMLButtonElement, ParishPillProps>(functio
   const dotColor = safeColor ?? 'var(--c-primary)'
   // Active pill incarne la couleur de la paroisse : Bethléem doré, NDE bleu
   // marial, Caissargues prune, St-Pierre rouge, St-Césaire vert olivier. Pour
-  // la pill "Toutes" (slug spécial sans couleur), fallback sur le primary teal
-  // de la marque pour rester lumineux (et non pas le --c-secondary presque-noir).
+  // la pill "Toutes" (slug spécial sans couleur), fallback sur l'encre primary
+  // (pilule active encre + texte blanc, recette du design).
   const activeBg = safeColor ?? 'var(--c-primary)'
 
   const buttonStyle: CSSProperties = {
@@ -43,7 +43,7 @@ export const ParishPill = forwardRef<HTMLButtonElement, ParishPillProps>(functio
     transition:
       'background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out',
     backgroundColor: isActive ? activeBg : 'transparent',
-    color: isActive ? 'var(--c-neutral-50)' : 'var(--c-text-muted)',
+    color: isActive ? '#ffffff' : 'var(--c-text-muted)',
     borderColor: isActive ? activeBg : 'var(--c-border)',
   }
 
@@ -61,7 +61,7 @@ export const ParishPill = forwardRef<HTMLButtonElement, ParishPillProps>(functio
       }}
       onKeyDown={onKeyNav}
       style={buttonStyle}
-      className="focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--c-secondary,#4a634d)] motion-reduce:transition-none"
+      className="focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--c-primary,#0f172a)] motion-reduce:transition-none"
     >
       {!isActive ? (
         <span

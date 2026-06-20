@@ -8,16 +8,19 @@ import React, {
   useMemo,
   useRef,
   useState,
+  useTransition,
   type ReactNode,
 } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
 import type { Paroisse } from '../payload-types'
 import { trackEvent } from './analytics/plausible'
+import { PARISH_COOKIE_KEY, PARISH_STORAGE_KEY } from './parish-cookie'
 
 export const ALL_PAROISSES = 'toutes' as const
-export const PARISH_STORAGE_KEY = 'selected_paroisse'
-export const PARISH_COOKIE_KEY = 'selected_paroisse'
+// Ré-export legacy : les modules clients peuvent continuer à importer depuis
+// parish-context ; les RSC doivent importer lib/parish-cookie directement.
+export { PARISH_COOKIE_KEY, PARISH_STORAGE_KEY }
 
 export type ParishSlug = string
 
@@ -26,6 +29,13 @@ interface ParishContextValue {
   setSelectedParish: (slug: ParishSlug) => void
   paroisses: Paroisse[]
   validSlugs: readonly ParishSlug[]
+  /**
+   * true pendant le re-render serveur déclenché par un changement de
+   * paroisse (router.replace). Permet aux cartes dépendantes de la paroisse
+   * (ex. « Prochaine messe ») d'afficher un skeleton au lieu des données de
+   * la paroisse précédente pendant 2-4 s.
+   */
+  isParishChanging: boolean
 }
 
 function writeParishCookie(slug: ParishSlug) {
@@ -75,6 +85,7 @@ export function ParishProvider({
   }, [cookieParish, defaultParish, validSlugs])
 
   const [selectedParish, setSelectedParishState] = useState<ParishSlug>(initialParish)
+  const [isParishChanging, startParishTransition] = useTransition()
   const mountedRef = useRef(false)
 
   useEffect(() => {
@@ -123,15 +134,19 @@ export function ParishProvider({
       const params = new URLSearchParams(searchParams.toString())
       params.set('paroisse', slug)
       const qs = params.toString()
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+      // Transition : isParishChanging reste true jusqu'à ce que le serveur ait
+      // renvoyé la page pour la nouvelle paroisse → skeletons côté consommateurs.
+      startParishTransition(() => {
+        router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+      })
       trackEvent('Parish Selected', { slug })
     },
-    [pathname, router, searchParams, validSlugs],
+    [pathname, router, searchParams, validSlugs, startParishTransition],
   )
 
   const value = useMemo<ParishContextValue>(
-    () => ({ selectedParish, setSelectedParish, paroisses, validSlugs }),
-    [selectedParish, setSelectedParish, paroisses, validSlugs],
+    () => ({ selectedParish, setSelectedParish, paroisses, validSlugs, isParishChanging }),
+    [selectedParish, setSelectedParish, paroisses, validSlugs, isParishChanging],
   )
 
   return <ParishContext.Provider value={value}>{children}</ParishContext.Provider>

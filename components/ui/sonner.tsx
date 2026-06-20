@@ -8,11 +8,13 @@ export function Toaster(props: ToasterProps) {
       position="bottom-center"
       toastOptions={{
         style: {
-          background: 'var(--color-surface-raised, #1E2420)',
-          color: 'var(--color-text, #e8efe9)',
-          border: '1px solid rgba(122,158,126,0.2)',
-          borderRadius: '1rem',
+          // Toast encre sur fond clair : surface #0F172A du design (Surface: ink)
+          background: 'var(--c-primary, #0f172a)',
+          color: '#ffffff',
+          border: '1px solid rgba(255,255,255,0.12)',
+          borderRadius: '16px',
           fontSize: '0.875rem',
+          boxShadow: 'var(--sh-hero)',
         },
         classNames: {
           error: 'border-red-500/30',

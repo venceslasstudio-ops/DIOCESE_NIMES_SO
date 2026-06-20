@@ -25,7 +25,10 @@ export const getCurrentUser = cache(async (): Promise<Utilisateur | null> => {
     const { docs } = await payload.find({
       collection: 'utilisateurs',
       where: { supabase_uid: { equals: sbUser.id } },
-      depth: 2,
+      // depth 1 : les consommateurs ne lisent que des champs scalaires des
+      // paroisses peuplées (id, slug, nom, nomCourt) — jamais de relation
+      // de relation. depth 2 chargeait inutilement un niveau de plus.
+      depth: 1,
       limit: 1,
       overrideAccess: true,
     })

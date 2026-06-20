@@ -22,7 +22,7 @@ export function HomelyTeaserCard({ homelie }: Props) {
   const href = `/prier/homelies/${homelie.slug ?? String(homelie.id)}`
 
   return (
-    <article className="group border-border bg-card flex flex-row overflow-hidden rounded-xl border shadow-sm transition-shadow hover:shadow-md">
+    <article className="tap group border-border bg-card flex flex-row overflow-hidden rounded-xl border shadow-sm">
       <div className="bg-muted relative aspect-square w-20 shrink-0 overflow-hidden">
         {media?.url ? (
           <Image

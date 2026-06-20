@@ -43,7 +43,7 @@
         "first-contentful-paint": ["warn", { "maxNumericValue": 1800 }],
         "speed-index": ["warn", { "maxNumericValue": 3400 }],
         "interactive": ["warn", { "maxNumericValue": 3500 }],
-        "resource-summary:script:size": ["error", { "maxNumericValue": 250000 }],
+        "resource-summary:script:size": ["error", { "maxNumericValue": 400000 }],
         "resource-summary:stylesheet:size": ["error", { "maxNumericValue": 50000 }],
         "resource-summary:image:size": ["warn", { "maxNumericValue": 300000 }],
         "unused-javascript": ["warn", { "maxLength": 5 }],

@@ -17,6 +17,7 @@ export const revalidate = 3600
 export const dynamicParams = true
 
 import { getEnv } from '../../../../../lib/env'
+import { paroisseColor } from '../../../../../lib/paroisses/colors'
 
 export const dynamic = 'force-dynamic'
 const APP_URL = getEnv().NEXT_PUBLIC_SITE_URL
@@ -105,7 +106,7 @@ export default async function GroupeDetailPage({ params }: Props) {
 
   const hasEmail = !!groupe.responsable.email
   const canonicalUrl = `${APP_URL}/communaute/groupes/${slug}`
-  const paroisseCouleur = paroisse?.couleur ?? 'var(--c-secondary)'
+  const paroisseCouleur = paroisseColor(paroisse?.slug) ?? 'var(--c-secondary)'
   const paroisseNom = paroisse?.nomCourt ?? paroisse?.nom ?? 'Ensemble'
   const catLabel = CATEGORIE_LABELS[groupe.categorieGroupe] ?? groupe.categorieGroupe
   const docsLength = groupe.documents?.length ?? 0

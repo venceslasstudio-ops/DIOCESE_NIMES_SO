@@ -92,7 +92,7 @@ export function RequestForm({ paroisses, defaultParoisseId, defaultNom }: Reques
           aria-describedby={errors.paroisseId ? 'error-paroisseId' : undefined}
           className="w-full rounded-lg border border-[var(--color-border)]/40 bg-[var(--color-surface)] px-3 py-2 text-sm text-[var(--color-text-primary)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
         >
-          <option value="">— Choisir une paroisse —</option>
+          <option value="">Choisir une paroisse…</option>
           {paroisses.map((p) => (
             <option key={p.id} value={p.id}>
               {p.nom}

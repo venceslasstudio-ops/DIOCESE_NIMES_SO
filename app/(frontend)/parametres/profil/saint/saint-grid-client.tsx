@@ -54,7 +54,7 @@ export function SaintGridClient({ saints, selectedSlug }: SaintGridClientProps) 
     return (
       <div className="py-12 text-center" role="status">
         <p className="text-[var(--color-text-primary)]/60">
-          Aucun saint ne correspond. Essaie un autre mot ou retire les filtres.
+          Aucun saint ne correspond. Essayez un autre mot ou retirez les filtres.
         </p>
       </div>
     )

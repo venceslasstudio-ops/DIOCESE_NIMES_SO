@@ -78,7 +78,15 @@ describe('IntentionForm', () => {
     expect(toast.success).toHaveBeenCalledWith(
       'Votre intention a été confiée, elle sera publiée après relecture',
     )
-    // Check if form was reset
+
+    // Confirmation inline persistante (remplace le formulaire)
+    const confirmation = await screen.findByTestId('intention-confirmation')
+    expect(confirmation).toHaveTextContent(/Votre intention a bien été transmise/i)
+    expect(confirmation).toHaveTextContent(/lue par l'équipe avant publication/i)
+    expect(screen.queryByLabelText(/Texte de votre intention/i)).not.toBeInTheDocument()
+
+    // « Confier une autre intention » ré-affiche un formulaire vierge
+    await user.click(screen.getByRole('button', { name: /Confier une autre intention/i }))
     expect(screen.getByLabelText(/Texte de votre intention/i)).toHaveValue('')
   })
 

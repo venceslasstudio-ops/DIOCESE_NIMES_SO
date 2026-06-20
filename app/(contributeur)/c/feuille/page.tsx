@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/aria-role */
 import {
   CFrame,
   CNavbar,
@@ -10,6 +9,9 @@ import {
   type Status,
 } from '@/components/contributeur/primitives'
 import { I } from '@/components/contributeur/icons'
+import { DemoBanner } from '@/components/contributeur/demo-banner'
+
+import { requireContributorAccess } from '@/lib/contributeur/require-access'
 
 export const dynamic = 'force-dynamic'
 
@@ -53,20 +55,26 @@ const OTHERS: Edition[] = [
   {
     p: 'caissargues',
     n: 'Caissargues',
-    time: '—',
-    size: '—',
+    time: '·',
+    size: '·',
     pages: 2,
     st: 'draft',
     note: 'Sections non configurées',
   },
 ]
 
-export default function FeuillePage() {
+export default async function FeuillePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ role?: string }>
+}) {
+  const { role } = await searchParams
+  const { uiRole } = await requireContributorAccess(role, { nextPath: '/c/feuille' })
   return (
     <CFrame>
       <StatusBar />
       <CTopBar
-        role="pretre"
+        role={uiRole}
         back="/c"
         title="Feuille paroissiale"
         subtitle="Semaine 20 · 5 éditions générées"
@@ -91,6 +99,7 @@ export default function FeuillePage() {
       />
 
       <div className="c-scroll" style={{ paddingBottom: 110 }}>
+        <DemoBanner />
         {/* Week selector */}
         <div style={{ padding: '0 14px 14px' }}>
           <div
@@ -235,16 +244,16 @@ export default function FeuillePage() {
                 <button
                   type="button"
                   className="btn btn-primary"
-                  style={{ flex: 1, height: 38, fontSize: 11 }}
+                  style={{ flex: 1, height: 44, fontSize: 12.5 }}
                 >
-                  <I.download size={13} /> Télécharger
+                  <I.download size={14} /> Télécharger
                 </button>
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  style={{ flex: 1, height: 38, fontSize: 11 }}
+                  style={{ flex: 1, height: 44, fontSize: 12.5 }}
                 >
-                  <I.refresh size={13} /> Régénérer
+                  <I.refresh size={14} /> Régénérer
                 </button>
               </div>
             </div>
@@ -330,7 +339,7 @@ export default function FeuillePage() {
         </div>
       </div>
 
-      <CNavbar active="plus" role="pretre" badge={{}} />
+      <CNavbar active="profil" role={uiRole} badge={{}} />
     </CFrame>
   )
 }

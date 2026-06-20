@@ -1,8 +1,6 @@
 import type { Payload } from 'payload'
 import { logger } from '@/lib/logger'
 import { uploadToSupabaseStorage } from '@/lib/storage/supabase'
-import { purgeCloudflareCache } from '@/lib/cdn/purge-cloudflare'
-import { getEnv } from '@/lib/env'
 import { generateFeuillePdf, PAROISSE_SLUGS } from './generate-pdf'
 import { getWeekIsoLabel } from './week'
 
@@ -320,16 +318,11 @@ export async function regenerateFeuille(opts: RegenerateOptions): Promise<Regene
       contentHash,
     })
 
-    // 7. Purge CDN (asynchrone, non-bloquant — story 8.3)
-    const siteUrl = getEnv().NEXT_PUBLIC_SITE_URL.replace(/\/$/, '')
-    void purgeCloudflareCache({
-      urls: [
-        `${siteUrl}/api/feuille/${paroisseSlug}?week=${weekIsoLabel}`,
-        `${siteUrl}/api/feuille/${paroisseSlug}`,
-      ],
-    }).catch((err: unknown) => {
-      logger.warn({ paroisseSlug, weekIsoLabel, err }, 'feuille.regenerate.purge_failed')
-    })
+    // 7. Propagation CDN — sur Vercel, le PDF est servi par /api/feuille/[paroisse]
+    // avec `s-maxage=600` (+ stale-while-revalidate 24h). La nouvelle version se
+    // propage donc en ≤ 10 min sans purge active, ce qui est acceptable pour un
+    // document hebdomadaire. (L'ancienne purge Cloudflare était inopérante depuis
+    // la migration Vercel : aucun binding/zone CF à l'exécution.)
 
     return {
       skipped: false,

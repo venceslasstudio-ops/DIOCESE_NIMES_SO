@@ -1,40 +1,14 @@
-import sanitizeHtml from 'sanitize-html'
+import { FadeGroup, FadeItem } from '@/components/effects'
 import { getLecturesDuJour } from '@/lib/aelf/get-lectures'
-
-const ALLOWED_TAGS = ['b', 'i', 'em', 'strong', 'a', 'p', 'br', 'span', 'div'] as const
-const ALLOWED_ATTRS = { a: ['href', 'target', 'rel'] }
-
-function sanitize(html: string): string {
-  return sanitizeHtml(html, {
-    allowedTags: [...ALLOWED_TAGS],
-    allowedAttributes: ALLOWED_ATTRS,
-  })
-}
+import { sanitizeAelfHtml, sanitizeAelfInline } from '@/lib/aelf/sanitize'
+import type { AelfInformations, AelfLecture } from '@/lib/aelf/types'
 
 // ─── Sub-components (all server) ─────────────────────────────────────────────
 
 function SectionHead({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'baseline',
-        justifyContent: 'space-between',
-        padding: '20px 16px 8px',
-      }}
-    >
-      <p
-        style={{
-          fontSize: 10.5,
-          fontWeight: 600,
-          letterSpacing: '0.12em',
-          textTransform: 'uppercase',
-          color: 'var(--c-text-muted)',
-          margin: 0,
-        }}
-      >
-        {children}
-      </p>
+    <div className="flex items-baseline justify-between px-4 pt-5 pb-2">
+      <p className="micro m-0">{children}</p>
       {right}
     </div>
   )
@@ -42,61 +16,18 @@ function SectionHead({ children, right }: { children: React.ReactNode; right?: R
 
 function SaintCard({ nom, description }: { nom: string; description?: string }) {
   return (
-    <div style={{ padding: '0 16px' }}>
-      <div
-        style={{
-          background: 'var(--c-surface)',
-          border: '1px solid var(--c-border)',
-          borderRadius: 'var(--r-4)',
-          padding: 14,
-          display: 'flex',
-          gap: 12,
-          alignItems: 'center',
-        }}
-      >
-        {/* Sage circle with star — l'or est réservé à la couleur liturgique
-            "Or" (fêtes). Pour le Saint du jour quotidien, sage = continuité
-            spirituelle sans voler la sémantique liturgique (fix I5). */}
+    <div className="px-4">
+      <div className="flex items-center gap-3 rounded-[14px] border border-[var(--c-border)] bg-[var(--c-surface)] p-3.5">
         <div
-          style={{
-            width: 56,
-            height: 56,
-            borderRadius: '50%',
-            background: 'var(--c-sage-soft)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-            color: 'var(--c-sage)',
-          }}
+          className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-[var(--c-sage-soft)] text-[var(--c-sage)]"
           aria-hidden="true"
         >
           <StarIcon />
         </div>
-        {/* Text */}
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <p
-            style={{
-              fontFamily: 'var(--ff-display)',
-              fontSize: 17,
-              fontWeight: 500,
-              color: 'var(--c-text)',
-              margin: 0,
-            }}
-          >
-            {nom}
-          </p>
+        <div className="min-w-0 flex-1">
+          <p className="font-display m-0 text-[17px] font-medium text-[var(--c-text)]">{nom}</p>
           {description ? (
-            <p
-              style={{
-                fontSize: 12.5,
-                color: 'var(--c-text-muted)',
-                marginTop: 2,
-                marginBottom: 0,
-              }}
-            >
-              {description}
-            </p>
+            <p className="mt-0.5 mb-0 text-[12.5px] text-[var(--c-text-muted)]">{description}</p>
           ) : null}
         </div>
       </div>
@@ -104,136 +35,105 @@ function SaintCard({ nom, description }: { nom: string; description?: string }) 
   )
 }
 
-interface LectureCardProps {
-  label: string
-  titre: string
-  reference?: string | null
-  contenu: string
-  isEvangile?: boolean
-  refrainPsalmique?: string | null
-}
-
-function LectureCard({
-  label,
-  titre,
-  reference,
-  contenu,
-  isEvangile,
-  refrainPsalmique,
-}: LectureCardProps) {
-  const isPsalm = label.toLowerCase().includes('psaume')
-
+/** Ligne de contexte liturgique : semaine · année férial · degré */
+function LiturgieMeta({ informations }: { informations: AelfInformations }) {
+  const bits = [
+    informations.semaine,
+    informations.annee ? `Année ${informations.annee.toLowerCase()}` : null,
+    informations.degre,
+  ].filter(Boolean)
+  if (bits.length === 0) return null
   return (
-    <div
-      style={{
-        background: isEvangile
-          ? 'linear-gradient(180deg, #ECF4E5 0%, var(--c-surface) 100%)'
-          : 'var(--c-surface)',
-        border: '1px solid var(--c-border)',
-        borderRadius: 'var(--r-4)',
-        padding: 16,
-        marginBottom: 10,
-      }}
-    >
-      {/* Micro label */}
-      <p
-        style={{
-          fontSize: 10.5,
-          fontWeight: 600,
-          letterSpacing: '0.12em',
-          textTransform: 'uppercase',
-          color: 'var(--c-secondary)',
-          margin: 0,
-        }}
-      >
-        {label}
-      </p>
-
-      {/* Title */}
-      <p
-        style={{
-          fontFamily: 'var(--ff-display)',
-          fontSize: 15.5,
-          fontWeight: 500,
-          marginTop: 4,
-          marginBottom: 0,
-          fontStyle: isPsalm ? 'normal' : 'italic',
-          color: 'var(--c-text)',
-        }}
-      >
-        {titre}
-      </p>
-
-      {/* Reference */}
-      {reference ? (
-        <p
-          style={{
-            fontSize: 11.5,
-            color: 'var(--c-text-muted)',
-            marginTop: 2,
-            marginBottom: 0,
-          }}
-        >
-          {reference}
-        </p>
-      ) : null}
-
-      {/* Psalm refrain */}
-      {isPsalm && refrainPsalmique ? (
-        <div
-          style={{
-            fontSize: 14.5,
-            lineHeight: 1.65,
-            marginTop: 12,
-          }}
-        >
-          <strong>R/ {refrainPsalmique}</strong>
-          <div
-            style={{
-              fontFamily: 'var(--ff-display)',
-              fontStyle: 'italic',
-              color: 'var(--c-text-secondary)',
-              marginTop: 6,
-            }}
-            dangerouslySetInnerHTML={{ __html: sanitize(contenu) }}
-          />
-        </div>
-      ) : (
-        <div
-          style={{
-            fontSize: isEvangile ? 15 : 14.5,
-            lineHeight: isEvangile ? 1.7 : 1.65,
-            marginTop: 12,
-            fontFamily: 'var(--ff-display)',
-            color: 'var(--c-text)',
-          }}
-          dangerouslySetInnerHTML={{ __html: sanitize(contenu) }}
-        />
-      )}
-    </div>
+    <p className="mx-4 mt-2 mb-0 text-[12.5px] leading-relaxed text-[var(--c-text-muted)]">
+      {bits.join(' · ')}
+    </p>
   )
 }
 
-// ─── Fallback iframe ──────────────────────────────────────────────────────────
+function LectureCard({ lecture }: { lecture: AelfLecture }) {
+  const t = lecture.type.toLowerCase()
+  const isPsalm = t.includes('psaume') || t.includes('cantique')
+  const isEvangile = t.includes('vangile')
+  const label = formatLectureLabel(lecture.type)
 
-function LecturesFallback({ url }: { url: string }) {
   return (
-    <div style={{ padding: '0 16px' }}>
+    <article
+      className="mb-2.5 rounded-[14px] border border-[var(--c-border)] p-4"
+      style={{
+        background: isEvangile
+          ? 'linear-gradient(180deg, var(--c-primary-soft) 0%, var(--c-surface) 55%)'
+          : 'var(--c-surface)',
+      }}
+    >
+      <p className="m-0 text-[10.5px] font-semibold tracking-[0.12em] text-[var(--c-secondary)] uppercase">
+        {label}
+      </p>
+
+      {lecture.titre ? (
+        <h4 className="font-display mt-1 mb-0 text-[17px] leading-snug font-medium text-[var(--c-text)]">
+          {lecture.titre}
+        </h4>
+      ) : null}
+
+      {lecture.ref ? (
+        <p className="mt-0.5 mb-0 text-[11.5px] text-[var(--c-text-muted)]">{lecture.ref}</p>
+      ) : null}
+
+      {isPsalm && lecture.refrain_psalmique ? (
+        <p className="lecture-antienne mt-3 mb-0">
+          {'R/ '}
+          <span
+            dangerouslySetInnerHTML={{ __html: sanitizeAelfInline(lecture.refrain_psalmique) }}
+          />
+        </p>
+      ) : null}
+
       <div
-        style={{
-          background: 'var(--c-surface)',
-          border: '1px solid var(--c-border)',
-          borderRadius: 'var(--r-4)',
-          overflow: 'hidden',
-          aspectRatio: '4/5',
-        }}
-      >
-        <iframe
-          src={url}
-          style={{ width: '100%', height: '100%', border: 'none' }}
-          title="Lectures du jour AELF"
-          sandbox="allow-scripts allow-same-origin"
-        />
+        className="lecture-prose mt-3"
+        dangerouslySetInnerHTML={{ __html: sanitizeAelfHtml(lecture.contenu) }}
+      />
+    </article>
+  )
+}
+
+function formatLectureLabel(type: string): string {
+  const t = type.toLowerCase()
+  if (t === 'lecture_1') return 'Première lecture'
+  if (t === 'lecture_2') return 'Deuxième lecture'
+  if (t === 'lecture_3') return 'Troisième lecture'
+  if (t === 'psaume') return 'Psaume'
+  if (t === 'cantique') return 'Cantique'
+  if (t === 'evangile') return 'Évangile'
+  if (t === 'sequence') return 'Séquence'
+  return type.charAt(0).toUpperCase() + type.slice(1).replace(/_/g, ' ')
+}
+
+/** État dégradé premium — plus d'iframe aelf.org (décision 2026-06-10). */
+export function LecturesIndisponibles({ dateStr }: { dateStr: string }) {
+  return (
+    <div className="px-4 py-6">
+      <div className="rounded-[20px] border border-[var(--c-border)] bg-[var(--c-surface)] px-6 py-10 text-center">
+        <p
+          aria-hidden="true"
+          className="font-display m-0 text-[34px] leading-none text-[var(--c-tertiary,#f5a345)] opacity-60"
+        >
+          ✠
+        </p>
+        <h3 className="font-display mt-4 mb-0 text-[22px] font-medium text-[var(--c-text)] italic">
+          Les textes ne nous parviennent pas
+        </h3>
+        <p className="mx-auto mt-2 mb-0 max-w-[34ch] text-[14px] leading-relaxed text-[var(--c-text-muted)]">
+          Le service des lectures est momentanément indisponible. Réessayez dans un instant, ou
+          lisez directement sur le site de l&apos;AELF.
+        </p>
+        <a
+          href={`https://www.aelf.org/${dateStr}/romain/messe`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--c-border-strong)] px-5 text-[13.5px] font-semibold text-[var(--c-secondary)] no-underline"
+        >
+          Lire sur aelf.org
+        </a>
       </div>
     </div>
   )
@@ -241,247 +141,59 @@ function LecturesFallback({ url }: { url: string }) {
 
 // ─── Main async server component ─────────────────────────────────────────────
 
-interface PrierLecturesProps {
-  date: Date
-  dateStr: string
-}
-
-export async function PrierLectures({ date: _date, dateStr }: PrierLecturesProps) {
+export async function PrierLectures({ dateStr }: { dateStr: string }) {
   const data = await getLecturesDuJour(dateStr)
 
-  // Fallback iframe if AELF is unreachable
-  if ('fallbackIframeUrl' in data) {
-    return (
-      <>
-        {/* Saint section graceful fallback — warmer than a flat "données
-            indisponibles". A decorative cross + sentence that owns the gap. */}
-        <SectionHead>Aujourd&apos;hui</SectionHead>
-        <div style={{ padding: '0 16px' }}>
-          <div
-            style={{
-              background: 'var(--c-primary-soft)',
-              border: '1px solid color-mix(in srgb, var(--c-primary) 18%, transparent)',
-              borderRadius: 'var(--r-5)',
-              padding: '18px 18px 16px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 14,
-              position: 'relative',
-              overflow: 'hidden',
-            }}
-          >
-            <div
-              style={{
-                width: 56,
-                height: 56,
-                borderRadius: '50%',
-                background: 'color-mix(in srgb, var(--c-sage) 22%, transparent)',
-                color: 'var(--c-sage)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-                fontFamily: 'var(--ff-display)',
-                fontSize: 30,
-                lineHeight: 1,
-              }}
-              aria-hidden="true"
-            >
-              ✠
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <p
-                style={{
-                  fontFamily: 'var(--ff-display)',
-                  fontSize: 17,
-                  fontWeight: 500,
-                  color: 'var(--c-text)',
-                  margin: 0,
-                  lineHeight: 1.2,
-                  letterSpacing: '-0.01em',
-                }}
-              >
-                Saint du jour
-              </p>
-              <p
-                style={{
-                  fontSize: 12.5,
-                  color: 'var(--c-text-muted)',
-                  marginTop: 4,
-                  marginBottom: 0,
-                  lineHeight: 1.4,
-                  fontStyle: 'italic',
-                }}
-              >
-                Les informations liturgiques arrivent depuis aelf.org. Si elles ne s&apos;affichent
-                pas,{' '}
-                <a
-                  href={`https://www.aelf.org/${dateStr}/romain/messe`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    color: 'var(--c-primary)',
-                    textDecoration: 'underline',
-                    textUnderlineOffset: 2,
-                  }}
-                >
-                  voir directement sur AELF
-                </a>
-                .
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div
-          style={{
-            padding: '24px 16px 8px',
-            display: 'flex',
-            alignItems: 'baseline',
-            justifyContent: 'space-between',
-            gap: 12,
-          }}
-        >
-          <h3
-            style={{
-              fontFamily: 'var(--ff-display)',
-              fontSize: 22,
-              fontWeight: 500,
-              letterSpacing: '-0.015em',
-              color: 'var(--c-text)',
-              margin: 0,
-            }}
-          >
-            Lectures du jour
-          </h3>
-          <a
-            href={`https://www.aelf.org/${dateStr}/romain/messe`}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              fontSize: 12,
-              fontWeight: 500,
-              color: 'var(--c-secondary)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 4,
-              textDecoration: 'none',
-              whiteSpace: 'nowrap',
-            }}
-            aria-label="Écouter les lectures sur AELF"
-          >
-            <HeadphonesIcon />
-            Écouter
-          </a>
-        </div>
-        <LecturesFallback url={data.fallbackIframeUrl} />
-      </>
-    )
+  if (data === null) {
+    return <LecturesIndisponibles dateStr={dateStr} />
   }
 
   const { informations, messes } = data
 
-  // ── Saint du jour ──────────────────────────────────────────────────────────
-  // AELF provides `jour_liturgique_nom` (e.g. "Saint Isidore") and `fete`
   const saintNom = informations.jour_liturgique_nom ?? informations.fete ?? 'Saint du jour'
   const saintDescription =
     informations.fete && informations.fete !== saintNom ? informations.fete : undefined
 
-  // ── Gather lectures from first messe ──────────────────────────────────────
-  const lectures = messes[0]?.lectures ?? []
-
-  // Identify premiere lecture, psaume, evangile by type string
-  const identifyType = (type: string): 'premiere' | 'psaume' | 'evangile' | 'autre' => {
-    const t = type.toLowerCase()
-    if (t.includes('psaume') || t.includes('psalm')) return 'psaume'
-    if (t.includes('vangile') || t.includes('gospel')) return 'evangile'
-    if (t.includes('lecture') || t.includes('epistre') || t.includes('épître')) return 'premiere'
-    return 'autre'
-  }
+  const messesAvecLectures = messes.filter((m) => m.lectures.length > 0)
 
   return (
     <>
-      {/* Saint du jour — single eyebrow "Aujourd'hui" governs the whole strip */}
-      <SectionHead>Aujourd&apos;hui</SectionHead>
+      <SectionHead>Ce jour</SectionHead>
       <SaintCard nom={saintNom} description={saintDescription} />
+      <LiturgieMeta informations={informations} />
 
-      {/* Lectures du jour as a display h3 (no second eyebrow) */}
-      <div
-        style={{
-          padding: '24px 16px 8px',
-          display: 'flex',
-          alignItems: 'baseline',
-          justifyContent: 'space-between',
-          gap: 12,
-        }}
-      >
-        <h3
-          style={{
-            fontFamily: 'var(--ff-display)',
-            fontSize: 22,
-            fontWeight: 500,
-            letterSpacing: '-0.015em',
-            color: 'var(--c-text)',
-            margin: 0,
-          }}
-        >
-          Lectures du jour
-        </h3>
-        <a
-          href={`https://www.aelf.org/${dateStr}/romain/messe`}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            fontSize: 12,
-            fontWeight: 500,
-            color: 'var(--c-secondary)',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 4,
-            textDecoration: 'none',
-            whiteSpace: 'nowrap',
-          }}
-          aria-label="Écouter les lectures sur AELF"
-        >
-          <HeadphonesIcon />
-          Écouter
-        </a>
-      </div>
-
-      <div style={{ padding: '0 16px' }}>
-        {lectures.length === 0 ? (
-          <p
-            style={{
-              fontSize: 14,
-              color: 'var(--c-text-muted)',
-              textAlign: 'center',
-              padding: '24px 0',
-            }}
-          >
-            Lectures indisponibles pour cette date.
-          </p>
-        ) : (
-          lectures.map((lecture, index) => {
-            const kind = identifyType(lecture.type)
-            const isEvangile = kind === 'evangile'
-
-            // Label : use the lecture type from AELF directly (capitalised)
-            const label = lecture.type.charAt(0).toUpperCase() + lecture.type.slice(1)
-
-            return (
-              <LectureCard
-                key={index}
-                label={label}
-                titre={lecture.titre}
-                reference={lecture.ref}
-                contenu={lecture.contenu}
-                isEvangile={isEvangile}
-                refrainPsalmique={kind === 'psaume' ? lecture.refrain_psalmique : null}
-              />
-            )
-          })
-        )}
-      </div>
+      {messesAvecLectures.length === 0 ? (
+        <LecturesIndisponibles dateStr={dateStr} />
+      ) : (
+        messesAvecLectures.map((messe, mi) => (
+          <section key={messe.nom || mi}>
+            <div className="flex items-baseline justify-between gap-3 px-4 pt-6 pb-2">
+              <h3 className="font-display m-0 text-[22px] font-medium tracking-[-0.015em] text-[var(--c-text)]">
+                {messesAvecLectures.length > 1 && messe.nom ? messe.nom : 'Lectures du jour'}
+              </h3>
+              {mi === 0 ? (
+                <a
+                  href={`https://www.aelf.org/${dateStr}/romain/messe`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[12px] font-medium whitespace-nowrap text-[var(--c-secondary)] no-underline"
+                  aria-label="Écouter les lectures sur AELF"
+                >
+                  <HeadphonesIcon />
+                  Écouter
+                </a>
+              ) : null}
+            </div>
+            <FadeGroup className="px-4">
+              {messe.lectures.map((lecture, index) => (
+                <FadeItem key={`${lecture.type}-${index}`}>
+                  <LectureCard lecture={lecture} />
+                </FadeItem>
+              ))}
+            </FadeGroup>
+          </section>
+        ))
+      )}
     </>
   )
 }

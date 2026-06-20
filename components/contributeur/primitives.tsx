@@ -11,29 +11,34 @@ import { I, type IconName } from './icons'
 export type Role = 'pretre' | 'contributeur' | 'moderateur' | 'super'
 
 export const ROLES: Record<Role, { label: string; short: string; color: string; bg: string }> = {
-  pretre: { label: 'Prêtre', short: 'Prêtre', color: 'var(--c-or)', bg: 'var(--c-or-soft)' },
+  pretre: {
+    label: 'Prêtre',
+    short: 'Prêtre',
+    color: 'var(--c-tertiary)',
+    bg: 'var(--pastel-amber)',
+  },
   contributeur: {
     label: 'Contributeur',
     short: 'Contrib.',
-    color: 'var(--c-primary)',
-    bg: 'var(--c-sage-soft)',
+    color: 'var(--p-nde)',
+    bg: 'var(--pastel-blue)',
   },
   moderateur: {
     label: 'Modérateur',
     short: 'Modéra.',
-    color: 'var(--lit-violet)',
-    bg: '#ECE4F4',
+    color: 'var(--lit-rose)',
+    bg: 'var(--pastel-rose)',
   },
   super: {
     label: 'Super-admin',
     short: 'Super-admin',
-    color: 'var(--c-tertiary-2)',
-    bg: '#F4DDA8',
+    color: 'var(--c-primary)',
+    bg: 'var(--c-bg-2)',
   },
 }
 
 // ─────────────────────────────────────────────────────────────
-// Frame — top-level shell with sage liseré
+// Frame — top-level shell (v3 : blanc pur, pas de liseré)
 // ─────────────────────────────────────────────────────────────
 export const CFrame: React.FC<{ children: React.ReactNode; dark?: boolean }> = ({
   children,
@@ -45,58 +50,10 @@ export const CFrame: React.FC<{ children: React.ReactNode; dark?: boolean }> = (
 )
 
 // ─────────────────────────────────────────────────────────────
-// Status bar — kept for visual parity with the prototype on phone widths
+// Status bar — déprécié v3 (plus de fausse status bar iOS).
+// Conservé pour compat : ne rend rien.
 // ─────────────────────────────────────────────────────────────
-export const StatusBar: React.FC<{ dark?: boolean; time?: string }> = ({
-  dark = false,
-  time = '9:41',
-}) => {
-  const c = dark ? '#fff' : '#000'
-  return (
-    <div className="c-status-bar" style={{ color: c }} aria-hidden="true">
-      <span style={{ fontFamily: '-apple-system, system-ui', fontSize: 14, fontWeight: 600 }}>
-        {time}
-      </span>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-        <svg width="16" height="10" viewBox="0 0 19 12">
-          <rect x="0" y="7.5" width="3.2" height="4.5" rx="0.7" fill={c} />
-          <rect x="4.8" y="5" width="3.2" height="7" rx="0.7" fill={c} />
-          <rect x="9.6" y="2.5" width="3.2" height="9.5" rx="0.7" fill={c} />
-          <rect x="14.4" y="0" width="3.2" height="12" rx="0.7" fill={c} />
-        </svg>
-        <svg width="14" height="10" viewBox="0 0 17 12">
-          <path
-            d="M8.5 3.2C10.8 3.2 12.9 4.1 14.4 5.6L15.5 4.5C13.7 2.7 11.2 1.5 8.5 1.5C5.8 1.5 3.3 2.7 1.5 4.5L2.6 5.6C4.1 4.1 6.2 3.2 8.5 3.2Z"
-            fill={c}
-          />
-          <path
-            d="M8.5 6.8C9.9 6.8 11.1 7.3 12 8.2L13.1 7.1C11.8 5.9 10.2 5.1 8.5 5.1C6.8 5.1 5.2 5.9 3.9 7.1L5 8.2C5.9 7.3 7.1 6.8 8.5 6.8Z"
-            fill={c}
-          />
-          <circle cx="8.5" cy="10.5" r="1.5" fill={c} />
-        </svg>
-        <svg width="22" height="10" viewBox="0 0 27 13">
-          <rect
-            x="0.5"
-            y="0.5"
-            width="23"
-            height="12"
-            rx="3.5"
-            stroke={c}
-            strokeOpacity="0.4"
-            fill="none"
-          />
-          <rect x="2" y="2" width="18" height="9" rx="1.5" fill={c} />
-          <path
-            d="M25 4.5V8.5C25.8 8.2 26.5 7.2 26.5 6.5C26.5 5.8 25.8 4.8 25 4.5Z"
-            fill={c}
-            fillOpacity="0.4"
-          />
-        </svg>
-      </div>
-    </div>
-  )
-}
+export const StatusBar: React.FC<{ dark?: boolean; time?: string }> = () => null
 
 // ─────────────────────────────────────────────────────────────
 // Role badge
@@ -192,15 +149,15 @@ const STATUS_MAP: Record<Status, { bg: string; fg: string; dot: string; l: strin
     l: 'Brouillon',
   },
   pending: {
-    bg: '#F4DDA8',
-    fg: '#7A5A1A',
+    bg: 'var(--pastel-amber)',
+    fg: 'var(--c-tertiary)',
     dot: 'var(--c-tertiary-2)',
     l: 'À valider',
   },
   published: {
-    bg: 'var(--c-sage-soft)',
-    fg: 'var(--c-primary)',
-    dot: 'var(--c-sage)',
+    bg: 'var(--c-success-bg)',
+    fg: 'var(--c-success)',
+    dot: 'var(--c-success)',
     l: 'Publié',
   },
   rejected: {
@@ -210,9 +167,9 @@ const STATUS_MAP: Record<Status, { bg: string; fg: string; dot: string; l: strin
     l: 'Refusé',
   },
   scheduled: {
-    bg: 'var(--c-or-soft)',
-    fg: 'var(--c-or-deep)',
-    dot: 'var(--c-or)',
+    bg: 'var(--pastel-blue)',
+    fg: 'var(--p-nde)',
+    dot: 'var(--p-nde)',
     l: 'Programmé',
   },
   archived: {
@@ -272,11 +229,11 @@ export const Display: React.FC<{
   return (
     <Tag
       style={{
-        fontFamily: 'var(--ff-display)',
+        fontFamily: italic ? 'var(--ff-accent)' : 'var(--ff-display)',
         fontSize: size,
-        fontWeight: weight,
-        lineHeight: 1.1,
-        letterSpacing: '-0.02em',
+        fontWeight: italic ? 400 : weight,
+        lineHeight: 1.08,
+        letterSpacing: italic ? '-0.01em' : '-0.03em',
         color,
         margin: 0,
         fontStyle: italic ? 'italic' : 'normal',
@@ -398,6 +355,8 @@ export const KpiTile: React.FC<{
           fontWeight: 500,
           color: accent,
           lineHeight: 1,
+          whiteSpace: 'nowrap',
+          fontVariantNumeric: 'tabular-nums',
         }}
       >
         {value}
@@ -409,46 +368,92 @@ export const KpiTile: React.FC<{
 
 // ─────────────────────────────────────────────────────────────
 // Field — input wrapper
+//
+// A11y (M7) : le label est associé programmatiquement au contrôle.
+// Deux modes :
+//  - children render-prop : reçoit { id, labelId, errorId } — le contrôle
+//    pose `id={id}` (label htmlFor) ou `aria-labelledby={labelId}` pour les
+//    groupes de chips, et `aria-describedby={errorId}` pour l'erreur.
+//  - children ReactNode (legacy) : si l'enfant est un élément unique sans id,
+//    il est cloné avec `id` + `aria-describedby` pour relier le label.
 // ─────────────────────────────────────────────────────────────
+export interface FieldA11y {
+  /** À poser sur le contrôle (le label pointe dessus via htmlFor). */
+  id: string
+  /** À référencer en aria-labelledby pour les groupes (chips, switch). */
+  labelId: string
+  /** À référencer en aria-describedby quand une erreur est affichée. */
+  errorId?: string
+}
+
 export const Field: React.FC<{
   label: string
   hint?: string
   error?: string
   required?: boolean
-  children: React.ReactNode
-}> = ({ label, hint, error, required, children }) => (
-  <div style={{ marginBottom: 14 }}>
-    <div
-      style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        marginBottom: 6,
-        alignItems: 'center',
-      }}
-    >
-      <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--c-text)' }}>
-        {label}
-        {required ? <span style={{ color: 'var(--c-warning)', marginLeft: 4 }}>*</span> : null}
-      </span>
-      {hint ? <span style={{ fontSize: 10, color: 'var(--c-text-muted)' }}>{hint}</span> : null}
-    </div>
-    {children}
-    {error ? (
+  children: React.ReactNode | ((a11y: FieldA11y) => React.ReactNode)
+}> = ({ label, hint, error, required, children }) => {
+  const uid = React.useId()
+  const id = `field-${uid}`
+  const labelId = `${id}-label`
+  const errorId = error ? `${id}-error` : undefined
+
+  let content: React.ReactNode
+  if (typeof children === 'function') {
+    content = children({ id, labelId, errorId })
+  } else if (
+    React.isValidElement<{ id?: string; 'aria-describedby'?: string }>(children) &&
+    !children.props.id
+  ) {
+    content = React.cloneElement(children, { id, 'aria-describedby': errorId })
+  } else {
+    content = children
+  }
+
+  return (
+    <div style={{ marginBottom: 14 }}>
       <div
         style={{
-          fontSize: 10.5,
-          color: 'var(--c-warning)',
-          marginTop: 5,
-          display: 'inline-flex',
-          gap: 4,
+          display: 'flex',
+          justifyContent: 'space-between',
+          marginBottom: 6,
           alignItems: 'center',
         }}
       >
-        <I.warning size={11} /> {error}
+        <label
+          id={labelId}
+          htmlFor={id}
+          style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--c-text)' }}
+        >
+          {label}
+          {required ? (
+            <span aria-hidden="true" style={{ color: 'var(--c-warning)', marginLeft: 4 }}>
+              *
+            </span>
+          ) : null}
+        </label>
+        {hint ? <span style={{ fontSize: 10, color: 'var(--c-text-muted)' }}>{hint}</span> : null}
       </div>
-    ) : null}
-  </div>
-)
+      {content}
+      {error ? (
+        <div
+          id={errorId}
+          role="alert"
+          style={{
+            fontSize: 10.5,
+            color: 'var(--c-warning)',
+            marginTop: 5,
+            display: 'inline-flex',
+            gap: 4,
+            alignItems: 'center',
+          }}
+        >
+          <I.warning size={11} aria-hidden="true" /> {error}
+        </div>
+      ) : null}
+    </div>
+  )
+}
 
 // ─────────────────────────────────────────────────────────────
 // Saved banner
@@ -559,14 +564,7 @@ export const CTopBar: React.FC<{
 }> = ({ role = 'pretre', title, subtitle, back = false, badge = 0, action }) => {
   const backHref = typeof back === 'string' ? back : '..'
   return (
-    <div
-      style={{
-        padding: '8px 14px 10px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: 10,
-      }}
-    >
+    <div className="c-topbar">
       {back ? (
         <Link
           href={backHref}
@@ -579,9 +577,10 @@ export const CTopBar: React.FC<{
             background: 'var(--c-surface)',
             display: 'grid',
             placeItems: 'center',
-            color: 'var(--c-primary)',
+            color: 'var(--c-text)',
             cursor: 'pointer',
             textDecoration: 'none',
+            flexShrink: 0,
           }}
         >
           <I.chevronLeft size={18} />
@@ -592,38 +591,24 @@ export const CTopBar: React.FC<{
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: 8,
+            gap: 9,
             textDecoration: 'none',
             color: 'inherit',
           }}
         >
-          <div
-            style={{
-              width: 28,
-              height: 28,
-              borderRadius: '50%',
-              background: 'var(--c-primary)',
-              display: 'grid',
-              placeItems: 'center',
-              color: '#F4EFE7',
-              fontFamily: 'var(--ff-display)',
-              fontSize: 13,
-              fontWeight: 600,
-            }}
-          >
-            N
-          </div>
-          <div style={{ lineHeight: 1, fontFamily: 'var(--ff-display)' }}>
-            <div style={{ fontSize: 13, fontWeight: 600 }}>Nîmes Sud-Ouest</div>
+          <CLogo size={36} />
+          <div style={{ lineHeight: 1 }}>
+            <div style={{ fontSize: 14, fontWeight: 700, letterSpacing: '-0.01em' }}>
+              Nîmes Sud-Ouest
+            </div>
             <div
               style={{
                 fontSize: 9.5,
                 fontWeight: 600,
-                letterSpacing: 0.16,
+                letterSpacing: 0.14,
                 textTransform: 'uppercase',
-                color: 'var(--c-primary)',
-                fontFamily: 'var(--ff-body)',
-                marginTop: 1,
+                color: 'var(--c-text-muted)',
+                marginTop: 2,
               }}
             >
               Espace contributeur
@@ -638,9 +623,9 @@ export const CTopBar: React.FC<{
             style={{
               fontFamily: 'var(--ff-display)',
               fontSize: 17,
-              fontWeight: 500,
+              fontWeight: 600,
               lineHeight: 1.1,
-              letterSpacing: '-0.01em',
+              letterSpacing: '-0.02em',
             }}
           >
             {title}
@@ -657,8 +642,8 @@ export const CTopBar: React.FC<{
       {action ?? (
         <>
           <Link
-            href="/c/notifications"
-            aria-label="Notifications"
+            href="/c/alertes"
+            aria-label="Alertes"
             style={{
               width: 36,
               height: 36,
@@ -667,9 +652,10 @@ export const CTopBar: React.FC<{
               border: '1px solid var(--c-border)',
               display: 'grid',
               placeItems: 'center',
-              color: 'var(--c-primary)',
+              color: 'var(--c-text)',
               position: 'relative',
               textDecoration: 'none',
+              flexShrink: 0,
             }}
           >
             <I.bell size={17} />
@@ -677,13 +663,13 @@ export const CTopBar: React.FC<{
               <span
                 style={{
                   position: 'absolute',
-                  top: 6,
-                  right: 7,
+                  top: 5,
+                  right: 6,
                   minWidth: 14,
                   height: 14,
                   padding: '0 3px',
                   borderRadius: 999,
-                  background: 'var(--c-or)',
+                  background: 'var(--c-warning-fill)',
                   color: '#fff',
                   fontSize: 9,
                   fontWeight: 700,
@@ -697,13 +683,13 @@ export const CTopBar: React.FC<{
             ) : null}
           </Link>
           <Link
-            href="/c/compte"
-            aria-label="Mon compte"
+            href="/c/profil"
+            aria-label="Mon profil"
             style={{
               width: 36,
               height: 36,
               borderRadius: 999,
-              background: ROLES[role].color,
+              background: 'var(--c-primary)',
               border: '1.5px solid var(--c-surface)',
               boxShadow: '0 0 0 1px var(--c-border)',
               color: '#fff',
@@ -713,6 +699,7 @@ export const CTopBar: React.FC<{
               placeItems: 'center',
               cursor: 'pointer',
               textDecoration: 'none',
+              flexShrink: 0,
             }}
           >
             {role === 'pretre'
@@ -730,7 +717,7 @@ export const CTopBar: React.FC<{
 }
 
 // ─────────────────────────────────────────────────────────────
-// Bottom nav — 4 tabs, adapts to role
+// Dock flottant pilule (v3) — 4 onglets + bouton Publier central
 // ─────────────────────────────────────────────────────────────
 interface Tab {
   id: string
@@ -745,37 +732,50 @@ export const CNavbar: React.FC<{
   role?: Role
   badge?: BadgeMap
 }> = ({ active, role = 'pretre', badge = {} }) => {
-  let thirdTab: Tab
-  if (role === 'moderateur' || role === 'super') {
-    thirdTab = { id: 'moderation', label: 'Modération', icon: 'shield', href: '/c/moderation' }
-  } else if (role === 'pretre') {
-    thirdTab = { id: 'equipe', label: 'Équipe', icon: 'people', href: '/c/equipe' }
+  let roleTab: Tab
+  if (role === 'moderateur' || role === 'super' || role === 'pretre') {
+    roleTab = { id: 'moderation', label: 'Modération', icon: 'shield', href: '/c/moderation' }
   } else {
-    thirdTab = { id: 'groupes', label: 'Groupes', icon: 'people', href: '/c/groupes' }
+    roleTab = { id: 'equipe', label: 'Équipe', icon: 'people', href: '/c/equipe' }
   }
-  const tabs: Tab[] = [
+  const left: Tab[] = [
     { id: 'accueil', label: 'Accueil', icon: 'home', href: '/c' },
-    { id: 'contenu', label: 'Contenu', icon: 'mega', href: '/c/annonces' },
-    thirdTab,
-    { id: 'plus', label: 'Plus', icon: 'grid', href: '/c/plus' },
+    { id: 'contenu', label: 'Contenu', icon: 'grid', href: '/c/contenu' },
   ]
+  const right: Tab[] = [roleTab, { id: 'profil', label: 'Profil', icon: 'user', href: '/c/profil' }]
+
+  const renderTab = (t: Tab) => {
+    const Icon = I[t.icon]
+    const isActive = active === t.id
+    const b = badge[t.id] ?? 0
+    return (
+      <Link
+        key={t.id}
+        href={t.href}
+        className={`tab ${isActive ? 'active' : ''}`}
+        aria-current={isActive ? 'page' : undefined}
+      >
+        {isActive ? <span className="pill-bg" aria-hidden="true" /> : null}
+        <div style={{ position: 'relative' }}>
+          <Icon size={21} fill={isActive} />
+          {b > 0 ? <span className="badge-count">{b > 99 ? '99+' : b}</span> : null}
+        </div>
+        <span>{t.label}</span>
+      </Link>
+    )
+  }
+
   return (
     <nav className="c-navbar" aria-label="Navigation principale">
-      {tabs.map((t) => {
-        const Icon = I[t.icon]
-        const isActive = active === t.id
-        const b = badge[t.id] ?? 0
-        return (
-          <Link key={t.id} href={t.href} className={`tab ${isActive ? 'active' : ''}`}>
-            {isActive ? <span className="pill-bg" /> : null}
-            <div style={{ position: 'relative' }}>
-              <Icon size={21} fill={isActive} />
-              {b > 0 ? <span className="badge-count">{b > 99 ? '99+' : b}</span> : null}
-            </div>
-            <span>{t.label}</span>
-          </Link>
-        )
-      })}
+      {left.map(renderTab)}
+      <Link
+        href={active === 'publier' ? '/c' : '/c/publier'}
+        className={`tab-publish ${active === 'publier' ? 'is-open' : ''}`}
+        aria-label={active === 'publier' ? 'Fermer et revenir à l’accueil' : 'Publier'}
+      >
+        <I.plus size={24} />
+      </Link>
+      {right.map(renderTab)}
     </nav>
   )
 }
@@ -786,7 +786,7 @@ export const CNavbar: React.FC<{
 export const CLogo: React.FC<{ size?: number }> = ({ size = 56 }) => (
   // eslint-disable-next-line @next/next/no-img-element
   <img
-    src="/icons/icon-source-contributeur-1024.png"
+    src="/icons/icon-contributeur-72.webp"
     width={size}
     height={size}
     alt="Espace contributeur — Diocèse de Nîmes"

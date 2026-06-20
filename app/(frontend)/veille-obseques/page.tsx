@@ -5,6 +5,7 @@ import { getVeilleObsequesContact } from '../../../lib/veille-obseques/get-conta
 import { buildPageMetadata } from '../../../lib/seo/build-page-metadata'
 import { getEnv } from '../../../lib/env'
 import { NavbarSuppressor } from './navbar-suppressor'
+import { ShareButton } from '../../../components/veille-obseques/share-button'
 import { EngagementHero } from '../../../components/cluster-engagement/engagement-hero'
 
 export const dynamic = 'force-dynamic'
@@ -123,28 +124,6 @@ function BookIcon({ size = 16 }: { size?: number }) {
   )
 }
 
-function ShareIcon({ size = 20 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.6}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      style={{ flexShrink: 0 }}
-    >
-      <circle cx="6" cy="12" r="3" />
-      <circle cx="18" cy="6" r="3" />
-      <circle cx="18" cy="18" r="3" />
-      <path d="m9 11 6-3.5M9 13l6 3.5" />
-    </svg>
-  )
-}
-
 // ── Démarches data ────────────────────────────────────────────────────────────
 
 const DEMARCHES = [
@@ -155,12 +134,12 @@ const DEMARCHES = [
   },
   {
     titre: 'Pompes funèbres',
-    description: 'Tu choisis librement. Nous accompagnons la cérémonie religieuse.',
+    description: 'Vous choisissez librement. Nous accompagnons la cérémonie religieuse.',
     Icon: BriefcaseIcon,
   },
   {
     titre: 'Préparer la célébration',
-    description: "Choix des textes, musiques, témoignages. On t'aide.",
+    description: 'Choix des textes, musiques, témoignages. On vous aide.',
     Icon: CandleIcon,
   },
 ] as const
@@ -209,29 +188,16 @@ export default async function VeilleObsequesPage() {
         }}
       >
         <div style={{ flex: 1 }} />
-        <button
-          type="button"
-          aria-label="Partager cette page"
-          style={{
-            width: 36,
-            height: 36,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: 'transparent',
-            border: 'none',
-            cursor: 'pointer',
-            color: 'var(--c-text)',
-          }}
-        >
-          <ShareIcon size={20} />
-        </button>
+        <ShareButton
+          title="Veille obsèques — Paroisses Nîmes Sud-Ouest"
+          text="Un prêtre est joignable à tout moment en cas de décès."
+        />
       </div>
 
       {/* Main scroll area */}
       <div style={{ paddingBottom: 90 }}>
         {/* Hero rouge plein — signature direction-2 pour cette page d'urgence,
-            avec CTA téléphone Fraunces (vs mono "terminal" hors-registre). */}
+            avec CTA téléphone display (vs mono "terminal" hors-registre). */}
         <EngagementHero
           variant="rouge"
           eyebrow="En cas de décès"
@@ -242,7 +208,7 @@ export default async function VeilleObsequesPage() {
               24 h / 24, 7 j / 7
             </>
           }
-          subtitle="Un prêtre est joignable à tout moment pour t'accompagner. N'hésite pas à appeler, même la nuit."
+          subtitle="Un prêtre est joignable à tout moment pour vous accompagner. N'hésitez pas à appeler, même la nuit."
           trailing={
             <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
               <a

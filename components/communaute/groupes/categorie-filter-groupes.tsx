@@ -60,7 +60,7 @@ export function CategorieFilterGroupes() {
         overflowX: 'auto',
         scrollbarWidth: 'none',
       }}
-      className="[&::-webkit-scrollbar]:hidden"
+      className="scroll-fade-x [&::-webkit-scrollbar]:hidden"
     >
       {CATEGORIES.map(({ value, label }) => {
         const isActive = current === value

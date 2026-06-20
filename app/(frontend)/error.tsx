@@ -48,7 +48,7 @@ export default function FrontendError({ error, reset }: Props) {
             Une erreur est survenue. Notre équipe a été prévenue.
           </p>
           {error.digest ? (
-            <p className="mt-1 font-mono text-xs opacity-30">#{error.digest}</p>
+            <p className="mt-1 font-mono text-xs text-[var(--c-text-muted)]">#{error.digest}</p>
           ) : null}
         </div>
       </div>
@@ -59,7 +59,7 @@ export default function FrontendError({ error, reset }: Props) {
           onClick={reset}
           className="flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-medium transition-opacity hover:opacity-80 active:opacity-60"
           style={{
-            background: 'var(--color-primary, #7A9E7E)',
+            background: 'var(--c-secondary, #08294A)',
             color: 'var(--color-on-primary, #fff)',
           }}
         >
@@ -68,7 +68,7 @@ export default function FrontendError({ error, reset }: Props) {
         <Link
           href="/"
           className="flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-medium transition-opacity hover:opacity-80 active:opacity-60"
-          style={{ background: 'var(--color-surface-raised, rgba(122,158,126,0.12))' }}
+          style={{ background: 'var(--c-neutral-100)' }}
         >
           Retour à l&apos;accueil
         </Link>

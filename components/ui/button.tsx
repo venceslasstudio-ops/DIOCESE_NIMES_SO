@@ -7,52 +7,50 @@ import { cn } from '@/lib/utils/cn'
 const buttonVariants = cva(
   [
     'inline-flex items-center justify-center whitespace-nowrap',
-    'font-sans font-semibold uppercase tracking-[1.65px]',
-    'text-[11px] leading-[16.5px]',
+    'font-sans font-semibold',
+    'text-[13px] leading-4',
     'transition-all duration-150 ease-out',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-background)]',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--c-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--c-bg)]',
     'disabled:pointer-events-none disabled:opacity-50',
-    'rounded-full',
+    'rounded-[12px]',
     'gap-2',
   ].join(' '),
   {
     variants: {
       variant: {
         default: [
-          'bg-[var(--color-primary)] text-[#f8f3ee]',
-          'hover:bg-[#243b35] hover:shadow-[0_10px_30px_-12px_rgba(28,50,45,0.6)]',
+          'bg-[var(--c-secondary)] text-white',
+          'hover:bg-[#162032] hover:shadow-[var(--sh-3)]',
           'active:scale-[0.98]',
         ].join(' '),
         primary: [
-          'bg-[var(--color-primary)] text-[#f8f3ee]',
-          'hover:bg-[#243b35] hover:shadow-[0_10px_30px_-12px_rgba(28,50,45,0.6)]',
+          'bg-[var(--c-secondary)] text-white',
+          'hover:bg-[#162032] hover:shadow-[var(--sh-3)]',
           'active:scale-[0.98]',
         ].join(' '),
         accent: [
-          'bg-[var(--color-accent)] text-[var(--color-primary)]',
-          'hover:brightness-95 hover:shadow-[0_10px_30px_-12px_rgba(235,181,82,0.55)]',
+          'bg-[var(--c-sage-soft)] text-[var(--c-secondary)]',
+          'hover:brightness-[0.98] hover:shadow-[var(--sh-1)]',
           'active:scale-[0.98]',
         ].join(' '),
         secondary: [
-          'bg-transparent text-[var(--color-text-primary)]',
-          'border border-[rgba(169,184,181,0.3)]',
-          'hover:bg-[rgba(248,243,238,0.06)] hover:border-[rgba(169,184,181,0.6)]',
+          'bg-[var(--c-surface)] text-[var(--c-text)]',
+          'border border-[var(--c-border)]',
+          'hover:bg-[var(--c-neutral-50)] hover:border-[var(--c-border-strong)] hover:shadow-[var(--sh-1)]',
           'active:scale-[0.98]',
         ].join(' '),
         outline: [
-          'bg-transparent text-[var(--color-primary)]',
-          'border border-[var(--color-primary)]',
-          'hover:bg-[var(--color-primary)] hover:text-[#f8f3ee]',
+          'bg-transparent text-[var(--c-primary)]',
+          'border border-[var(--c-primary)]',
+          'hover:bg-[var(--c-primary)] hover:text-white',
         ].join(' '),
-        destructive: ['bg-[var(--color-destructive)] text-[#f8f3ee]', 'hover:brightness-90'].join(
-          ' ',
-        ),
+        destructive: ['bg-[var(--c-urgent)] text-white', 'hover:brightness-90'].join(' '),
         ghost: [
-          'bg-transparent text-[var(--color-text-primary)]',
-          'hover:bg-[rgba(248,243,238,0.06)]',
+          'bg-transparent text-[var(--c-text-secondary)]',
+          'hover:bg-[var(--c-neutral-100)]',
         ].join(' '),
         link: [
-          'bg-transparent text-[var(--color-accent)] uppercase tracking-[1.65px]',
+          'bg-transparent text-[var(--c-secondary)]',
           'p-0 underline-offset-4 hover:underline',
           'rounded-none',
         ].join(' '),

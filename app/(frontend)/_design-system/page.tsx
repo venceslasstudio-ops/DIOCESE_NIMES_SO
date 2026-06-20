@@ -23,24 +23,34 @@ export default function DesignSystemPage() {
   const colors = [
     {
       name: 'Primary',
-      hex: '#7a9e7e',
+      hex: '#0f172a',
       var: '--color-primary',
-      usage: 'Main accent and CTA buttons',
+      usage: 'Encre : emphasis, focus, pilules actives',
     },
-    { name: 'Secondary', hex: '#4a634d', var: '--color-secondary', usage: 'Secondary actions' },
-    { name: 'Tertiary', hex: '#79a9a0', var: '--color-tertiary', usage: 'Supporting accent' },
-    { name: 'Accent', hex: '#7a9e7e', var: '--color-accent', usage: 'Emphasis' },
-    { name: 'Neutral', hex: '#e1e5df', var: '--color-neutral', usage: 'Neutral foundation' },
-    { name: 'Background', hex: '#181c19', var: '--color-background', usage: 'Page background' },
-    { name: 'Surface', hex: '#e1e5df', var: '--color-surface', usage: 'Cards, panels' },
-    { name: 'Text Primary', hex: '#e1e5df', var: '--color-text-primary', usage: 'Main text' },
+    {
+      name: 'Secondary',
+      hex: '#08294a',
+      var: '--color-secondary',
+      usage: 'Action : boutons, liens',
+    },
+    { name: 'Tertiary', hex: '#f5a345', var: '--color-tertiary', usage: 'Fonds doux décoratifs' },
+    {
+      name: 'Brand',
+      hex: '#fd6703',
+      var: '--color-brand',
+      usage: 'Orange vif décoratif / sur encre',
+    },
+    { name: 'Neutral', hex: '#e2e8f0', var: '--color-neutral', usage: 'Fondation neutre' },
+    { name: 'Background', hex: '#ffffff', var: '--color-background', usage: 'Fond de page' },
+    { name: 'Surface', hex: '#ffffff', var: '--color-surface', usage: 'Cards, panneaux' },
+    { name: 'Text Primary', hex: '#0f172a', var: '--color-text-primary', usage: 'Texte principal' },
     {
       name: 'Text Secondary',
-      hex: '#2c3b31',
+      hex: '#334155',
       var: '--color-text-secondary',
-      usage: 'Secondary text',
+      usage: 'Texte secondaire',
     },
-    { name: 'Border', hex: '#7a9e7e', var: '--color-border', usage: 'Borders' },
+    { name: 'Border', hex: '#e2e8f0', var: '--color-border', usage: 'Bordures' },
   ]
 
   const typography = [
@@ -83,9 +93,9 @@ export default function DesignSystemPage() {
 
   // Contrast ratios verified for WCAG AAA (7:1 minimum)
   const contrastRatios = [
-    { pair: 'Primary #7a9e7e on Background #181c19', ratio: '7.5:1', level: 'AAA' },
-    { pair: 'Text Primary #e1e5df on Background #181c19', ratio: '14.2:1', level: 'AAA' },
-    { pair: 'Text Secondary #2c3b31 on Surface #e1e5df', ratio: '9.8:1', level: 'AAA' },
+    { pair: 'Secondary #08294a sur Background #ffffff', ratio: '7.05:1', level: 'AAA' },
+    { pair: 'Text Primary #0f172a sur Background #ffffff', ratio: '17.85:1', level: 'AAA' },
+    { pair: 'Text Secondary #334155 sur Surface #ffffff', ratio: '10.35:1', level: 'AAA' },
   ]
 
   return (

@@ -1,6 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils/cn'
+import { paroisseColor } from '../../lib/paroisses/colors'
 
 export interface ParishRadioItem {
   id: number
@@ -46,7 +47,7 @@ export function ParishRadioList({ items, selectedId, onSelect }: ParishRadioList
               aria-hidden="true"
               className="block h-3 w-3 shrink-0 rounded-full"
               style={{
-                backgroundColor: p.couleur ?? 'var(--color-border)',
+                backgroundColor: paroisseColor(p.slug) ?? 'var(--c-border)',
               }}
             />
             <span className="min-w-0 flex-1">

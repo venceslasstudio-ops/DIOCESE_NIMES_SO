@@ -31,7 +31,7 @@ export function DeleteSection({
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(values),
     })
-    const data: { pendingDeletionAt?: string; error?: string } = await res.json()
+    const data = (await res.json()) as { pendingDeletionAt?: string; error?: string }
     if (res.ok && data.pendingDeletionAt) {
       setPending(true)
       setPendingDate(data.pendingDeletionAt)
@@ -89,7 +89,7 @@ export function DeleteSection({
             <p className="font-medium">Demande en attente de confirmation</p>
           </div>
           <p className="mb-4 text-sm text-amber-700 dark:text-amber-400">
-            Vérifie tes emails. Sans confirmation, la demande expire dans 24h.
+            Vérifiez vos emails. Sans confirmation, la demande expire dans 24h.
           </p>
           <button
             onClick={() => {
@@ -113,9 +113,9 @@ export function DeleteSection({
             <p className="font-medium">Suppression confirmée</p>
           </div>
           <p className="mb-4 text-sm text-red-700 dark:text-red-400">
-            Ton compte sera supprimé le{' '}
-            <strong>{new Date(pendingDate).toLocaleDateString('fr-FR')}</strong>. Tu peux annuler à
-            tout moment.
+            Votre compte sera supprimé le{' '}
+            <strong>{new Date(pendingDate).toLocaleDateString('fr-FR')}</strong>. Vous pouvez
+            annuler à tout moment.
           </p>
           <button
             onClick={() => {

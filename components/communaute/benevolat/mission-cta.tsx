@@ -50,8 +50,8 @@ export function MissionCta({
 
   if (!isConnected) {
     return (
-      <Button variant="outline" size="sm" asChild>
-        <Link href="/connexion">Se connecter pour s&apos;engager</Link>
+      <Button asChild className="min-h-11 px-5 font-semibold">
+        <Link href="/connexion">S&apos;engager</Link>
       </Button>
     )
   }
@@ -131,7 +131,7 @@ export function MissionCta({
 
   return (
     <Button
-      size="sm"
+      className="min-h-11 px-5 font-semibold"
       disabled={isPending}
       onClick={() => {
         startTransition(async () => {

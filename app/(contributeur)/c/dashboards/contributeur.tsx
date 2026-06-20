@@ -1,186 +1,100 @@
-/* eslint-disable jsx-a11y/aria-role -- "role" prop here is a domain role, not an ARIA role */
-import {
-  CFab,
-  CFrame,
-  CNavbar,
-  CSecH,
-  CTopBar,
-  Display,
-  ParishChip,
-  RoleBadge,
-  StatusBar,
-  StatusChip,
-} from '@/components/contributeur/primitives'
-import { ActivityRow } from '@/components/contributeur/dashboard-bits'
-import { I } from '@/components/contributeur/icons'
+/* eslint-disable jsx-a11y/aria-role -- la prop "role" est un rôle métier, pas un rôle ARIA */
+import { CFrame, CNavbar } from '@/components/contributeur/primitives'
+import type { ActivityItem, MyPendingCounts } from '@/lib/contributeur/dashboard-data'
+import { plural } from '@/lib/contributeur/dashboard-format'
 
-export function DashboardContributeur() {
+import {
+  ActivitySection,
+  DashboardGreeting,
+  DashboardTopBar,
+  PublishSection,
+  TodoSection,
+} from './shared'
+
+export interface DashboardContributeurProps {
+  firstName: string | null
+  alertCount: number
+  parishLabel: string | null
+  myPending: MyPendingCounts
+  activity: ActivityItem[]
+}
+
+export function DashboardContributeur({
+  firstName,
+  alertCount,
+  parishLabel,
+  myPending,
+  activity,
+}: DashboardContributeurProps) {
+  const { enValidation, brouillons } = myPending
+  const hasPending = enValidation > 0 || brouillons > 0
+
   return (
     <CFrame>
-      <StatusBar />
-      <CTopBar role="contributeur" badge={2} />
+      <DashboardTopBar role="contributeur" name={firstName} alertCount={alertCount} />
 
       <div className="c-scroll">
-        <div style={{ padding: '0 16px 6px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-            <RoleBadge role="contributeur" />
-            <ParishChip slug="nde-short" small />
-          </div>
-          <Display size={26}>
-            Bonjour <span className="display-italic">Claire</span>,
-          </Display>
-          <p className="body-sm" style={{ marginTop: 8 }}>
-            Vous êtes bénévole à Notre-Dame des Enfants.{' '}
-            <strong style={{ color: 'var(--c-text)' }}>1 contenu refusé</strong> à corriger,{' '}
-            <strong style={{ color: 'var(--c-text)' }}>2 en attente</strong> de validation.
-          </p>
-        </div>
+        <DashboardGreeting
+          role="contributeur"
+          firstName={firstName}
+          meta={
+            parishLabel ? (
+              <span style={{ fontSize: 10.5, color: 'var(--c-text-muted)' }}>· {parishLabel}</span>
+            ) : null
+          }
+          intro={
+            hasPending ? (
+              <>
+                {enValidation > 0 ? (
+                  <>
+                    <strong style={{ color: 'var(--c-text)' }}>
+                      {plural(enValidation, 'contenu')}
+                    </strong>{' '}
+                    en attente de validation
+                  </>
+                ) : null}
+                {enValidation > 0 && brouillons > 0 ? ' et ' : null}
+                {brouillons > 0 ? (
+                  <>
+                    <strong style={{ color: 'var(--c-text)' }}>
+                      {plural(brouillons, 'brouillon')}
+                    </strong>{' '}
+                    à reprendre
+                  </>
+                ) : null}
+                . Merci pour votre engagement.
+              </>
+            ) : (
+              <>Envie de partager quelque chose avec la communauté aujourd&apos;hui ?</>
+            )
+          }
+        />
 
-        <CSecH title="Mes brouillons" action="3 →" />
-        <div style={{ padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div
-            className="surface"
-            style={{ padding: 12, borderLeft: '3px solid var(--c-warning)' }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'flex-start',
-                marginBottom: 6,
-              }}
-            >
-              <StatusChip status="rejected" />
-              <span style={{ fontSize: 10, color: 'var(--c-text-muted)' }}>il y a 1 h</span>
-            </div>
-            <div style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.25 }}>
-              Repas partagé après la messe
-            </div>
-            <div
-              style={{
-                fontSize: 11,
-                color: 'var(--c-warning)',
-                marginTop: 6,
-                fontStyle: 'italic',
-                lineHeight: 1.4,
-              }}
-            >
-              « Préciser la date svp + horaire de fin pour la logistique. — P. Marc »
-            </div>
-            <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>
-              <button
-                className="btn btn-primary"
-                style={{ height: 32, fontSize: 10.5, padding: '0 14px' }}
-              >
-                Corriger
-              </button>
-            </div>
-          </div>
+        <TodoSection
+          tiles={[
+            {
+              label: 'En attente de validation',
+              count: enValidation,
+              href: '/c/contenu?statut=review',
+            },
+            {
+              label: 'Brouillons à reprendre',
+              count: brouillons,
+              href: '/c/contenu?statut=draft',
+            },
+          ]}
+        />
 
-          <div className="surface" style={{ padding: 12 }}>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'flex-start',
-                marginBottom: 6,
-              }}
-            >
-              <StatusChip status="pending" />
-              <span style={{ fontSize: 10, color: 'var(--c-text-muted)' }}>il y a 6 h</span>
-            </div>
-            <div style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.25 }}>
-              Kermesse paroissiale 2026 — appel aux bénévoles
-            </div>
-            <div style={{ fontSize: 11, color: 'var(--c-text-muted)', marginTop: 4 }}>
-              Envoyée à P. Marc pour validation.
-            </div>
-          </div>
+        <PublishSection types={['annonce', 'evenement']} />
 
-          <div className="surface" style={{ padding: 12 }}>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'flex-start',
-                marginBottom: 6,
-              }}
-            >
-              <StatusChip status="draft" />
-              <span style={{ fontSize: 10, color: 'var(--c-text-muted)' }}>il y a 3 j</span>
-            </div>
-            <div style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.25 }}>
-              Mission accueil dimanche
-            </div>
-            <div style={{ fontSize: 11, color: 'var(--c-text-muted)', marginTop: 4 }}>
-              Sauvegardé automatiquement. Continuer la rédaction.
-            </div>
-          </div>
-        </div>
-
-        <CSecH title="Mes publications" action="Voir stats →" />
-        <div style={{ padding: '0 16px' }}>
-          <div className="surface" style={{ padding: '0 14px' }}>
-            <ActivityRow
-              icon="mega"
-              title="Reprise des ateliers caté"
-              sub="42 vues · 8 réactions"
-              status="published"
-              time="2 j"
-              color="var(--p-nde)"
-            />
-            <ActivityRow
-              icon="calendar"
-              title="Brunch des familles"
-              sub="71 vues · 14 inscriptions"
-              status="published"
-              time="5 j"
-              color="var(--p-nde)"
-            />
-            <ActivityRow
-              icon="mega"
-              title="Préparation Première Communion"
-              sub="38 vues · 6 réactions"
-              status="published"
-              time="1 sem."
-              color="var(--p-nde)"
-              last
-            />
-          </div>
-        </div>
-
-        <CSecH title="On a besoin de vous" />
-        <div style={{ padding: '0 16px 24px' }}>
-          <div className="surface-sage" style={{ padding: 14, display: 'flex', gap: 11 }}>
-            <div
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 999,
-                background: 'var(--c-primary)',
-                color: '#F4EFE7',
-                display: 'grid',
-                placeItems: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <I.calendar size={17} />
-            </div>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 3 }}>
-                Mettre à jour les horaires d&apos;été
-              </div>
-              <div style={{ fontSize: 10.5, color: 'var(--c-secondary)' }}>
-                P. Marc a demandé une révision avant le 1er juin.
-              </div>
-            </div>
-            <I.chevronRight size={14} color="var(--c-primary)" />
-          </div>
-        </div>
+        <ActivitySection
+          items={activity}
+          emptyHint="Votre première publication est à un geste. Appuyez sur Publier pour vous lancer."
+        />
+        <div style={{ height: 24 }} />
       </div>
 
-      <CFab label="Nouvelle annonce" href="/c/annonces/nouvelle" />
-      <CNavbar active="accueil" role="contributeur" badge={{ contenu: 3 }} />
+      <CNavbar active="accueil" role="contributeur" badge={{ contenu: brouillons }} />
     </CFrame>
   )
 }

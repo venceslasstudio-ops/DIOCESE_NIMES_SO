@@ -15,10 +15,6 @@ vi.mock('@/lib/storage/supabase', () => ({
   uploadToSupabaseStorage: vi.fn(async () => ({ ok: true, storageKey: 'test-key' })),
 }))
 
-vi.mock('@/lib/cdn/purge-cloudflare', () => ({
-  purgeCloudflareCache: vi.fn(async () => ({ success: true, purgedCount: 2 })),
-}))
-
 vi.mock('@/lib/env', () => ({
   getEnv: vi.fn(() => ({
     NEXT_PUBLIC_SITE_URL: 'https://test.example.com',

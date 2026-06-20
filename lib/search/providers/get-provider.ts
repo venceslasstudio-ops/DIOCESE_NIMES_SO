@@ -11,13 +11,15 @@ export function getSearchProvider(): SearchProvider {
   if (cachedProvider) return cachedProvider
 
   const env = getEnv()
-  // Défaut AC-4 : meilisearch en prod si configuré, sinon postgres en dev/test
+  // Résolution du défaut `noop` (valeur non configurée) : meilisearch si
+  // configuré, sinon le fallback Postgres `to_tsvector`. Les colonnes
+  // `search_tsv` + index GIN + triggers existent en DB (migration
+  // 20260512_230000_search_tsvector, appliquée) → aucun reindex requis. La
+  // recherche est ainsi active par défaut en prod comme en dev, au lieu d'être
+  // muette. Pour la désactiver explicitement, instancier NoopProvider en dur.
   let providerName = env.SEARCH_PROVIDER
-  if (providerName === 'noop' && env.NODE_ENV === 'production' && env.MEILI_HOST) {
-    providerName = 'meilisearch'
-  }
-  if (providerName === 'noop' && env.NODE_ENV !== 'production') {
-    providerName = 'postgres'
+  if (providerName === 'noop') {
+    providerName = env.MEILI_HOST ? 'meilisearch' : 'postgres'
   }
 
   switch (providerName) {
@@ -33,8 +35,8 @@ export function getSearchProvider(): SearchProvider {
     case 'postgres':
       cachedProvider = new PostgresProvider()
       break
-    case 'noop':
     default:
+      // `noop` est résolu plus haut → branche défensive (jamais atteinte).
       cachedProvider = new NoopProvider()
       break
   }

@@ -35,7 +35,7 @@ export default function DesabonnePage() {
       tone="neutral"
       icon={<MailOffIcon />}
       title="Désabonnement confirmé"
-      body="Tu ne recevras plus le digest. Tu peux te réinscrire à tout moment si tu changes d'avis."
+      body="Vous ne recevrez plus le digest. Vous pouvez vous réinscrire à tout moment si vous changez d'avis."
     >
       <Link href="/" className="btn btn-primary" style={{ paddingInline: 28 }}>
         Retour à l&apos;accueil

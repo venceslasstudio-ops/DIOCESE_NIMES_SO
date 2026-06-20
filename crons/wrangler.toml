@@ -11,6 +11,10 @@ compatibility_flags = ["nodejs_compat"]
 
 [triggers]
 crons = [
+  # Every 5 min : publication des annonces/événements programmés — refonte contributeur 2026-06
+  "*/5 * * * *",
+  # Every 10 min : synthèse vocale des homélies en attente (texte→TTS) — refonte contributeur 2026-06
+  "*/10 * * * *",
   # Daily 06:00 UTC : prefetch AELF lectures du lendemain (cache warming) — story 3.1
   "0 6 * * *",
   # Wednesday 18:00 UTC : compose newsletter digest pilote — story 5.9

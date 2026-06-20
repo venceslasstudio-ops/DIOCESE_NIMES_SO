@@ -1,6 +1,9 @@
-/* eslint-disable jsx-a11y/aria-role */
 import { CFrame, CNavbar, CTopBar, StatusBar } from '@/components/contributeur/primitives'
 import { I } from '@/components/contributeur/icons'
+import { DemoBanner } from '@/components/contributeur/demo-banner'
+import { MaintenanceToggle, PushTestButton } from './settings-controls'
+
+import { requireContributorAccess } from '@/lib/contributeur/require-access'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,8 +13,8 @@ const BRANDING = [
   { l: "Nom de l'application", v: 'Nîmes Sud-Ouest' },
   { l: 'Description', v: 'Ensemble paroissial · 5 paroisses' },
   { l: 'Logo', v: 'logo-cercle.png' },
-  { l: 'Couleur primaire', v: '#1C322D', swatch: '#1C322D' },
-  { l: 'Police titres', v: 'Playfair Display' },
+  { l: 'Couleur primaire', v: '#0B1220', swatch: '#0B1220' },
+  { l: 'Police titres', v: 'Pile système + Instrument Serif' },
 ]
 
 const PAROISSES = [
@@ -39,24 +42,31 @@ const INTEGRATIONS = [
   { l: 'Whisper API', s: 'Transcription audio homélies', st: 'OFF', off: true },
 ]
 
-export default function ParametresPage() {
+export default async function ParametresPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ role?: string }>
+}) {
+  const { role } = await searchParams
+  const { uiRole } = await requireContributorAccess(role, {
+    roles: ['super'],
+    nextPath: '/c/parametres',
+  })
   return (
     <CFrame>
       <StatusBar />
       <CTopBar
-        role="super"
-        back="/c"
+        role={uiRole}
+        back="/c/profil"
         title="Paramètres globaux"
         subtitle="Super-admin uniquement"
       />
 
       <div className="c-scroll" style={{ paddingBottom: 110 }}>
+        <DemoBanner />
         {/* Maintenance */}
         <div style={{ padding: '0 14px 14px' }}>
-          <div
-            className="surface"
-            style={{ padding: 14, borderLeft: '3px solid var(--c-tertiary-2)' }}
-          >
+          <div className="surface" style={{ padding: 14 }}>
             <div
               style={{
                 display: 'flex',
@@ -89,9 +99,7 @@ export default function ParametresPage() {
                   complet.
                 </div>
               </div>
-              <div className="toggle">
-                <div className="knob" />
-              </div>
+              <MaintenanceToggle />
             </div>
           </div>
         </div>
@@ -241,18 +249,12 @@ export default function ParametresPage() {
                 actif
               </span>
             </div>
-            <button
-              type="button"
-              className="btn btn-secondary btn-block"
-              style={{ height: 38, fontSize: 11 }}
-            >
-              <I.bell size={13} /> Tester un envoi global
-            </button>
+            <PushTestButton count={1098} />
           </div>
         </div>
       </div>
 
-      <CNavbar active="plus" role="super" badge={{}} />
+      <CNavbar active="profil" role={uiRole} badge={{}} />
     </CFrame>
   )
 }

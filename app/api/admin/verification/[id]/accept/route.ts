@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { revalidateTag } from 'next/cache'
 import { type NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
@@ -82,6 +83,9 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
     overrideAccess: true,
     user,
   } as never)
+
+  // Invalide les compteurs cachés de l'espace contributeur (inbox, tuiles, badges).
+  revalidateTag('c-moderation')
 
   // Mettre à jour l'utilisateur — passer `user` pour que les hooks Payload
   // qui lisent `req.user` (anti-escalade role, garde verifie) reconnaissent

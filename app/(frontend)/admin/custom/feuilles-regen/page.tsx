@@ -57,7 +57,7 @@ export default function FeuillesRegenPage() {
 
   return (
     <div className="mx-auto max-w-xl p-6">
-      <h1 className="mb-4 text-2xl font-bold">Régénération manuelle — Feuilles paroissiales</h1>
+      <h1 className="mb-4 text-2xl font-bold">Régénération manuelle : feuilles paroissiales</h1>
       <form
         onSubmit={(e) => {
           handleSubmit(e)

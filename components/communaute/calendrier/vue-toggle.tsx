@@ -58,6 +58,7 @@ export function VueToggle() {
       aria-label="Vues du calendrier"
       style={{
         flex: 1,
+        maxWidth: 360,
         padding: 4,
         borderRadius: 'var(--r-pill)',
         background: 'var(--c-neutral-100)',

@@ -119,7 +119,6 @@ function renderLexNode(node: LexNode, key: string, paroisseColor: string): React
             padding: '0 16px 0 20px',
             position: 'relative',
             fontFamily: 'var(--ff-display)',
-            fontStyle: 'italic',
             color: 'var(--c-text)',
             fontSize: 17,
             lineHeight: 1.5,

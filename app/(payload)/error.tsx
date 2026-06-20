@@ -46,7 +46,7 @@ export default function PayloadError({ error, reset }: Props) {
           type="button"
           onClick={reset}
           style={{
-            background: '#7A9E7E',
+            background: '#08294A',
             color: '#fff',
             border: 'none',
             borderRadius: '0.5rem',
@@ -60,7 +60,7 @@ export default function PayloadError({ error, reset }: Props) {
         <Link
           href="/admin"
           style={{
-            background: 'rgba(122,158,126,0.12)',
+            background: 'var(--c-neutral-100, #f1f5f9)',
             borderRadius: '0.5rem',
             padding: '0.5rem 1rem',
             fontSize: '0.875rem',

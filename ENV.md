@@ -19,7 +19,7 @@ Copier `.env.example` en `.env.local` et remplir les valeurs marquées `CHANGE_M
 
 **Description :** URL de connexion PostgreSQL pointant vers Supabase.
 En développement et CI : utiliser le **Session Pooler** (port 5432).
-En production Cloudflare Pages : utiliser le **Transaction Pooler** (port 6543).
+En production Vercel : utiliser le **Transaction Pooler** (port 6543).
 
 **Comment l'obtenir :**
 
@@ -434,12 +434,18 @@ Variables à provisionner lors de l'Epic 8 (search). Non utilisées actuellement
 
 ---
 
-## Cloudflare _(CI/CD uniquement)_
+## Cloudflare _(obsolète — ancien déploiement Pages)_
 
-| Variable                | Description                                 | Obtention                                      |
-| ----------------------- | ------------------------------------------- | ---------------------------------------------- |
-| `CLOUDFLARE_API_TOKEN`  | Token API Cloudflare pour le déploiement CI | Cloudflare Dashboard → My Profile → API Tokens |
-| `CLOUDFLARE_ACCOUNT_ID` | ID du compte Cloudflare                     | Cloudflare Dashboard → right sidebar           |
+> ⚠️ Le déploiement est désormais sur **Vercel** (cf. ADR-067). Les variables
+> ci-dessous concernaient le pipeline Cloudflare Pages abandonné et ne sont plus
+> requises pour le déploiement. Le worker `crons/` (déclencheur des `/api/cron/*`)
+> reste lui sur Cloudflare et garde ses propres secrets. À nettoyer avec les
+> workflows CI legacy (`build:cf`, `preview.yml`, `production.yml`…).
+
+| Variable                | Description                            | Obtention                                      |
+| ----------------------- | -------------------------------------- | ---------------------------------------------- |
+| `CLOUDFLARE_API_TOKEN`  | _(legacy)_ Token API déploiement Pages | Cloudflare Dashboard → My Profile → API Tokens |
+| `CLOUDFLARE_ACCOUNT_ID` | _(legacy)_ ID du compte Cloudflare     | Cloudflare Dashboard → right sidebar           |
 
 Ces variables sont injectées dans GitHub Actions Secrets — ne pas les mettre dans `.env.local`.
 

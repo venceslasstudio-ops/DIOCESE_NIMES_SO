@@ -24,11 +24,11 @@ import { ParishPill } from './parish-pill'
  * override silencieusement pour ne pas exiger une migration DB.
  */
 const PAROISSE_HEX: Record<string, string> = {
-  bethleem: '#c58a3d',
-  'notre-dame-des-enfants': '#4a6e94',
-  caissargues: '#8e4a6e',
-  'saint-pierre': '#b14b4b',
-  'saint-cesaire': '#5e8b6f',
+  bethleem: '#7a4d08',
+  'notre-dame-des-enfants': '#33567f',
+  caissargues: '#7e3f63',
+  'saint-pierre': '#93312f',
+  'saint-cesaire': '#3a5f44',
 }
 
 interface PillItem {
@@ -125,7 +125,8 @@ function ParishSelectorImpl({ mode = 'default' }: ParishSelectorProps) {
   }, [selectedParish, items])
 
   // Hide on auth / error / admin routes — these screens have their own
-  // self-contained chrome (per mockup: connexion, onboarding, offline, 404).
+  // self-contained chrome — and on peripheral routes where there is no
+  // parish context to choose (P1 3e vague impeccable).
   const HIDDEN_PREFIXES = [
     '/connexion',
     '/onboarding',
@@ -133,6 +134,15 @@ function ParishSelectorImpl({ mode = 'default' }: ParishSelectorProps) {
     '/maintenance',
     '/admin',
     '/_design-system',
+    '/newsletter',
+    '/recherche',
+    '/cgu',
+    '/mentions-legales',
+    '/politique-de-confidentialite',
+    '/parametres',
+    '/messagerie',
+    '/notifications',
+    '/dev',
   ] as const
   if (pathname && HIDDEN_PREFIXES.some((p) => pathname.startsWith(p))) return null
 
@@ -148,8 +158,8 @@ function ParishSelectorImpl({ mode = 'default' }: ParishSelectorProps) {
         top: 0,
         zIndex: 30,
         width: '100%',
-        background: 'var(--c-bg, #f8faf5)',
-        borderBottom: '0.5px solid var(--c-divider, rgba(28,50,45,0.08))',
+        background: 'var(--c-bg, #ffffff)',
+        borderBottom: '1px solid var(--c-divider, #eef2f7)',
       }
 
   const listStyle: CSSProperties = {

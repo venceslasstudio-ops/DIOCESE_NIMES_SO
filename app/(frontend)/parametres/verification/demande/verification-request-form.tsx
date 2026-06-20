@@ -303,7 +303,6 @@ export function VerificationRequestForm({
             fontSize: 14,
             color: 'var(--c-text-secondary)',
             lineHeight: 1.5,
-            fontStyle: 'italic',
             background: 'transparent',
             resize: 'none',
             outline: 'none',

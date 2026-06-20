@@ -77,7 +77,7 @@ export function NewsletterForm({ source = 'page newsletter' }: NewsletterFormPro
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...data, source }),
       })
-      const json: { ok?: boolean; action?: string; error?: string } = await res.json()
+      const json = (await res.json()) as { ok?: boolean; action?: string; error?: string }
       if (res.ok && json.ok) {
         setResult({ ok: true, action: json.action ?? 'created' })
       } else {
@@ -104,9 +104,11 @@ export function NewsletterForm({ source = 'page newsletter' }: NewsletterFormPro
             background: '#edf7ec',
           }}
         >
-          <p style={{ fontSize: 16, fontWeight: 600, color: '#2e6b2a' }}>Tu es déjà inscrit !</p>
+          <p style={{ fontSize: 16, fontWeight: 600, color: '#2e6b2a' }}>
+            Vous êtes déjà inscrit !
+          </p>
           <p style={{ marginTop: 4, fontSize: 13, color: '#4a8a45' }}>
-            Tu reçois déjà notre newsletter. Merci !
+            Vous recevez déjà notre newsletter. Merci !
           </p>
         </div>
       )
@@ -142,11 +144,11 @@ export function NewsletterForm({ source = 'page newsletter' }: NewsletterFormPro
           </svg>
         </div>
         <p style={{ fontSize: 16, fontWeight: 600, color: 'var(--c-primary)' }}>
-          Vérifie ta boîte mail
+          Vérifiez votre boîte mail
         </p>
         <p style={{ marginTop: 4, fontSize: 13, color: 'var(--c-text-secondary)' }}>
-          Un email de confirmation vient d&apos;être envoyé. Clique sur le lien pour finaliser ton
-          inscription.
+          Un email de confirmation vient d&apos;être envoyé. Cliquez sur le lien pour finaliser
+          votre inscription.
         </p>
         <button
           type="button"
@@ -199,7 +201,7 @@ export function NewsletterForm({ source = 'page newsletter' }: NewsletterFormPro
           autoComplete="email"
           aria-required="true"
           aria-describedby={errors.email ? 'nl-email-error' : undefined}
-          placeholder="ton@email.com"
+          placeholder="vous@email.com"
           style={{
             ...inputStyle,
             borderColor: errors.email ? 'var(--c-urgent)' : 'var(--c-border)',

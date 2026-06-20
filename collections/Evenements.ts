@@ -31,6 +31,7 @@ import { logger } from '../lib/logger'
 import type { Evenement } from '../payload-types'
 
 import { isContributeur } from '../lib/payload/access'
+import { assignCreatedBy } from '../hooks/assignCreatedBy'
 
 export const Evenements: CollectionConfig = {
   slug: 'evenements',
@@ -70,7 +71,7 @@ export const Evenements: CollectionConfig = {
   },
   hooks: {
     beforeValidate: [autoSlugEvenement],
-    beforeChange: [validateParoisseContrib],
+    beforeChange: [validateParoisseContrib, assignCreatedBy],
     afterChange: [
       wpSyncAfterChange,
       feuilleHookEvenements,
@@ -117,6 +118,14 @@ export const Evenements: CollectionConfig = {
     ],
   },
   fields: [
+    {
+      name: 'createdBy',
+      type: 'relationship',
+      relationTo: 'utilisateurs',
+      label: 'Créé par',
+      index: true,
+      admin: { position: 'sidebar', readOnly: true },
+    },
     { name: 'titre', type: 'text', required: true, maxLength: 120 },
     { name: 'slug', type: 'text', unique: true, admin: { readOnly: true, position: 'sidebar' } },
     {
@@ -224,15 +233,44 @@ export const Evenements: CollectionConfig = {
       type: 'select',
       options: [
         { label: 'Brouillon', value: 'draft' },
+        { label: 'En révision', value: 'review' },
+        { label: 'Programmé', value: 'scheduled' },
         { label: 'Publié', value: 'published' },
         { label: 'Annulé', value: 'annule' },
       ],
       defaultValue: 'draft',
       access: {
+        // Un contributeur ne pose que `draft` ou `review` (soumission en
+        // relecture, K2) — publication/programmation réservées aux rôles
+        // qui publient. Champ refusé → Payload l'ignore (statut inchangé).
+        create: ({ req: { user }, data }) => {
+          if ((user as unknown as { role?: string })?.role !== 'contributeur') return true
+          const next = (data as { statut?: string } | undefined)?.statut
+          return next === undefined || next === 'draft' || next === 'review'
+        },
+        update: ({ req: { user }, data }) => {
+          if ((user as unknown as { role?: string })?.role !== 'contributeur') return true
+          const next = (data as { statut?: string } | undefined)?.statut
+          return next === undefined || next === 'draft' || next === 'review'
+        },
+      },
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'datePublicationProgrammee',
+      type: 'date',
+      label: 'Date de publication programmée',
+      access: {
         update: ({ req: { user } }) =>
           (user as unknown as { role?: string })?.role !== 'contributeur',
       },
-      admin: { position: 'sidebar' },
+      admin: {
+        position: 'sidebar',
+        condition: (data) => (data as { statut?: string }).statut === 'scheduled',
+        date: { pickerAppearance: 'dayAndTime' },
+        description:
+          'À cette date, le cron publish-scheduled passera l’événement en « Publié » automatiquement.',
+      },
     },
   ],
 }

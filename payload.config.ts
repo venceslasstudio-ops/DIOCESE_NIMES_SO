@@ -28,9 +28,6 @@ import { DigestDeliveries } from './collections/DigestDeliveries'
 import { NewsletterSubscribers } from './collections/NewsletterSubscribers'
 import { CalendarTokens } from './collections/CalendarTokens'
 import { BlockedUsers } from './collections/BlockedUsers'
-import { ExportJobs } from './collections/ExportJobs'
-import { InvitationQrCodes } from './collections/InvitationQrCodes'
-import { QrCodeUsages } from './collections/QrCodeUsages'
 import { VerificationRequests } from './collections/VerificationRequests'
 import { FeuillesParoissiales } from './collections/FeuillesParoissiales'
 import { CampagnesDonationsCache } from './collections/CampagnesDonationsCache'
@@ -89,9 +86,6 @@ export default buildConfig({
     NewsletterSubscribers,
     CalendarTokens,
     BlockedUsers,
-    ExportJobs,
-    InvitationQrCodes,
-    QrCodeUsages,
     VerificationRequests,
     FeuillesParoissiales,
     CampagnesDonationsCache,
@@ -114,16 +108,26 @@ export default buildConfig({
   db: postgresAdapter({
     pool: {
       connectionString: env.DATABASE_URL,
-      // En build (`next build`), un seul worker peut être bloqué sur un pool
-      // saturé à max=1. On élève à 5 pour la phase build et on raccourcit
-      // le timeout de connexion pour fail-fast.
+      // max:1 en prod saturait le pool : le layout frontend fait un
+      // Promise.all de 3 requêtes Payload concurrentes (getBranding,
+      // getAllParoisses, getSetting) + getCurrentUser. Avec une seule
+      // connexion, ces requêtes se contendaient et l'attente était bornée par
+      // connectionTimeoutMillis → CHAQUE rendu de page frontend prenait la
+      // durée du timeout (~5s puis ~15s). Le transaction pooler (port 6543)
+      // multiplexe : un max plus élevé est sûr et laisse les requêtes
+      // concurrentes s'exécuter en parallèle. Build : 5 (anti-hang worker).
       max:
         process.env.NEXT_PHASE === 'phase-production-build'
           ? 5
           : env.NODE_ENV === 'production'
-            ? 1
+            ? 10
             : 10,
-      connectionTimeoutMillis: 5000,
+      // En build : 5s pour fail-fast (évite les hangs silencieux décrits plus
+      // haut). En runtime serverless Vercel : 15s, car une instance froide met
+      // ~5s à établir sa 1re connexion via le pooler Supabase — un timeout à 5s
+      // produisait des échecs de connexion au cold start (ex. /api/health 503,
+      // « timeout exceeded when trying to connect »).
+      connectionTimeoutMillis: process.env.NEXT_PHASE === 'phase-production-build' ? 5000 : 10000,
       idleTimeoutMillis: 30000,
     },
     migrationDir: path.resolve(dirname, 'migrations'),

@@ -373,7 +373,8 @@ describe('getNextMass', () => {
 
     const result = await getNextMass({ paroisseSlug: 'bethleem' })
     expect(result).not.toBeNull()
-    // 09:00 Paris en mai (UTC+2) → 07:00 UTC, ISO = 2026-05-10T07:00:00.000+02:00
-    expect(result!.dateTime).toContain('07:00:00.000+02:00')
+    // 09:00 Paris en mai : l'ISO porte l'horloge murale Paris + offset
+    // (le décalage -2 h historique était le bug « 16h30 au lieu de 18h30 »)
+    expect(result!.dateTime).toContain('09:00:00.000+02:00')
   })
 })

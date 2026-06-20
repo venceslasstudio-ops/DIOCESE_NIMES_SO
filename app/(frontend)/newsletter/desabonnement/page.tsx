@@ -74,7 +74,6 @@ const titleStyle: React.CSSProperties = {
   fontFamily: 'var(--ff-display)',
   fontSize: 'clamp(26px, 7vw, 32px)',
   fontWeight: 500,
-  fontStyle: 'italic',
   lineHeight: 1.15,
   letterSpacing: '-0.02em',
   color: 'var(--c-text)',
@@ -109,11 +108,11 @@ export default function DesabonnementPage({ searchParams }: PageProps) {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ token, email }),
       })
-      const json: { ok?: boolean; error?: string } = await res.json()
+      const json = (await res.json()) as { ok?: boolean; error?: string }
       if (res.ok && json.ok) {
         setDone(true)
       } else {
-        setError(json.error ?? 'Une erreur est survenue. Réessaie ou contacte-nous.')
+        setError(json.error ?? 'Une erreur est survenue. Réessayez ou contactez-nous.')
       }
     } catch {
       setError('Impossible de contacter le serveur.')
@@ -147,7 +146,9 @@ export default function DesabonnementPage({ searchParams }: PageProps) {
           <MailOffIcon />
         </div>
         <h1 style={titleStyle}>Désabonnement confirmé</h1>
-        <p style={bodyStyle}>Tu ne recevras plus le digest. Tu peux te réinscrire à tout moment.</p>
+        <p style={bodyStyle}>
+          Vous ne recevrez plus le digest. Vous pouvez vous réinscrire à tout moment.
+        </p>
         <Link href="/newsletter" className="btn btn-primary" style={{ paddingInline: 28 }}>
           Se réinscrire
         </Link>
@@ -173,7 +174,7 @@ export default function DesabonnementPage({ searchParams }: PageProps) {
       </div>
       <h1 style={titleStyle}>Confirmer le désabonnement</h1>
       <p style={bodyStyle}>
-        Confirme pour ne plus recevoir la newsletter de la Paroisse Nîmes Sud-Ouest.
+        Confirmez pour ne plus recevoir la newsletter de la Paroisse Nîmes Sud-Ouest.
       </p>
 
       {error ? (

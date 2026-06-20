@@ -7,11 +7,11 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'Newsletter — Paroisse Nîmes Sud-Ouest',
   description:
-    'Reste informé des actualités des 5 paroisses de Nîmes Sud-Ouest. Inscris-toi gratuitement à notre newsletter hebdomadaire.',
+    'Restez informé des actualités des 5 paroisses de Nîmes Sud-Ouest. Inscrivez-vous gratuitement à notre newsletter hebdomadaire.',
   openGraph: {
     title: 'Newsletter — Paroisse Nîmes Sud-Ouest',
     description:
-      'Actualités, événements et vie paroissiale livrés chaque semaine dans ta boîte mail.',
+      'Actualités, événements et vie paroissiale livrés chaque semaine dans votre boîte mail.',
     type: 'website',
   },
 }

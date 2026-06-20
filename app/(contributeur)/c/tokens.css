@@ -1,70 +1,170 @@
 /* =========================================================
-   Espace Contributeur · Mindful Moments tokens
-   Light · cream · forest green · sage · diocese orange accent
+   Espace Contributeur · tokens v3 (DESIGN.md direction A)
+   Blanc pur · neutres zinc · encre · action #0B1220
+   Dock pilule flottant · top bar glass · pastels tuiles only
    Isolated from parishioner globals.css via `.c-app` root.
+   Les NOMS de variables v2 sont conservés (B4), les valeurs
+   sont v3 — les écrans existants restent stylés pendant la
+   refonte écran par écran.
    ========================================================= */
 
+/* HeroUI v3 (styles + thème par défaut en @layer base). Le layout
+   contributeur est un root layout séparé qui n'importe PAS
+   globals.css : l'import doit vivre ici. Le mapping `.c-app`
+   ci-dessous (non layéré) prime sur le @layer base HeroUI. */
+@import '@heroui/styles';
+
 .c-app {
-  /* ─── Mindful Moments core palette ────────────────────── */
-  --c-bg: #f4efe7; /* warm cream */
-  --c-bg-2: #eae3d6; /* darker cream */
-  --c-bg-warm: #1c322d; /* forest green */
+  /* ─── Surfaces (B0) ───────────────────────────────────── */
+  --c-bg: #ffffff;
+  --c-bg-2: #f4f4f5; /* zinc-100 */
+  --c-bg-warm: #0b1220; /* slot hérité « fond sombre » → encre profonde */
   --c-surface: #ffffff;
-  --c-surface-2: #f8f3ee;
-  --c-surface-3: #faf6ef;
-  --c-primary: #1c322d; /* forest green — main accent */
-  --c-secondary: #4a5e58;
-  --c-tertiary: #ebb552; /* gold ochre */
-  --c-tertiary-2: #d9a03b;
-  --c-sage: #a2c2b3;
-  --c-sage-soft: #d8e5dc;
-  --c-text: #1c322d;
-  --c-text-muted: #6b7a75;
-  --c-text-mute2: #9aaaa4;
-  --c-border: rgba(28, 50, 45, 0.1);
-  --c-border-2: rgba(28, 50, 45, 0.18);
-  --c-neutral-100: #efe9de;
-  --c-warning: #b14b4b;
-  --c-warning-bg: #f6e1de;
+  --c-surface-2: #fafafa; /* zinc-50 */
+  --c-surface-3: #fafafa;
+  --c-neutral-100: #fafafa;
 
-  /* Diocese orange signature */
-  --c-or: #e8541c;
-  --c-or-deep: #c9450d;
-  --c-or-soft: #fcdfcc;
-  --c-vert-diocese: #6fa838;
-  --c-vert-soft: #dceaca;
+  /* ─── Encre & action (B0) ─────────────────────────────── */
+  --c-primary: #0b1220; /* action : boutons, états actifs, focus */
+  --c-primary-dim: #18181b;
+  --c-secondary: #3f3f46;
+  --c-text: #18181b;
+  --c-text-muted: #52525b; /* 7.6:1 sur blanc — AAA */
+  --c-text-mute2: #71717a; /* large/placeholder uniquement */
+  --c-border: #e4e4e7;
+  --c-border-2: #d4d4d8;
+  --c-hairline: #f0f0f1;
 
-  /* Paroisses */
-  --p-bethleem: #c9a86a;
-  --p-nde: #d26344;
-  --p-caissargues: #7b9f8e;
-  --p-stpierre: #6f8dae;
-  --p-stcesaire: #9b7bb0;
+  /* ─── Sémantiques ─────────────────────────────────────── */
+  --c-warning: #991b1b; /* texte urgent, 7.8:1 */
+  --c-warning-fill: #b91c1c; /* fill badge + blanc gras */
+  --c-warning-bg: #ffeef0;
+  --c-success: #1a5c36;
+  --c-success-bg: #e9f3ec;
 
-  /* Liturgical */
-  --lit-vert: #6fa838;
-  --lit-blanc: #e8dba8;
-  --lit-rouge: #b14b4b;
-  --lit-violet: #6c5da8;
-  --lit-rose: #e8a6b3;
+  /* ─── Pastels tuiles d'icônes (B0 — jamais en fond de row) */
+  --pastel-amber: #fff7e0;
+  --pastel-blue: #eef4ff;
+  --pastel-rose: #ffeef0;
 
-  /* Type */
-  --ff-display: 'Playfair Display', 'EB Garamond', Georgia, serif;
-  --ff-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif;
-  --ff-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  /* ─── Slots hérités v2 (mappés v3, à éteindre progressivement) */
+  --c-tertiary: #92400e; /* ex-gold → ambre encre (AAA) */
+  --c-tertiary-2: #b45309;
+  --c-sage: #52525b;
+  --c-sage-soft: #f4f4f5;
+  --c-or: #92400e; /* ex-orange diocèse → ambre encre */
+  --c-or-deep: #78350f;
+  --c-or-soft: #fff7e0;
+  --c-vert-diocese: #1a5c36;
+  --c-vert-soft: #e9f3ec;
 
+  /* ─── Paroisses (B2) ──────────────────────────────────── */
+  --p-bethleem: #6f4607;
+  --p-nde: #33567f;
+  --p-caissargues: #7e3f63;
+  --p-stpierre: #93312f;
+  --p-stcesaire: #355740;
+
+  /* ─── Liturgique (recalé encre, usage dot/badge) ──────── */
+  --lit-vert: #1a5c36;
+  --lit-blanc: #92400e;
+  --lit-rouge: #991b1b;
+  --lit-violet: #5b21b6;
+  --lit-rose: #9f1239;
+
+  /* ─── Type (B3 : pile système + accent serif) ─────────── */
+  --ff-display:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --ff-body:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --ff-accent: var(--font-accent-c), Georgia, serif;
+  --ff-mono: ui-monospace, 'SF Mono', 'SFMono-Regular', Menlo, monospace;
+
+  /* ─── Radii — famille {12, 9999} (B4) ─────────────────── */
   --r-1: 6px;
-  --r-2: 8px;
+  --r-2: 12px;
   --r-3: 12px;
-  --r-4: 16px;
-  --r-5: 24px;
-  --r-6: 48px;
+  --r-4: 12px;
+  --r-5: 16px;
+  --r-6: 24px;
   --r-pill: 9999px;
 
-  --sh-1: 0 1px 2px rgba(28, 50, 45, 0.05);
-  --sh-2: 0 2px 8px rgba(28, 50, 45, 0.08);
-  --sh-3: 0 12px 32px -8px rgba(28, 50, 45, 0.18);
-  --sh-glow: 0 20px 60px -20px rgba(28, 50, 45, 0.25);
+  /* ─── Ombres (B4) ─────────────────────────────────────── */
+  --sh-1: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --sh-2: 0 4px 6px -4px rgba(15, 23, 42, 0.1);
+  --sh-3: 0 10px 15px -3px rgba(15, 23, 42, 0.1), 0 4px 6px -4px rgba(15, 23, 42, 0.1);
+  --sh-glow: 0 10px 15px -3px rgba(15, 23, 42, 0.1), 0 4px 6px -4px rgba(15, 23, 42, 0.1);
+
+  /* ─── HeroUI v3 → tokens contributeur (K8) ──────────────
+     Mapping complet du thème par défaut (@layer base) vers
+     l'encre #0B1220. Non layéré → prime sur @heroui/styles. */
+  --background: var(--c-bg);
+  --background-secondary: var(--c-surface-2);
+  --background-tertiary: var(--c-bg-2);
+  --background-inverse: var(--c-bg-warm);
+  --foreground: var(--c-text);
+  --muted: var(--c-text-muted);
+  --surface: var(--c-surface);
+  --surface-foreground: var(--c-text);
+  --surface-hover: var(--c-surface-2);
+  --surface-secondary: var(--c-surface-2);
+  --surface-secondary-foreground: var(--c-text);
+  --surface-tertiary: var(--c-bg-2);
+  --surface-tertiary-foreground: var(--c-text);
+  --accent: var(--c-primary);
+  --accent-hover: #1c2535;
+  --accent-foreground: #ffffff;
+  --accent-soft: var(--c-bg-2);
+  --accent-soft-hover: #e9e9eb;
+  --accent-soft-foreground: var(--c-primary);
+  --default: var(--c-bg-2);
+  --default-foreground: var(--c-text);
+  --default-hover: #e9e9eb;
+  --default-soft: var(--c-surface-2);
+  --default-soft-hover: var(--c-bg-2);
+  --default-soft-foreground: var(--c-text);
+  --danger: var(--c-warning-fill);
+  --danger-hover: #991b1b;
+  --danger-foreground: #ffffff;
+  --danger-soft: var(--c-warning-bg);
+  --danger-soft-hover: #ffe2e6;
+  --danger-soft-foreground: var(--c-warning);
+  --success: var(--c-success);
+  --success-hover: #14492b;
+  --success-foreground: #ffffff;
+  --success-soft: var(--c-success-bg);
+  --success-soft-hover: #dcebe1;
+  --success-soft-foreground: var(--c-success);
+  --warning: var(--c-tertiary-2);
+  --warning-hover: var(--c-tertiary);
+  --warning-foreground: #ffffff;
+  --warning-soft: var(--pastel-amber);
+  --warning-soft-hover: #fff0c8;
+  --warning-soft-foreground: var(--c-tertiary);
+  --border: var(--c-border);
+  --border-secondary: var(--c-border-2);
+  --border-tertiary: var(--c-hairline);
+  --separator: var(--c-border);
+  --separator-secondary: var(--c-hairline);
+  --separator-tertiary: var(--c-hairline);
+  --link: var(--c-primary);
+  --focus: var(--c-primary);
+  --overlay: var(--c-surface);
+  --overlay-foreground: var(--c-text);
+  --backdrop: rgb(11 18 32 / 0.45);
+  --field-background: var(--c-surface);
+  --field-foreground: var(--c-text);
+  --field-placeholder: var(--c-text-mute2);
+  --field-hover: var(--c-surface);
+  --field-border: var(--c-border);
+  --field-border-hover: var(--c-border-2);
+  --field-border-focus: var(--c-primary);
+  --field-border-width: 1px;
+  --field-focus: var(--c-primary);
+  --field-radius: var(--r-3);
+  --radius: var(--r-3);
+  --segment: var(--c-surface);
+  --segment-foreground: var(--c-text);
 
   font-family: var(--ff-body);
   color: var(--c-text);
@@ -80,44 +180,52 @@
   box-sizing: border-box;
 }
 
+/* Dark mode EN PAUSE (B8) — light forcé, machinerie conservée */
 .c-app.dark {
-  background: var(--c-bg-warm);
-  color: #f4efe7;
+  background: var(--c-bg);
+  color: var(--c-text);
 }
 
 /* ─── Type helpers ─────────────────────────────────────── */
 .c-app .display {
   font-family: var(--ff-display);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
 }
 .c-app .display-italic {
-  font-family: var(--ff-display);
+  font-family: var(--ff-accent);
   font-style: italic;
   font-weight: 400;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
+}
+.c-app .accent-serif {
+  font-family: var(--ff-accent);
+  font-style: italic;
+  font-weight: 400;
 }
 .c-app .micro {
   font-family: var(--ff-body);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 .c-app .body-md {
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.55;
   font-weight: 400;
 }
+/* M1 (AAA) : plancher relevé 13→15px — 13px reste réservé aux métadonnées. */
 .c-app .body-sm {
-  font-size: 12.5px;
+  font-size: 15px;
   line-height: 1.5;
   font-weight: 400;
   color: var(--c-text-muted);
 }
 .c-app .numeric {
   font-family: var(--ff-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ─── Frame ────────────────────────────────────────────── */
@@ -132,23 +240,96 @@
   flex-direction: column;
 }
 
-/* Sage liseré at top — differentiates contributor app */
-.c-frame::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--c-sage) 0%, var(--c-primary) 50%, var(--c-sage) 100%);
-  z-index: 30;
-  pointer-events: none;
-}
-
 @media (min-width: 768px) {
   .c-frame {
     width: 100%;
     height: 100dvh;
+  }
+}
+
+/* Desktop (≥1024px) : vrai layout d'app — rail de navigation vertical à
+   gauche (le dock pilule mobile devient une sidebar), top bar + contenu à
+   droite. Le contenu (conçu mobile-first ~560px) est CENTRÉ et borné dans sa
+   colonne pour ne pas s'étirer. Remplace l'ancien frame 560px (M7) tout en en
+   gardant l'esprit : l'UI ne s'étale pas sur 1900px. */
+@media (min-width: 1024px) {
+  .c-app {
+    background: var(--c-bg-2);
+  }
+  .c-frame {
+    margin-inline: auto;
+    border-inline: 1px solid var(--c-border);
+    background: var(--c-bg);
+  }
+  /* Pages d'app (avec rail/dock) : grille rail + topbar + contenu. Scopé via
+     :has() pour ne PAS transformer les pages détail/formulaire sans dock. */
+  .c-frame:has(> .c-navbar) {
+    max-width: 1120px;
+    display: grid;
+    grid-template-columns: 224px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'rail topbar'
+      'rail content';
+  }
+  /* Pages détail/formulaire (sans dock : composer, newsletter, fiches…) :
+     colonne centrée étroite, pas de rail vide à gauche. */
+  .c-frame:not(:has(> .c-navbar)) {
+    max-width: 760px;
+  }
+  .c-frame:has(> .c-navbar) > .c-topbar {
+    grid-area: topbar;
+  }
+  .c-frame:has(> .c-navbar) > .c-scroll {
+    grid-area: content;
+    /* Centre le contenu mobile-first dans la colonne, sans l'étirer. */
+    padding-inline: clamp(20px, calc((100% - 680px) / 2), 160px);
+    padding-bottom: 40px;
+  }
+  /* Dock pilule → rail vertical. Sélecteur .c-frame > pour ne cibler que le
+     dock principal (pas d'éventuels usages imbriqués). */
+  .c-frame > .c-navbar {
+    grid-area: rail;
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 4px;
+    width: auto;
+    max-width: none;
+    padding: 18px 14px;
+    border-radius: 0;
+    border: none;
+    border-right: 1px solid var(--c-hairline);
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+  .c-frame > .c-navbar .tab {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    padding: 11px 14px;
+    font-size: 14px;
+    border-radius: var(--r-3);
+  }
+  .c-frame > .c-navbar .tab > div {
+    flex-shrink: 0;
+  }
+  /* Bouton Publier ancré en haut du rail, en CTA primaire pleine largeur. */
+  .c-frame > .c-navbar .tab-publish {
+    order: -1;
+    width: 100%;
+    height: 46px;
+    margin: 0 0 10px;
+    border-radius: var(--r-3);
   }
 }
 
@@ -162,7 +343,7 @@
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding-bottom: 100px;
+  padding-bottom: 110px;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
@@ -170,76 +351,152 @@
   display: none;
 }
 
-/* ─── Status bar (kept for visual parity with prototype) ── */
+/* ─── Status bar — déprécié (plus de fausse status bar iOS) */
 .c-status-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 11px 22px 4px;
-  position: relative;
-  z-index: 10;
+  display: none;
 }
 
-/* ─── Navbar ───────────────────────────────────────────── */
-.c-navbar {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 10px;
-  height: 64px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
-  border: 1px solid var(--c-border);
-  box-shadow: var(--sh-3);
+/* ─── Top bar glass (B0 : blanche translucide, hairline bas) */
+.c-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 25;
   display: flex;
   align-items: center;
-  justify-content: space-around;
-  padding: 0 6px;
+  gap: 10px;
+  padding: 10px 14px;
+  padding-top: calc(10px + env(safe-area-inset-top));
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  border-bottom: 1px solid var(--c-hairline);
+}
+
+/* ─── Dock flottant pilule (B0/B5) ─────────────────────── */
+.c-navbar {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 6px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: var(--sh-3);
   z-index: 20;
+  max-width: calc(100vw - 24px);
 }
 .c-navbar .tab {
-  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
+  min-width: 52px;
+  max-width: 88px;
+  padding: 7px 7px;
+  border-radius: var(--r-pill);
   color: var(--c-text-muted);
-  font-size: 10px;
-  font-weight: 500;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   position: relative;
-  height: 100%;
   cursor: pointer;
+}
+/* Labels longs (« Modération ») : ellipsis propre au lieu d'un clip brut du
+   dock entier (qui rognait « Accueil » → « eil » sur écran étroit). */
+.c-navbar .tab > span:last-child {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   background: transparent;
   border: none;
   font-family: inherit;
+  text-decoration: none;
+  transition:
+    color 150ms ease,
+    background 150ms ease,
+    transform 150ms ease,
+    opacity 150ms ease;
 }
 .c-navbar .tab.active {
-  color: var(--c-primary);
+  color: #ffffff;
 }
 .c-navbar .tab .pill-bg {
   position: absolute;
-  inset: 7px 12px;
-  background: var(--c-sage-soft);
-  border-radius: 9999px;
+  inset: 0;
+  background: var(--c-primary);
+  border-radius: var(--r-pill);
   z-index: -1;
+}
+.c-navbar .tab:not(.active):hover {
+  color: var(--c-text);
 }
 .c-navbar .badge-count {
   position: absolute;
-  top: -6px;
-  right: -10px;
-  min-width: 14px;
-  height: 14px;
-  border-radius: 9999px;
-  background: var(--c-or);
+  top: -5px;
+  right: -9px;
+  min-width: 15px;
+  height: 15px;
+  border-radius: var(--r-pill);
+  background: var(--c-warning-fill);
   color: #fff;
   font-size: 9px;
-  font-weight: 600;
+  font-weight: 700;
   display: grid;
   place-items: center;
   padding: 0 4px;
+  border: 1.5px solid #fff;
+}
+
+/* Bouton central Publier du dock — press organique avec rebond spring
+   (overshoot au relâchement) et « + » qui tourne. Débrayé par le bloc
+   prefers-reduced-motion en fin de fichier. */
+.c-navbar .tab-publish {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  margin: -10px 4px;
+  align-self: center;
+  height: 52px;
+  border-radius: var(--r-pill);
+  background: var(--c-primary);
+  color: #ffffff;
+  border: none;
+  box-shadow: var(--sh-3);
+  cursor: pointer;
+  text-decoration: none;
+  will-change: transform;
+  transition:
+    transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.c-navbar .tab-publish svg {
+  transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.c-navbar .tab-publish:hover {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow:
+    0 14px 24px -6px rgba(15, 23, 42, 0.28),
+    0 4px 8px -4px rgba(15, 23, 42, 0.16);
+}
+.c-navbar .tab-publish:active {
+  transform: scale(0.86);
+  transition-duration: 110ms;
+}
+.c-navbar .tab-publish:active svg {
+  transform: rotate(90deg) scale(1.12);
+  transition-duration: 110ms;
+}
+/* Sur /c/publier, le + devient une croix « fermer » (rotation 45°). */
+.c-navbar .tab-publish.is-open svg {
+  transform: rotate(45deg);
 }
 
 /* ─── Surfaces ─────────────────────────────────────────── */
@@ -248,73 +505,201 @@
   border: 1px solid var(--c-border);
   border-radius: var(--r-3);
 }
+/* F3 — profondeur tactile « subtile iOS » : press-state sur surfaces
+   vraiment cliquables uniquement (cartes-liens, tuiles, rows). */
+.c-app .tap {
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms ease-out;
+  will-change: transform;
+}
+@media (hover: hover) {
+  .c-app .tap:hover {
+    box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.16);
+  }
+}
+.c-app .tap:active {
+  transform: scale(0.98);
+  box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.14);
+}
+@media (prefers-reduced-motion: reduce) {
+  .c-app .tap,
+  .c-app .tap:active {
+    transition: none;
+    transform: none;
+  }
+}
+/* `.surface-cream` : alias déprécié de `.surface-soft` (renommage sans
+   changement de valeur — la palette v3 n'a plus de crème). */
+.c-app .surface-soft,
 .c-app .surface-cream {
   background: var(--c-surface-2);
-  border: 1px solid var(--c-border);
+  border: 1px solid var(--c-hairline);
   border-radius: var(--r-3);
 }
 .c-app .surface-sage {
-  background: var(--c-sage-soft);
+  background: var(--c-bg-2);
   border-radius: var(--r-3);
 }
 .c-app .surface-dark {
   background: var(--c-bg-warm);
-  color: #f4efe7;
+  color: #fafafa;
   border-radius: var(--r-3);
 }
 .c-app .surface-gold {
-  background: #f4dda8;
+  background: var(--pastel-amber);
   border-radius: var(--r-3);
 }
 
-/* ─── Buttons ──────────────────────────────────────────── */
+/* Tuile pastel pour icône (B0) */
+.c-app .tile-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-3);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+/* ─── Aurora carte (B0/B6 : carte 20px, fondu blanc) ───── */
+.c-app .aurora-card {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at -4% 4%,
+      rgba(0, 148, 255, 0.98) 0%,
+      rgba(0, 154, 255, 0.82) 15%,
+      transparent 34%
+    ),
+    radial-gradient(
+      circle at 11% 12%,
+      rgba(0, 45, 150, 0.95) 0%,
+      rgba(0, 83, 200, 0.65) 10%,
+      transparent 25%
+    ),
+    radial-gradient(
+      circle at 32% 12%,
+      rgba(159, 230, 255, 0.98) 0%,
+      rgba(196, 241, 255, 0.82) 20%,
+      transparent 39%
+    ),
+    radial-gradient(
+      circle at 55% 10%,
+      rgb(255, 239, 40) 0%,
+      rgba(255, 226, 35, 0.95) 27%,
+      transparent 48%
+    ),
+    radial-gradient(
+      circle at 78% 12%,
+      rgba(255, 175, 0, 0.98) 0%,
+      rgba(255, 118, 24, 0.82) 24%,
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 104% 8%,
+      rgba(255, 24, 90, 0.95) 0%,
+      rgba(255, 72, 122, 0.78) 26%,
+      transparent 49%
+    ),
+    radial-gradient(
+      circle at 90% 47%,
+      rgba(255, 137, 178, 0.7) 0%,
+      rgba(255, 200, 210, 0.75) 29%,
+      transparent 54%
+    ),
+    radial-gradient(
+      circle at 47% 46%,
+      rgba(255, 243, 118, 0.88) 0%,
+      rgba(255, 251, 203, 0.78) 23%,
+      transparent 49%
+    ),
+    radial-gradient(
+      circle at 32% 75%,
+      rgb(255, 251, 225) 0%,
+      rgba(255, 248, 223, 0.82) 34%,
+      transparent 58%
+    ),
+    linear-gradient(
+      rgba(255, 252, 231, 0) 0%,
+      rgba(255, 250, 237, 0.72) 63%,
+      rgb(255, 255, 255) 100%
+    );
+}
+
+/* ─── Buttons (B0 : radius 12, action encre) ───────────── */
 .c-app .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   height: 48px;
-  padding: 0 22px;
-  border-radius: 9999px;
+  padding: 0 20px;
+  border-radius: var(--r-3);
   font-family: var(--ff-body);
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: all 0.15s ease;
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease,
+    opacity 150ms ease;
   text-decoration: none;
 }
 .c-app .btn-primary {
   background: var(--c-primary);
-  color: #f4efe7;
+  color: #ffffff;
 }
 .c-app .btn-primary:hover {
-  background: #14241f;
+  background: #1c2535;
 }
 .c-app .btn-secondary {
   background: transparent;
-  color: var(--c-primary);
+  color: var(--c-text);
   border-color: var(--c-border-2);
 }
 .c-app .btn-secondary:hover {
-  background: var(--c-surface);
+  background: var(--c-surface-2);
 }
 .c-app .btn-ghost {
   background: transparent;
   color: var(--c-text);
 }
+.c-app .btn-ghost:hover {
+  background: var(--c-surface-2);
+}
 .c-app .btn-gold {
-  background: var(--c-tertiary);
-  color: var(--c-primary);
+  background: var(--pastel-amber);
+  color: var(--c-tertiary);
 }
 .c-app .btn-danger {
-  background: var(--c-warning);
+  background: var(--c-warning-fill);
   color: #fff;
 }
 .c-app .btn-block {
   width: 100%;
+}
+.c-app .btn:focus-visible,
+.c-app .input:focus-visible,
+.c-app .chip:focus-visible,
+.c-navbar .tab:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+/* Press-state discret (B0) — feedback tactile sur les contrôles courants.
+   Le scale est débrayé sous prefers-reduced-motion (cf. bloc Reduced motion). */
+.c-app .btn:active,
+.c-app .chip:active,
+.c-navbar .tab:active {
+  transform: scale(0.985);
+  opacity: 0.9;
 }
 
 /* ─── Chips ────────────────────────────────────────────── */
@@ -322,51 +707,63 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 22px;
-  padding: 0 9px;
-  border-radius: 9999px;
-  background: var(--c-sage-soft);
-  color: var(--c-primary);
-  font-size: 10.5px;
+  height: 28px;
+  padding: 0 12px;
+  position: relative;
+  border-radius: var(--r-pill);
+  background: var(--c-bg-2);
+  color: var(--c-text);
+  font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.01em;
   white-space: nowrap;
   cursor: pointer;
   border: 1px solid transparent;
+  transition:
+    transform 150ms ease,
+    opacity 150ms ease;
+}
+/* M2 : hitbox tactile étendue à ≥44px sans changer le visuel. */
+.c-app .chip::after {
+  content: '';
+  position: absolute;
+  inset: -8px -2px;
 }
 .c-app .chip.outline {
   background: transparent;
   border: 1px solid var(--c-border-2);
+  color: var(--c-text-muted);
 }
 .c-app .chip.dark {
   background: var(--c-primary);
-  color: #f4efe7;
+  color: #ffffff;
 }
 .c-app .chip.gold {
-  background: #f4dda8;
-  color: #7a5a1a;
+  background: var(--pastel-amber);
+  color: var(--c-tertiary);
 }
 .c-app .chip.warn {
   background: var(--c-warning-bg);
   color: var(--c-warning);
 }
 .c-app .chip.or {
-  background: var(--c-or-soft);
+  background: var(--pastel-amber);
   color: var(--c-or-deep);
 }
 
-/* ─── Inputs ───────────────────────────────────────────── */
+/* ─── Inputs (B0 : field radius 12, border 1px) ────────── */
 .c-app .input {
   width: 100%;
   height: 48px;
-  padding: 0 16px;
-  border-radius: 9999px;
+  padding: 0 14px;
+  border-radius: var(--r-3);
   background: var(--c-surface);
-  border: 1px solid var(--c-border-2);
+  border: 1px solid var(--c-border);
   font-family: var(--ff-body);
-  font-size: 14px;
+  font-size: 15px;
   color: var(--c-text);
   outline: none;
+  transition: border-color 150ms ease;
 }
 .c-app .input::placeholder {
   color: var(--c-text-mute2);
@@ -377,27 +774,31 @@
 
 .c-app .textarea {
   width: 100%;
-  padding: 14px 16px;
+  padding: 12px 14px;
   border-radius: var(--r-3);
   background: var(--c-surface);
-  border: 1px solid var(--c-border-2);
+  border: 1px solid var(--c-border);
   font-family: var(--ff-body);
-  font-size: 14px;
+  font-size: 15px;
   color: var(--c-text);
   outline: none;
   resize: none;
   min-height: 96px;
   line-height: 1.5;
+  transition: border-color 150ms ease;
+}
+.c-app .textarea:focus {
+  border-color: var(--c-primary);
 }
 
 /* ─── Toggle ───────────────────────────────────────────── */
 .c-app .toggle {
-  width: 38px;
-  height: 22px;
-  border-radius: 9999px;
-  background: rgba(28, 50, 45, 0.15);
+  width: 40px;
+  height: 24px;
+  border-radius: var(--r-pill);
+  background: var(--c-border-2);
   position: relative;
-  transition: background 0.15s ease;
+  transition: background 150ms ease;
   flex-shrink: 0;
   cursor: pointer;
   border: none;
@@ -410,11 +811,11 @@
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 18px;
-  height: 18px;
-  border-radius: 9999px;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r-pill);
   background: #fff;
-  transition: left 0.15s ease;
+  transition: left 150ms ease;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 .c-app .toggle.on .knob {
@@ -436,17 +837,33 @@
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 12px 14px 26px;
+  padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
   background: linear-gradient(
     180deg,
-    rgba(244, 239, 231, 0) 0%,
-    rgba(244, 239, 231, 0.95) 30%,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.92) 30%,
     var(--c-bg) 100%
   );
   display: flex;
   gap: 8px;
   align-items: center;
   z-index: 22;
+}
+
+/* ─── Skeletons (B9 : jamais de spinner) ───────────────── */
+.c-app .skeleton {
+  background: linear-gradient(90deg, var(--c-bg-2) 25%, var(--c-surface-2) 50%, var(--c-bg-2) 75%);
+  background-size: 200% 100%;
+  animation: c-skeleton-shimmer 1.4s ease infinite;
+  border-radius: var(--r-1);
+}
+@keyframes c-skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 /* ─── Reduced motion ───────────────────────────────────── */
@@ -456,5 +873,11 @@
   .c-app *::after {
     transition: none !important;
     animation: none !important;
+  }
+  /* Press-state : pas de scale (mouvement), l'opacité reste comme feedback. */
+  .c-app .btn:active,
+  .c-app .chip:active,
+  .c-navbar .tab:active {
+    transform: none;
   }
 }

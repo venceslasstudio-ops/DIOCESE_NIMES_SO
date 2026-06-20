@@ -42,7 +42,7 @@ export function NotifBanner({ initialCount }: NotifBannerProps) {
       try {
         const res = await fetch('/api/notifications/unread-count', { cache: 'no-store' })
         if (res.ok) {
-          const data: { unreadCount: number } = await res.json()
+          const data = (await res.json()) as { unreadCount: number }
           setCount(data.unreadCount)
         }
       } catch {
@@ -69,7 +69,7 @@ export function NotifBanner({ initialCount }: NotifBannerProps) {
   return (
     <div className="bg-primary/10 border-primary/20 sticky top-0 z-40 flex h-9 items-center justify-center gap-2 border-b px-4 text-xs font-medium text-[var(--color-text-primary)]">
       <span aria-live="polite">
-        Tu as {count} nouvelle{count > 1 ? 's' : ''} notification{count > 1 ? 's' : ''}
+        Vous avez {count} nouvelle{count > 1 ? 's' : ''} notification{count > 1 ? 's' : ''}
       </span>
       <Link
         href="/notifications"

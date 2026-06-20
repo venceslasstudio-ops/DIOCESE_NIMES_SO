@@ -16,9 +16,10 @@ test.describe('Veille obsèques — urgence', () => {
   test("la page /veille-obseques charge avec le titre et le numero d'urgence", async ({ page }) => {
     const response = await page.goto('/veille-obseques')
     expect(response?.status()).toBe(200)
+    // Ollio v3 : h1 « Veille obsèques, 24 h / 24, 7 j / 7 »
     await expect(
       page
-        .getByRole('heading', { name: /Vous traversez un deuil/i })
+        .getByRole('heading', { name: /Veille obsèques/i })
         .or(page.getByRole('heading', { name: /Obsèques|Urgence/i })),
     ).toBeVisible()
     await expect(page.getByText(/06\s?08\s?93\s?81\s?07/)).toBeVisible()

@@ -68,7 +68,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: descriptionText || null,
     canonical: `/communaute/calendrier/${slug}`,
     image: imageUrl ?? null,
-    type: 'event',
+    // 'event' n'est pas un type OpenGraph supporté par Next Metadata → crash
+    // "Invalid OpenGraph type: event" (audit C1). Le détail événementiel est
+    // décrit en JSON-LD (buildEvent) ; côté OG on reste sur 'article'.
+    type: 'article',
     siteName: 'Paroisses Nîmes Sud-Ouest',
     locale: 'fr_FR',
   })

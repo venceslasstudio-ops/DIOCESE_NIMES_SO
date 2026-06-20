@@ -10,7 +10,9 @@ Webapp communautaire PWA pour les 5 paroisses catholiques de l'ensemble Nîmes S
 - **CMS** : Payload CMS v3 (embarqué dans Next.js, route `/admin`)
 - **Base de données** : Supabase **online** (PostgreSQL 17, projet `pwkguejpxaiilzdajlkk`, région `eu-west-3`) — utilisé par Payload via l'adapter postgres. Pas de Postgres local : tout passe par la DB Supabase distante.
 - **Auth** : Supabase Auth (email + Google, Apple plus tard) — clés au nouveau format `sb_publishable_*` / `sb_secret_*`
-- **Hébergement** : Cloudflare Pages (adapter `@cloudflare/next-on-pages`)
+- **Hébergement** : Vercel free tier (Hobby) — monolithe Next.js+Payload, projet Vercel branché sur le repo GitHub. Usage communautaire non lucratif (dons autorisés, développement bénévole) conforme à la Fair Use Hobby. Le worker Cloudflare `crons/` reste en place pour déclencher les `/api/cron/*` (Vercel Hobby limite les crons natifs). L'ancien déploiement Cloudflare Pages (`@cloudflare/next-on-pages`) est abandonné.
+- **⚠️ Déploiement Vercel : JAMAIS sans demande EXPLICITE de l'utilisateur.** Ne jamais déclencher de deploy (`vercel deploy`, `vercel --prod`, merge vers la branche de prod) sans demande explicite.
+- **⚠️ Économie de builds Vercel : le projet Vercel build CHAQUE push GitHub (toutes branches, preview incluses).** Les crédits Hobby sont limités : ne pas pusher à chaque commit. Committer localement au fil de l'eau, et **pusher de façon groupée** (fin de chantier cohérent, ou demande de l'utilisateur) — jamais plus de quelques pushs par jour. Recommandation côté dashboard Vercel (action utilisateur) : Settings → Git → limiter les deploys de preview ou "Ignored Build Step" sur les branches `feat/*`.
 - **Styling** : Tailwind CSS 4 + shadcn/ui
 - **Analytics** : Plausible (cookie-less)
 - **Email** : Resend (transactionnel, newsletter)
@@ -118,7 +120,7 @@ public/
 
 - **Toutes les opérations DB visent l'instance Supabase distante** (`pwkguejpxaiilzdajlkk.supabase.co`). Pas de Postgres local — ni docker, ni `supabase start`.
 - Connexion dev + migrations : **Session Pooler** (`aws-1-eu-west-3.pooler.supabase.com:5432`, user `postgres.<project-ref>`) — IPv4-friendly, supporte les transactions DDL.
-- Connexion runtime serverless (Cloudflare Pages) : **Transaction Pooler** (port 6543) — à configurer via `DATABASE_URL` côté Cloudflare uniquement, jamais en local (pas de prepared statements ni LISTEN/NOTIFY).
+- Connexion runtime serverless (Vercel) : **Transaction Pooler** (port 6543) — à configurer via `DATABASE_URL` côté Vercel uniquement, jamais en local (pas de prepared statements ni LISTEN/NOTIFY).
 - Connexion directe (`db.<project-ref>.supabase.co:5432`) : IPv6 only — ne pas utiliser sauf cas CI explicite via `DATABASE_URL_MIGRATE`.
 - Clés API : nouveau format Supabase — `SUPABASE_PUBLISHABLE_KEY` (client, ex-anon) et `SUPABASE_SECRET_KEY` (serveur uniquement, ex-service_role). L'ancien format `SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY` est encore accepté par `lib/env.ts` en fallback.
 - Toutes les variables Supabase sont validées par Zod dans `lib/env.ts`. Ne jamais lire `process.env.*` ailleurs — passer par `getEnv()`.
@@ -142,9 +144,9 @@ public/
 - Données privées (notifications, messagerie) : fetch côté client avec Supabase Realtime
 - Validation des inputs avec Zod
 - **API routes Payload-dépendantes : `export const dynamic = 'force-dynamic'` obligatoire.** Sans ça, `next build` essaie d'analyser statiquement le module pendant "Collecting page data" et peut hang indéfiniment (workers idle, 0% CPU, Promises non-résolues sur la connexion Payload). Toutes les routes `app/api/**/route.ts` qui font `getPayload(...)` doivent avoir cette ligne ; un script a fait le mass-add le 2026-05-18, à reproduire pour toute nouvelle route. Cas similaire pour les RSC pages avec `generateStaticParams` qui touchent la DB : ajouter `force-dynamic`.
-- **Frontend `app/(frontend)/layout.tsx` est `force-dynamic`.** Ce layout fait `Promise.all([getBranding, getAllParoisses, getSetting])` au render. Toutes les pages enfantes doivent aussi être `force-dynamic` (déjà appliqué en masse le 2026-05-18 sur les 59 page.tsx du frontend). Cloudflare Pages mettra en cache au niveau edge — pas de perte de perf.
+- **Frontend `app/(frontend)/layout.tsx` est `force-dynamic`.** Ce layout fait `Promise.all([getBranding, getAllParoisses, getSetting])` au render. Toutes les pages enfantes doivent aussi être `force-dynamic` (déjà appliqué en masse le 2026-05-18 sur les 59 page.tsx du frontend). Le CDN Vercel met en cache au niveau edge selon les en-têtes `Cache-Control` — pas de perte de perf.
 - **Pool Postgres en build : `max: 5` + `connectionTimeoutMillis: 5000`.** En `next build`, plusieurs workers démarrent en parallèle ; avec `max: 1` (config prod historique), les workers se battent pour 1 connexion et hangent quand le pooler Supabase est saturé. `payload.config.ts:114` détecte `NEXT_PHASE === 'phase-production-build'` et élargit le pool. Le `connectionTimeoutMillis: 5000` garantit qu'une connexion lente fail-fast au lieu de hang silencieux.
-- **Validation env en build : `NEXT_PHASE === 'phase-production-build'` dégrade en warning.** Cloudflare Pages n'injecte `RESEND_API_KEY` / `VAPID_*` qu'au runtime ; les exiger pendant `next build` produit des throws en cascade pendant "Collecting page data". `lib/env.ts:276` gère déjà ce cas — ne pas retirer ce bypass sans réviser le pipeline de build CF Pages.
+- **Validation env en build : `NEXT_PHASE === 'phase-production-build'` dégrade en warning.** Vercel n'injecte `RESEND_API_KEY` / `VAPID_*` qu'au runtime des fonctions serverless ; les exiger pendant `next build` produit des throws en cascade pendant "Collecting page data". `lib/env.ts` gère déjà ce cas via la phase de build — ne pas retirer ce bypass sans réviser le pipeline de build. ⚠️ `SKIP_ENV_VALIDATION` ne doit servir qu'au build, jamais en env runtime Vercel (cf. `docs/ops/vercel-hardening-checklist.md`).
 - **`critters` est devDep obligatoire** car `experimental.optimizeCss: true` dans `next.config.ts` l'utilise pour inliner les CSS critiques pendant `next build`. Sans, prerender des erreurs `Cannot find module 'critters'` sur /404, /500, etc.
 
 ### Performance (CRITIQUE)
@@ -208,4 +210,4 @@ public/
 - Ne pas hardcoder les horaires de messe — ils sont dans la collection `paroisses` Payload
 - Ne pas ignorer le mobile — c'est la cible principale
 - Ne co-signe jamais les pushs github, seul le compte venceslas studio doit signer les push github
-- **Ne JAMAIS implémenter un rate limiter in-memory (`new Map()`) en production.** Cloudflare Pages est stateless — chaque requête peut arriver sur une instance différente. Un rate limit in-memory ne protège rien. **Toujours utiliser `lib/rate-limit/kv.ts`** (Cloudflare KV binding `RATE_LIMIT_KV`). Le helper dégrade gracieusement en dev (no-op). Voir `docs/setup-db.md` pour le provisioning KV.
+- **Ne JAMAIS implémenter un rate limiter in-memory (`new Map()`) en production.** Vercel est stateless — chaque requête peut arriver sur une instance différente. Un rate limit in-memory ne protège rien. **Toujours utiliser `lib/rate-limit/kv.ts`** (`checkKVRateLimit`), adossé au store partagé `lib/kv/store.ts` (**Upstash Redis REST**, vars `UPSTASH_REDIS_REST_*` ou alias Vercel KV `KV_REST_API_*`). Le helper dégrade gracieusement (fail-open) sans store configuré. Provisioning : `docs/ops/vercel-hardening-checklist.md`.

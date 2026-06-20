@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { NextMassInfo } from '../../lib/horaires/types'
+import { diffJoursCalendairesParis, libelleJourRelatif } from '../../lib/horaires/relative-day'
 
 interface HomeHeroCountdownProps {
   initial: NextMassInfo | null
@@ -22,18 +23,22 @@ function parseTarget(iso: string): number {
   return new Date(plain).getTime()
 }
 
-function formatCountdownText(diffMs: number): string {
+function formatCountdownText(diffMs: number, target: Date): string {
   if (diffMs <= 0) return 'Messe en cours'
 
+  // Arrondi calendaire Europe/Paris (helper partagé avec la page paroisse) :
+  // dès que la messe n'est pas aujourd'hui, on parle en jours calendaires
+  // (« demain », « dans 2 jours ») — jamais en durée de 24 h, source du
+  // « dans 1 jour » faux relevé par l'audit personas.
+  const now = new Date(target.getTime() - diffMs)
+  if (diffJoursCalendairesParis(now, target) >= 1) {
+    return libelleJourRelatif(now, target)
+  }
+
   const totalSeconds = Math.floor(diffMs / 1000)
-  const days = Math.floor(totalSeconds / 86_400)
-  const hours = Math.floor((totalSeconds % 86_400) / 3600)
+  const hours = Math.floor(totalSeconds / 3600)
   const minutes = Math.floor((totalSeconds % 3600) / 60)
 
-  if (days > 0) {
-    const h = hours > 0 ? ` ${String(hours)} h` : ''
-    return `dans ${String(days)} j${h}`
-  }
   if (hours > 0) {
     const m = minutes > 0 ? ` ${String(minutes)} min` : ''
     return `dans ${String(hours)} h${m}`
@@ -72,7 +77,10 @@ export function HomeHeroCountdown({
   const refreshTriggeredRef = useRef(false)
 
   const target = massInfo ? parseTarget(massInfo.dateTime) : 0
-  const countdownText = useMemo(() => formatCountdownText(remainingMs), [remainingMs])
+  const countdownText = useMemo(
+    () => formatCountdownText(remainingMs, new Date(target)),
+    [remainingMs, target],
+  )
   const imminent = remainingMs > 0 && remainingMs <= 90 * 60_000
 
   useEffect(() => {
@@ -119,12 +127,8 @@ export function HomeHeroCountdown({
       <span
         style={{
           fontSize: isHero ? 14 : 12.5,
-          fontStyle: isHero ? 'italic' : 'normal',
-          fontFamily: isHero ? 'var(--ff-display)' : 'inherit',
           fontWeight: 500,
-          color: isHero
-            ? 'color-mix(in srgb, var(--c-neutral-50) 70%, transparent)'
-            : 'var(--c-text-secondary)',
+          color: 'var(--c-text-secondary)',
         }}
         aria-live="polite"
       >
@@ -137,13 +141,27 @@ export function HomeHeroCountdown({
 
   return (
     <>
+      {imminent ? (
+        <span
+          className="pulse-warm"
+          aria-hidden="true"
+          style={{
+            display: 'inline-block',
+            width: 7,
+            height: 7,
+            borderRadius: '50%',
+            background: 'var(--c-diocese-orange)',
+            marginRight: 6,
+            verticalAlign: 'middle',
+          }}
+        />
+      ) : null}
       <span
         style={{
           fontSize: isHero ? 14 : 12.5,
-          fontFamily: isHero ? 'var(--ff-display)' : 'inherit',
-          fontStyle: isHero ? 'italic' : 'normal',
-          fontWeight: 500,
-          color: isHero ? 'var(--c-or)' : 'var(--c-secondary)',
+          fontWeight: isHero ? 600 : 500,
+          // A1 — la messe imminente « réchauffe » le compteur (ambre AAA).
+          color: imminent ? 'var(--c-diocese-orange)' : 'var(--c-secondary)',
         }}
         aria-live="polite"
         data-testid="hero-countdown-text"
@@ -166,12 +184,10 @@ export function HomeHeroCountdown({
           style={{
             fontSize: isHero ? 12 : 11,
             fontWeight: 600,
-            color: isHero
-              ? 'color-mix(in srgb, var(--c-neutral-50) 90%, transparent)'
-              : 'var(--c-secondary)',
+            color: 'var(--c-diocese-orange)',
             textDecoration: 'underline',
             textUnderlineOffset: 2,
-            marginLeft: isHero ? 4 : 0,
+            marginLeft: isHero ? 6 : 0,
           }}
           aria-label={`Itinéraire vers ${massInfo.paroisseNom}`}
         >

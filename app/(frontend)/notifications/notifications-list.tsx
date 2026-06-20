@@ -209,7 +209,7 @@ export function NotificationsList({
         })
         setItems((prev) => prev.map((item) => (item.id === id ? { ...item, read: false } : item)))
         setUnreadCount((c) => c + 1)
-        toast.error('Impossible de marquer comme lue — réessayez dans un instant.')
+        toast.error('Impossible de marquer comme lue : réessayez dans un instant.')
       }
     },
     [readIds],
@@ -238,7 +238,7 @@ export function NotificationsList({
       setItems(previousItems)
       setUnreadCount(previousUnread)
       setCount(previousUnread)
-      toast.error('Action impossible — vérifiez votre connexion.')
+      toast.error('Action impossible : vérifiez votre connexion.')
     }
   }, [items, unreadCount])
 

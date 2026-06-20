@@ -32,6 +32,18 @@ interface CronJob {
 
 const JOBS: ReadonlyArray<CronJob> = [
   {
+    cron: '*/5 * * * *',
+    endpoint: '/api/cron/publish-scheduled',
+    description:
+      'Every 5 min — publication des annonces/événements programmés (refonte contributeur 2026-06)',
+  },
+  {
+    cron: '*/10 * * * *',
+    endpoint: '/api/cron/generate-homelie-audio',
+    description:
+      'Every 10 min — synthèse vocale des homélies en attente (texte→TTS, refonte contributeur 2026-06)',
+  },
+  {
     cron: '0 6 * * *',
     endpoint: '/api/cron/aelf-prefetch',
     description: 'Daily 06:00 — prefetch AELF lectures du lendemain (story 3.1)',
@@ -60,11 +72,6 @@ const JOBS: ReadonlyArray<CronJob> = [
     cron: '0 21 * * 3',
     endpoint: '/api/cron/newsletter-send',
     description: 'Wednesday 21:00 — envoi newsletter final (story 5.10)',
-  },
-  {
-    cron: '* * * * *',
-    endpoint: '/api/cron/export-run',
-    description: 'Every minute — traitement des exports RGPD en file (story 6.7)',
   },
   {
     cron: '0 3 * * *',

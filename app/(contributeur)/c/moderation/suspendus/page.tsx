@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/aria-role */
 import {
   Avatar,
   CFrame,
@@ -8,6 +7,8 @@ import {
   StatusBar,
   type ParishSlug,
 } from '@/components/contributeur/primitives'
+import { DemoBanner } from '@/components/contributeur/demo-banner'
+import { requireModerationAccess } from '@/lib/contributeur/moderation-auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -54,18 +55,26 @@ const SUSPENDED: Suspended[] = [
   },
 ]
 
-export default function SuspendedAccountsPage() {
+export default async function SuspendedAccountsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ role?: string }>
+}) {
+  const params = await searchParams
+  const { uiRole } = await requireModerationAccess(params.role)
+  const backHref = params.role ? `/c/moderation?role=${params.role}` : '/c/moderation'
   return (
     <CFrame>
       <StatusBar />
       <CTopBar
-        role="moderateur"
-        back="/c/moderation"
+        role={uiRole}
+        back={backHref}
         title="Comptes suspendus"
         subtitle="4 actifs · 12 historique"
       />
 
       <div className="c-scroll" style={{ paddingBottom: 110 }}>
+        <DemoBanner />
         <div
           style={{
             padding: '4px 14px 10px',
@@ -142,7 +151,7 @@ export default function SuspendedAccountsPage() {
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  style={{ height: 32, fontSize: 10.5, padding: '0 12px', flex: 1 }}
+                  style={{ height: 44, fontSize: 12, padding: '0 14px', flex: 1 }}
                 >
                   Détails
                 </button>
@@ -151,9 +160,9 @@ export default function SuspendedAccountsPage() {
                     type="button"
                     className="btn btn-ghost"
                     style={{
-                      height: 32,
-                      fontSize: 10.5,
-                      padding: '0 12px',
+                      height: 44,
+                      fontSize: 12,
+                      padding: '0 14px',
                       color: 'var(--c-primary)',
                       border: '1px solid var(--c-border)',
                     }}
@@ -167,7 +176,7 @@ export default function SuspendedAccountsPage() {
         </div>
       </div>
 
-      <CNavbar active="moderation" role="moderateur" badge={{}} />
+      <CNavbar active="moderation" role={uiRole} badge={{}} />
     </CFrame>
   )
 }

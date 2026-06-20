@@ -306,13 +306,17 @@ export async function getNextMass(opts: GetNextMassOptions): Promise<NextMassInf
   const imminent = diffMs > 0 && diffMs <= IMMINENT_MIN * 60_000
   const finished = chosen.dateTime.getTime() + MASSE_DUREE_MIN * 60_000 < now.getTime()
 
-  // ISO avec offset Europe/Paris
+  // ISO avec offset Europe/Paris. toISOString() rend l'horloge UTC : il faut
+  // projeter l'horloge murale en heure de Paris AVANT d'apposer l'offset,
+  // sinon l'instant dérive de -2 h (bug « messe à 16 h 30 au lieu de 18 h 30 »,
+  // trouvé par le persona test 2026-06-11).
   const offsetMin = getParisOffsetMinutes(chosen.dateTime)
   const offsetHour = Math.abs(Math.floor(offsetMin / 60))
   const offsetMinRem = Math.abs(offsetMin % 60)
   const offsetSign = offsetMin >= 0 ? '+' : '-'
   const offsetStr = `${offsetSign}${String(offsetHour).padStart(2, '0')}:${String(offsetMinRem).padStart(2, '0')}`
-  const isoWithOffset = chosen.dateTime.toISOString().replace('Z', offsetStr)
+  const parisWallClock = new Date(chosen.dateTime.getTime() + offsetMin * 60_000)
+  const isoWithOffset = parisWallClock.toISOString().replace('Z', offsetStr)
 
   const result: NextMassInfo = {
     ...chosen.info,
