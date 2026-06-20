@@ -43,7 +43,7 @@ export function DigestOptInDialog({ open, onClose, userId }: Props) {
       trackEvent('Digest Opt-in From iOS Prompt', { method: 'connected' })
     } catch {
       setState('error')
-      setErrorMsg('Une erreur est survenue. Réessaye dans un instant.')
+      setErrorMsg('Une erreur est survenue. Réessayez dans un instant.')
     }
   }
 
