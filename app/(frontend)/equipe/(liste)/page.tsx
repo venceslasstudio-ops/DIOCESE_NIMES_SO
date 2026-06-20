@@ -266,211 +266,215 @@ export default async function EquipePage({ searchParams }: Props) {
         subtitle="Les prêtres, diacres, religieux et laïcs engagés au service des cinq paroisses."
       />
 
-      {/* Category chips */}
-      <div style={{ padding: '8px 16px 0' }}>
-        <nav
-          aria-label="Catégories de l'équipe"
-          style={{ display: 'flex', gap: 6, overflowX: 'auto', scrollbarWidth: 'none' }}
-        >
-          {CATEGORIES.map((cat) => {
-            const isActive = activeCategorie === cat.value
-            return (
-              <Link
-                key={cat.value}
-                href={cat.value === 'tous' ? '/equipe' : `/equipe?categorie=${cat.value}`}
-                className="pill"
-                style={
-                  isActive
-                    ? {
-                        background: 'var(--c-secondary)',
-                        color: 'var(--c-neutral-50)',
-                        borderColor: 'var(--c-secondary)',
-                        textDecoration: 'none',
-                        whiteSpace: 'nowrap',
-                        flexShrink: 0,
-                      }
-                    : {
-                        textDecoration: 'none',
-                        whiteSpace: 'nowrap',
-                        flexShrink: 0,
-                      }
-                }
-                aria-current={isActive ? 'page' : undefined}
-              >
-                {cat.label}
-              </Link>
-            )
-          })}
-        </nav>
-      </div>
+      {/* Conteneur centré : évite les cartes étirées edge-to-edge en desktop
+          (le hero reste pleine largeur au-dessus). */}
+      <div style={{ maxWidth: 1000, marginInline: 'auto' }}>
+        {/* Category chips */}
+        <div style={{ padding: '8px 16px 0' }}>
+          <nav
+            aria-label="Catégories de l'équipe"
+            style={{ display: 'flex', gap: 6, overflowX: 'auto', scrollbarWidth: 'none' }}
+          >
+            {CATEGORIES.map((cat) => {
+              const isActive = activeCategorie === cat.value
+              return (
+                <Link
+                  key={cat.value}
+                  href={cat.value === 'tous' ? '/equipe' : `/equipe?categorie=${cat.value}`}
+                  className="pill"
+                  style={
+                    isActive
+                      ? {
+                          background: 'var(--c-secondary)',
+                          color: 'var(--c-neutral-50)',
+                          borderColor: 'var(--c-secondary)',
+                          textDecoration: 'none',
+                          whiteSpace: 'nowrap',
+                          flexShrink: 0,
+                        }
+                      : {
+                          textDecoration: 'none',
+                          whiteSpace: 'nowrap',
+                          flexShrink: 0,
+                        }
+                  }
+                  aria-current={isActive ? 'page' : undefined}
+                >
+                  {cat.label}
+                </Link>
+              )
+            })}
+          </nav>
+        </div>
 
-      {/* Content */}
-      <div style={{ paddingBottom: 90 }}>
-        {isDefaultView ? (
-          <>
-            {/* Curé doyen */}
-            {deanMember ? (
-              <>
-                <SectionHead>Curé doyen</SectionHead>
-                <div style={{ padding: '0 16px' }}>
-                  <DeanCard member={deanMember} />
-                </div>
-              </>
-            ) : null}
+        {/* Content */}
+        <div style={{ paddingBottom: 90 }}>
+          {isDefaultView ? (
+            <>
+              {/* Curé doyen */}
+              {deanMember ? (
+                <>
+                  <SectionHead>Curé doyen</SectionHead>
+                  <div style={{ padding: '0 16px' }}>
+                    <DeanCard member={deanMember} />
+                  </div>
+                </>
+              ) : null}
 
-            {/* Prêtres */}
-            {otherPretres.length > 0 ? (
-              <>
-                <SectionHead>Prêtres</SectionHead>
-                <div
+              {/* Prêtres */}
+              {otherPretres.length > 0 ? (
+                <>
+                  <SectionHead>Prêtres</SectionHead>
+                  <div
+                    style={{
+                      padding: '0 16px',
+                      display: 'grid',
+                      gridTemplateColumns: '1fr 1fr',
+                      gap: 10,
+                    }}
+                  >
+                    {otherPretres.map((m) => (
+                      <PersonCard key={m.id} member={m} taille="l" />
+                    ))}
+                  </div>
+                </>
+              ) : null}
+
+              {/* Diacres */}
+              {diacres.length > 0 ? (
+                <>
+                  <SectionHead>Diacres</SectionHead>
+                  <div
+                    style={{
+                      padding: '0 16px',
+                      display: 'grid',
+                      gridTemplateColumns: '1fr 1fr',
+                      gap: 10,
+                    }}
+                  >
+                    {diacres.map((m) => (
+                      <PersonCard key={m.id} member={m} />
+                    ))}
+                  </div>
+                </>
+              ) : null}
+
+              {/* Religieux */}
+              {religieux.length > 0 ? (
+                <>
+                  <SectionHead>Religieux</SectionHead>
+                  <div
+                    style={{
+                      padding: '0 16px',
+                      display: 'grid',
+                      gridTemplateColumns: '1fr 1fr',
+                      gap: 10,
+                    }}
+                  >
+                    {religieux.map((m) => (
+                      <PersonCard key={m.id} member={m} />
+                    ))}
+                  </div>
+                </>
+              ) : null}
+
+              {/* EAP */}
+              {eap.length > 0 ? (
+                <>
+                  <SectionHead>{"EAP · Équipe d'Animation Pastorale"}</SectionHead>
+                  <div
+                    style={{
+                      padding: '0 16px 24px',
+                      display: 'grid',
+                      gridTemplateColumns: '1fr 1fr 1fr',
+                      gap: 10,
+                    }}
+                  >
+                    {eap.map((m) => (
+                      <PersonCard key={m.id} member={m} />
+                    ))}
+                  </div>
+                </>
+              ) : null}
+
+              {/* Laïcs */}
+              {laics.length > 0 ? (
+                <>
+                  <SectionHead>Laïcs engagés</SectionHead>
+                  <div
+                    style={{
+                      padding: '0 16px 24px',
+                      display: 'grid',
+                      gridTemplateColumns: '1fr 1fr 1fr',
+                      gap: 10,
+                    }}
+                  >
+                    {laics.map((m) => (
+                      <PersonCard key={m.id} member={m} />
+                    ))}
+                  </div>
+                </>
+              ) : null}
+
+              {pretres.length === 0 && eap.length === 0 && laics.length === 0 ? (
+                <p
                   style={{
-                    padding: '0 16px',
-                    display: 'grid',
-                    gridTemplateColumns: '1fr 1fr',
-                    gap: 10,
+                    textAlign: 'center',
+                    padding: '40px 16px',
+                    fontSize: 13.5,
+                    color: 'var(--c-text-muted)',
                   }}
                 >
-                  {otherPretres.map((m) => (
-                    <PersonCard key={m.id} member={m} taille="l" />
-                  ))}
-                </div>
-              </>
-            ) : null}
-
-            {/* Diacres */}
-            {diacres.length > 0 ? (
-              <>
-                <SectionHead>Diacres</SectionHead>
-                <div
+                  {"Aucun membre de l'équipe disponible pour le moment."}
+                </p>
+              ) : null}
+            </>
+          ) : (
+            <>
+              {/* Vue filtrée par catégorie */}
+              {filteredMembers.length > 0 ? (
+                <>
+                  <SectionHead>
+                    {CATEGORIES.find((c) => c.value === activeCategorie)?.label}
+                  </SectionHead>
+                  <div
+                    style={{
+                      padding: '0 16px 24px',
+                      display: 'grid',
+                      gridTemplateColumns:
+                        activeCategorie === 'eap' || activeCategorie === 'laic'
+                          ? '1fr 1fr 1fr'
+                          : '1fr 1fr',
+                      gap: 10,
+                    }}
+                  >
+                    {filteredMembers.map((m) => (
+                      <PersonCard key={m.id} member={m} />
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <p
                   style={{
-                    padding: '0 16px',
-                    display: 'grid',
-                    gridTemplateColumns: '1fr 1fr',
-                    gap: 10,
+                    textAlign: 'center',
+                    padding: '40px 16px',
+                    fontSize: 13.5,
+                    color: 'var(--c-text-muted)',
                   }}
                 >
-                  {diacres.map((m) => (
-                    <PersonCard key={m.id} member={m} />
-                  ))}
-                </div>
-              </>
-            ) : null}
+                  Aucun membre dans cette catégorie.
+                </p>
+              )}
+            </>
+          )}
+        </div>
 
-            {/* Religieux */}
-            {religieux.length > 0 ? (
-              <>
-                <SectionHead>Religieux</SectionHead>
-                <div
-                  style={{
-                    padding: '0 16px',
-                    display: 'grid',
-                    gridTemplateColumns: '1fr 1fr',
-                    gap: 10,
-                  }}
-                >
-                  {religieux.map((m) => (
-                    <PersonCard key={m.id} member={m} />
-                  ))}
-                </div>
-              </>
-            ) : null}
-
-            {/* EAP */}
-            {eap.length > 0 ? (
-              <>
-                <SectionHead>{"EAP · Équipe d'Animation Pastorale"}</SectionHead>
-                <div
-                  style={{
-                    padding: '0 16px 24px',
-                    display: 'grid',
-                    gridTemplateColumns: '1fr 1fr 1fr',
-                    gap: 10,
-                  }}
-                >
-                  {eap.map((m) => (
-                    <PersonCard key={m.id} member={m} />
-                  ))}
-                </div>
-              </>
-            ) : null}
-
-            {/* Laïcs */}
-            {laics.length > 0 ? (
-              <>
-                <SectionHead>Laïcs engagés</SectionHead>
-                <div
-                  style={{
-                    padding: '0 16px 24px',
-                    display: 'grid',
-                    gridTemplateColumns: '1fr 1fr 1fr',
-                    gap: 10,
-                  }}
-                >
-                  {laics.map((m) => (
-                    <PersonCard key={m.id} member={m} />
-                  ))}
-                </div>
-              </>
-            ) : null}
-
-            {pretres.length === 0 && eap.length === 0 && laics.length === 0 ? (
-              <p
-                style={{
-                  textAlign: 'center',
-                  padding: '40px 16px',
-                  fontSize: 13.5,
-                  color: 'var(--c-text-muted)',
-                }}
-              >
-                {"Aucun membre de l'équipe disponible pour le moment."}
-              </p>
-            ) : null}
-          </>
-        ) : (
-          <>
-            {/* Vue filtrée par catégorie */}
-            {filteredMembers.length > 0 ? (
-              <>
-                <SectionHead>
-                  {CATEGORIES.find((c) => c.value === activeCategorie)?.label}
-                </SectionHead>
-                <div
-                  style={{
-                    padding: '0 16px 24px',
-                    display: 'grid',
-                    gridTemplateColumns:
-                      activeCategorie === 'eap' || activeCategorie === 'laic'
-                        ? '1fr 1fr 1fr'
-                        : '1fr 1fr',
-                    gap: 10,
-                  }}
-                >
-                  {filteredMembers.map((m) => (
-                    <PersonCard key={m.id} member={m} />
-                  ))}
-                </div>
-              </>
-            ) : (
-              <p
-                style={{
-                  textAlign: 'center',
-                  padding: '40px 16px',
-                  fontSize: 13.5,
-                  color: 'var(--c-text-muted)',
-                }}
-              >
-                Aucun membre dans cette catégorie.
-              </p>
-            )}
-          </>
-        )}
-      </div>
-
-      {/* Hidden visually but readable by screen readers — list of all paroisses
+        {/* Hidden visually but readable by screen readers — list of all paroisses
           for crawler & a11y context. `aria-hidden` ENLEVÉ : combiné avec
           `sr-only` il cachait le texte à TOUT LE MONDE (anti-pattern). */}
-      <div className="sr-only">
-        Liste des paroisses de l&apos;ensemble : {paroisses.map((p) => p.nom).join(', ')}.
+        <div className="sr-only">
+          Liste des paroisses de l&apos;ensemble : {paroisses.map((p) => p.nom).join(', ')}.
+        </div>
       </div>
     </div>
   )
