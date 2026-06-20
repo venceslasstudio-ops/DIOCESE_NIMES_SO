@@ -33,7 +33,7 @@ export function EventTeaserCard({ event }: Props) {
   const href = `/communaute/calendrier?event=${event.slug ?? String(event.id)}`
 
   return (
-    <article className="group border-border bg-card flex flex-row overflow-hidden rounded-xl border shadow-sm transition-shadow hover:shadow-md">
+    <article className="tap group border-border bg-card flex flex-row overflow-hidden rounded-xl border shadow-sm">
       <div
         className="flex w-20 shrink-0 flex-col items-center justify-center text-white"
         style={{ backgroundColor: color }}
