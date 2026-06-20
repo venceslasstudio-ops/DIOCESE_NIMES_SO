@@ -166,6 +166,35 @@
       top: calc(var(--topbar-h, 56px) + 16px);
     }
   }
+  /* A2 — hub Prier : hero + nav + onglets restent pleine largeur (les onglets
+     d'office ne tiennent pas dans une colonne étroite) ; en desktop, les
+     lectures longues passent en colonne principale et le CTA « intention »
+     en colonne latérale sticky. Mobile : flux normal, ordre source préservé. */
+  .prier-hub {
+    width: 100%;
+    max-width: 760px;
+    margin-inline: auto;
+  }
+  @media (min-width: 1024px) {
+    .prier-hub {
+      max-width: 1100px;
+    }
+    .prier-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+      grid-template-areas: 'main aside';
+      column-gap: 28px;
+      align-items: start;
+    }
+    .prier-area-main {
+      grid-area: main;
+    }
+    .prier-area-aside {
+      grid-area: aside;
+      position: sticky;
+      top: calc(var(--topbar-h, 56px) + 16px);
+    }
+  }
 }
 
 :root {

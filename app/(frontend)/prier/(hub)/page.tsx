@@ -65,64 +65,70 @@ export default async function PrierPage({
   const office: OfficeName | null = rawOffice && isOfficeName(rawOffice) ? rawOffice : null
 
   return (
-    <div style={{ paddingBottom: 90, maxWidth: 760, marginInline: 'auto' }}>
+    <div className="prier-hub" style={{ paddingBottom: 90 }}>
       <ReadingProgress />
       <h1 className="sr-only">Prier</h1>
 
-      {/* Hero — date + saison liturgique */}
+      {/* Hero + navigation : pleine largeur (les onglets d'office ne tiennent
+          pas dans une colonne étroite). */}
       <PrierHero date={date} />
-
-      {/* Navigation par date + offices */}
       <DateNav dateStr={dateStr} office={office} isToday={isToday} />
       <OfficeTabs dateStr={dateStr} office={office} isToday={isToday} />
 
-      {/* Accès direct aux intentions — en zone haute : le CTA de bas de page
+      <div className="prier-grid">
+        <div className="prier-area-aside">
+          {/* Accès direct aux intentions — en zone haute : le CTA de bas de page
           reste, mais il était enfoui sous plusieurs écrans de lectures
           (audit personas, Marie-Jeanne). */}
-      <div className="mx-4 mt-3">
-        <Link
-          href="/prier/intentions"
-          className="flex min-h-[52px] items-center gap-3 rounded-2xl border border-[var(--c-border)] bg-[var(--c-surface)] px-4 py-3 no-underline shadow-[var(--sh-1)]"
-        >
-          <span
-            aria-hidden="true"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
-            style={{ background: 'var(--c-or-soft, #f6efdd)', color: 'var(--c-or, #7a4d08)' }}
-          >
-            <CandleIcon />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[14.5px] font-semibold text-[var(--c-text)]">
-              Confier une intention de prière
-            </span>
-            <span className="block text-[12.5px] text-[var(--c-text-secondary)]">
-              Elle sera portée par la communauté
-            </span>
-          </span>
-          <span aria-hidden="true" className="font-bold text-[var(--c-primary)]">
-            →
-          </span>
-        </Link>
-      </div>
+          <div className="mx-4 mt-3">
+            <Link
+              href="/prier/intentions"
+              className="flex min-h-[52px] items-center gap-3 rounded-2xl border border-[var(--c-border)] bg-[var(--c-surface)] px-4 py-3 no-underline shadow-[var(--sh-1)]"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+                style={{ background: 'var(--c-or-soft, #f6efdd)', color: 'var(--c-or, #7a4d08)' }}
+              >
+                <CandleIcon />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14.5px] font-semibold text-[var(--c-text)]">
+                  Confier une intention de prière
+                </span>
+                <span className="block text-[12.5px] text-[var(--c-text-secondary)]">
+                  Elle sera portée par la communauté
+                </span>
+              </span>
+              <span aria-hidden="true" className="font-bold text-[var(--c-primary)]">
+                →
+              </span>
+            </Link>
+          </div>
+        </div>
 
-      {/* Textes — Suspense boundary (clé = date+office pour re-suspendre) */}
-      <Suspense key={`${dateStr}:${office ?? 'messe'}`} fallback={<PrierLecturesSkeleton />}>
-        {office ? (
-          <OfficeContent office={office} dateStr={dateStr} />
-        ) : (
-          <PrierLectures dateStr={dateStr} />
-        )}
-      </Suspense>
+        <div className="prier-area-main">
+          {/* Textes — Suspense boundary (clé = date+office pour re-suspendre) */}
+          <Suspense key={`${dateStr}:${office ?? 'messe'}`} fallback={<PrierLecturesSkeleton />}>
+            {office ? (
+              <OfficeContent office={office} dateStr={dateStr} />
+            ) : (
+              <PrierLectures dateStr={dateStr} />
+            )}
+          </Suspense>
 
-      {/* CTA — Confier une intention */}
-      <div className="px-4 pt-4 pb-6">
-        <Link
-          href="/prier/intentions"
-          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--c-border-strong)] bg-transparent text-[14px] font-semibold text-[var(--c-secondary)] no-underline"
-        >
-          <CandleIcon />
-          Confier une intention
-        </Link>
+          {/* CTA — Confier une intention. Masqué en desktop : le CTA sticky de la
+          colonne latérale reste visible, celui-ci ferait doublon. */}
+          <div className="px-4 pt-4 pb-6 lg:hidden">
+            <Link
+              href="/prier/intentions"
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--c-border-strong)] bg-transparent text-[14px] font-semibold text-[var(--c-secondary)] no-underline"
+            >
+              <CandleIcon />
+              Confier une intention
+            </Link>
+          </div>
+        </div>
       </div>
 
       <PrierPageTracker date={dateStr} />
