@@ -15,6 +15,8 @@ interface SectionSpec {
   kind: OfficeSectionKind
   /** Clé de l'antienne associée (consommée, non rendue séparément) */
   antienneKey?: string
+  /** Clé d'un libellé dynamique (ex. titre patristique) ; sinon `label`. */
+  titleKey?: string
 }
 
 const COMMON_HEAD: SectionSpec[] = [
@@ -36,7 +38,46 @@ const COMMON_HEAD: SectionSpec[] = [
   { key: 'repons', label: 'Répons', kind: 'texte' },
 ]
 
+// Tête commune des petites heures et de l'office des lectures : pas
+// d'invitatoire (≠ COMMON_HEAD), psalmodie en 3 sections.
+const PSALMODIE: SectionSpec[] = [
+  { key: 'introduction', label: 'Introduction', kind: 'texte' },
+  { key: 'hymne', label: 'Hymne', kind: 'hymne' },
+  { key: 'antienne_1', label: '', kind: 'texte' },
+  { key: 'psaume_1', label: 'Psaume', kind: 'psaume', antienneKey: 'antienne_1' },
+  { key: 'antienne_2', label: '', kind: 'texte' },
+  { key: 'psaume_2', label: 'Psaume', kind: 'psaume', antienneKey: 'antienne_2' },
+  { key: 'antienne_3', label: '', kind: 'texte' },
+  { key: 'psaume_3', label: 'Psaume', kind: 'psaume', antienneKey: 'antienne_3' },
+]
+
+// Tierce / Sexte / None partagent la même structure (petites heures).
+const PETITE_HEURE: SectionSpec[] = [
+  ...PSALMODIE,
+  { key: 'pericope', label: 'Parole de Dieu', kind: 'lecture' },
+  { key: 'repons', label: 'Répons', kind: 'texte' },
+  { key: 'oraison', label: 'Oraison', kind: 'oraison' },
+]
+
 const BY_OFFICE: Record<OfficeName, SectionSpec[]> = {
+  lectures: [
+    ...PSALMODIE,
+    { key: 'verset_psaume', label: 'Verset', kind: 'texte' },
+    { key: 'lecture', label: 'Première lecture', kind: 'lecture' },
+    { key: 'repons_lecture', label: 'Répons', kind: 'texte' },
+    {
+      key: 'texte_patristique',
+      label: 'Lecture patristique',
+      kind: 'lecture',
+      titleKey: 'titre_patristique',
+    },
+    { key: 'repons_patristique', label: 'Répons', kind: 'texte' },
+    { key: 'te_deum', label: 'Te Deum', kind: 'hymne' },
+    { key: 'oraison', label: 'Oraison', kind: 'oraison' },
+  ],
+  tierce: PETITE_HEURE,
+  sexte: PETITE_HEURE,
+  none: PETITE_HEURE,
   laudes: [
     ...COMMON_HEAD,
     {
@@ -78,7 +119,11 @@ const BY_OFFICE: Record<OfficeName, SectionSpec[]> = {
 }
 
 export const OFFICE_LABELS: Record<OfficeName, string> = {
+  lectures: 'Office des lectures',
   laudes: 'Laudes',
+  tierce: 'Tierce',
+  sexte: 'Sexte',
+  none: 'None',
   vepres: 'Vêpres',
   complies: 'Complies',
 }
@@ -101,6 +146,8 @@ export function normalizeOffice(office: OfficeName, raw: Record<string, unknown>
     if (value === undefined || value === null) continue
 
     const antienne = spec.antienneKey ? asText(raw[spec.antienneKey]) : null
+    // Libellé dynamique (ex. titre de la lecture patristique) avec fallback.
+    const dynLabel = spec.titleKey ? asText(raw[spec.titleKey]) : null
 
     // Psaume / cantique / hymne structuré : { reference?, titre?, texte }
     if (typeof value === 'object') {
@@ -108,6 +155,7 @@ export function normalizeOffice(office: OfficeName, raw: Record<string, unknown>
       if (!parsed.success || parsed.data.texte.trim().length === 0) continue
       const ref = parsed.data.reference
       const label =
+        dynLabel ??
         parsed.data.titre ??
         (spec.kind === 'psaume' && ref && /^\d/.test(ref) ? `Psaume ${ref}` : spec.label)
       sections.push({
@@ -125,7 +173,7 @@ export function normalizeOffice(office: OfficeName, raw: Record<string, unknown>
     if (!html) continue
     sections.push({
       id: spec.key,
-      label: spec.label,
+      label: dynLabel ?? spec.label,
       kind: spec.kind,
       reference: null,
       antienne,
