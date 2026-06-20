@@ -77,7 +77,11 @@ export default async function ParametresPage() {
     .toUpperCase()
 
   return (
-    <main role="main" style={{ paddingBottom: 90 }} aria-label="Paramètres">
+    <main
+      role="main"
+      style={{ paddingBottom: 90, maxWidth: 600, marginInline: 'auto' }}
+      aria-label="Paramètres"
+    >
       <h1 className="sr-only">Paramètres</h1>
       {/* ── User card ── */}
       <div style={{ padding: '6px 16px 0' }}>
