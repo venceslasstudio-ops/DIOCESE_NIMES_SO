@@ -20,6 +20,11 @@ export default function ContributeurNotFound() {
           gap: 16,
           padding: '24px',
           textAlign: 'center',
+          // CFrame devient une grille en desktop : sans top bar/rail, on
+          // s'étend sur toute la grille pour rester centré (sinon le contenu
+          // tombe dans la colonne du rail).
+          gridColumn: '1 / -1',
+          gridRow: '1 / -1',
         }}
       >
         <p

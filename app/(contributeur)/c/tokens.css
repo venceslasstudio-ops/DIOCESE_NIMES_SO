@@ -257,10 +257,14 @@
     background: var(--c-bg-2);
   }
   .c-frame {
-    max-width: 1120px;
     margin-inline: auto;
     border-inline: 1px solid var(--c-border);
     background: var(--c-bg);
+  }
+  /* Pages d'app (avec rail/dock) : grille rail + topbar + contenu. Scopé via
+     :has() pour ne PAS transformer les pages détail/formulaire sans dock. */
+  .c-frame:has(> .c-navbar) {
+    max-width: 1120px;
     display: grid;
     grid-template-columns: 224px minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
@@ -268,10 +272,15 @@
       'rail topbar'
       'rail content';
   }
-  .c-frame > .c-topbar {
+  /* Pages détail/formulaire (sans dock : composer, newsletter, fiches…) :
+     colonne centrée étroite, pas de rail vide à gauche. */
+  .c-frame:not(:has(> .c-navbar)) {
+    max-width: 760px;
+  }
+  .c-frame:has(> .c-navbar) > .c-topbar {
     grid-area: topbar;
   }
-  .c-frame > .c-scroll {
+  .c-frame:has(> .c-navbar) > .c-scroll {
     grid-area: content;
     /* Centre le contenu mobile-first dans la colonne, sans l'étirer. */
     padding-inline: clamp(20px, calc((100% - 680px) / 2), 160px);
