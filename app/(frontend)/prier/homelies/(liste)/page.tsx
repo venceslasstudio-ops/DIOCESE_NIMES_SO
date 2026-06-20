@@ -25,7 +25,7 @@ export default async function HomeliesPage({ searchParams }: Props) {
   const resolvedParams = await searchParams
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
+    <div className="mx-auto max-w-3xl px-4 py-6">
       <nav
         className="text-muted-foreground mb-3 flex items-center text-xs"
         aria-label="Fil d'ariane"
@@ -70,7 +70,7 @@ export default async function HomeliesPage({ searchParams }: Props) {
       <Suspense
         key={JSON.stringify(resolvedParams)}
         fallback={
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 flex flex-col gap-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <HomelieCardSkeleton key={i} />
             ))}
