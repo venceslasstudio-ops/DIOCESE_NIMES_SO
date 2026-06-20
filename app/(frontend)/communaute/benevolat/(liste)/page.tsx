@@ -97,8 +97,8 @@ export default async function BenevolatPage({ searchParams }: Props) {
         <CategoryChips />
       </Suspense>
 
-      {/* Content */}
-      <div style={{ paddingBottom: 90 }}>
+      {/* Content — conteneur centré pour éviter les cartes étirées en desktop */}
+      <div style={{ paddingBottom: 90, maxWidth: 1100, marginInline: 'auto' }}>
         {missionCards.length === 0 ? (
           <EmptyBenevolat />
         ) : (
@@ -127,7 +127,7 @@ export default async function BenevolatPage({ searchParams }: Props) {
                     À pourvoir vite
                   </h2>
                 </div>
-                <div style={{ padding: '0 16px' }}>
+                <div className="list-2col-lg" style={{ padding: '0 16px' }}>
                   {urgentCards.map(({ mission, nbEngages, isUserVolunteer }) => (
                     <MissionCardCanvas
                       key={mission.id}
@@ -165,7 +165,7 @@ export default async function BenevolatPage({ searchParams }: Props) {
                     {urgentCards.length > 0 ? 'Autres missions' : 'Missions ouvertes'}
                   </h2>
                 </div>
-                <div style={{ padding: '0 16px 24px' }}>
+                <div className="list-2col-lg" style={{ padding: '0 16px 24px' }}>
                   {otherCards.map(({ mission, nbEngages, isUserVolunteer }) => (
                     <MissionCardCanvas
                       key={mission.id}

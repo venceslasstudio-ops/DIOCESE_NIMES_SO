@@ -223,6 +223,17 @@
       top: calc(var(--topbar-h, 56px) + 16px);
     }
   }
+  /* Utilitaire : une liste de cartes empilées en mobile passe en grille 2
+     colonnes en desktop (cartes qui s'étirent edge-to-edge sinon). Les cartes
+     gardent leur marginBottom comme row-gap ; column-gap gère les colonnes. */
+  @media (min-width: 1024px) {
+    .list-2col-lg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 14px;
+      align-items: start;
+    }
+  }
 }
 
 :root {
