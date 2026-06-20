@@ -117,7 +117,19 @@ export default async function ParoissesIndexPage() {
                           </p>
                         )}
                       </div>
-                      <ChevRight size={18} color="var(--c-text-faint)" />
+                      {/* Tuile chevron teintée à la couleur de la paroisse —
+                          remonte l'identité territoriale dans le corps de carte
+                          (cohérent avec le maillage de la fiche détail). */}
+                      <span
+                        aria-hidden="true"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+                        style={{
+                          background: `color-mix(in srgb, ${couleur} 12%, transparent)`,
+                          color: couleur,
+                        }}
+                      >
+                        <ChevRight size={17} color="currentColor" />
+                      </span>
                     </div>
                   </Link>
                 </SpotlightCard>
