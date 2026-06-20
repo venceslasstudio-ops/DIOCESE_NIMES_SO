@@ -247,17 +247,80 @@
   }
 }
 
-/* M7 : sur desktop, l'UI mobile-first ne s'étire plus sur 1900px — colonne
-   centrée 560px, fond latéral légèrement teinté pour cadrer l'app. */
+/* Desktop (≥1024px) : vrai layout d'app — rail de navigation vertical à
+   gauche (le dock pilule mobile devient une sidebar), top bar + contenu à
+   droite. Le contenu (conçu mobile-first ~560px) est CENTRÉ et borné dans sa
+   colonne pour ne pas s'étirer. Remplace l'ancien frame 560px (M7) tout en en
+   gardant l'esprit : l'UI ne s'étale pas sur 1900px. */
 @media (min-width: 1024px) {
   .c-app {
     background: var(--c-bg-2);
   }
   .c-frame {
-    max-width: 560px;
+    max-width: 1120px;
     margin-inline: auto;
     border-inline: 1px solid var(--c-border);
     background: var(--c-bg);
+    display: grid;
+    grid-template-columns: 224px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'rail topbar'
+      'rail content';
+  }
+  .c-frame > .c-topbar {
+    grid-area: topbar;
+  }
+  .c-frame > .c-scroll {
+    grid-area: content;
+    /* Centre le contenu mobile-first dans la colonne, sans l'étirer. */
+    padding-inline: clamp(20px, calc((100% - 680px) / 2), 160px);
+    padding-bottom: 40px;
+  }
+  /* Dock pilule → rail vertical. Sélecteur .c-frame > pour ne cibler que le
+     dock principal (pas d'éventuels usages imbriqués). */
+  .c-frame > .c-navbar {
+    grid-area: rail;
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 4px;
+    width: auto;
+    max-width: none;
+    padding: 18px 14px;
+    border-radius: 0;
+    border: none;
+    border-right: 1px solid var(--c-hairline);
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+  .c-frame > .c-navbar .tab {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    padding: 11px 14px;
+    font-size: 14px;
+    border-radius: var(--r-3);
+  }
+  .c-frame > .c-navbar .tab > div {
+    flex-shrink: 0;
+  }
+  /* Bouton Publier ancré en haut du rail, en CTA primaire pleine largeur. */
+  .c-frame > .c-navbar .tab-publish {
+    order: -1;
+    width: 100%;
+    height: 46px;
+    margin: 0 0 10px;
+    border-radius: var(--r-3);
   }
 }
 
