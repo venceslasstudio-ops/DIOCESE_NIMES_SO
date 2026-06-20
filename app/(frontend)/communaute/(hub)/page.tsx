@@ -208,382 +208,391 @@ export default async function CommunautePage() {
   ]
 
   return (
-    <div style={{ paddingBottom: 90, maxWidth: 760, marginInline: 'auto' }}>
-      {/* ── En-tête — single eyebrow governs the page ── */}
-      <div style={{ padding: '12px 16px 4px' }}>
-        <div
-          style={{
-            fontSize: 11,
-            fontWeight: 500,
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
-            color: 'var(--c-text-muted)',
-            marginBottom: 6,
-          }}
-        >
-          Ensemble paroissial
-        </div>
-        <h1
-          style={{
-            fontFamily: 'var(--ff-display)',
-            fontSize: 'clamp(28px, 7vw, 36px)',
-            fontWeight: 500,
-            lineHeight: 1.0,
-            letterSpacing: '-0.025em',
-            color: 'var(--c-text)',
-            margin: 0,
-            textWrap: 'balance',
-          }}
-        >
-          La communauté
-        </h1>
-        <p
-          style={{
-            fontSize: 14,
-            color: 'var(--c-text-muted)',
-            marginTop: 10,
-            marginBottom: 0,
-            lineHeight: 1.5,
-            maxWidth: '50ch',
-          }}
-        >
-          Calendrier, groupes, missions, échanges. Tout ce qui fait vivre nos paroisses.
-        </p>
-      </div>
-
-      {/* ── Calendrier — hero destination (full-width, photo Sénanque) ── */}
-      <Link
-        href="/communaute/calendrier"
-        style={{
-          display: 'block',
-          margin: '18px 16px 0',
-          padding: '22px 22px 20px',
-          borderRadius: 'var(--r-6)',
-          background: `
-            radial-gradient(circle at 100% 0%, rgba(253, 103, 3, 0.25) 0%, transparent 55%),
-            radial-gradient(circle at 0% 100%, rgba(234, 226, 248, 0.18) 0%, transparent 50%),
-            var(--c-primary)
-          `,
-          color: '#ffffff',
-          textDecoration: 'none',
-          boxShadow: 'var(--sh-2)',
-          position: 'relative',
-          overflow: 'hidden',
-        }}
-      >
-        {/* Photo en fond, fondue vers le sage profond pour garder le contraste AAA du texte */}
-        <Image
-          src={ILLUSTRATIONS.senanque.src}
-          alt=""
-          fill
-          sizes="(max-width: 768px) 100vw, 720px"
-          style={{
-            objectFit: 'cover',
-            objectPosition: 'center 65%',
-            opacity: 0.32,
-            maskImage: 'linear-gradient(to left, black 30%, transparent 85%)',
-            WebkitMaskImage: 'linear-gradient(to left, black 30%, transparent 85%)',
-          }}
-          aria-hidden="true"
-          priority={false}
-        />
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-start',
-            gap: 12,
-            position: 'relative',
-          }}
-        >
-          <div style={{ flex: 1, minWidth: 0 }}>
+    <div className="communaute-hub" style={{ paddingBottom: 90 }}>
+      <div className="communaute-grid">
+        <div className="communaute-area-header">
+          {/* ── En-tête — single eyebrow governs the page ── */}
+          <div style={{ padding: '12px 16px 4px' }}>
             <div
               style={{
                 fontSize: 11,
                 fontWeight: 500,
                 letterSpacing: '0.14em',
                 textTransform: 'uppercase',
-                color: 'color-mix(in srgb, var(--c-neutral-50) 78%, transparent)',
-                marginBottom: 10,
+                color: 'var(--c-text-muted)',
+                marginBottom: 6,
               }}
             >
-              Calendrier
+              Ensemble paroissial
             </div>
-            <div
+            <h1
               style={{
                 fontFamily: 'var(--ff-display)',
-                fontSize: 'clamp(24px, 6vw, 30px)',
+                fontSize: 'clamp(28px, 7vw, 36px)',
                 fontWeight: 500,
                 lineHeight: 1.0,
                 letterSpacing: '-0.025em',
-                color: 'var(--c-neutral-50)',
+                color: 'var(--c-text)',
+                margin: 0,
                 textWrap: 'balance',
               }}
             >
-              {upcomingEvents.length > 0
-                ? `${upcomingEvents.length} rendez-vous cette semaine`
-                : 'Messes, événements, fêtes'}
-            </div>
-            <div
+              La communauté
+            </h1>
+            <p
               style={{
-                marginTop: 12,
-                fontSize: 13,
-                color: 'color-mix(in srgb, var(--c-neutral-50) 88%, transparent)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
+                fontSize: 14,
+                color: 'var(--c-text-muted)',
+                marginTop: 10,
+                marginBottom: 0,
+                lineHeight: 1.5,
+                maxWidth: '50ch',
               }}
             >
-              Voir l&apos;agenda
-              <span aria-hidden="true">→</span>
-            </div>
-          </div>
-          <div
-            style={{
-              flexShrink: 0,
-              width: 52,
-              height: 52,
-              borderRadius: 'var(--r-3)',
-              background: 'rgba(255,255,255,0.12)',
-              border: '1px solid rgba(255,255,255,0.18)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--c-neutral-50)',
-            }}
-          >
-            <I.calendar size={26} color="var(--c-neutral-50)" />
+              Calendrier, groupes, missions, échanges. Tout ce qui fait vivre nos paroisses.
+            </p>
           </div>
         </div>
-      </Link>
 
-      {/* ── Secondary destinations — stagger d'entrée + halo au survol ── */}
-      <FadeGroup className="flex flex-col gap-2 px-4 pt-3">
-        {secondaryDestinations.map((dest) => {
-          const RawIcon =
-            dest.iconType === 'HandHeart'
-              ? HandHeart
-              : dest.iconType === 'ChatBubble'
-                ? I.chatBubble
-                : I[dest.icon]
-          return (
-            <FadeItem key={dest.href}>
-              <SpotlightCard className="rounded-[14px] border border-[var(--c-border)] bg-[var(--c-surface)]">
-                <Link
-                  href={dest.href}
-                  style={{
-                    display: 'flex',
-                    gap: 14,
-                    alignItems: 'center',
-                    padding: '14px 16px',
-                    textDecoration: 'none',
-                    color: 'inherit',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: 42,
-                      height: 42,
-                      borderRadius: 'var(--r-3)',
-                      background: dest.bg,
-                      color: dest.fg,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                    }}
-                    aria-hidden="true"
-                  >
-                    <RawIcon size={20} color={dest.fg} />
-                  </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div
-                      style={{
-                        fontFamily: 'var(--ff-display)',
-                        fontSize: 17,
-                        fontWeight: 500,
-                        lineHeight: 1.15,
-                        letterSpacing: '-0.01em',
-                        color: 'var(--c-text)',
-                      }}
-                    >
-                      {dest.titre}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: 12.5,
-                        color: 'var(--c-text-muted)',
-                        marginTop: 2,
-                      }}
-                    >
-                      {dest.meta}
-                    </div>
-                  </div>
-                  <ChevRight size={18} color="var(--c-text-faint)" />
-                </Link>
-              </SpotlightCard>
-            </FadeItem>
-          )
-        })}
-      </FadeGroup>
-
-      {/* ── Messagerie ── */}
-      <div style={{ padding: '14px 16px 0' }}>
-        <Link
-          href="/messagerie"
-          className="tap"
-          style={{
-            display: 'flex',
-            gap: 12,
-            alignItems: 'center',
-            padding: 14,
-            background: 'var(--c-surface)',
-            borderRadius: 'var(--r-4)',
-            border: '1px solid var(--c-border)',
-            textDecoration: 'none',
-            color: 'inherit',
-          }}
-        >
-          <div
+        <div className="communaute-area-main">
+          {/* ── Calendrier — hero destination (full-width, photo Sénanque) ── */}
+          <Link
+            href="/communaute/calendrier"
             style={{
-              width: 42,
-              height: 42,
-              borderRadius: '50%',
-              background: 'var(--c-violet-soft)',
-              color: 'var(--c-violet)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
+              display: 'block',
+              margin: '18px 16px 0',
+              padding: '22px 22px 20px',
+              borderRadius: 'var(--r-6)',
+              background: `
+            radial-gradient(circle at 100% 0%, rgba(253, 103, 3, 0.25) 0%, transparent 55%),
+            radial-gradient(circle at 0% 100%, rgba(234, 226, 248, 0.18) 0%, transparent 50%),
+            var(--c-primary)
+          `,
+              color: '#ffffff',
+              textDecoration: 'none',
+              boxShadow: 'var(--sh-2)',
+              position: 'relative',
+              overflow: 'hidden',
             }}
           >
-            <I.chat size={22} />
-          </div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: 600, fontSize: 14 }}>Messagerie</div>
-            <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>
-              {user
-                ? `${conversationCounts.total} conversation${conversationCounts.total !== 1 ? 's' : ''}${conversationCounts.unread > 0 ? ` · ${conversationCounts.unread} non lu${conversationCounts.unread !== 1 ? 's' : ''}` : ''}`
-                : 'Connectez-vous pour accéder à la messagerie'}
+            {/* Photo en fond, fondue vers le sage profond pour garder le contraste AAA du texte */}
+            <Image
+              src={ILLUSTRATIONS.senanque.src}
+              alt=""
+              fill
+              sizes="(max-width: 768px) 100vw, 720px"
+              style={{
+                objectFit: 'cover',
+                objectPosition: 'center 65%',
+                opacity: 0.32,
+                maskImage: 'linear-gradient(to left, black 30%, transparent 85%)',
+                WebkitMaskImage: 'linear-gradient(to left, black 30%, transparent 85%)',
+              }}
+              aria-hidden="true"
+              priority={false}
+            />
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'flex-start',
+                gap: 12,
+                position: 'relative',
+              }}
+            >
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div
+                  style={{
+                    fontSize: 11,
+                    fontWeight: 500,
+                    letterSpacing: '0.14em',
+                    textTransform: 'uppercase',
+                    color: 'color-mix(in srgb, var(--c-neutral-50) 78%, transparent)',
+                    marginBottom: 10,
+                  }}
+                >
+                  Calendrier
+                </div>
+                <div
+                  style={{
+                    fontFamily: 'var(--ff-display)',
+                    fontSize: 'clamp(24px, 6vw, 30px)',
+                    fontWeight: 500,
+                    lineHeight: 1.0,
+                    letterSpacing: '-0.025em',
+                    color: 'var(--c-neutral-50)',
+                    textWrap: 'balance',
+                  }}
+                >
+                  {upcomingEvents.length > 0
+                    ? `${upcomingEvents.length} rendez-vous cette semaine`
+                    : 'Messes, événements, fêtes'}
+                </div>
+                <div
+                  style={{
+                    marginTop: 12,
+                    fontSize: 13,
+                    color: 'color-mix(in srgb, var(--c-neutral-50) 88%, transparent)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                  }}
+                >
+                  Voir l&apos;agenda
+                  <span aria-hidden="true">→</span>
+                </div>
+              </div>
+              <div
+                style={{
+                  flexShrink: 0,
+                  width: 52,
+                  height: 52,
+                  borderRadius: 'var(--r-3)',
+                  background: 'rgba(255,255,255,0.12)',
+                  border: '1px solid rgba(255,255,255,0.18)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: 'var(--c-neutral-50)',
+                }}
+              >
+                <I.calendar size={26} color="var(--c-neutral-50)" />
+              </div>
             </div>
-          </div>
-          <ChevRight size={18} color="var(--c-text-muted)" />
-        </Link>
-      </div>
+          </Link>
 
-      {/* ── Cette semaine — Playfair display heading (no second eyebrow) ── */}
-      {upcomingEvents.length > 0 ? (
-        <>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'baseline',
-              justifyContent: 'space-between',
-              padding: '28px 16px 10px',
-            }}
-          >
-            <h2
-              style={{
-                fontFamily: 'var(--ff-display)',
-                fontSize: 22,
-                fontWeight: 500,
-                letterSpacing: '-0.015em',
-                color: 'var(--c-text)',
-                margin: 0,
-              }}
-            >
-              Cette semaine
-            </h2>
-            <Link
-              href="/communaute/calendrier"
-              style={{
-                fontSize: 12,
-                fontWeight: 500,
-                color: 'var(--c-secondary)',
-                textDecoration: 'none',
-              }}
-            >
-              Tout voir →
-            </Link>
-          </div>
-          <div style={{ padding: '0 16px 24px' }}>
-            {upcomingEvents.map((event) => {
-              const { jour, day, heure } = formatEventDate(event.dateDebut)
-              const color = event.paroisseColor ?? 'var(--c-secondary)'
-              const lieu = [event.paroisseName, heure].filter(Boolean).join(' · ')
-
+          {/* ── Secondary destinations — stagger d'entrée + halo au survol.
+          2 colonnes en desktop pour combler la largeur. ── */}
+          <FadeGroup className="flex flex-col gap-2 px-4 pt-3 lg:grid lg:grid-cols-2 lg:gap-2.5">
+            {secondaryDestinations.map((dest) => {
+              const RawIcon =
+                dest.iconType === 'HandHeart'
+                  ? HandHeart
+                  : dest.iconType === 'ChatBubble'
+                    ? I.chatBubble
+                    : I[dest.icon]
               return (
-                <Link
-                  key={event.id}
-                  href={`/communaute/calendrier/${event.id}`}
-                  style={{
-                    display: 'flex',
-                    gap: 12,
-                    alignItems: 'center',
-                    padding: 12,
-                    marginBottom: 8,
-                    background: 'var(--c-surface)',
-                    borderRadius: 'var(--r-4)',
-                    border: '1px solid var(--c-border)',
-                    textDecoration: 'none',
-                    color: 'inherit',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: 50,
-                      padding: 6,
-                      borderRadius: 'var(--r-2)',
-                      background: 'var(--c-neutral-100)',
-                      textAlign: 'center',
-                      color,
-                      flexShrink: 0,
-                    }}
-                  >
-                    <div
+                <FadeItem key={dest.href}>
+                  <SpotlightCard className="rounded-[14px] border border-[var(--c-border)] bg-[var(--c-surface)]">
+                    <Link
+                      href={dest.href}
                       style={{
-                        fontSize: 10,
-                        fontWeight: 600,
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.06em',
+                        display: 'flex',
+                        gap: 14,
+                        alignItems: 'center',
+                        padding: '14px 16px',
+                        textDecoration: 'none',
+                        color: 'inherit',
                       }}
                     >
-                      {jour}
-                    </div>
-                    <div
-                      style={{
-                        fontFamily: 'var(--ff-display)',
-                        fontSize: 22,
-                        fontWeight: 600,
-                        lineHeight: 1,
-                      }}
-                    >
-                      {day}
-                    </div>
-                  </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div
-                      style={{
-                        fontWeight: 600,
-                        fontSize: 14,
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {event.titre}
-                    </div>
-                    <div style={{ fontSize: 12, color: 'var(--c-text-muted)', marginTop: 2 }}>
-                      {lieu !== '' ? lieu : (event.lieu ?? '')}
-                    </div>
-                  </div>
-                  <ChevRight size={18} color="var(--c-text-muted)" />
-                </Link>
+                      <div
+                        style={{
+                          width: 42,
+                          height: 42,
+                          borderRadius: 'var(--r-3)',
+                          background: dest.bg,
+                          color: dest.fg,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                        }}
+                        aria-hidden="true"
+                      >
+                        <RawIcon size={20} color={dest.fg} />
+                      </div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div
+                          style={{
+                            fontFamily: 'var(--ff-display)',
+                            fontSize: 17,
+                            fontWeight: 500,
+                            lineHeight: 1.15,
+                            letterSpacing: '-0.01em',
+                            color: 'var(--c-text)',
+                          }}
+                        >
+                          {dest.titre}
+                        </div>
+                        <div
+                          style={{
+                            fontSize: 12.5,
+                            color: 'var(--c-text-muted)',
+                            marginTop: 2,
+                          }}
+                        >
+                          {dest.meta}
+                        </div>
+                      </div>
+                      <ChevRight size={18} color="var(--c-text-faint)" />
+                    </Link>
+                  </SpotlightCard>
+                </FadeItem>
               )
             })}
+          </FadeGroup>
+        </div>
+
+        <div className="communaute-area-aside">
+          {/* ── Messagerie ── */}
+          <div style={{ padding: '14px 16px 0' }}>
+            <Link
+              href="/messagerie"
+              className="tap"
+              style={{
+                display: 'flex',
+                gap: 12,
+                alignItems: 'center',
+                padding: 14,
+                background: 'var(--c-surface)',
+                borderRadius: 'var(--r-4)',
+                border: '1px solid var(--c-border)',
+                textDecoration: 'none',
+                color: 'inherit',
+              }}
+            >
+              <div
+                style={{
+                  width: 42,
+                  height: 42,
+                  borderRadius: '50%',
+                  background: 'var(--c-violet-soft)',
+                  color: 'var(--c-violet)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <I.chat size={22} />
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: 600, fontSize: 14 }}>Messagerie</div>
+                <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>
+                  {user
+                    ? `${conversationCounts.total} conversation${conversationCounts.total !== 1 ? 's' : ''}${conversationCounts.unread > 0 ? ` · ${conversationCounts.unread} non lu${conversationCounts.unread !== 1 ? 's' : ''}` : ''}`
+                    : 'Connectez-vous pour accéder à la messagerie'}
+                </div>
+              </div>
+              <ChevRight size={18} color="var(--c-text-muted)" />
+            </Link>
           </div>
-        </>
-      ) : null}
+
+          {/* ── Cette semaine — Playfair display heading (no second eyebrow) ── */}
+          {upcomingEvents.length > 0 ? (
+            <>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'baseline',
+                  justifyContent: 'space-between',
+                  padding: '28px 16px 10px',
+                }}
+              >
+                <h2
+                  style={{
+                    fontFamily: 'var(--ff-display)',
+                    fontSize: 22,
+                    fontWeight: 500,
+                    letterSpacing: '-0.015em',
+                    color: 'var(--c-text)',
+                    margin: 0,
+                  }}
+                >
+                  Cette semaine
+                </h2>
+                <Link
+                  href="/communaute/calendrier"
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 500,
+                    color: 'var(--c-secondary)',
+                    textDecoration: 'none',
+                  }}
+                >
+                  Tout voir →
+                </Link>
+              </div>
+              <div style={{ padding: '0 16px 24px' }}>
+                {upcomingEvents.map((event) => {
+                  const { jour, day, heure } = formatEventDate(event.dateDebut)
+                  const color = event.paroisseColor ?? 'var(--c-secondary)'
+                  const lieu = [event.paroisseName, heure].filter(Boolean).join(' · ')
+
+                  return (
+                    <Link
+                      key={event.id}
+                      href={`/communaute/calendrier/${event.id}`}
+                      style={{
+                        display: 'flex',
+                        gap: 12,
+                        alignItems: 'center',
+                        padding: 12,
+                        marginBottom: 8,
+                        background: 'var(--c-surface)',
+                        borderRadius: 'var(--r-4)',
+                        border: '1px solid var(--c-border)',
+                        textDecoration: 'none',
+                        color: 'inherit',
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: 50,
+                          padding: 6,
+                          borderRadius: 'var(--r-2)',
+                          background: 'var(--c-neutral-100)',
+                          textAlign: 'center',
+                          color,
+                          flexShrink: 0,
+                        }}
+                      >
+                        <div
+                          style={{
+                            fontSize: 10,
+                            fontWeight: 600,
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.06em',
+                          }}
+                        >
+                          {jour}
+                        </div>
+                        <div
+                          style={{
+                            fontFamily: 'var(--ff-display)',
+                            fontSize: 22,
+                            fontWeight: 600,
+                            lineHeight: 1,
+                          }}
+                        >
+                          {day}
+                        </div>
+                      </div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div
+                          style={{
+                            fontWeight: 600,
+                            fontSize: 14,
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {event.titre}
+                        </div>
+                        <div style={{ fontSize: 12, color: 'var(--c-text-muted)', marginTop: 2 }}>
+                          {lieu !== '' ? lieu : (event.lieu ?? '')}
+                        </div>
+                      </div>
+                      <ChevRight size={18} color="var(--c-text-muted)" />
+                    </Link>
+                  )
+                })}
+              </div>
+            </>
+          ) : null}
+        </div>
+      </div>
     </div>
   )
 }

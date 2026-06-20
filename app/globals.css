@@ -132,6 +132,40 @@
       grid-area: signin;
     }
   }
+  /* A4 — hub Communauté : 1 colonne mobile (header → main[hero+destinations]
+     → aside[messagerie+cette semaine], ordre source préservé), 2 colonnes
+     desktop (main large à gauche, aside contexte sticky à droite). Supprime
+     le désert blanc latéral du hub sur grand écran. */
+  .communaute-hub {
+    width: 100%;
+    max-width: 760px;
+    margin-inline: auto;
+  }
+  @media (min-width: 1024px) {
+    .communaute-hub {
+      max-width: 1100px;
+    }
+    .communaute-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+      grid-template-areas:
+        'header header'
+        'main   aside';
+      column-gap: 28px;
+      align-items: start;
+    }
+    .communaute-area-header {
+      grid-area: header;
+    }
+    .communaute-area-main {
+      grid-area: main;
+    }
+    .communaute-area-aside {
+      grid-area: aside;
+      position: sticky;
+      top: calc(var(--topbar-h, 56px) + 16px);
+    }
+  }
 }
 
 :root {
