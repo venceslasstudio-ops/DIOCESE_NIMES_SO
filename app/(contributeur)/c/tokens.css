@@ -325,8 +325,9 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-width: 60px;
-  padding: 7px 10px;
+  min-width: 52px;
+  max-width: 88px;
+  padding: 7px 7px;
   border-radius: var(--r-pill);
   color: var(--c-text-muted);
   font-size: 11px;
@@ -334,6 +335,14 @@
   letter-spacing: 0.01em;
   position: relative;
   cursor: pointer;
+}
+/* Labels longs (« Modération ») : ellipsis propre au lieu d'un clip brut du
+   dock entier (qui rognait « Accueil » → « eil » sur écran étroit). */
+.c-navbar .tab > span:last-child {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   background: transparent;
   border: none;
   font-family: inherit;
