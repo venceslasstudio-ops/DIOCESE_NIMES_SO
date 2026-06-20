@@ -65,6 +65,9 @@ export function IntentionForm() {
   })
 
   const isAnonyme = watch('anonyme')
+  const MAX_TEXTE = 500
+  const texteLen = watch('texte').length
+  const nearLimit = texteLen > MAX_TEXTE * 0.9
 
   const onSubmit = (data: IntentionFormData) => {
     startTransition(async () => {
@@ -164,11 +167,24 @@ export function IntentionForm() {
               id="texte"
               placeholder="Seigneur, je te confie..."
               className="min-h-[100px] resize-none"
+              maxLength={MAX_TEXTE}
               {...register('texte')}
             />
-            {errors.texte ? (
-              <p className="text-destructive text-sm">{errors.texte.message}</p>
-            ) : null}
+            <div className="flex items-center justify-between gap-2">
+              {errors.texte ? (
+                <p className="text-destructive text-sm">{errors.texte.message}</p>
+              ) : (
+                <span />
+              )}
+              {/* Compteur de caractères live (A2/B4, audit) */}
+              <span
+                className="text-xs tabular-nums"
+                aria-hidden="true"
+                style={{ color: nearLimit ? 'var(--c-urgent-text)' : 'var(--c-text-faint)' }}
+              >
+                {texteLen} / {MAX_TEXTE}
+              </span>
+            </div>
           </div>
 
           <div className="flex items-center space-x-2">
