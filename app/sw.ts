@@ -33,12 +33,15 @@ const serwist = new Serwist({
     ],
   },
   runtimeCaching: [
-    // 0. Calendrier App Shell - StaleWhileRevalidate 24h
+    // 0. Calendrier App Shell - NetworkFirst : frais en ligne (évite de servir
+    //    un HTML périmé référençant des assets purgés après un déploiement),
+    //    repli sur le cache hors-ligne. Timeout court pour rester réactif.
     {
       matcher: ({ url }) => url.pathname.startsWith('/communaute/calendrier'),
-      handler: 'StaleWhileRevalidate',
+      handler: 'NetworkFirst',
       options: {
         cacheName: 'calendrier-shell-cache',
+        networkTimeoutSeconds: 3,
         expiration: {
           maxEntries: 10,
           maxAgeSeconds: 24 * 60 * 60, // 24 hours

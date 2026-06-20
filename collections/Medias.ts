@@ -199,6 +199,41 @@ export const Medias: CollectionConfig = {
     },
   ],
   hooks: {
+    // Sert les médias via le CDN public Supabase (bucket `medias` public)
+    // plutôt que la route proxy `/api/medias/file/...` : plus rapide (CDN, pas
+    // de fonction serverless par image), cacheable, et indépendant de l'état de
+    // l'adapter S3 sur l'hôte. Le domaine est whitelisté dans next.config
+    // (remotePatterns *.supabase.co/storage/v1/object/public/**).
+    afterRead: [
+      ({ doc }) => {
+        const d = doc as {
+          filename?: unknown
+          url?: string
+          sizes?: Record<string, unknown>
+        } | null
+        const env = getEnv()
+        const base = (env.NEXT_PUBLIC_SUPABASE_URL ?? env.SUPABASE_URL)?.replace(/\/$/, '')
+        const bucket = env.S3_BUCKET_MEDIAS
+        if (base && d && typeof d === 'object') {
+          const publicUrl = (filename: unknown): string | undefined =>
+            typeof filename === 'string' && filename.length > 0
+              ? `${base}/storage/v1/object/public/${bucket}/${encodeURIComponent(filename)}`
+              : undefined
+          const top = publicUrl(d.filename)
+          if (top) d.url = top
+          if (d.sizes && typeof d.sizes === 'object') {
+            for (const size of Object.values(d.sizes)) {
+              if (size && typeof size === 'object') {
+                const s = size as { filename?: unknown; url?: string }
+                const u = publicUrl(s.filename)
+                if (u) s.url = u
+              }
+            }
+          }
+        }
+        return d
+      },
+    ],
     beforeValidate: [
       ({ req, data }) => {
         const file = (req as PayloadRequest & { file?: { mimetype?: string; size?: number } }).file

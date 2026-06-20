@@ -77,7 +77,15 @@ export type AelfResponse = z.infer<typeof AelfResponseSchema>
    structure générale et on normalise le détail dans offices.ts.
    ───────────────────────────────────────────────────────────── */
 
-export const OFFICES = ['laudes', 'vepres', 'complies'] as const
+export const OFFICES = [
+  'lectures',
+  'laudes',
+  'tierce',
+  'sexte',
+  'none',
+  'vepres',
+  'complies',
+] as const
 export type OfficeName = (typeof OFFICES)[number]
 
 export function isOfficeName(value: string): value is OfficeName {
