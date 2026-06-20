@@ -13,6 +13,25 @@ import { publierPetiteAnnonce } from '../../../../../app/actions/publier-petite-
 import { trackEvent } from '../../../../../lib/analytics/plausible'
 import { ArrLeft, IconImage, IconSend } from '../../../../../components/design-system/primitives'
 import { DatePicker } from '../../../../../components/contributeur/date-picker'
+import { paroisseColor } from '../../../../../lib/paroisses/colors'
+
+function chipBtnStyle(selected: boolean): React.CSSProperties {
+  return {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 7,
+    minHeight: 44,
+    padding: '0 16px',
+    borderRadius: 9999,
+    border: `1px solid ${selected ? 'var(--c-primary)' : 'var(--c-border)'}`,
+    background: selected ? 'var(--c-primary)' : 'var(--c-surface)',
+    color: selected ? '#fff' : 'var(--c-text)',
+    fontSize: 14,
+    fontWeight: 500,
+    cursor: 'pointer',
+    fontFamily: 'inherit',
+  }
+}
 
 const CATEGORIES = [
   { value: 'don', label: 'Don' },
@@ -204,6 +223,8 @@ export default function PublierPetiteAnnonceForm({ defaultParoisse }: Props) {
   const maxDayStr = maxDate.toISOString().slice(0, 10)
   const todayStr = new Date().toISOString().slice(0, 10)
   const dateExpirationValue = watch('dateExpiration')
+  const categorieValue = watch('categorie')
+  const paroisseValue = watch('paroisse')
 
   return (
     <div style={{ background: 'var(--c-bg)', minHeight: '100%' }}>
@@ -249,51 +270,73 @@ export default function PublierPetiteAnnonceForm({ defaultParoisse }: Props) {
         }}
         style={{ padding: '0 20px 96px' }}
       >
-        {/* Catégorie */}
+        {/* Catégorie — chips (fini le select natif, audit A3) */}
         <FormCard>
           <MicroLabel>Catégorie</MicroLabel>
-          <label
-            htmlFor="categorie"
-            style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}
+          <div
+            role="radiogroup"
+            aria-label="Catégorie"
+            style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}
           >
-            Catégorie
-          </label>
-          <select
-            id="categorie"
-            style={{ ...inputStyle, appearance: 'none' as const }}
-            {...register('categorie')}
-          >
-            <option value="">Choisir une catégorie</option>
-            {CATEGORIES.map((cat) => (
-              <option key={cat.value} value={cat.value}>
-                {cat.label}
-              </option>
-            ))}
-          </select>
+            {CATEGORIES.map((cat) => {
+              const selected = categorieValue === cat.value
+              return (
+                <button
+                  key={cat.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  style={chipBtnStyle(selected)}
+                  onClick={() => {
+                    setValue('categorie', cat.value, { shouldValidate: true })
+                  }}
+                >
+                  {cat.label}
+                </button>
+              )
+            })}
+          </div>
           {errors.categorie ? <p style={errorStyle}>{errors.categorie.message}</p> : null}
         </FormCard>
 
-        {/* Paroisse */}
+        {/* Paroisse — chips à dot couleur */}
         <FormCard>
           <MicroLabel>Paroisse</MicroLabel>
-          <label
-            htmlFor="paroisse"
-            style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}
+          <div
+            role="radiogroup"
+            aria-label="Paroisse"
+            style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}
           >
-            Paroisse
-          </label>
-          <select
-            id="paroisse"
-            style={{ ...inputStyle, appearance: 'none' as const }}
-            {...register('paroisse')}
-          >
-            <option value="">Choisir votre paroisse</option>
-            {PAROISSES.map((p) => (
-              <option key={p.value} value={p.value}>
-                {p.label}
-              </option>
-            ))}
-          </select>
+            {PAROISSES.map((p) => {
+              const selected = paroisseValue === p.value
+              const dot = paroisseColor(p.value)
+              return (
+                <button
+                  key={p.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  style={chipBtnStyle(selected)}
+                  onClick={() => {
+                    setValue('paroisse', p.value, { shouldValidate: true })
+                  }}
+                >
+                  {dot ? (
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        width: 9,
+                        height: 9,
+                        borderRadius: 9999,
+                        background: selected ? '#fff' : dot,
+                      }}
+                    />
+                  ) : null}
+                  {p.label}
+                </button>
+              )
+            })}
+          </div>
           {errors.paroisse ? <p style={errorStyle}>{errors.paroisse.message}</p> : null}
         </FormCard>
 
