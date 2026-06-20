@@ -431,6 +431,7 @@ export default async function CommunautePage() {
       <div style={{ padding: '14px 16px 0' }}>
         <Link
           href="/messagerie"
+          className="tap"
           style={{
             display: 'flex',
             gap: 12,

@@ -88,6 +88,7 @@ export function GroupeCard({ groupe, showParoisse = true, priority = false }: Pr
 
   return (
     <article
+      className="tap"
       style={{
         background: 'var(--c-surface)',
         borderRadius: 'var(--r-3)',
