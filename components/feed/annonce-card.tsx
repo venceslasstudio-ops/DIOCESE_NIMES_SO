@@ -120,7 +120,7 @@ export function AnnonceCard({ annonce, priority = false, showParoisse = true }: 
             style={{
               position: 'relative',
               width: '100%',
-              height: 132,
+              aspectRatio: '16 / 9',
               borderRadius: 'var(--r-3)',
               overflow: 'hidden',
               marginBottom: 12,
