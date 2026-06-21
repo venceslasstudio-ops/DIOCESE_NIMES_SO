@@ -153,24 +153,24 @@ export default clerkMiddleware(async (auth, request: NextRequest) => {
   }
 
   // ─── Auth Clerk ───────────────────────────────────────────
-  const { userId } = await auth()
+  // IMPORTANT : on n'appelle `auth()` QUE sur les routes qui en ont besoin.
+  // En mode dev Clerk (instance *.clerk.accounts.dev ≠ domaine de l'app),
+  // résoudre la session déclenche un handshake = redirection + reload. Le faire
+  // sur chaque page publique provoque un « flash » à chaque visite et avorte le
+  // chargement des images en vol (symptôme « images une fois sur deux »). Les
+  // pages publiques n'ont pas besoin de la session → on ne la résout pas.
+  const isAdminGuarded = pathname.startsWith('/admin') && !pathname.startsWith('/admin-login')
+  const isProtectedFrontend = PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))
 
-  // Garde routes frontend protégées → redirect /connexion?next=<pathname>
-  if (PROTECTED_PREFIXES.some((p) => pathname.startsWith(p)) && !userId) {
-    const loginUrl = request.nextUrl.clone()
-    loginUrl.pathname = '/connexion'
-    loginUrl.search = ''
-    loginUrl.searchParams.set('next', pathname)
-    return NextResponse.redirect(loginUrl)
-  }
-
-  // Garde admin Payload (présence de session ; le rôle est vérifié côté Payload).
-  if (pathname.startsWith('/admin') && !pathname.startsWith('/admin-login') && !userId) {
-    const loginUrl = request.nextUrl.clone()
-    loginUrl.pathname = '/admin-login'
-    loginUrl.search = ''
-    loginUrl.searchParams.set('next', pathname)
-    return NextResponse.redirect(loginUrl)
+  if (isProtectedFrontend || isAdminGuarded) {
+    const { userId } = await auth()
+    if (!userId) {
+      const loginUrl = request.nextUrl.clone()
+      loginUrl.pathname = isAdminGuarded ? '/admin-login' : '/connexion'
+      loginUrl.search = ''
+      loginUrl.searchParams.set('next', pathname)
+      return NextResponse.redirect(loginUrl)
+    }
   }
 
   const response = NextResponse.next({ request })

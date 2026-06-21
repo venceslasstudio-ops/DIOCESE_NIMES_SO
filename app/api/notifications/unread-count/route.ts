@@ -19,10 +19,12 @@ const MAX_BADGE = 99
 export async function GET() {
   const user = await getCurrentUser()
   if (!user) {
+    // Visiteur déconnecté : le badge vaut 0, ce n'est pas une erreur. Renvoyer
+    // 401 polluait la console et faisait échouer le poller à chaque page
+    // publique. 200 {unreadCount:0} est la réponse correcte pour un anonyme.
     return NextResponse.json(
-      { error: 'Non autorisé' },
+      { unreadCount: 0, plus: false },
       {
-        status: 401,
         headers: {
           'Cache-Control': 'private, no-store',
         },
