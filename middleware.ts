@@ -163,14 +163,18 @@ export default clerkMiddleware(async (auth, request: NextRequest) => {
   const isProtectedFrontend = PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))
 
   if (isProtectedFrontend || isAdminGuarded) {
-    const { userId } = await auth()
-    if (!userId) {
-      const loginUrl = request.nextUrl.clone()
-      loginUrl.pathname = isAdminGuarded ? '/admin-login' : '/connexion'
-      loginUrl.search = ''
-      loginUrl.searchParams.set('next', pathname)
-      return NextResponse.redirect(loginUrl)
-    }
+    // `auth.protect()` (et non `auth()` + redirect manuel) : en mode dev le
+    // token de session expire toutes les 60 s et la session doit se rafraîchir
+    // via un handshake (redirection FAPI → retour avec cookie frais). Un
+    // `auth()` suivi d'un redirect manuel court-circuitait ce handshake → la
+    // session établie côté client n'était jamais reconnue côté serveur et les
+    // routes protégées rebondissaient en boucle vers /connexion. `protect()`
+    // déclenche le handshake puis ne redirige que si l'utilisateur est
+    // réellement déconnecté.
+    const loginPath = isAdminGuarded ? '/admin-login' : '/connexion'
+    const unauthenticatedUrl = new URL(loginPath, request.url)
+    unauthenticatedUrl.searchParams.set('next', pathname)
+    await auth.protect({ unauthenticatedUrl: unauthenticatedUrl.toString() })
   }
 
   const response = NextResponse.next({ request })

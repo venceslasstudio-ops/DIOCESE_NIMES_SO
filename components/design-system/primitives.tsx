@@ -382,6 +382,10 @@ export const Logo = ({
       alt="Diocèse de Nîmes"
       style={{ display: 'block', objectFit: 'contain' }}
       priority
+      // Asset statique léger : on sert directement le PNG (CDN statique fiable)
+      // au lieu de passer par l'optimiseur Vercel — moins de latence, pas de
+      // requête avortable pendant les redirections d'auth, pas de quota Hobby.
+      unoptimized
     />
   )
 }
