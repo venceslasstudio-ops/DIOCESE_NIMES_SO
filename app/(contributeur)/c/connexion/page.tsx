@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation'
 
+import { SignIn } from '@clerk/nextjs'
+
 import { CFrame, CLogo, Display } from '@/components/contributeur/primitives'
-import { ConnexionContributeurForm } from '@/components/contributeur/connexion-form'
 import { I } from '@/components/contributeur/icons'
 import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 
@@ -42,7 +43,19 @@ export default async function ConnexionPage({
         </div>
 
         <div style={{ padding: '0 22px 14px' }}>
-          <ConnexionContributeurForm next={params.next} />
+          <SignIn
+            routing="hash"
+            signUpUrl="/c/connexion#/sign-up"
+            fallbackRedirectUrl={params.next?.startsWith('/c') ? params.next : '/c'}
+            appearance={{
+              elements: {
+                rootBox: { width: '100%' },
+                cardBox: { width: '100%', boxShadow: 'none' },
+                card: { boxShadow: 'none', background: 'transparent', border: 'none', padding: 0 },
+                header: { display: 'none' },
+              },
+            }}
+          />
         </div>
 
         <div style={{ padding: '10px 22px 0' }}>

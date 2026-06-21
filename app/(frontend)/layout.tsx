@@ -1,6 +1,11 @@
 import type { Metadata, Viewport } from 'next'
+import { ClerkProvider } from '@clerk/nextjs'
+import { frFR } from '@clerk/localizations'
 import { Instrument_Serif } from 'next/font/google'
 import { cookies, headers } from 'next/headers'
+import { redirect } from 'next/navigation'
+
+import { getCurrentUser } from '@/lib/auth/getCurrentUser'
 import Script from 'next/script'
 import type { ReactNode } from 'react'
 
@@ -98,6 +103,26 @@ export default async function FrontendLayout({ children }: { children: ReactNode
   const pageRequestId = headersList.get('x-request-id') ?? crypto.randomUUID()
   const nonce = headersList.get('x-middleware-request-x-nonce') ?? undefined
 
+  // Gate onboarding : un utilisateur connecté sans paroisse ou sans CGU
+  // acceptées est redirigé vers /onboarding (auparavant fait dans le
+  // middleware via le JWT Supabase ; déplacé ici car Clerk + Edge ne peut pas
+  // charger Payload — données exactes via getCurrentUser).
+  const layoutPathname = headersList.get('x-middleware-request-x-pathname') ?? ''
+  const onboardingExempt = ['/onboarding', '/connexion', '/inscription', '/legal', '/cgu'].some(
+    (p) =>
+      layoutPathname === p || layoutPathname.startsWith(p + '/') || layoutPathname.startsWith(p),
+  )
+  if (!onboardingExempt) {
+    const currentUser = await getCurrentUser()
+    if (currentUser && (!currentUser.paroisse || !currentUser.acceptedCguVersion)) {
+      redirect(
+        layoutPathname && layoutPathname !== '/'
+          ? `/onboarding?next=${encodeURIComponent(layoutPathname)}`
+          : '/onboarding',
+      )
+    }
+  }
+
   const [branding, paroisses, settings] = await Promise.all([
     getBranding().catch(() => null),
     getAllParoisses().catch(() => [] as Awaited<ReturnType<typeof getAllParoisses>>),
@@ -157,103 +182,105 @@ export default async function FrontendLayout({ children }: { children: ReactNode
   }
 
   return (
-    <html
-      lang="fr"
-      suppressHydrationWarning
-      className={instrumentSerif.variable}
-      data-theme={htmlDataset.theme}
-      data-text-size={htmlDataset['text-size']}
-      data-density={htmlDataset.density}
-      data-reduced-motion={htmlDataset['reduced-motion']}
-      {...(liturgicalSeason ? { 'data-liturgical-season': liturgicalSeason } : {})}
-    >
-      <head>
-        {/* Preconnect — réduit le TTFB des ressources critiques externes */}
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
-        <link rel="preconnect" href={`https://${supabaseHost}`} crossOrigin="anonymous" />
-        <link rel="dns-prefetch" href={`https://${supabaseHost}`} />
-        {plausibleHost ? (
-          <>
-            <link rel="dns-prefetch" href={plausibleHost} />
-          </>
-        ) : null}
-        <meta name="x-request-id" content={pageRequestId} />
-        {/* Anti-flash script — dark mode EN PAUSE (DESIGN.md A7) : on force le
+    <ClerkProvider localization={frFR} signInUrl="/connexion" signUpUrl="/connexion">
+      <html
+        lang="fr"
+        suppressHydrationWarning
+        className={instrumentSerif.variable}
+        data-theme={htmlDataset.theme}
+        data-text-size={htmlDataset['text-size']}
+        data-density={htmlDataset.density}
+        data-reduced-motion={htmlDataset['reduced-motion']}
+        {...(liturgicalSeason ? { 'data-liturgical-season': liturgicalSeason } : {})}
+      >
+        <head>
+          {/* Preconnect — réduit le TTFB des ressources critiques externes */}
+          <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+          <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+          <link rel="preconnect" href={`https://${supabaseHost}`} crossOrigin="anonymous" />
+          <link rel="dns-prefetch" href={`https://${supabaseHost}`} />
+          {plausibleHost ? (
+            <>
+              <link rel="dns-prefetch" href={plausibleHost} />
+            </>
+          ) : null}
+          <meta name="x-request-id" content={pageRequestId} />
+          {/* Anti-flash script — dark mode EN PAUSE (DESIGN.md A7) : on force le
             thème light quel que soit le cookie ou la préférence système. Le
             script reste en place pour garder le hash CSP stable et réactiver
             facilement plus tard. */}
-        <script
-          nonce={nonce}
-          suppressHydrationWarning
-          dangerouslySetInnerHTML={{
-            __html: `(function(){var h=document.documentElement;h.dataset.theme='light';h.classList.remove('dark')})()`,
-          }}
-        />
-        {overrideCss ? <style dangerouslySetInnerHTML={{ __html: overrideCss }} /> : null}
-        <script
-          nonce={nonce}
-          suppressHydrationWarning
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'WebSite',
-              url: 'https://nimes-sud.catholique.fr',
-              potentialAction: {
-                '@type': 'SearchAction',
-                target: {
-                  '@type': 'EntryPoint',
-                  urlTemplate: 'https://nimes-sud.catholique.fr/recherche?q={search_term_string}',
-                },
-                'query-input': 'required name=search_term_string',
-              },
-            }),
-          }}
-        />
-      </head>
-      <body className="antialiased">
-        <SkipLinks />
-        <OfflineBanner />
-        <UpdateBanner />
-        <AppearanceProvider initialPrefs={appearancePrefs}>
-          <ParishProvider
-            paroisses={paroisses}
-            defaultParish={defaultParishSlug}
-            cookieParish={cookieParish}
-          >
-            <NavbarErrorBoundary>
-              <TopBar />
-            </NavbarErrorBoundary>
-            <main
-              id="main-content"
-              tabIndex={-1}
-              className="relative min-h-screen pb-[calc(96px+env(safe-area-inset-bottom))] focus:outline-none md:pb-12"
-              style={{ viewTransitionName: 'page-content' }}
-            >
-              {children}
-            </main>
-          </ParishProvider>
-        </AppearanceProvider>
-        <NavbarErrorBoundary>
-          <TabBar />
-        </NavbarErrorBoundary>
-        <ServiceWorkerRegister />
-        <ReconnectToast />
-        <GlobalErrorListener />
-        <WebVitalsReporter />
-        <Toaster />
-        <RouteAnnouncer />
-        {plausibleDomain ? (
-          <Script
+          <script
             nonce={nonce}
-            defer
-            data-domain={plausibleDomain}
-            src={`${plausibleHost}/js/script.js`}
-            strategy="lazyOnload"
+            suppressHydrationWarning
+            dangerouslySetInnerHTML={{
+              __html: `(function(){var h=document.documentElement;h.dataset.theme='light';h.classList.remove('dark')})()`,
+            }}
           />
-        ) : null}
-      </body>
-    </html>
+          {overrideCss ? <style dangerouslySetInnerHTML={{ __html: overrideCss }} /> : null}
+          <script
+            nonce={nonce}
+            suppressHydrationWarning
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                '@context': 'https://schema.org',
+                '@type': 'WebSite',
+                url: 'https://nimes-sud.catholique.fr',
+                potentialAction: {
+                  '@type': 'SearchAction',
+                  target: {
+                    '@type': 'EntryPoint',
+                    urlTemplate: 'https://nimes-sud.catholique.fr/recherche?q={search_term_string}',
+                  },
+                  'query-input': 'required name=search_term_string',
+                },
+              }),
+            }}
+          />
+        </head>
+        <body className="antialiased">
+          <SkipLinks />
+          <OfflineBanner />
+          <UpdateBanner />
+          <AppearanceProvider initialPrefs={appearancePrefs}>
+            <ParishProvider
+              paroisses={paroisses}
+              defaultParish={defaultParishSlug}
+              cookieParish={cookieParish}
+            >
+              <NavbarErrorBoundary>
+                <TopBar />
+              </NavbarErrorBoundary>
+              <main
+                id="main-content"
+                tabIndex={-1}
+                className="relative min-h-screen pb-[calc(96px+env(safe-area-inset-bottom))] focus:outline-none md:pb-12"
+                style={{ viewTransitionName: 'page-content' }}
+              >
+                {children}
+              </main>
+            </ParishProvider>
+          </AppearanceProvider>
+          <NavbarErrorBoundary>
+            <TabBar />
+          </NavbarErrorBoundary>
+          <ServiceWorkerRegister />
+          <ReconnectToast />
+          <GlobalErrorListener />
+          <WebVitalsReporter />
+          <Toaster />
+          <RouteAnnouncer />
+          {plausibleDomain ? (
+            <Script
+              nonce={nonce}
+              defer
+              data-domain={plausibleDomain}
+              src={`${plausibleHost}/js/script.js`}
+              strategy="lazyOnload"
+            />
+          ) : null}
+        </body>
+      </html>
+    </ClerkProvider>
   )
 }

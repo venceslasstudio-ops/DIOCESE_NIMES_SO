@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { SignOutButton } from '@clerk/nextjs'
 
 import {
   Avatar,
@@ -298,9 +299,9 @@ export default async function ProfilPage({
 
         <SectionLabel>Session</SectionLabel>
         <div style={{ padding: '0 14px 28px' }}>
-          <form action="/api/auth/logout" method="post">
+          <SignOutButton redirectUrl="/c/connexion">
             <button
-              type="submit"
+              type="button"
               className="btn btn-block"
               style={{
                 background: 'transparent',
@@ -310,7 +311,7 @@ export default async function ProfilPage({
             >
               <I.logout size={15} /> Se déconnecter
             </button>
-          </form>
+          </SignOutButton>
 
           <div
             style={{

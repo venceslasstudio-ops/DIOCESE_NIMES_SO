@@ -5,10 +5,10 @@ import { GET as meGet } from '@/app/api/verification/me/route'
 import { POST as takePost } from '@/app/api/admin/verification/[id]/take/route'
 import { POST as acceptPost } from '@/app/api/admin/verification/[id]/accept/route'
 import { POST as rejectPost } from '@/app/api/admin/verification/[id]/reject/route'
-import { createServerClient } from '@/lib/supabase/server'
 
-vi.mock('@/lib/supabase/server', () => ({
-  createServerClient: vi.fn(),
+vi.mock('@clerk/nextjs/server', () => ({
+  auth: vi.fn(),
+  clerkClient: vi.fn(),
 }))
 
 vi.mock('payload', () => ({
@@ -42,20 +42,17 @@ vi.mock('@/lib/email/resend', () => ({
 vi.mock('../../../payload.config', () => ({ default: {} }))
 
 import { getPayload } from 'payload'
+import { auth } from '@clerk/nextjs/server'
 
 describe('Verification API', () => {
   let mockPayload: any
-  let mockSupabase: any
 
   beforeEach(() => {
     vi.clearAllMocks()
 
-    mockSupabase = {
-      auth: {
-        getUser: vi.fn().mockResolvedValue({ data: { user: { id: 'supa-123' } }, error: null }),
-      },
-    }
-    vi.mocked(createServerClient).mockResolvedValue(mockSupabase)
+    // Session Clerk présente par défaut ; getCurrentUser résout ensuite le user
+    // Payload via le premier mock payload.find de chaque test.
+    vi.mocked(auth).mockResolvedValue({ userId: 'clerk-123' } as never)
 
     mockPayload = {
       find: vi.fn(),
@@ -73,7 +70,7 @@ describe('Verification API', () => {
 
   describe('GET /api/verification/me', () => {
     it('retourne 401 si non authentifié', async () => {
-      mockSupabase.auth.getUser.mockResolvedValueOnce({ data: { user: null }, error: null })
+      vi.mocked(auth).mockResolvedValueOnce({ userId: null } as never)
       const res = await meGet({} as any)
       expect(res.status).toBe(401)
     })
@@ -102,7 +99,7 @@ describe('Verification API', () => {
 
   describe('POST /api/verification/request', () => {
     it('retourne 401 si non authentifié', async () => {
-      mockSupabase.auth.getUser.mockResolvedValueOnce({ data: { user: null }, error: null })
+      vi.mocked(auth).mockResolvedValueOnce({ userId: null } as never)
       const res = await requestPost(
         createRequest({ paroisseId: 1, nomComplet: 'Test', charteAcceptee: true }),
       )

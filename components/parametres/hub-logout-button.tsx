@@ -1,18 +1,12 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import { useClerk } from '@clerk/nextjs'
 
 export function HubLogoutButton() {
-  const router = useRouter()
+  const { signOut } = useClerk()
 
   async function handleLogout() {
-    try {
-      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
-    } catch {
-      // Non bloquant
-    }
-    router.replace('/')
-    router.refresh()
+    await signOut({ redirectUrl: '/' })
   }
 
   return (

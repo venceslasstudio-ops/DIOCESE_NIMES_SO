@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from 'next'
+import { ClerkProvider } from '@clerk/nextjs'
+import { frFR } from '@clerk/localizations'
 import { Instrument_Serif } from 'next/font/google'
 import type { ReactNode } from 'react'
 
@@ -52,22 +54,24 @@ export const viewport: Viewport = {
 
 export default function ContributeurLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fr" className={instrumentSerif.variable} suppressHydrationWarning>
-      <body
-        style={{
-          margin: 0,
-          padding: 0,
-          background: '#FFFFFF',
-          fontFamily:
-            "-apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif",
-          minHeight: '100dvh',
-          color: '#18181B',
-          WebkitFontSmoothing: 'antialiased',
-        }}
-      >
-        {children}
-        <CToaster />
-      </body>
-    </html>
+    <ClerkProvider localization={frFR} signInUrl="/c/connexion" signUpUrl="/c/connexion">
+      <html lang="fr" className={instrumentSerif.variable} suppressHydrationWarning>
+        <body
+          style={{
+            margin: 0,
+            padding: 0,
+            background: '#FFFFFF',
+            fontFamily:
+              "-apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif",
+            minHeight: '100dvh',
+            color: '#18181B',
+            WebkitFontSmoothing: 'antialiased',
+          }}
+        >
+          {children}
+          <CToaster />
+        </body>
+      </html>
+    </ClerkProvider>
   )
 }

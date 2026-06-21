@@ -1,7 +1,8 @@
 'use client'
 
 import React from 'react'
-import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { useClerk } from '@clerk/nextjs'
 
 import { UserAvatar } from '@/components/user/user-avatar'
 import { Button } from '@/components/ui/button'
@@ -34,16 +35,10 @@ function truncateEmail(email: string): string {
 }
 
 export function AccountCard({ user }: AccountCardProps) {
-  const router = useRouter()
+  const { signOut } = useClerk()
 
   async function handleLogout() {
-    try {
-      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
-    } catch {
-      // Non bloquant
-    }
-    router.replace('/')
-    router.refresh()
+    await signOut({ redirectUrl: '/' })
   }
 
   const needsVerification =
@@ -76,12 +71,12 @@ export function AccountCard({ user }: AccountCardProps) {
       </div>
 
       {needsVerification ? (
-        <a
+        <Link
           href="/parametres/verification"
           className="mt-3 inline-block text-sm font-medium text-[var(--color-primary)] underline underline-offset-2"
         >
           Faire vérifier mon compte
-        </a>
+        </Link>
       ) : null}
 
       <div className="mt-3 flex justify-end">

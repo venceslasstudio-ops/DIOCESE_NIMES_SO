@@ -196,7 +196,7 @@ export interface UtilisateurAuthOperations {
 export interface Utilisateur {
   id: number
   /**
-   * UUID Supabase auth.users.id — ne pas modifier.
+   * Identifiant Clerk (user_…) — source d’autorité auth. Ne pas modifier.
    */
   supabase_uid: string
   /**

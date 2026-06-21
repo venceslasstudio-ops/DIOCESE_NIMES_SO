@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import slugify from 'slugify'
 
-import { supabaseAuthStrategy } from '../lib/auth/supabaseStrategy'
+import { clerkAuthStrategy } from '../lib/auth/clerkStrategy'
 import {
   fieldSelfOrSuperAdmin,
   fieldSuperAdminOnly,
@@ -30,7 +30,7 @@ export const Utilisateurs: CollectionConfig = {
   slug: 'utilisateurs',
   auth: {
     disableLocalStrategy: true,
-    strategies: [supabaseAuthStrategy],
+    strategies: [clerkAuthStrategy],
   },
   admin: {
     useAsTitle: 'nom',
@@ -262,6 +262,8 @@ export const Utilisateurs: CollectionConfig = {
   },
   fields: [
     {
+      // Colonne historiquement nommée `supabase_uid` (réutilisée pour stocker
+      // l'ID Clerk lors de la migration auth — évite une migration DB).
       name: 'supabase_uid',
       type: 'text',
       required: true,
@@ -270,7 +272,7 @@ export const Utilisateurs: CollectionConfig = {
       access: { update: fieldSuperAdminOnly },
       admin: {
         readOnly: true,
-        description: 'UUID Supabase auth.users.id — ne pas modifier.',
+        description: 'Identifiant Clerk (user_…) — source d’autorité auth. Ne pas modifier.',
       },
     },
     {
